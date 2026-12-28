@@ -6,7 +6,12 @@
 
 ## Jouer
 
-Double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
+**Sur un Mac** (processeur Apple, M1 ou plus récent) : télécharger [Project Valley pour Mac](https://github.com/sboily/project-valley/releases/latest)
+(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il propose alors de télécharger le décor, tronçon par tronçon : 706 Mo
+pour les voitures et les montagnes lointaines, puis de 570 à 960 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 4,6 Go à
+télécharger, 6 Go sur le disque.
+
+**Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
 
 Le menu d'accueil propose de reprendre là où la partie s'est arrêtée, ou de choisir un départ sur la carte : cliquer n'importe
 où sur une route (la carte s'agrandit à la molette et se déplace à la souris), choisir le sens, puis Partir. Un double-clic part

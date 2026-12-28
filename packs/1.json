@@ -1,0 +1,79 @@
+{
+ "format": 1,
+ "base": "https://github.com/sboily/project-valley/releases/download/scenery-1",
+ "packs": [
+  {
+   "key": "core",
+   "title": "Cars, sounds and materials",
+   "version": "9c47e8ac5269",
+   "file": "core-9c47e8ac5269.pvp",
+   "size": 341665650,
+   "unpacked": 746042124,
+   "sha256": "59d54cea3bcb07b8515c4f3b659c498ee22feaa1be0524687f8fb25944237d7c"
+  },
+  {
+   "key": "map",
+   "title": "The whole route and the distant mountains",
+   "version": "6b26fa345878",
+   "file": "map-6b26fa345878.pvp",
+   "size": 363962658,
+   "unpacked": 444493488,
+   "sha256": "b79e0d5920eb2b757e4c687887a671e01a21766f13efd728ec9f58be067d7e63"
+  },
+  {
+   "key": "km-000-019",
+   "title": "Grenoble – Vizille",
+   "from": 0,
+   "to": 19,
+   "version": "5fa75abe4e29",
+   "file": "km-000-019-5fa75abe4e29.pvp",
+   "size": 898865455,
+   "unpacked": 1058229008,
+   "sha256": "0cea5fbc830a8e2a5dbee9b437c1a83628ef25f068b8fa1c5d75de01b8a89678"
+  },
+  {
+   "key": "km-019-035",
+   "title": "Vizille – Rioupéroux",
+   "from": 19,
+   "to": 35,
+   "version": "93db925016be",
+   "file": "km-019-035-93db925016be.pvp",
+   "size": 566671944,
+   "unpacked": 678003716,
+   "sha256": "0f3cbf90436ac060329367d3074f44c583ee42cb68cd3a506063d9249e4aa9b3"
+  },
+  {
+   "key": "km-035-052",
+   "title": "Rioupéroux – Le Bourg-d'Oisans",
+   "from": 35,
+   "to": 52,
+   "version": "2098a61a8dae",
+   "file": "km-035-052-2098a61a8dae.pvp",
+   "size": 615197841,
+   "unpacked": 732075784,
+   "sha256": "f1881ec5f88f18938407adb1d0cde523e0d9b8f997be885bf97d257e734039cc"
+  },
+  {
+   "key": "km-052-079",
+   "title": "Le Bourg-d'Oisans – La Grave",
+   "from": 52,
+   "to": 79,
+   "version": "150a3f659561",
+   "file": "km-052-079-150a3f659561.pvp",
+   "size": 813235130,
+   "unpacked": 969862632,
+   "sha256": "3880966504b6b78d07427009e8a53b0f8326932435a79fd9d89bb919e753e160"
+  },
+  {
+   "key": "km-079-103",
+   "title": "La Grave – Le Monêtier-les-Bains",
+   "from": 79,
+   "to": 103,
+   "version": "258bbc83ce94",
+   "file": "km-079-103-258bbc83ce94.pvp",
+   "size": 960782489,
+   "unpacked": 1134699700,
+   "sha256": "4d9c8dbc22b4c8dfd746b3029e7a4c74f205d337b532e482764aa9a4a86e04bd"
+  }
+ ]
+}

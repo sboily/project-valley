@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-28
+
 First public version.
 
 ### The road
@@ -28,5 +30,6 @@ First public version.
 
 ### The project
 
+- Game to install on a Mac with an Apple processor, signed and notarized.
 - Scenery kept apart from the program, in packs downloaded and updated by the game.
 - Tools that rebuild the whole scenery from public data.

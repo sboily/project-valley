@@ -26,22 +26,29 @@ The next stretch planned is the Serre Chevalier valley, down to Briançon.
 
 ## Playing
 
-> **State of the project.** This repository holds the code. The scenery packs are not published yet: until they are, the game can only
-> be played after building the scenery with the tools below.
+### On a Mac
 
-1. Install [Godot 4.8](https://godotengine.org/download), standard version. You need a graphics card that runs its Forward+ renderer
-   (Vulkan, Metal or Direct3D 12).
-2. Clone this repository and start the game:
+1. Download **[Project Valley for Mac](https://github.com/sboily/project-valley/releases/latest)** (`.dmg`, 30 MB). It needs a Mac with an
+   Apple processor (M1 or later). It has only been tried on an M5 Max so far: tell us how it runs on yours.
+2. Open it, drag the game into Applications, and start it.
+3. The game offers the scenery, stretch by stretch: 706 MB for the cars and the distant mountains, then 570 to 960 MB per stretch. One
+   stretch is enough to drive, the others can follow while you play. All of it takes 4.6 GB to download and 6 GB on the disk.
 
-   ```sh
-   git clone https://github.com/sboily/project-valley.git
-   cd project-valley
-   ./play.sh          # on a Mac, double-clicking play.command does the same
-   ```
+### On Linux or Windows, or from the code
 
-3. Without scenery in the project, the game opens the page that downloads it, stretch by stretch: one stretch is enough to drive.
+There is no program to install yet, and nobody has tried these systems: reports are welcome. Install
+[Godot 4.8](https://godotengine.org/download), standard version. You need a graphics card that runs its Forward+ renderer (Vulkan, Metal or
+Direct3D 12). Then:
 
-Developed on a Mac (Apple M5 Max). Linux and Windows have not been tried yet: reports are welcome.
+```sh
+git clone https://github.com/sboily/project-valley.git
+cd project-valley
+./play.sh
+```
+
+The game downloads its scenery in the same way. On Windows, open `godot/project.godot` in Godot and press F5.
+
+### Controls
 
 | Main controls | Keyboard | Gamepad |
 | --- | --- | --- |
