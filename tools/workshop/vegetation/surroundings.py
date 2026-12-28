@@ -2,13 +2,10 @@
 paved.
 """
 
-import json
-
 import numpy as np
 import shapely
 
 from workshop.geometry.open_street_map import elements, lambert93
-from workshop.paths import DATA
 from workshop.road import graph, topography
 from workshop.shapes.polygons import cut_along_grid, polygons_of
 from workshop.shapes.polylines import runs
@@ -59,8 +56,8 @@ class Surroundings:
 def _distant_ways(route):
     """Lines and widths of the streets the game does not build, then those of the paths."""
     streets, paths = ([], []), ([], [])
-    for way in json.loads((DATA / "topo_troncon_de_route.json").read_text()):
-        tags, line = way["a"], np.array(way["g"]["coordinates"])[:, :2]
+    for tags, geometry in topography.read_features("troncon_de_route"):
+        line = np.array(geometry["coordinates"])[:, :2]
         if len(line) < 2 or tags.get("position_par_rapport_au_sol", "0") not in ON_GROUND:
             continue
         if width := PATH_WIDTHS.get(tags["nature"]):
@@ -77,7 +74,7 @@ def _distant_ways(route):
 def _distant_car_parks(built):
     """Outlines of the car parks of OpenStreetMap; built: identifiers of those that the game builds."""
     lines = {}
-    for element in elements("surroundings_*.json"):  # the files overlap
+    for element in elements("surroundings"):  # the files overlap
         tags = element.get("tags", {})
         if element["type"] != "way" or element["id"] in built or tags.get("amenity") != "parking":
             continue

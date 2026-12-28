@@ -11,7 +11,6 @@ Reads data/massif. Writes the mesh, the relief image and the trees of the tiles 
 hold already.
 """
 
-import json
 from typing import NamedTuple
 
 import numpy as np
@@ -21,8 +20,8 @@ from scipy.spatial import cKDTree
 
 from workshop.buildings.along_route import draws_at
 from workshop.buildings.houses import HIGHEST, LOWEST, Building, raise_building
-from workshop.download.corridor import MOUNTAINS_FROM
-from workshop.frame import STEP, TILE, photo_uv, tile_corner
+from workshop.download.mountains import surveyed_tiles
+from workshop.frame import TILE, photo_uv, tile_corner
 from workshop.geometry.workers import share_out
 from workshop.paths import ASSETS, DATA, MESHES, TEXTURES
 from workshop.relief import fine_relief
@@ -51,13 +50,12 @@ class Mountains:
 
     def __init__(self, around_route, axis, backdrop):
         """around_route: tiles of the terrain there; axis: that of the route; backdrop: buildings of BD TOPO."""
-        file = DATA / "massif" / "cells.json"
-        self.tiles = [tuple(c) for c in json.loads(file.read_text())] if file.exists() else []
+        self.tiles = surveyed_tiles()
         self._known = set(self.tiles)
         self.outside = [tile for tile in self.tiles if tile not in around_route]
         self.backdrop = backdrop
         self.route = cKDTree(axis)
-        self.surveyed_route = cKDTree(axis[int(MOUNTAINS_FROM * 1000 / STEP) :: 10])
+        self.surveyed_route = cKDTree(axis[::10])
         if self.tiles:
             self.light = SlopeLight(self.tiles)
             self.stands = Stands()

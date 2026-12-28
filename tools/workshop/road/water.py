@@ -45,9 +45,9 @@ class Stream:
 
 
 # ---------------------------------------------------------------- reading
-def _water_surfaces(data):
+def _water_surfaces():
     """Attributes and polygon of each surface of water."""
-    for attributes, geometry in read_features(data / "topo_surface_hydrographique.json"):
+    for attributes, geometry in read_features("surface_hydrographique"):
         yield attributes, shapely.make_valid(shapely.force_2d(shapely.geometry.shape(geometry)))
 
 
@@ -62,7 +62,7 @@ def _shown(attributes, surface):
     )
 
 
-def read_water(data, relief, tile):
+def read_water(relief, tile):
     """Surface of the rivers and lakes, flow axes (lines in the direction of the current) and permanent streams.
 
     tile: side of the tiles of the relief (m).
@@ -70,10 +70,10 @@ def read_water(data, relief, tile):
     zone = shapely.union_all([shapely.box(i * tile, j * tile, (i + 1) * tile, (j + 1) * tile) for i, j in relief.tiles])
     shapely.prepare(zone)
     surfaces, axes, streams = [], [], []
-    for attributes, surface in _water_surfaces(data):
+    for attributes, surface in _water_surfaces():
         if _shown(attributes, surface) and zone.intersects(surface):
             surfaces += polygons_of(surface)
-    for attributes, geometry in read_features(data / "topo_troncon_hydrographique.json"):
+    for attributes, geometry in read_features("troncon_hydrographique"):
         points = np.array(geometry["coordinates"], float)
         if attributes.get("sens_de_l_ecoulement") == "Sens inverse":
             points = points[::-1]
@@ -89,14 +89,14 @@ def read_water(data, relief, tile):
     return shapely.union_all(surfaces), axes, streams
 
 
-def read_lakes(data, water, relief):
+def read_lakes(water, relief):
     """Lakes and reservoirs, perfectly flat: [(polygon, altitude)].
 
     The relief surveyed right next to a dam is misleading: only the surfaces that are really level are kept.
     """
     lakes = []
     rng = np.random.default_rng(3)
-    for attributes, surface in _water_surfaces(data):
+    for attributes, surface in _water_surfaces():
         if not any(word in attributes.get("nature", "") for word in ("Lac", "Retenue", "Mare", "Réservoir")):
             continue
         for lake in polygons_of(shapely.intersection(surface, water)):

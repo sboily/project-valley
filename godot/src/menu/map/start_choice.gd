@@ -62,7 +62,7 @@ func direction() -> String:
 	if one_way():
 		return tr("One way")
 	if _road == 0:
-		return tr("Towards ") + ("Le Monêtier" if _faces_finish() else "Grenoble")
+		return tr("Towards ") + ("Briançon" if _faces_finish() else "Grenoble")
 	var d := heading()
 	return tr("Towards ") + tr(COMPASS[posmod(roundi(atan2(d.x, d.z) / (PI / 4.0)), 8)])
 

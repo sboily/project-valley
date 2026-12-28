@@ -7,6 +7,7 @@ import copy
 from collections import defaultdict
 
 import numpy as np
+import shapely
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
@@ -90,7 +91,7 @@ def find_route(segments, places, itinerary):
 
 
 # ---------------------------------------------------------------- streets around the route
-def _pieces_nearby(segments, route_segments, axis_tree):
+def _pieces_nearby(segments, route_segments, axis_tree, town):
     """The segments cut at the edge of the surroundings of the route, and how many segments meet at each node."""
     pieces = []
     degree = defaultdict(int)
@@ -103,6 +104,7 @@ def _pieces_nearby(segments, route_segments, axis_tree):
             continue
         points = resample(segment.points, ROUNDABOUT_STEP if segment.roundabout else STREET_STEP)
         distance = axis_tree.query(points[:, :2])[0]
+        distance[shapely.contains_xy(town, *points[:, :2].T)] = 0
         if distance.min() > REACH:
             continue
         degree[segment.start] += 1
@@ -200,12 +202,13 @@ def _soften(points):
     points[:, :2] = points[:, :2] * (1 - share) + smoothed(points, 1.1) * share
 
 
-def join_streets(segments, route_segments, axis_tree):
+def join_streets(segments, route_segments, axis_tree, town):
     """Joins the segments end to end into continuous streets, limited to the surroundings of the route.
 
-    The segments of the route itself are left out. Returns the streets, and how many segments meet at each node.
+    The segments of the route itself are left out. town: where the streets are built however far the route is.
+    Returns the streets, and how many segments meet at each node.
     """
-    pieces, degree = _pieces_nearby(segments, route_segments, axis_tree)
+    pieces, degree = _pieces_nearby(segments, route_segments, axis_tree, town)
     streets = _Joiner(pieces, degree).streets()
     for street in streets:
         if not street.roundabout and len(street.points) > 5:

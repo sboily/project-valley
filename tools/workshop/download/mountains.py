@@ -1,9 +1,9 @@
 """Detailed survey of the mountains near the road (see visible_mountains.py), in data/massif/.
 
-- cells.json: tiles surveyed; from_<km>.txt: marks that they have been chosen from this kilometre on;
+- cells_<leg>.json: tiles to survey because of this leg of the route;
 - <tile>.npz: ground (steps of 2 cm above z0) and height of the vegetation (steps of 20 cm), 1 m per pixel;
 - buildings.npz: outlines and heights of the buildings: a roof measured by the laser is not a tree;
-- forest.json: stands of the forest inventory (BD Forêt), which give the species of the trees;
+- forest_<leg>.json: stands of the forest inventory (BD Forêt), which give the species of the trees;
 - godot/assets/textures/ground/<tile>.jpg: photo, 56 cm per pixel.
 """
 
@@ -13,13 +13,14 @@ import numpy as np
 import shapely
 
 from workshop.download import client, ign
-from workshop.download.corridor import MOUNTAINS_FROM, TILE, Area
+from workshop.download.corridor import LEGS, TILE, Area, file_of, files_of
 from workshop.download.files import whole_file
 from workshop.download.near_tiles import around, save_photo, width_of
 from workshop.download.visible_mountains import choose_tiles
 from workshop.paths import DATA, TEXTURES
 
 FOLDER = DATA / "massif"
+CELLS, FOREST = "massif/cells", "massif/forest"  # files of each leg
 MARGIN = 16  # around each tile (m)
 PHOTO_WIDTH = 1024  # pixels
 GROUND_STEPS, HEIGHT_STEPS = 50, 5  # per metre
@@ -27,17 +28,16 @@ BLOCK = 4  # the buildings are asked for by blocks of 4 x 4 tiles
 
 
 def surveyed_tiles():
-    """The chosen tiles. Those chosen from another kilometre on stay: their survey is already there."""
-    file, mark = FOLDER / "cells.json", FOLDER / f"from_{MOUNTAINS_FROM}.txt"
-    chosen = {tuple(tile) for tile in json.loads(file.read_text())} if file.exists() else set()
-    if mark.exists():
-        return sorted(chosen)
-    chosen = sorted(chosen | choose_tiles())
-    with whole_file(file) as out:
-        out.write(json.dumps(chosen).encode())
-    (FOLDER / "forest.json").unlink(missing_ok=True)  # it only covers the former tiles
-    mark.touch()
-    return chosen
+    """All the chosen tiles."""
+    return sorted({tuple(tile) for file in files_of(CELLS) for tile in json.loads(file.read_text())})
+
+
+def _choose_tiles(leg):
+    file = file_of(CELLS, leg)
+    if not file.exists():
+        chosen = sorted(choose_tiles(leg))
+        with whole_file(file) as out:
+            out.write(json.dumps(chosen).encode())
 
 
 def _survey(tile):
@@ -63,12 +63,12 @@ def _photograph(tile):
         save_photo(tile, PHOTO_WIDTH)
 
 
-def _forest(tiles):
+def _forest(leg):
     """Kinds and outlines of the forest stands."""
-    file = FOLDER / "forest.json"
+    file = file_of(FOREST, leg)
     if file.exists():
         return
-    corners = np.array(tiles)
+    corners = np.array(json.loads(file_of(CELLS, leg).read_text()))
     area = Area(*corners.min(0) * TILE, *(corners.max(0) + 1) * TILE)
     stands = ign.objects("LANDCOVER.FORESTINVENTORY.V2:formation_vegetale", area)
     useful = ("code_tfv", "tfv", "essence")
@@ -77,7 +77,7 @@ def _forest(tiles):
     ]
     with whole_file(file) as out:
         out.write(json.dumps(kept, ensure_ascii=False).encode())
-    print("massif", len(kept), "forest stands", flush=True)
+    print("massif", leg.name, len(kept), "forest stands", flush=True)
 
 
 def _read_buildings(file):
@@ -131,9 +131,11 @@ def _survey_buildings(tiles):
 
 
 def survey_mountains():
+    for leg in LEGS:
+        _choose_tiles(leg)
+        _forest(leg)
     tiles = surveyed_tiles()
     tasks = [(task, tile) for tile in tiles for task in (_survey, _photograph)]
     client.in_parallel(lambda task: task[0](task[1]), tasks, client.MANY_THREADS)
     _survey_buildings(tiles)
-    _forest(tiles)
     print("massif", len(tiles), "cells", flush=True)

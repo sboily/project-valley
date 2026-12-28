@@ -20,12 +20,15 @@ FURNITURE, <area>_furniture.txt (Lambert-93; heading: degrees from north towards
   parked x y heading model tint      parked car, see CARS and TINTS in grounds.py
   flat_fill colour x y x y…          painted surface
   place x y x y…                     paved square
+  old_town x y x y…                  outline of a town paved from one facade to the other
+  square x y x y…                    square of such a town, paved like its streets
   esplanade L|R depth x y x y        paved ground along the road, between two points
   FENCE L|R offset x y x y           fence of the village, along the road: see VILLAGE_FENCES
   seat_wall x y x y…                 low seat made of beams
   line kind x y x y…                 any other fence along points, see furniture/fences.py
   edge kind L|R offset x y x y       the same, parallel to the road
   gantry x y, street_banner x y      above the road
+  channel "Street", lanterns "Street"   water in the middle of a street, lanterns on its facades
   station "Name"                     the pumps that follow belong to it
   canopy x y heading length width style   canopy and its pumps
   object x y heading [numbers, "texts"]   everything else: see furniture/catalogue.py
@@ -50,6 +53,8 @@ COORDINATES = {  # where the coordinates are among the values; for an object: th
     "parked": slice(0, 2),
     "flat_fill": slice(1, None),
     "place": slice(0, None),
+    "old_town": slice(0, None),
+    "square": slice(0, None),
     "esplanade": slice(2, None),
     **dict.fromkeys(VILLAGE_FENCES, slice(2, None)),
     "seat_wall": slice(0, None),
@@ -58,6 +63,8 @@ COORDINATES = {  # where the coordinates are among the values; for an object: th
     "gantry": slice(0, 2),
     "street_banner": slice(0, 2),
     "station": slice(0, 0),
+    "channel": slice(0, 0),
+    "lanterns": slice(0, 0),
     "canopy": slice(0, 2),
     **dict.fromkeys([*STREET_OBJECTS, *ROADSIDE_OBJECTS], slice(0, 2)),
 }

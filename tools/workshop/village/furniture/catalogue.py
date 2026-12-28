@@ -1,6 +1,6 @@
 """Name of each object in the tables of furniture, and the function that draws it: (spot, values, rng) -> boxes."""
 
-from workshop.village.furniture import forecourt, shops, signs, street, yard
+from workshop.village.furniture import forecourt, old_town, shops, signs, street, yard
 
 # beside the road, on the terrain
 STREET_OBJECTS = {
@@ -13,7 +13,7 @@ STREET_OBJECTS = {
     "bus_shelter": street.bus_shelter,
     "totem": street.totem,
 }
-# around the petrol stations and the shops, on the ground that is paved there
+# around the petrol stations and the shops, and in the old towns, on the ground that is paved there
 ROADSIDE_OBJECTS = {
     "price_totem": signs.price_totem,
     "garage_totem": signs.garage_totem,
@@ -43,4 +43,6 @@ ROADSIDE_OBJECTS = {
     "gate": yard.gate,
     "brewery": shops.brewery,
     "kiosk": shops.kiosk,
+    "well": old_town.well,
+    "basin": street.fountain,
 }

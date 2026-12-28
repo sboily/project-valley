@@ -4,6 +4,7 @@ import copy
 from dataclasses import dataclass
 
 import numpy as np
+import shapely
 from scipy.sparse import coo_matrix, diags
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
@@ -11,8 +12,10 @@ from scipy.spatial import cKDTree
 from workshop.shapes.polylines import search_threads
 
 FIXED = 4000.0  # weight of a point whose altitude is imposed by the main road
+SQUARE_STEP = 3.0  # between the points that give its altitude to a square (m)
 HEADROOM = 5.7  # of the bridges that span the road (m)
 CAR_PARK_REACH = 32.0  # the altitude of a car park is felt that far (m)
+AROUND, AROUND_IN_TOWN = 6, 16  # points of the streets that give the altitude of a place; more where walls hide some
 
 
 # ---------------------------------------------------------------- profile
@@ -178,19 +181,33 @@ def lay_ramps_on_ground(streets, ground):
 
 
 # ---------------------------------------------------------------- altitude of any point
+def square_points(squares, ground):
+    """(n, 3): points spread over the squares of an old town, at the altitude of the terrain around each of them."""
+    if squares.is_empty:
+        return np.zeros((0, 3))
+    x0, y0, x1, y1 = squares.bounds
+    grid = np.stack(np.meshgrid(np.arange(x0, x1, SQUARE_STEP), np.arange(y0, y1, SQUARE_STEP)), -1).reshape(-1, 2)
+    places = grid[shapely.contains_xy(squares.buffer(-1), *grid.T)]
+    turn = np.linspace(0, 2 * np.pi, 8, endpoint=False)
+    around = (places[:, None] + np.c_[np.cos(turn), np.sin(turn)] * SQUARE_STEP / 2).reshape(-1, 2)
+    return np.c_[places, ground(*around.T).reshape(len(places), 8).mean(1)]
+
+
 class StreetHeight:
     """Altitude of the road at any point of the junctions, joined to the exact edge of the main road."""
 
-    def __init__(self, streets, route):
+    def __init__(self, streets, route, squares):
+        """squares: see square_points; they count as streets."""
         self.route = route
         at_grade = route.at_grade
         on_ground = [street for street in streets if street.level == 0]
-        self.altitude = np.concatenate([street.altitude for street in on_ground] + [route.altitude[at_grade]])
-        self.tree = cKDTree(np.vstack([street.points[:, :2] for street in on_ground] + [route.axis[at_grade]]))
-        self.streets_only = cKDTree(np.vstack([street.points[:, :2] for street in on_ground]))
-        self.streets_only_half_width = np.concatenate(
-            [np.full(len(street.altitude), street.half_width) for street in on_ground]
-        )
+        altitudes = [street.altitude for street in on_ground] + [squares[:, 2]]
+        places = [street.points[:, :2] for street in on_ground] + [squares[:, :2]]
+        half_widths = [np.full(len(street.altitude), street.half_width) for street in on_ground]
+        self.altitude = np.concatenate([*altitudes, route.altitude[at_grade]])
+        self.tree = cKDTree(np.vstack([*places, route.axis[at_grade]]))
+        self.streets_only = cKDTree(np.vstack(places))
+        self.streets_only_half_width = np.concatenate([*half_widths, np.full(len(squares), SQUARE_STEP / 2)])
         self.car_parks = None
         self.car_park_tree = None
         self.street_tree = self.streets_only  # streets, then car parks too: see add_car_parks
@@ -198,13 +215,23 @@ class StreetHeight:
 
     def __call__(self, x, y):
         points = np.c_[x, y]
-        distance, k = self.tree.query(points, 6, workers=search_threads(points))
-        weight = 1 / (distance * distance + 0.4) ** 2
-        altitude = (self.altitude[k] * weight).sum(1) / weight.sum(1)
+        altitude = self._between_streets(points, AROUND)
+        ramparts = self.route.ramparts
+        if ramparts and (inside := ramparts.near(points)).any():
+            altitude[inside] = self._between_streets(points[inside], AROUND_IN_TOWN, ramparts)
         self._join_main_road(points, altitude)
         if self.car_parks is not None:
             self._join_car_parks(points, altitude)
         return altitude
+
+    def _between_streets(self, points, count, ramparts=None):
+        """Average of the nearest points of the streets; ramparts: those that a wall hides do not count."""
+        distance, k = self.tree.query(points, count, workers=search_threads(points))
+        weight = 1 / (distance * distance + 0.4) ** 2
+        if ramparts:
+            seen = ~ramparts.apart(np.repeat(points, count, 0), self.tree.data[k.ravel()]).reshape(k.shape)
+            weight = np.where(seen | ~seen.any(1)[:, None], weight, 0)
+        return (self.altitude[k] * weight).sum(1) / weight.sum(1)
 
     def _join_main_road(self, points, altitude):
         route = self.route

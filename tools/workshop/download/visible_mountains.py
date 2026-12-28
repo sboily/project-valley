@@ -7,7 +7,7 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
-from workshop.download.corridor import MOUNTAINS_FROM, REGION, TILE, axis, distances_along
+from workshop.download.corridor import REGION, TILE, axis, distances_along
 from workshop.paths import DATA
 
 PIXEL = REGION.step / 1024  # of the distant relief (m)
@@ -56,9 +56,9 @@ def _in_sight(ground, targets, tops, viewpoints):
     return visible
 
 
-def choose_tiles():
-    line = axis()
-    line = line[distances_along(line) >= MOUNTAINS_FROM * 1000]
+def choose_tiles(leg):
+    """Those that deserve it because of this leg of the route."""
+    line = axis([leg])
     ground = DistantGround(line[:, 0].min() - 7000)
     columns = np.arange(ground.columns[0] // TILE + 1, REGION.east // TILE)
     rows = np.arange(REGION.south // TILE + 1, REGION.north // TILE)

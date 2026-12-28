@@ -35,6 +35,7 @@ SIMPLE_MATERIALS = dict(
     concrete="concrete_wall_008",
     kerb="painted_plaster_wall",
     pavement="concrete_pavement",
+    setts="cobblestone_pavement",
     asphalt="clean_asphalt",
     stone="castle_wall_slates",
     lawn="leafy_grass",

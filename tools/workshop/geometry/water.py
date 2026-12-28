@@ -7,7 +7,6 @@ import shapely
 from scipy.spatial import cKDTree
 
 from workshop.frame import TILE, tile_corner, tile_square
-from workshop.paths import DATA
 from workshop.road import water as rivers
 from workshop.shapes.polygons import polygons_of, triangulate
 from workshop.shapes.polylines import resample, tangents
@@ -24,10 +23,10 @@ class Waters:
 
 def flood(relief, route, paving, say):
     """Reads the rivers, the lakes and the streams, and digs their beds into the relief."""
-    surface, axes, stream_lines = rivers.read_water(DATA, relief, TILE)
+    surface, axes, stream_lines = rivers.read_water(relief, TILE)
     roads = shapely.union_all([paving.main_road, paving.streets_and_car_parks, paving.pavements]).buffer(2, quad_segs=2)
     surface = surface.difference(roads)
-    lakes = rivers.read_lakes(DATA, surface, relief)
+    lakes = rivers.read_lakes(surface, relief)
     surface, lakes = route.dam.join_lake(surface, lakes)
     rivers.dig_river_beds(relief, surface, TILE, lakes)
     streams = rivers.trace_streams(stream_lines, relief, route, surface, roads)

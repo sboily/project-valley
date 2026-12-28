@@ -16,6 +16,7 @@ CUTS = {
     52: "Le Bourg-d'Oisans",
     78.6: "La Grave",  # between two tunnels
     103: "Le Monêtier-les-Bains",
+    116: "Briançon",
 }
 CORE = ("garage", "car", "cockpit", "sounds", "sky", "textures/materials", "textures/surfaces")
 MAP = ("scenery", "seasons", "textures/far", "textures/far_relief")

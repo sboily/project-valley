@@ -6,6 +6,7 @@ from workshop.shapes.polylines import search_threads
 from workshop.shapes.transitions import soft_step
 
 FAR_FROM_STREETS = 99.0  # stands for "no street nearby" (m)
+NEAREST, NEAREST_IN_TOWN = 3, 12  # points of the streets looked at around a place; more where walls hide some
 
 
 class Earthworks:
@@ -34,12 +35,11 @@ class Earthworks:
     def ground(self, x, y):
         """Relief adjusted to all the roads (platform, gentle banks), then earth over the tunnels, and the dam."""
         z = self.along_route(x, y)
-        heights = self.route.street_height
+        heights, ramparts = self.route.street_height, self.route.ramparts
         places = np.c_[x, y]
-        distance, nearest = heights.street_tree.query(
-            places, 3, distance_upper_bound=40, workers=search_threads(places)
-        )
-        from_edge = from_street_edge(heights, distance, nearest).min(1)
+        from_edge = _to_the_streets(heights, places, NEAREST)
+        if ramparts and (inside := ramparts.near(places)).any():
+            from_edge[inside] = _to_the_streets(heights, places[inside], NEAREST_IN_TOWN, ramparts)
         near = from_edge < 25
         if near.any():
             road = heights(x[near], y[near])
@@ -47,6 +47,19 @@ class Earthworks:
             z[near] = road + (z[near] - road) * soft_step((from_edge[near] - 0.8) / bank)
         z = self.route.tunnel_relief.cover(x, y, z, from_edge)
         return self.route.dam.without_wall(x, y, z)
+
+
+def _to_the_streets(heights, places, count, ramparts=None):
+    """Distance from each place to the edge of the nearest street; ramparts: not those that are behind a wall."""
+    distance, nearest = heights.street_tree.query(
+        places, count, distance_upper_bound=40, workers=search_threads(places)
+    )
+    from_edge = from_street_edge(heights, distance, nearest)
+    if ramparts:
+        found = np.isfinite(distance)
+        streets = heights.street_tree.data[nearest[found]]
+        from_edge[found] += ramparts.apart(np.repeat(places, found.sum(1), 0), streets) * FAR_FROM_STREETS
+    return from_edge.min(1)
 
 
 def from_street_edge(heights, distance, nearest):

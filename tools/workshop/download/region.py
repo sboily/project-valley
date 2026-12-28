@@ -22,7 +22,7 @@ DATA_SETS = {
     "photos": near_tiles.download_photos,
     "distant": distant_tiles.download_distant,
     "fine_distant": distant_tiles.download_fine_distant,
-    "monetier": villages.survey_villages,
+    "villages": villages.survey_villages,
     "massif": mountains.survey_mountains,  # after "fine_distant", which tells which mountains can be seen
 }
 

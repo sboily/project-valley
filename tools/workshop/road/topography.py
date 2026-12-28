@@ -1,4 +1,4 @@
-"""The road segments of IGN's BD TOPO (topo_troncon_de_route.json), as the network of the workshop.
+"""The road segments of IGN's BD TOPO (layer "troncon_de_route"), as the network of the workshop.
 
 Each segment has its axis, its altitude, its real width and its driving direction. Two segments that meet share a node.
 """
@@ -6,10 +6,13 @@ Each segment has its axis, its altitude, its real width and its driving directio
 import json
 
 import numpy as np
+import shapely
 
+from workshop.download import corridor
 from workshop.road.model import Street
 
 DRIVABLE = {"Route à 1 chaussée", "Route à 2 chaussées", "Type autoroutier", "Bretelle", "Rond-point"}
+UNPAVED = "Route empierrée"  # only used inside the ramparts of a town
 NODES_PER_METRE = 5  # ends of segments closer than 20 cm are the same node
 
 
@@ -21,9 +24,13 @@ def number(value, default):
         return default
 
 
-def read_features(file):
-    """[(attributes, geometry)] of one of the topo_*.json files."""
-    return [(feature["a"], feature["g"]) for feature in json.loads(file.read_text(encoding="utf-8"))]
+def read_features(layer):
+    """[(attributes, geometry)] of a layer of BD TOPO, all along the route."""
+    found = {}
+    for file in corridor.files_of(f"topo_{layer}"):
+        for feature in json.loads(file.read_text(encoding="utf-8")):
+            found.setdefault(feature["id"], (feature["a"], feature["g"]))
+    return list(found.values())
 
 
 def _segment(attributes, points):
@@ -54,14 +61,21 @@ def _segment(attributes, points):
     )
 
 
-def read_segments(data):
-    """Drivable segments, oriented in the driving direction when it is one-way, and the places of the nodes."""
+def read_segments(town):
+    """Drivable segments, oriented in the driving direction when it is one-way, and the places of the nodes.
+
+    town: where the unpaved roads are open too, as well as the streets closed to most cars: one can visit it.
+    """
     segments = []
-    for attributes, geometry in read_features(data / "topo_troncon_de_route.json"):
+    for attributes, geometry in read_features("troncon_de_route"):
         points = np.array(geometry["coordinates"], float)
         in_service = not attributes.get("fictif") and attributes.get("etat_de_l_objet") == "En service"
-        if attributes["nature"] in DRIVABLE and in_service and len(points) >= 2:
+        if not in_service or len(points) < 2:
+            continue
+        in_town = shapely.contains_xy(town, *points[0, :2])
+        if attributes["nature"] in DRIVABLE or attributes["nature"] == UNPAVED and in_town:
             segments.append(_segment(attributes, points))
+            segments[-1].private &= not in_town
     nodes = {}
     for segment in segments:
         segment.start, segment.end = (

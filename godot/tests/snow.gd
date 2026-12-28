@@ -6,7 +6,7 @@ extends "res://tests/support/game_test.gd"
 
 const PASS := 88.2  ## near the Col du Lautaret (km)
 const BELOW_LA_GRAVE := 70.2  ## (km)
-const PLACES: Array[float] = [0, 20, 50, 62, 70, 74, 77, 78.4, 79.7, 80.5, 82, 84, 86, 88, 89.5, 90.5, 93, 96, 98, 101, 102.9]  ## (km)
+const PLACES: Array[float] = [0, 20, 50, 62, 70, 74, 77, 78.4, 79.7, 80.5, 82, 84, 86, 88, 89.5, 90.5, 93, 96, 98, 101, 104, 108, 112, 115.5]  ## (km)
 const BRAKING_FROM := 60.0 / 3.6  ## (m/s)
 
 var season: Node
@@ -71,6 +71,8 @@ func _check_the_pass() -> void:
 	var text := ", ".join(climb.map(func(share: float) -> String: return "%.2f" % share))
 	verify("more and more on the road after La Grave (%s)" % text, more_and_more and climb[0] < 0.15 and climb[-1] > 0.85)
 	verify("white road at the pass and at Le Monêtier", _on_road(88.0) > 0.95 and _on_road(95.0) > 0.9 and _on_road(101.0) > 0.6)
+	var way_down := [101.0, 106.0, 110.0, 115.5].map(_on_road)
+	verify("less and less down to Briançon (%.2f, %.2f, %.2f, %.2f)" % way_down, range(1, 4).all(func(i: int) -> bool: return way_down[i] < way_down[i - 1]))
 	verify("dry road under the gallery of the pass (%.2f)" % _on_road(89.5), _on_road(89.5) < 0.05)
 	verify("snow banks at the roadside", _snow_banks() > 3)
 	var bare_cells := Vector2(16, 10)  # the sheet of leafless trees is not cut like the one of summer

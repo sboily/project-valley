@@ -79,7 +79,8 @@ class House:
     facades: list
     roof_tint: np.ndarray  # median linear colour in the aerial photo
     recess: np.ndarray = field(default_factory=lambda: np.zeros(2))  # moved by this much, away from the road
-    detailed: bool = False  # close to the road
+    detailed: bool = False  # close to the road, or in an old town
+    in_old_town: bool = False
 
     @property
     def moved_footprint(self):

@@ -7,10 +7,11 @@ import shapely
 from scipy.spatial import cKDTree
 
 from workshop.road.model import StreetSurfaces
-from workshop.shapes.polygons import polygons_of
+from workshop.shapes.polygons import change_within, polygons_of
 from workshop.shapes.polylines import runs
 
 PAVEMENT = 1.75  # width (m)
+NARROW_FRONT = 3.2  # in an old town, the ground is paved up to the facades that are closer than this to a street (m)
 LARGE_HOLE = 420.0  # m²: beyond that, what the streets surround is terrain and not an island
 
 
@@ -135,18 +136,37 @@ def _add_squares(pavements, squares, islands, paved, buildings):
     return pavements.union(cobbled.difference(streets_around).difference(built)), islands
 
 
+def _up_to_the_facades(streets, town, squares, walls, buildings):
+    """The streets and squares of an old town: one single paving, from one facade to the other."""
+    inside = streets.intersection(town.buffer(NARROW_FRONT))
+    built = shapely.union_all([building.buffer(0.02) for building in buildings if building.intersects(town)])
+    wide = inside.buffer(NARROW_FRONT, join_style="mitre", mitre_limit=2).intersection(town)
+    wide = wide.union(squares).difference(built).difference(walls)
+    wide = wide.buffer(-0.35, join_style="mitre").buffer(0.35, join_style="mitre")
+    return shapely.union_all([q for q in polygons_of(wide) if q.intersection(inside).area > 0.5])
+
+
 def _without_slivers(pavements):
     opened = pavements.buffer(-0.55).buffer(0.55, join_style="mitre", mitre_limit=2).buffer(-0.02).buffer(0.02)
     return shapely.MultiPolygon([q for q in polygons_of(opened) if q.area > 11])
 
 
-def paved_surfaces(route, buildings, car_parks, squares=None):
+def paved_surfaces(route, buildings, car_parks, squares, old_town, town_squares):
     """Footprints of the route, of its streets, of their car parks and of their pavements.
 
-    squares: cobbled squares, to be added to the pavements.
+    squares: cobbled squares, to be added to the pavements; old_town: where the streets have no pavements and are paved
+    from one facade to the other; town_squares: paved in the same way.
     """
     main_road = _main_road(route)
     streets = _streets(route.streets, route.flares)
+    if route.ramparts:
+        walls = route.ramparts.footprint
+        streets = change_within(streets, walls, lambda shape: shape.difference(walls))
+        streets = change_within(
+            streets,
+            old_town,
+            lambda shape: shape.union(_up_to_the_facades(shape, old_town, town_squares, walls, buildings)),
+        )
     paved = shapely.union_all([main_road, streets])
     paving, islands = _fill_holes(paved, route.roundabouts, buildings)
     fillets = shapely.union_all(_rounded_corners(paved) + paving)
@@ -157,8 +177,10 @@ def paved_surfaces(route, buildings, car_parks, squares=None):
     islands = [(island, roundabout) for island, roundabout in islands if roundabout or not island.intersects(parks)]
     everything = shapely.union_all([main_road, streets, parks])
     pavements = _pavements(everything, _built_up_zones(route, buildings), buildings)
-    if squares is not None:
-        pavements, islands = _add_squares(pavements, squares, islands, everything, buildings)
+    if route.ramparts:
+        without = old_town.union(route.ramparts.footprint)
+        pavements = change_within(pavements, without, lambda shape: shape.difference(without))
+    pavements, islands = _add_squares(pavements, squares, islands, everything, buildings)
     return StreetSurfaces(
         main_road=main_road,
         streets=streets,

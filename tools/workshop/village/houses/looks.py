@@ -4,7 +4,17 @@ from typing import NamedTuple
 
 import numpy as np
 
-from workshop.village.drawing.colours import METAL_SHEETS, PLASTERS, STONE, WOODS, linear
+from workshop.village.character import Character
+from workshop.village.drawing.colours import (
+    LIGHT_STONE,
+    METAL_SHEETS,
+    PLASTERS,
+    SHUTTERS,
+    STONE,
+    TOWN_PLASTERS,
+    WOODS,
+    linear,
+)
 from workshop.village.drawing.wall import Finish, Plinth
 from workshop.village.houses.church import CHURCH
 
@@ -22,12 +32,15 @@ class Nature(NamedTuple):
     shelter: bool
 
     @classmethod
-    def of(cls, house, business_area):
+    def of(cls, house, character):
         topo, area = house.topo, house.footprint.area
         usage = topo["usage_1"] or ""
         church = house.key == CHURCH
         annex = bool(usage == "Annexe" or area < 32 or topo["construction_legere"])
-        workshop = business_area and not annex and (area > 170 or usage in BUSINESS)
+        if character == Character.FORTIFIED_TOWN:  # large buildings are flats or barracks there
+            workshop = topo["nature"].startswith("Industriel") and usage in BUSINESS and area > 250
+        else:
+            workshop = character == Character.BUSINESS and not annex and (area > 170 or usage in BUSINESS)
         chapel = topo["nature"] in ("Eglise", "Chapelle") and not church
         return cls(church, chapel, annex, workshop, house.key in SHELTERS)
 
@@ -43,9 +56,22 @@ class Looks(NamedTuple):
     roof_colour: np.ndarray
     roof_edge: np.ndarray
 
+    def in_stone(self):
+        """The same with bare stone walls."""
+        return self._replace(
+            walls=self.walls._replace(colour=LIGHT_STONE * 0.85, material="v_stone"), plinth=Plinth(0, STONE)
+        )
+
 
 def _pick(rng, choices):
     return choices[rng.integers(len(choices))]
+
+
+def _town_walls(nature, rng):
+    """Coloured plaster, shutters painted or not."""
+    if nature.annex and rng.random() < 0.3:
+        return STONE, _pick(rng, WOODS), "v_stone"
+    return _pick(rng, TOWN_PLASTERS), _pick(rng, SHUTTERS), "v_plaster"
 
 
 def _walls(house, nature, rng):
@@ -83,7 +109,10 @@ def _roofing(house, annex, rng):
 
 
 def choose_looks(house, nature, rng):
-    colour, woodwork, material = _walls(house, nature, rng)
+    if house.in_old_town and not house.facades and not nature.sacred:
+        colour, woodwork, material = _town_walls(nature, rng)
+    else:
+        colour, woodwork, material = _walls(house, nature, rng)
     if nature.church:
         colour = linear("a89a80")
     if house.facades and house.facades[0].style.plinth:

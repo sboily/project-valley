@@ -11,7 +11,6 @@ from workshop.download import corridor
 from workshop.frame import STEP, TILE
 from workshop.geometry import route_line, route_profile, route_tags
 from workshop.geometry.earthworks import Earthworks
-from workshop.paths import DATA
 from workshop.road import graph, street_heights, topography
 from workshop.road.dam import Dam
 from workshop.road.model import Route
@@ -24,7 +23,7 @@ NARROWEST_WITH_ISLAND = 4  # width of the streets that get a splitter island (m)
 
 def build_route(relief, ways, villages, say):
     """The route and its streets. ways: roads of OpenStreetMap; villages: areas surveyed up close."""
-    segments, places = topography.read_segments(DATA)
+    segments, places = topography.read_segments(villages.walled_town)
     roundabouts = graph.find_roundabouts(segments)
     path = graph.find_route(segments, places, corridor.axis())
     line = route_line.draw_line(segments, path)
@@ -39,7 +38,7 @@ def build_route(relief, ways, villages, say):
     route = _assemble(line, section, tags, profile, (segments, places, roundabouts, islands))
     _describe(route, say)
     earthworks = Earthworks(relief, route, profile.in_gallery, profile.fill())
-    _add_streets(route, {n for n, _ in path}, earthworks.along_route, villages, say)
+    _add_streets(route, {n for n, _ in path}, earthworks, villages, say)
     route.ground_along_road, route.ground = earthworks.along_route, earthworks.ground
     route.tunnel_relief = TunnelRelief(route)
     route.dam = Dam(route, relief, TILE)
@@ -93,9 +92,9 @@ def _describe(route, say):
         )
 
 
-def _add_streets(route, followed, ground, villages, say):
-    """Streets around the route: line, then altitude. followed: segments of the route; ground: relief adjusted to it."""
-    streets, route.node_degree = graph.join_streets(route.segments, followed, route.axis_tree)
+def _add_streets(route, followed, earthworks, villages, say):
+    """Streets around the route: line, then altitude. followed: segments of the route."""
+    streets, route.node_degree = graph.join_streets(route.segments, followed, route.axis_tree, villages.walled_town)
     route.axis_nodes = {node for n in followed for node in (route.segments[n].start, route.segments[n].end)}
     moved, left_out = villages.make_room(route.axis, route.left, route.half_width)
     say(
@@ -105,9 +104,14 @@ def _add_streets(route, followed, ground, villages, say):
     for roundabout in route.roundabouts:
         for street in streets:
             _join_roundabout(route, roundabout, street)
+    route.ramparts = earthworks.relief.ramparts = villages.raise_ramparts(route, streets, say)
+    ground = earthworks.along_route
     street_heights.level_streets(streets, route, ground, route.axis_nodes)
+    if route.ramparts:
+        route.ramparts.find_gate_altitudes()
     route.streets = street_heights.lay_ramps_on_ground(streets, ground)
-    route.street_height = street_heights.StreetHeight(route.streets, route)
+    squares = street_heights.square_points(villages.town_squares, ground)
+    route.street_height = street_heights.StreetHeight(route.streets, route, squares)
     slopes = [np.abs(np.gradient(s.altitude, graph.STREET_STEP)) for s in route.streets if len(s.altitude) > 3]
     say(
         f"streets: {len(route.streets)}, "

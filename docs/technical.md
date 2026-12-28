@@ -76,7 +76,7 @@ The program weighs a few megabytes, the scenery several gigabytes. It is cut int
 | --- | --- |
 | `core` | cars, sounds, sky, materials |
 | `map` | the route, the distant mountains, everything that covers the whole region |
-| `km-000-019`, `km-019-035`, `km-035-052`, `km-052-079`, `km-079-103` | the tiles around these kilometres |
+| `km-000-019`, `km-019-035`, `km-035-052`, `km-052-079`, `km-079-103`, `km-103-116` | the tiles around these kilometres |
 
 At first start a page offers the stretches. You can drive as soon as `core`, `map` and one stretch are there; the others join the game
 while it runs. An interrupted download resumes where it stopped. Where the scenery is missing, a "Road closed" barrier stops the
@@ -86,7 +86,7 @@ road: no start, no race and no traffic beyond it.
 of the project and downloads nothing.
 
 **Making the packs**: `uv run workshop packs FOLDER --release NAME`, after an import by Godot. The command writes the `.pvp` files and
-their list, `manifest.json`. The files go into a GitHub release (2 GB per file at most) and the list into the repository, as `packs/3.json`:
+their list, `manifest.json`. The files go into a GitHub release (2 GB per file at most) and the list into the repository, as `packs/4.json`:
 the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
 
 **Updates**: a pack is made of parts. The first one is the whole pack; each update adds a small one, which only holds the files that changed since.
@@ -169,9 +169,13 @@ To keep the game smooth:
   OpenStreetMap. Where nothing is recorded at a junction, a plausible sign is set.
 - **Tunnels**: place, length and width are real; the lining is chosen from the age and kind of the tunnel (`look_of()` in `workshop/road/tunnels/shape.py`).
 - **Chambon dam** (`workshop/road/dam.py`): size, profile and line from IGN and the French committee on dams; the shades of concrete are plausible.
-- **Buildings**: place, outline and height are real; façades and roofs are plausible (`workshop/buildings/houses.py`). Two places are closer to reality,
+- **Buildings**: place, outline and height are real; façades and roofs are plausible (`workshop/buildings/houses.py`). Three places are closer to reality. Two are
   described wall by wall from street photos of Panoramax: Le Monêtier-les-Bains (`monetier_*.txt` in `workshop/village/tables/`) and the way
   into Le Bourg-d'Oisans (`bourg_*.txt`). No photo is in the game, and shops carry generic names.
+- **Old town of Briançon**: the third one. The line of the ramparts comes from OpenStreetMap, their height and the ditches from the LiDAR at 50 cm
+  (`workshop/village/ramparts/`); streets, gates, outline and height of the houses are real. The collegiate church and the statue of the fort are
+  drawn one by one (`workshop/village/landmarks/`), the squares, the stream and the lanterns placed by hand (`briancon_furniture.txt`). The façades
+  are made up, in the colours and with the arches, shutters and shops of the town.
 - **Car parks**: outlines from OpenStreetMap and BD TOPO, surface deduced from the aerial photo; markings, parked cars and picnic tables are
   plausible (`workshop/road/car_parks/`).
 - **Bushes and rocks**: placed where the LiDAR shows low vegetation or rough ground; their shape is made up.

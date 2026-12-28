@@ -1,8 +1,8 @@
-"""Objects of OpenStreetMap along the road, asked from the public Overpass servers piece by piece.
+"""Objects of OpenStreetMap along the road, asked from the public Overpass servers leg by leg and piece by piece.
 
-- data/osm_<piece>.json: roads and buildings at the edge of the route, villages, passes;
-- data/surroundings_<piece>.json: other streets, paths, water and car parks, used to paint the ground;
-- data/signs_<piece>.json: signs, traffic lights, stops, give-ways and zebra crossings.
+- data/osm_<leg>_<piece>.json: roads and buildings at the edge of the route, villages, passes;
+- data/surroundings_<leg>_<piece>.json: other streets, paths, water and car parks, used to paint the ground;
+- data/signs_<leg>_<piece>.json: signs, traffic lights, stops, give-ways and zebra crossings.
 """
 
 import json
@@ -11,9 +11,8 @@ import math
 import numpy as np
 
 from workshop.download import bd_topo, client
-from workshop.download.corridor import axis, itinerary, points_at, to_degrees
+from workshop.download.corridor import LEGS, axis, file_of, itinerary, points_at, to_degrees
 from workshop.download.files import whole_file
-from workshop.paths import DATA
 
 ROADSIDE = client.Overpass((client.KUMI, client.MAIN), attempts=8, timeout=100, pause=3)
 ROADSIDE_PIECE = 6000  # m
@@ -35,11 +34,16 @@ def _line(route, distances):
 
 
 def download_roadside():
-    route = itinerary()
+    for leg in LEGS:
+        _roadside_of(leg)
+
+
+def _roadside_of(leg):
+    route = itinerary([leg])
     starts = np.arange(0, route.length, ROADSIDE_PIECE)
 
     def piece(k):
-        file = DATA / f"osm_{k:02d}.json"
+        file = file_of("osm", leg, k)
         if file.exists():
             return
         end = min(starts[k] + ROADSIDE_PIECE + 50, route.length)
@@ -53,7 +57,7 @@ node[natural=saddle](around:400,{line});out;""")
             raise client.DownloadError(f"Overpass: piece {k} failed")
         with whole_file(file) as out:
             out.write(answer.content)
-        print("osm", k, len(answer.content) // 1024, "kB", flush=True)
+        print("osm", leg.name, k, len(answer.content) // 1024, "kB", flush=True)
 
     client.in_parallel(piece, range(len(starts)), ROADSIDE.threads)
 
@@ -74,31 +78,41 @@ way[amenity=parking](around:300,{line});way[waterway~"^(river|stream|canal)$"](a
 
 
 def download_surroundings():
-    route = itinerary()
+    for leg in LEGS:
+        _surroundings_along(leg)
+
+
+def _surroundings_along(leg):
+    route = itinerary([leg])
     starts = np.arange(0, route.length, SURROUNDINGS_PIECE)
 
     def piece(k):
-        file = DATA / f"surroundings_{k:02d}.json"
+        file = file_of("surroundings", leg, k)
         if file.exists():
             return
         end = min(starts[k] + SURROUNDINGS_PIECE, route.length)
         found = _surroundings_of(route, starts[k], end, k)
         if found is None:
             found = bd_topo.like_openstreetmap(route, points_at(np.arange(starts[k], end + 1, 100), route.plan))
-            print("surroundings", k, ": Overpass unavailable, using IGN BD TOPO", flush=True)
+            print("surroundings", leg.name, k, ": Overpass unavailable, using IGN BD TOPO", flush=True)
         with whole_file(file) as out:
             out.write(json.dumps({"elements": list(found.values())}).encode())
-        print("surroundings", k, len(found), "objects", flush=True)
+        print("surroundings", leg.name, k, len(found), "objects", flush=True)
 
     client.in_parallel(piece, range(len(starts)), SURROUNDINGS.threads)
 
 
 def download_signs():
-    line = axis()
+    for leg in LEGS:
+        _signs_along(leg)
+
+
+def _signs_along(leg):
+    line = axis([leg])
     longitudes, latitudes = to_degrees(line[:, 0], line[:, 1])
 
     def piece(k):
-        file = DATA / f"signs_{k:02d}.json"
+        file = file_of("signs", leg, k)
         if file.exists():
             return
         near = slice(k * SIGNS_PIECE, (k + 1) * SIGNS_PIECE + 10)
@@ -111,10 +125,10 @@ def download_signs():
             k,
         )
         if answer is None:
-            print("signs", k, ": Overpass unavailable, using the default rules", flush=True)
+            print("signs", leg.name, k, ": Overpass unavailable, using the default rules", flush=True)
             return
         with whole_file(file) as out:
             out.write(answer.content)
-        print("signs", k, len(answer.json()["elements"]), flush=True)
+        print("signs", leg.name, k, len(answer.json()["elements"]), flush=True)
 
     client.in_parallel(piece, range(math.ceil(len(line) / SIGNS_PIECE)), SIGNS.threads)

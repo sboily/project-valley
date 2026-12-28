@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import bpy
 import numpy as np
 
+from workshop import godot_import
 from workshop.blender.materials import is_tinted
 
 
@@ -88,6 +89,8 @@ def build_object(name, parts, collection, place=(0, 0, 0)):
 def export_gltf(file):
     """Writes the whole scene; the images stay where they are."""
     file.parent.mkdir(exist_ok=True)
+    arrays = file.with_suffix(".bin")
+    before = [f.read_bytes() if f.exists() else b"" for f in (file, arrays)]
     bpy.ops.export_scene.gltf(
         filepath=str(file),
         export_format="GLTF_SEPARATE",
@@ -103,3 +106,5 @@ def export_gltf(file):
         export_all_vertex_colors=False,
         export_active_vertex_color_when_no_material=True,
     )
+    if file.read_bytes() == before[0] and arrays.read_bytes() != before[1]:
+        godot_import.redo(file)  # Godot only watches the .gltf, whose numbers are in the .bin

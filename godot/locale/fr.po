@@ -1065,6 +1065,10 @@ msgid "Descent to Le Monêtier"
 msgstr "Descente vers Le Monêtier"
 
 #: race.gd
+msgid "From Le Monêtier to Briançon"
+msgstr "Du Monêtier à Briançon"
+
+#: race.gd
 msgid "From Le Bourg-d'Oisans to La Grave"
 msgstr "Du Bourg-d'Oisans à La Grave"
 

@@ -5,11 +5,12 @@ from dataclasses import dataclass, field
 import numpy as np
 import shapely
 
+from workshop.shapes.polylines import resample
 from workshop.village.along_road import SIDES, RoadLine
 from workshop.village.drawing.colours import linear
 from workshop.village.drawing.mesh import MeshBuilder, Obstacle, Piece
 from workshop.village.drawing.outlines import triangulate
-from workshop.village.furniture import banners
+from workshop.village.furniture import banners, old_town
 from workshop.village.furniture.catalogue import ROADSIDE_OBJECTS, STREET_OBJECTS
 from workshop.village.furniture.fences import fence
 from workshop.village.furniture.petrol_station import Canopy
@@ -20,6 +21,8 @@ CLEARANCE = 0.45  # no object closer to a street or a wall (m)
 SHIFT = 4.5  # an object too close to them may move by this much (m)
 KEPT_ANYWAY = ("shrine", "fountain")  # they stand against a wall
 PAVEMENT = 0.13  # height of the kerbs (m)
+BETWEEN_LANTERNS = 17.0  # in the streets of an old town (m)
+CHANNEL_STEP, CHANNEL_PIECE = 1.5, 12  # distance between its points (m), points of each piece
 
 
 @dataclass
@@ -32,13 +35,17 @@ class PavedGround:
     """Streets, forecourts and pavements around an area, and their altitude."""
 
     def __init__(self, route, surfaces, streets):
-        self.route = route
+        self.route, self.surfaces = route, surfaces
         frame = shapely.Point(0, 0) if streets.is_empty else shapely.box(*streets.bounds).buffer(60)
         self.paved = shapely.intersection(surfaces.everything, frame)
         self.pavements = shapely.intersection(surfaces.pavements, frame)
         self.roads = shapely.intersection(shapely.union_all([surfaces.main_road, surfaces.streets]), frame)
         for surface in (self.paved, self.pavements, self.roads):
             shapely.prepare(surface)
+
+    def on_street(self, places):
+        """Exactly on the surface laid."""
+        return self.surfaces.laid(places, self.route.street_height(*places.T))
 
     def altitudes(self, places):
         x, y = np.atleast_2d(places).T
@@ -51,7 +58,7 @@ class Furnisher:
     """near: where this area is, along the road; footprints: of its houses; signs: sheet of the shop signs."""
 
     def __init__(self, route, surfaces, near, footprints, signs, say=print):
-        self.route, self.signs, self.say = route, signs, say
+        self.route, self.signs, self.say, self.footprints = route, signs, say, footprints
         self.road = RoadLine(route)
         self.rng = np.random.default_rng(5)
         streets = shapely.intersection(surfaces.streets, near).buffer(0.25)
@@ -76,6 +83,8 @@ class Furnisher:
             "flat_fill": self._flat_fill,
             "station": self._station,
             "canopy": self._canopy,
+            "channel": self._channel,
+            "lanterns": self._lanterns,
             **dict.fromkeys(ROADSIDE_OBJECTS, self._roadside_object),
         }
         for place in (on_terrain, on_paved_ground):
@@ -209,6 +218,27 @@ class Furnisher:
         mesh = MeshBuilder(self.signs)
         mesh.triangles("v_lacquer", np.c_[w, self.ground.altitudes(w) + 0.025], w, linear(colour))
         self._add(w.mean(0), mesh)
+
+    # ------------------------------------------------ streets of an old town
+    def _streets(self, name):
+        return [street.points[:, :2] for street in self.route.streets if street.name == name and not street.level]
+
+    def _channel(self, _, values):
+        for line in self._streets(values[0]):
+            places = resample(line, CHANNEL_STEP)
+            altitudes = self.ground.on_street(places)
+            for start in range(0, len(places) - 1, CHANNEL_PIECE):
+                part = slice(start, start + CHANNEL_PIECE + 1)
+                mesh = MeshBuilder(self.signs)
+                old_town.channel(mesh, places[part], altitudes[part])
+                self._add(places[part].mean(0), mesh)
+
+    def _lanterns(self, _, values):
+        for line in self._streets(values[0]):
+            for foot, heading in old_town.facades_along(line, self.footprints, BETWEEN_LANTERNS):
+                spot = self._spot(foot, heading, float(self.route.street_height(*foot[:, None])[0]))
+                old_town.lantern(spot)
+                self._add(foot, spot.mesh)
 
     # ------------------------------------------------ petrol stations
     def _station(self, _, values):

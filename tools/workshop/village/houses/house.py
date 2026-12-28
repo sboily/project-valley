@@ -7,19 +7,26 @@ from typing import NamedTuple
 import numpy as np
 import shapely
 
+from workshop.village.character import Character
 from workshop.village.drawing.mesh import MeshBuilder, Obstacle
 from workshop.village.drawing.panel import measure
 from workshop.village.drawing.sign_sheet import SignSheet
 from workshop.village.drawing.wall import Plinth, Profile, RoadClearance, Wall
-from workshop.village.houses import church, imagined, openings, projections
+from workshop.village.houses import church, imagined, openings, projections, town_facades
 from workshop.village.houses.chimneys import draw_chimneys, draw_roof_windows
 from workshop.village.houses.facades import dress
 from workshop.village.houses.looks import Nature, choose_looks
+from workshop.village.houses.passage import MARGIN, cut, draw_vault, dress_gate, find_passages
 from workshop.village.houses.roof import read_roof
 from workshop.village.houses.roof_cover import THICKNESS, RoofCover
 from workshop.village.houses.roof_planes import altitude, main_axis
 from workshop.village.houses.shelter import draw_frame
+from workshop.village.landmarks.catalogue import LANDMARKS
 from workshop.village.survey import Laser, facade_near
+
+SHOPPING_STREETS = ("Grande Rue", "Rue Mercerie", "Place d'Armes", "Rue Porte Méane")  # of the fortified town
+SHOPS_WITHIN = 7.0  # of their axis (m)
+LARGEST_GATE_HOUSE = 160  # m²: a small building with a street under it
 
 
 @dataclass
@@ -31,12 +38,17 @@ class Site:
     ground: Callable  # altitude of the terrain of the game at x, y
     road: shapely.LineString  # axis of the route
     signs: SignSheet
-    business_area: bool  # workshops with metal cladding rather than an old village
+    character: Character
+    streets: list  # those that may go under a building, in a fortified town
     church_axis: float = 0.0
     tree: shapely.STRtree = field(init=False)
+    street_tree: shapely.STRtree = field(init=False)
+    passages: list = field(init=False)  # of the streets, under the buildings
 
     def __post_init__(self):
         self.tree = shapely.STRtree([house.moved_footprint for house in self.houses])
+        self.street_tree = shapely.STRtree([shapely.LineString(s.points[:, :2]) for s in self.streets])
+        self.passages = find_passages([house.footprint for house in self.houses], self.streets)
         for house in self.houses:
             if house.key == church.CHURCH:
                 self.church_axis = main_axis(house.footprint)
@@ -45,6 +57,15 @@ class Site:
         """Footprint of the buildings that touch this one."""
         near = self.tree.query(self.houses[index].footprint.buffer(1))
         return shapely.union_all([self.houses[k].footprint for k in near if k != index])
+
+    def passages_under(self, index):
+        footprint = self.houses[index].footprint
+        return [passage for passage in self.passages if passage.strip.intersects(footprint)]
+
+    def shopping_street(self, place):
+        """Whether a place is in front of the shops of a fortified town."""
+        nearest = self.street_tree.query_nearest(shapely.Point(place), max_distance=SHOPS_WITHIN)
+        return any(self.streets[k].name in SHOPPING_STREETS for k in nearest)
 
 
 class Side(NamedTuple):
@@ -67,7 +88,9 @@ class HouseBuilder:
     def __init__(self, site, index):
         self.site, self.house = site, site.houses[index]
         self.footprint = self.house.footprint
-        self.nature = Nature.of(self.house, site.business_area)
+        self.nature = Nature.of(self.house, site.character)
+        self.passages = site.passages_under(index)
+        self.gate = bool(self.passages) and self.footprint.area < LARGEST_GATE_HOUSE  # of the ramparts
         self.neighbours = site.around(index)
         self.rng = np.random.default_rng(index * 7919 + 13)
         self.mesh = MeshBuilder(site.signs, in_church=self.nature.sacred)
@@ -77,10 +100,15 @@ class HouseBuilder:
     def build(self):
         """The mesh builder, or None when there is nothing to draw."""
         site, house, nature = self.site, self.house, self.nature
+        if landmark := LANDMARKS.get(house.key):
+            landmark(self.mesh, site.ground)
+            return self.mesh
         self.roof = read_roof(site, house, self.neighbours, nature.church, self.rng)
         if self.roof is None:
             return None
         self.looks = choose_looks(house, nature, self.rng)
+        if self.gate:
+            self.looks = self.looks.in_stone()
         cover = RoofCover(self.mesh, house, self.roof, self.looks, self.clearance)
         cover.draw(with_setbacks=not (nature.annex or nature.sacred))
         if nature.shelter:
@@ -95,6 +123,9 @@ class HouseBuilder:
         draw_chimneys(self.mesh, house, self.roof, self.looks.walls.colour, nature.annex)
         if house.detailed and not nature.annex:
             draw_roof_windows(self.mesh, self.roof.slopes, self.rng)
+        for passage in self.passages:
+            if self.footprint.contains(passage.middle):
+                draw_vault(self.mesh, passage, self.looks.walls.colour)
         if nature.church:
             church.bell_tower(self.mesh, site.ground, site.church_axis)
         return self.mesh
@@ -117,8 +148,21 @@ class HouseBuilder:
                 continue
             sides.append(Side(start, end, length, outward, base, bottom, profile))
             top = base + min(float(np.median(profile.heights)), 6.0)
-            self.mesh.obstacles.append(Obstacle(start, end, bottom, top))
+            self._stop_cars(sides[-1], bottom, top)
         return sides
+
+    def _openings(self, side):
+        return [opening for passage in self.passages if (opening := passage.opening(side))]
+
+    def _stop_cars(self, side, bottom, top):
+        """Along the whole wall, except where a street goes through."""
+        if not self.passages:
+            self.mesh.obstacles.append(Obstacle(side.start, side.end, bottom, top))
+            return
+        open_part = shapely.union_all([passage.strip for passage in self.passages])
+        closed = shapely.LineString([side.start, side.end]).difference(open_part)
+        for part in [] if closed.is_empty else shapely.get_parts(closed):
+            self.mesh.obstacles.append(Obstacle(*np.array(part.coords)[[0, -1]], bottom, top))
 
     def _under_roof(self, start, end, base, bottom):
         """Profile of a wall, up to the underside of the slopes above it; None without any."""
@@ -154,25 +198,30 @@ class HouseBuilder:
 
     def _draw_side(self, side, is_entrance):
         walls, plinth, profile = self.looks.walls, self.looks.plinth, side.profile
+        passages = self._openings(side)
         surveyed = facade_near(self.house.facades, side.middle, 0.6)
         finish = surveyed.finish(walls.colour, walls.material) if surveyed else walls
         wall = Wall(self.mesh, side.start, side.end, side.base, finish, self.house.detailed, self.clearance)
         if surveyed:
             plinth = surveyed.style.plinth or Plinth(plinth.height, finish.colour * 0.75)
             dress(wall, surveyed, profile, side.bottom - side.base)
-        elif self._is_open(side):
-            self._imagine(wall, side, is_entrance)
+        elif self._is_open(side) and not self.gate:
+            self._imagine(wall, side, is_entrance, passages)
+        for opening in passages:
+            cut(wall, opening)
+            if self.gate:
+                dress_gate(wall, opening, profile.height(opening.middle))
         wall.fill(profile.outline, plinth)
         level = np.ptp(profile.heights) < 0.3
         if self.house.detailed and side.length > 5 and self._is_open(side) and level and not self.nature.annex:
             u = 0.25 if self.rng.random() < 0.5 else side.length - 0.25
             projections.downpipe(wall, u, float(profile.heights[0]))
 
-    def _imagine(self, wall, side, is_entrance):
+    def _imagine(self, wall, side, is_entrance, passages):
         nature, profile = self.nature, side.profile
 
         def open_at(u):
-            return self._is_open(side, u)
+            return self._is_open(side, u) and all(abs(u - p.middle) > p.half + MARGIN for p in passages)
 
         if nature.sacred:
             if side.length > 4.5:
@@ -185,7 +234,11 @@ class HouseBuilder:
                 imagined.annex(wall, profile, self.rng, is_entrance)
             else:
                 storeys = self.house.topo["nombre_d_etages"]
-                imagined.HouseFacade(wall, profile, storeys, self.rng, open_at).draw(is_entrance)
+                if self.site.character == Character.FORTIFIED_TOWN:
+                    shops = self.site.shopping_street(side.middle + side.outward)
+                    town_facades.TownFacade(wall, profile, storeys, self.rng, open_at).draw_in_town(is_entrance, shops)
+                else:
+                    imagined.HouseFacade(wall, profile, storeys, self.rng, open_at).draw(is_entrance)
 
     def _sacred_facade(self, wall, profile, is_entrance):
         """Church: large splayed windows; chapel: small ones, or only the door."""

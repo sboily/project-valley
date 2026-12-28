@@ -6,6 +6,7 @@ import numpy as np
 import shapely
 from shapely.affinity import translate
 
+from workshop.village.character import Character
 from workshop.village.drawing.wall import ROAD_HALF_WIDTH
 from workshop.village.houses.church import BELL_TOWER
 from workshop.village.houses.roof_planes import altitude, fit_planes, main_axis
@@ -112,5 +113,5 @@ def read_roof(site, house, neighbours, is_church, rng):
     outline = _off_the_road(wide.difference(neighbours.buffer(0.02)), house, site.road, scan, inside)
     largest = max(getattr(outline, "geoms", [outline]), key=lambda g: g.intersection(footprint).area)
     outline = shapely.Polygon(largest.exterior).simplify(0.03)
-    slopes = cut_into_slopes(outline, drawn, cells, (planes, masks), axis, site.business_area)
+    slopes = cut_into_slopes(outline, drawn, cells, (planes, masks), axis, site.character == Character.BUSINESS)
     return Roof(outline, slopes, flat, drawn, cells)

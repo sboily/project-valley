@@ -11,7 +11,8 @@ const RACES: Array[Dictionary] = [
 	{key = "la_grave", name = "Descent to La Grave", from = 87.78, to = 77.7},
 	{key = "guisane", name = "Descent to Le Monêtier", from = 88.65, to = 100.7},
 	{key = "oisans", name = "From Le Bourg-d'Oisans to La Grave", from = 50.6, to = 76.88},
-	{key = "whole", name = "The whole route", from = 1.2, to = 102.8},
+	{key = "serre_chevalier", name = "From Le Monêtier to Briançon", from = 102.52, to = 115.42},
+	{key = "grenoble_briancon", name = "The whole route", from = 1.2, to = 115.42},
 	{key = CUSTOM, name = "Custom"},  ## from one village to another, as chosen
 ]
 const CUSTOM := "custom"

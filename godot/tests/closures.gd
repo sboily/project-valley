@@ -3,7 +3,7 @@ extends "res://tests/support/game_test.gd"
 ## that arrives while the game is running, and a tile that cannot be read.
 ## GAME_TEST=1 TRAFFIC=3 Godot --headless --audio-driver Dummy --path godot --fixed-fps 60 --script res://tests/closures.gd
 
-const EAST := 1890  ## only the tiles from this column on are there: from La Grave to Le Monêtier
+const EAST := 1890  ## only the tiles from this column on are there: from La Grave to Briançon
 
 var packs: Node
 var closures: Node3D
@@ -67,7 +67,9 @@ func _check_start() -> void:
 
 func _check_races_and_traffic() -> void:
 	verify("a race beyond the barrier is refused, one on the open road is not",
-		not closures.stretch_open(53.0, 58.42) and not closures.stretch_open(102.8, 1.2) and closures.stretch_open(99.6, 102.8))
+		not closures.stretch_open(53.0, 58.42) and not closures.stretch_open(115.42, 1.2) and closures.stretch_open(99.6, 102.8))
+	var end: float = (world.points.size() - 1) * float(world.route.step) / 1000.0
+	verify("nor is one that goes further than the route", closures.stretch_open(end - 2.0, end - 0.1) and not closures.stretch_open(end - 2.0, end + 0.5))
 	var cars: Array = world.traffic.traffic_cars
 	var on_open_road := func(car: Node3D) -> bool: return closures.is_open(car.global_position + world.offset)
 	verify("%d cars around, none on the closed road" % cars.size(), cars.size() > 3 and cars.all(on_open_road))

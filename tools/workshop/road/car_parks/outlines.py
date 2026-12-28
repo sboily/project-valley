@@ -9,6 +9,7 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
+from workshop.download import corridor
 from workshop.road.car_parks.model import CarPark
 from workshop.shapes.polygons import cut_into_squares, polygons_of
 from workshop.shapes.polylines import runs
@@ -20,10 +21,10 @@ NEXT_TO_ROAD = 4.6  # closer than this, the car park goes up to the asphalt (m)
 WITH_ACCESS = 15.0  # closer than this, an access is drawn (m)
 
 
-def read_mapped_car_parks(data, to_lambert93):
+def read_mapped_car_parks(to_lambert93):
     """{identifier: (outline, tags)} of the open-air car parks of OpenStreetMap."""
     found = {}
-    for file in sorted(data.glob("surroundings_*.json")):
+    for file in corridor.files_of("surroundings"):
         for element in json.loads(file.read_text(encoding="utf-8"))["elements"]:
             tags = element.get("tags", {})
             if (

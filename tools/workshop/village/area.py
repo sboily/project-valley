@@ -1,5 +1,6 @@
 """One area surveyed up close: its houses, its furniture, its grounds and its plants."""
 
+import json
 import multiprocessing
 
 import numpy as np
@@ -8,17 +9,22 @@ from scipy.spatial import cKDTree
 
 from workshop.village import grounds
 from workshop.village.along_road import SIDES, RoadLine
+from workshop.village.character import Character
 from workshop.village.drawing.mesh import Piece
 from workshop.village.furniture import banners, street
 from workshop.village.furniture.furnisher import Furnisher
 from workshop.village.houses.house import HouseBuilder, Site
 from workshop.village.plants import read_plants
+from workshop.village.ramparts import masonry
+from workshop.village.ramparts.ground import raise_ramparts
 from workshop.village.survey import Laser, read_houses
 from workshop.village.table_reader import points, read_facades, read_furniture
 
 EDGE = 12  # of the laser survey, left out (m)
 DETAILED_WITHIN = 130  # of the road (m)
 PROCESSES = 10
+AROUND_RAMPARTS = 60  # the streets are all built up to this distance from them (m)
+AWAY_FROM_ROUTE = 2.5  # no rampart is closer to the edge of the main road (m)
 
 _site = (
     None  # only in the processes that build the houses: a function of the ground cannot be sent to them, only inherited
@@ -38,19 +44,20 @@ def _build_house(index):
 class Area:
     """name: of its folder in data/ and of its tables; without this folder, it has furniture only."""
 
-    def __init__(self, data, name, title):
-        self.name, self.title = name, title
+    def __init__(self, data, name, title, character):
+        self.name, self.title, self.character = name, title, character
+        self.folder = data / name
+        self.ramparts = None
         self.entries = read_furniture(name)
         self.forecourts = grounds.read_forecourts(self.entries)
         self.stations = []
         self.facades, self.houses, self.left_out = {}, [], []
         self.laser, self.zone = None, shapely.Polygon()
-        folder = data / name
-        if folder.exists():
-            self.laser = Laser(folder / "laser.npz")
+        if self.folder.exists():
+            self.laser = Laser(self.folder / "laser.npz")
             self.zone = self.laser.zone(EDGE)
             self.facades, removed = read_facades(name)
-            houses, self.left_out = read_houses(folder, self.facades, removed)
+            houses, self.left_out = read_houses(self.folder, self.facades, removed)
             self.houses = [house for house in houses if self.zone.contains(house.footprint)]
 
     @property
@@ -63,6 +70,33 @@ class Area:
         facades = [facade for group in self.facades.values() for facade in group]
         texts = {part.text.strip() for facade in facades for part in facade.parts if part.letter == "E"} - {""}
         return texts.union(*({**street.TEXTS, **banners.TEXTS}.get(kind, ()) for kind, _ in self.entries))
+
+    # ------------------------------------------------ ramparts
+    @property
+    def walled_town(self):
+        if self.character != Character.FORTIFIED_TOWN or not self.laser:
+            return shapely.Polygon()
+        walls = json.loads((self.folder / "walls.json").read_text())
+        lines = [shapely.LineString(wall["line"]) for wall in walls if wall["tags"]["barrier"] == "city_wall"]
+        return shapely.union_all(lines).convex_hull.buffer(AROUND_RAMPARTS).intersection(self.zone)
+
+    @property
+    def old_town(self):
+        return grounds.old_town(self.entries)
+
+    @property
+    def town_squares(self):
+        built = [house.footprint.buffer(0.02) for house in self.houses]
+        return grounds.town_squares(self.entries).difference(shapely.union_all(built))
+
+    def raise_ramparts(self, route, streets, say):
+        road = shapely.LineString(route.axis).intersection(self.zone.buffer(50))
+        away = road.buffer(float(route.half_width.max()) + AWAY_FROM_ROUTE)
+        self.ramparts = raise_ramparts(self.folder, self.laser, away, streets)
+        walls = self.ramparts.walls
+        length, gates = (sum(map(len, lists)) for lists in ([w.line for w in walls], [w.gates for w in walls]))
+        say(f"{self.title}: {len(walls)} ramparts and retaining walls, {length} m, {gates} gates")
+        return self.ramparts
 
     # ------------------------------------------------ before the streets and the relief
     def make_room(self, axis, left, half_width):
@@ -123,7 +157,9 @@ class Area:
         if self.laser is None:
             return np.zeros((0, 4)), np.zeros((0, 3))
         axis = axis.intersection(self.zone.buffer(400))
-        return read_plants(self.laser, self.footprints + self.left_out, axis, reach, fronts)
+        trees, hedges = read_plants(self.laser, self.footprints + self.left_out, axis, reach, fronts)
+        town = self.old_town  # there, the echoes come from blinds, lamps and terraces
+        return tuple(plants[~shapely.contains_xy(town, *plants[:, :2].T)] for plants in (trees, hedges))
 
     # ------------------------------------------------ meshes
     def build(self, route, surfaces, signs, say=print):
@@ -131,14 +167,20 @@ class Area:
         axis = shapely.LineString(route.axis)
         return [
             *(self._build_houses(route, axis, signs, say) if self.houses else ()),
+            *(masonry.build(self.ramparts, route) if self.ramparts else ()),
             *self._furnish(route, axis, surfaces, signs, say),
         ]
 
     def _build_houses(self, route, axis, signs, say):
+        old_town = self.old_town
         shapely.prepare(axis)
+        shapely.prepare(old_town)
         for house in self.houses:
             house.detailed = bool(shapely.distance(house.moved_footprint, axis) < DETAILED_WITHIN)
-        site = Site(self.houses, self.laser, route.ground, axis, signs, business_area=self.name != "monetier")
+            house.in_old_town = bool(shapely.intersects(house.footprint, old_town))
+            house.detailed |= house.in_old_town
+        streets = self._streets(route) if self.character == Character.FORTIFIED_TOWN else []
+        site = Site(self.houses, self.laser, route.ground, axis, signs, self.character, streets)
         with multiprocessing.get_context("fork").Pool(PROCESSES, _share, (site,)) as pool:
             built = pool.map(_build_house, range(len(self.houses)), chunksize=6)
         pieces = [
@@ -153,6 +195,10 @@ class Area:
             f"and {sum(bool(house.facades) for house in self.houses)} surveyed, {triangles / 1e3:.0f} k triangles"
         )
         return pieces
+
+    def _streets(self, route):
+        """Those of the area that a car can take."""
+        return [s for s in route.streets if shapely.intersects(self.zone, shapely.LineString(s.points[:, :2]))]
 
     def _furnish(self, route, axis, surfaces, signs, say):
         if self.laser:

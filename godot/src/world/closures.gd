@@ -64,11 +64,13 @@ func point_open(i: int) -> bool:
 	return all_open or _open[clampi(i, 0, _open.size() - 1)] == 1
 
 
-## The whole route is open between these two places (km), in either order.
+## The whole route is open between these two places (km), in either order. The route of an older scenery may be shorter.
 func stretch_open(a: float, b: float) -> bool:
+	var steps := float(_world.route.step) / 1000.0
+	if maxf(a, b) > (_world.points.size() - 1) * steps:
+		return false
 	if all_open:
 		return true
-	var steps := float(_world.route.step) / 1000.0
 	for i in range(clampi(floori(minf(a, b) / steps), 0, _open.size() - 1), clampi(ceili(maxf(a, b) / steps), 1, _open.size())):
 		if _open[i] == 0:
 			return false

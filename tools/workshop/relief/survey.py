@@ -38,6 +38,7 @@ class Relief:
         self.ground = np.stack([g["ground"] for g in grids])
         self.surface = np.stack([g["surface"] for g in grids])
         self.water = None
+        self.ramparts = None  # with the close survey of a walled town, once its streets are known
         self.far = _assembled(lambda west, south: np.load(DATA / "far" / f"{west}_{south}.npy"), *whole_region())
         holes = self.ground < MISSING
         if holes.any():
@@ -66,6 +67,8 @@ class Relief:
         unknown = np.isnan(z)
         if unknown.any() and layer != "water":
             z[unknown] = self.far_altitude(x[unknown], y[unknown])
+        if self.ramparts and layer == "ground":
+            z = self.ramparts.refine(x, y, z)
         return z
 
     def nearest_cell(self, tile, places):

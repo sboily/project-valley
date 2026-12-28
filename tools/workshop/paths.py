@@ -12,3 +12,4 @@ ASSETS = GAME / "assets"  # everything the workshop writes for the game
 TEXTURES = ASSETS / "textures"
 ROUTE = ASSETS / "route.json"
 SIGN_FONT = GAME / "fonts" / "Overpass.ttf"
+SIGN_PLACES = ROOT / "tools" / "workshop" / "signs" / "places.json"  # kept from one version to the next

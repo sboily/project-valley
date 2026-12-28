@@ -31,6 +31,7 @@ TESTS=(
 	'saved_settings'
 	'camera -'
 	'TRAFFIC=3 closures'
+	'TRAFFIC=0 old_town'
 	'TRAFFIC=2 horn 92'
 	'cockpit -'
 	'languages'

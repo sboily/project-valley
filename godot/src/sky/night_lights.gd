@@ -6,7 +6,7 @@ extends Node3D
 const NUMBER := 26  ## real lights, moved from one street lamp to another
 const BOOST := 14  ## extra ones, when two players may be in two different streets
 const REACH := 230.0  ## how far a street lamp really lights the ground (m)
-const TINTS: Array[Color] = [Color(1.0, 0.70, 0.40), Color(1.0, 0.60, 0.28), Color(0.86, 0.94, 1.0)]  ## road, Le Monêtier, canopies of the filling stations
+const TINTS: Array[Color] = [Color(1.0, 0.70, 0.40), Color(1.0, 0.60, 0.28), Color(0.86, 0.94, 1.0)]  ## road, old towns, canopies of the filling stations
 ## Time -> share of lit windows in homes, then of shop windows.
 const EVENING: Array[Vector3] = [
 	Vector3(0, 0.10, 0.04), Vector3(1.5, 0.035, 0.03), Vector3(5, 0.03, 0.03), Vector3(6.5, 0.22, 0.10), Vector3(8, 0.20, 0.8),

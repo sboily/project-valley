@@ -55,11 +55,11 @@ class Deck(NamedTuple):
     half_width: float
 
 
-def build_bridge(facets, deck, stone, others):
-    """Adds a bridge; stone: with arches, if no road passes underneath."""
+def build_bridge(facets, deck, stone, others, arch_span=ARCH_SPAN):
+    """Adds a bridge; stone: with arches about as wide as arch_span, if no road passes underneath."""
     bridge = _Bridge(facets, deck, others)
     if stone and not bridge.over_road.any():
-        bridge.build_stone()
+        bridge.build_stone(arch_span)
     else:
         bridge.build_concrete()
     bridge.build_abutments()
@@ -117,10 +117,10 @@ class _Bridge:
         left, right = self._line(-half_width, height), self._line(half_width, height)
         ribbon(self.facets, self.material, Edge(left, 0.0), Edge(right, width), self.done / 4, self.all_along)
 
-    def build_stone(self):
+    def build_stone(self, arch_span):
         """Flattened semicircular arches."""
         self.material = "stone"
-        half_width, vault = self.deck.half_width, self._arches()
+        half_width, vault = self.deck.half_width, self._arches(arch_span)
         for side in (1, -1):
             self._wall(side, self.outside, vault, 0.0)
             self._wall(side, self.outside, 0.0, STONE_PARAPET, parapet=True)
@@ -130,14 +130,14 @@ class _Bridge:
             inner, outer = (half_width + 0.07, STONE_PARAPET), (self.outside + 0.05, STONE_PARAPET)
             self._flat("kerb", side, inner, outer, 0.2, self.parapet[side])
 
-    def _arches(self):
+    def _arches(self, arch_span):
         """Height of the underside, from the road (negative)."""
         n = self.count
-        arches = max(1, int(round(self.length / ARCH_SPAN)))
+        arches = max(1, int(round(self.length / arch_span)))
         span = self.length / arches
         x = (self.done % span) / span if arches > 1 else self.done / max(self.length, 0.1)  # 0 to 1 under each arch
         x = np.where(np.arange(n) == n - 1, 1.0, x)
-        foot = np.minimum(self.height + 0.5, 14.0)
+        foot = np.minimum(self.height + 0.5, max(14.0, arch_span * 0.6))
         rise = np.clip(np.minimum(span * 0.42, foot - 1.1), 0.3, None)
         vault = -(1.1 + rise * (1 - np.sqrt(np.clip(1 - (2 * x - 1) ** 2, 0, 1))))
         pier = np.abs(2 * x - 1) > 0.82

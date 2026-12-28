@@ -26,9 +26,8 @@ WITHOUT_EDGE = 9.0  # distance to the edge written in the texture when it is fur
 
 
 class CarParks:
-    def __init__(self, data, textures, route, to_lambert93, tile):
-        """data, textures: folders; to_lambert93: of the points of OpenStreetMap; tile: side of the tiles (m)."""
-        self.data = data
+    def __init__(self, textures, route, to_lambert93, tile):
+        """textures: folder; to_lambert93: of the points of OpenStreetMap; tile: side of the tiles (m)."""
         self.route = route
         self.to_lambert93 = to_lambert93
         self.tile = tile
@@ -48,7 +47,7 @@ class CarParks:
         for rank, ground in enumerate(self.surveyed):
             self.car_parks += finder.surveyed(rank, ground)
         surveyed = shapely.union_all([ground.outline for ground in self.surveyed])
-        mapped = read_mapped_car_parks(self.data, self.to_lambert93)
+        mapped = read_mapped_car_parks(self.to_lambert93)
         for identifier, (outline, tags) in sorted(mapped.items(), key=lambda item: -item[1][0].area):
             self.car_parks += finder.mapped(identifier, outline, tags, surveyed)
         self.processed = finder.processed

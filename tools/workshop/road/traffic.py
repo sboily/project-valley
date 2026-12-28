@@ -21,6 +21,7 @@ STEP = 3.0  # between two points of a lane, as on the route (m)
 SIDEWAYS, BRAKING = 2.6, 1.6  # accelerations accepted by the drivers (m/s²)
 SLOWEST, FASTEST = 4.5, 31.0  # m/s
 IN_ROUNDABOUTS, ELSEWHERE = 40.0, 50.0  # speed limits, off the route (km/h)
+ON_BRIDGE = 2.0  # from the points of a street bridge to the axis of a lane that follows it (m)
 STOP_BEFORE = 1.2  # from the point of the route of a traffic light to its stop line (m)
 
 
@@ -90,6 +91,30 @@ def _inward_path(route, itinerary):
     return axis, [owners[k] for k in np.clip(np.searchsorted(known, wanted), 0, len(owners) - 1)]
 
 
+def _along_bridges(route, axis, on_bridge):
+    """Altitude of the street bridges that a lane follows beside the route; NaN elsewhere."""
+    altitude = np.full(len(axis), np.nan)
+    bridges = [np.c_[street.points[:, :2], street.altitude] for street in route.streets if street.level > 0]
+    if bridges and on_bridge.any():
+        points = np.vstack([resample(bridge, 0.5) for bridge in bridges])
+        distance, k = cKDTree(points[:, :2]).query(axis)
+        found = on_bridge & (distance < ON_BRIDGE)
+        altitude[found] = points[k[found], 2]
+    return altitude
+
+
+def _inward_altitude(route, axis, points, level):
+    """Altitude of the points of the lane; level: of the segments followed, 1 on a bridge, -1 underground."""
+    distance, k = route.axis_tree.query(axis)
+    along = ((axis - route.axis[k]) * route.tangent[k]).sum(1)
+    of_route = np.interp(k + along / STEP, np.arange(len(route.axis)), route.altitude)
+    aside = distance > route.half_width[k] + 0.5
+    level_with_route = ~aside | ((level != 0) & ~route.at_grade[k] & (distance < 25))
+    altitude = np.where(level_with_route, of_route, route.street_height(*points.T))
+    of_bridge = _along_bridges(route, axis, aside & (level > 0))
+    return _without_jolts(np.where(np.isfinite(of_bridge), of_bridge, altitude))
+
+
 def _without_jolts(altitude):
     """Smoothed, more where the slope is not that of a road."""
     altitude = gaussian_filter1d(altitude, 1.5, mode="nearest")
@@ -114,13 +139,9 @@ def _inward_lane(route, itinerary):
     full_width = np.where(on_route, route.full_width[k], elsewhere)
     lanes = np.where(one_way, np.clip(np.round(full_width / 3.6), 1, 3), 2).astype(int)
     points = _right_hand_lane(axis, full_width, one_way, in_roundabout, lanes)
-
-    along = ((axis - route.axis[k]) * tangent).sum(1)
-    of_route = np.interp(k + along / STEP, np.arange(len(route.axis)), route.altitude)
-    level_with_route = (distance < route.half_width[k] + 0.5) | (~route.at_grade[k] & (distance < 25))
-    altitude = np.where(level_with_route, of_route, route.street_height(points[:, 0], points[:, 1]))
+    altitude = _inward_altitude(route, axis, points, np.array([segment.level for segment in segments]))
     limit = np.where(in_roundabout, IN_ROUNDABOUTS, np.where(distance < 80, route.speed[k], ELSEWHERE))
-    return Lane(np.c_[points, _without_jolts(altitude)], _pace(points, limit)), on_route
+    return Lane(np.c_[points, altitude], _pace(points, limit)), on_route
 
 
 def find_lanes(route, itinerary, say):

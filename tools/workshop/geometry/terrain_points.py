@@ -24,6 +24,7 @@ class Grid(NamedTuple):
 
 
 ANYWHERE = 1e9
+BESIDE_WALL = 1.4  # no point of the grids is closer to a rampart (m)
 GRIDS = (
     Grid(4, 0, 30),
     Grid(8, 30, 130),
@@ -59,6 +60,7 @@ def gather_points(relief, route, footprints, streams, mountains):
     """(n, 3) points of the terrain, without doubles, and the number of those imposed by the roads."""
     points = PointList()
     points.add(*_open_ground(relief, route, footprints, mountains))
+    _add_ramparts(points, route)
     on_grid = len(points)
     _add_tunnels(points, route)
     _add_route_edges(points, route, footprints)
@@ -84,7 +86,16 @@ def _open_ground(relief, route, footprints, mountains):
     kept, distance = footprints.leave_free(places, altitudes)
     near = np.flatnonzero(distance < 40)
     kept[near[route.tunnel_relief.around_portals(places[near])]] = False
+    if route.ramparts:
+        kept &= route.ramparts.ground.distance(places, BESIDE_WALL) > BESIDE_WALL
     return places, altitudes, kept
+
+
+def _add_ramparts(points, route):
+    """The ground steps down inside the thickness of the walls."""
+    if route.ramparts:
+        for places, altitudes in route.ramparts.terrain_lines(route.ground):
+            points.add(places, altitudes)
 
 
 def _grid_points(grid, relief, route, mountains):
@@ -142,12 +153,24 @@ def _add_street_edges(points, route, footprints):
         places = places[footprints.off_the_route(places, margin)]
         if spread > 0:
             taken = footprints.around(footprints.paved, places) | footprints.around(footprints.shore, places)
+            if route.ramparts:
+                taken |= _beyond_ramparts(places, route)
             places = places[~taken]
         road = route.street_height(*places.T)
         if spread > 0:
             points.add(places, np.clip(route.ground(*places.T), road - 0.8, road + 0.05))
         else:
             points.add(places, road - (0.06 if spread == 0 else 0.4))
+
+
+def _beyond_ramparts(places, route):
+    """Places separated by a wall from the street that they border, or too close to that wall."""
+    ramparts = route.ramparts
+    beyond = np.zeros(len(places), bool)
+    near = np.flatnonzero(ramparts.near(places))
+    street = route.street_height.street_tree
+    beyond[near] = ramparts.apart(places[near], street.data[nearest(street, places[near])[1]])
+    return beyond | (ramparts.ground.distance(places, BESIDE_WALL) < BESIDE_WALL)
 
 
 def _add_water_edges(points, relief, route, footprints):

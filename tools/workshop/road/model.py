@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from workshop.road.dam import Dam
     from workshop.road.street_heights import StreetHeight
     from workshop.road.tunnels.relief import TunnelRelief
+    from workshop.village.ramparts.ground import Ramparts
 
 
 class Tunnel(NamedTuple):
@@ -31,7 +32,7 @@ class TrafficLight(NamedTuple):
     """A traffic light of the route, obeyed by the traffic."""
 
     rank: int  # point of the axis
-    heading: int  # for those who drive towards Le Monêtier (1) or towards Grenoble (-1)
+    heading: int  # for those who drive towards Briançon (1) or towards Grenoble (-1)
     phase: float  # offset of its cycle, 0 to 1
 
 
@@ -91,6 +92,7 @@ class StreetSurfaces:
     islands: list  # [(polygon, its roundabout or None)]
     kerbs: shapely.Geometry | None = None  # around the car parks
     buildings: list = field(default_factory=list)  # outlines, which the pavements and the signs avoid
+    laid: Callable | None = None  # (places, default) -> altitude of the streets, once they are laid
 
 
 @dataclass
@@ -125,6 +127,7 @@ class Route(Line):
 
     # streets and relief: geometry/route.py
     streets: list = field(default_factory=list)
+    ramparts: "Ramparts | None" = None  # of the walled town
     axis_nodes: set = field(default_factory=set)  # nodes of the network that are on the route
     node_degree: dict = field(default_factory=dict)  # {node: number of segments that meet there}
     flares: list = field(default_factory=list)  # polygons: streets widened where they join a roundabout

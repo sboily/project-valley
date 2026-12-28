@@ -2,7 +2,7 @@ class_name MainPage
 extends MenuPage
 ## Home screen, or pause during a drive: a road sign with the name of the place, and the list of what can be done.
 
-const ROUTE_SIGN: Array[Array] = [["Grenoble", ""], ["La Grave", "78"], ["Le Monêtier-les-Bains", "101"]]
+const ROUTE_SIGN: Array[Array] = [["Grenoble", ""], ["La Grave", "78"], ["Le Monêtier-les-Bains", "101"], ["Briançon", "115"]]
 const MANY := 7  ## beyond this number, the buttons are tighter, to stay above the credits
 const BACK_TO_START := 0.07  ## closer than this to the start, the car stays where it is (km)
 

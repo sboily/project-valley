@@ -3,7 +3,17 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-28
+
+It comes with scenery 3, which has one more stretch to download: Le Monêtier-les-Bains – Briançon.
+
+### The road
+
+- The route goes on for 13 km after Le Monêtier-les-Bains: the villages of Serre Chevalier, then Briançon. It ends in front of the ramparts.
+- The old town of Briançon, fortified by Vauban, modelled street by street: ramparts, ditches and gates, houses with coloured fronts, the Grande Rue
+  and its stream, the collegiate church, the Place d'Armes, the fort and its statue, the Asfeld bridge. Every street wide enough for a car is open.
+- One more race, from Le Monêtier to Briançon; the race over the whole route now goes to Briançon.
+- Near Grenoble, the oncoming cars no longer float above the street that they follow beside the main road.
 
 ## [0.1.3] - 2026-12-28
 

@@ -1,5 +1,6 @@
 """The sheet of the signs: a single image on which each sign is drawn once (signs.png)."""
 
+import json
 from typing import NamedTuple
 
 import numpy as np
@@ -67,15 +68,23 @@ class Canvas:
 
 
 class SignAtlas:
-    """Arranges the drawings in rows on a single image."""
+    """Arranges the drawings in rows on a single image.
+
+    The tiles know a sign by its place on the sheet: a sign that moved would change all of them, and players would have
+    to download them again. So the places are kept in a file, and new signs go below those already there.
+    """
 
     SIZE = 4096
     GAP = 6
 
-    def __init__(self, font):
+    def __init__(self, font, places):
+        """places: file with the place of each sign, name -> x, y, width, height (pixels)."""
         self.font = str(font)
         self.image = Image.new("RGBA", (self.SIZE, self.SIZE), (128, 130, 132, 0))
-        self.x = self.y = 4
+        self.file = places
+        self.places = json.loads(places.read_text()) if places.exists() else {}
+        self.x = 4
+        self.y = max((y + height + self.GAP for _, y, _, height in self.places.values()), default=4)
         self.row_height = 0
         self.cells = {}  # name of the sign -> Cell
 
@@ -87,21 +96,33 @@ class SignAtlas:
         """Puts a finished drawing on the sheet; width, height: of the real sign (m)."""
         size = canvas.width // SCALE, canvas.height // SCALE
         image = _without_fringe(canvas.image.resize(size, Image.LANCZOS))
-        if self.x + size[0] + self.GAP > self.SIZE:
-            self.x, self.y, self.row_height = 4, self.y + self.row_height + self.GAP, 0
-        if self.y + size[1] >= self.SIZE:
-            raise ValueError("the sheet of signs is full")
-        self.image.paste(image, (self.x, self.y))
+        if self.places.get(name, [0, 0, 0, 0])[2:] != [*size]:
+            self.places[name] = [*self._free_place(*size), *size]
+        x, y = self.places[name][:2]
+        self.image.paste(image, (x, y))
         self.cells[name] = Cell(
-            self.x / self.SIZE,
-            1 - (self.y + size[1]) / self.SIZE,
-            (self.x + size[0]) / self.SIZE,
-            1 - self.y / self.SIZE,
+            x / self.SIZE,
+            1 - (y + size[1]) / self.SIZE,
+            (x + size[0]) / self.SIZE,
+            1 - y / self.SIZE,
             width,
             height,
         )
-        self.x += size[0] + self.GAP
-        self.row_height = max(self.row_height, size[1])
+
+    def _free_place(self, width, height):
+        if self.x + width + self.GAP > self.SIZE:
+            self.x, self.y, self.row_height = 4, self.y + self.row_height + self.GAP, 0
+        if self.y + height >= self.SIZE:
+            raise ValueError("the sheet of signs is full")
+        place = self.x, self.y
+        self.x += width + self.GAP
+        self.row_height = max(self.row_height, height)
+        return place
+
+    def save(self, image):
+        self.image.save(image)
+        lines = (f"{json.dumps(name, ensure_ascii=False)}: {json.dumps(place)}" for name, place in self.places.items())
+        self.file.write_text("{\n" + ",\n".join(lines) + "\n}\n")
 
 
 def _without_fringe(image):

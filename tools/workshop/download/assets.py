@@ -29,6 +29,7 @@ SURFACES = [
     "rock_face",
     "aerial_rocks_02",
     "concrete_pavement",
+    "cobblestone_pavement",
     "clay_roof_tiles_02",
     "roof_slates_02",
     "painted_plaster_wall",

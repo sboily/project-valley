@@ -54,7 +54,8 @@ const TUNNELS: Dictionary[String, Array] = {
 }
 ## Walls, roofs and roadsides: a photo repeated as it is, and what its colours are multiplied by.
 const PHOTOGRAPHED: Dictionary[String, Vector3] = {
-	"concrete": Vector3(0.95, 0.95, 1.1), "stone": Vector3(0.95, 0.93, 0.9), "kerb": Vector3.ONE, "pavement": Vector3(0.85, 0.85, 0.85), "lawn": Vector3(0.40, 0.60, 0.42),
+	"concrete": Vector3(0.95, 0.95, 1.1), "stone": Vector3(0.95, 0.93, 0.9), "kerb": Vector3.ONE, "pavement": Vector3(0.85, 0.85, 0.85),
+	"setts": Vector3(1.55, 1.6, 1.65), "lawn": Vector3(0.40, 0.60, 0.42),
 	"facade_house": Vector3.ONE, "facade_chalet": Vector3.ONE, "facade_old": Vector3.ONE, "facade_modern": Vector3.ONE, "roof_tile": Vector3.ONE, "roof_slate": Vector3.ONE,
 }
 const LINING := "tun_lining"  ## tunnel masonry seen from outside
@@ -153,6 +154,8 @@ static func _mixed(material_name: String) -> ShaderMaterial:
 
 static func _photographed(shader: String, photo: String) -> ShaderMaterial:
 	var material := _shaded(shader)
+	if not ResourceLoader.exists(PHOTOS + photo + "_c.jpg"):  # the scenery is older than the game: nothing in it is made of this
+		return material
 	material.set_shader_parameter("color", load(PHOTOS + photo + "_c.jpg"))
 	material.set_shader_parameter("normal_tex", load(PHOTOS + photo + "_n.jpg"))
 	material.set_shader_parameter("roughness", load(PHOTOS + photo + "_r.jpg"))

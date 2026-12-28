@@ -1,6 +1,6 @@
 # Project Valley
 
-**Drive 103 km of real Alpine road, from Grenoble to Le Monêtier-les-Bains, at full scale.**
+**Drive 116 km of real Alpine road, from Grenoble to Briançon, at full scale.**
 
 [Version française](LISEZ-MOI.md)
 
@@ -8,11 +8,13 @@
 
 A free driving game made with [Godot 4.8](https://godotengine.org). The road, the mountains, the villages and the trees come from the open data
 of IGN and OpenStreetMap: laser-measured relief, aerial photos, real bridges, tunnels, signs and junctions. You cross Vizille, Le
-Bourg-d'Oisans, the Chambon dam, La Grave below the glaciers of La Meije, and the Col du Lautaret.
+Bourg-d'Oisans, the Chambon dam, La Grave below the glaciers of La Meije, the Col du Lautaret and the Serre Chevalier valley, up to the old
+town of Briançon inside the ramparts of Vauban.
 
 | | |
 | --- | --- |
 | ![Inside view](docs/images/inside.jpg) | ![Winter](docs/images/winter.jpg) |
+| ![In front of the ramparts of Briançon](docs/images/ramparts.jpg) | ![A street of the old town of Briançon](docs/images/old_town.jpg) |
 | ![Autumn](docs/images/autumn.jpg) | ![Split screen](docs/images/two_players.jpg) |
 
 - Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors
@@ -22,8 +24,6 @@ Bourg-d'Oisans, the Chambon dam, La Grave below the glaciers of La Meije, and th
 - Keyboard, gamepad, or Logitech G923 wheel with force feedback (Mac)
 - English and French
 
-The next stretch planned is the Serre Chevalier valley, down to Briançon.
-
 ## Playing
 
 ### On a Mac
@@ -31,8 +31,8 @@ The next stretch planned is the Serre Chevalier valley, down to Briançon.
 1. Download **[Project Valley for Mac](https://github.com/sboily/project-valley/releases/latest)** (`.dmg`, 30 MB). It needs a Mac with an
    Apple processor (M1 or later). It has only been tried on an M5 Max so far: tell us how it runs on yours.
 2. Open it, drag the game into Applications, and start it.
-3. The game offers the scenery, stretch by stretch: 706 MB for the cars and the distant mountains, then 570 to 960 MB per stretch. One
-   stretch is enough to drive, the others can follow while you play. All of it takes 4.6 GB to download and 6 GB on the disk.
+3. The game offers the scenery, stretch by stretch: 875 MB for the cars and the distant mountains, then 570 to 1080 MB per stretch. One
+   stretch is enough to drive, the others can follow while you play. All of it takes 5.6 GB to download and 7 GB on the disk.
 
 ### On Linux or Windows, or from the code
 

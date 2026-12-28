@@ -7,6 +7,7 @@ What each part of this folder does:
   area.py          one area, from its files to its meshes
   houses/          a building: roof, walls, openings, church
   furniture/       everything that stands beside the road: benches, fences, petrol stations, signs, yards
+  ramparts/        walls of a fortified town, and the ground they hold
   grounds.py       forecourts and squares
   plants.py        trees and hedges
   drawing/         tools shared by all the drawings: facets, walls, colours, sheet of the shop signs
@@ -16,14 +17,20 @@ import numpy as np
 import shapely
 
 from workshop.village.area import Area
+from workshop.village.character import Character
 from workshop.village.drawing.sign_sheet import SignSheet
 
-AREAS = (("monetier", "Le Monêtier"), ("bourg", "Entrance of Le Bourg-d'Oisans"), ("stations", "Petrol stations"))
+AREAS = (
+    ("monetier", "Le Monêtier", Character.OLD_VILLAGE),
+    ("bourg", "Entrance of Le Bourg-d'Oisans", Character.BUSINESS),
+    ("stations", "Petrol stations", Character.BUSINESS),
+    ("briancon", "Briançon", Character.FORTIFIED_TOWN),
+)
 
 
 class Villages:
     def __init__(self, data):
-        self.areas = [Area(data, name, title) for name, title in AREAS]
+        self.areas = [Area(data, *area) for area in AREAS]
 
     @property
     def zone(self):
@@ -44,8 +51,30 @@ class Villages:
         return tuple(sum(count) for count in zip(*counts, strict=True))
 
     def narrow_alleys(self, streets):
-        """In the old village only."""
-        return self.areas[0].narrow_alleys(streets)
+        """In the old villages only."""
+        return sum(area.narrow_alleys(streets) for area in self.areas if area.character != Character.BUSINESS)
+
+    @property
+    def walled_town(self):
+        """Where all the streets are built, however far the route is."""
+        return shapely.union_all([area.walled_town for area in self.areas])
+
+    @property
+    def old_town(self):
+        """Where the ground is paved from one facade to the other."""
+        return shapely.union_all([area.old_town for area in self.areas])
+
+    @property
+    def town_squares(self):
+        """In the old town."""
+        return shapely.union_all([area.town_squares for area in self.areas])
+
+    def raise_ramparts(self, route, streets, say):
+        """The walls of the fortified town, or None without any."""
+        for area in self.areas:
+            if area.character == Character.FORTIFIED_TOWN and area.laser:
+                return area.raise_ramparts(route, streets, say)
+        return None
 
     def paved_grounds(self, route, with_squares=True):
         return shapely.union_all([area.paved_grounds(route, with_squares) for area in self.areas])
@@ -61,12 +90,16 @@ class Villages:
             sides[side] = np.any([rail[side] for rail in rails], 0) | shapely.contains_xy(forecourts, *edge.T)
         return sides
 
-    def plants(self, axis, reach=300.0, fronts=None):
-        """Trees (x, y, height, radius) and hedges (x, y, height); fronts: grounds without small trees."""
+    def plants(self, axis, bridges, reach=300.0, fronts=None):
+        """Trees (x, y, height, radius) and hedges (x, y, height).
+
+        bridges: of the streets, that no tree goes through; fronts: grounds without small trees.
+        """
         if fronts is not None:
             fronts = shapely.union_all([fronts, *(forecourt.outline for forecourt in self.forecourts)])
         trees, hedges = zip(*(area.plants(axis, reach, fronts) for area in self.areas), strict=True)
-        return np.vstack(trees), np.vstack(hedges)
+        trees, hedges = np.vstack(trees), np.vstack(hedges)
+        return trees[~shapely.contains_xy(bridges, *trees[:, :2].T)], hedges
 
     def lay(self, route, surfaces, tile_facets, tile, font, sign_sheet, say=print):
         """Draws the sheet of the shop signs, then shares all the meshes between the tiles.

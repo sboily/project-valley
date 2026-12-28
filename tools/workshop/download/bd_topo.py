@@ -1,6 +1,6 @@
 """Roads, water, bridges and municipalities of IGN's database BD TOPO.
 
-- data/topo_<layer>.json: objects near the route, in Lambert-93, with the useful properties only;
+- data/topo_<layer>_<leg>.json: objects near the route, in Lambert-93, with the useful properties only;
 - the same roads and water dressed as OpenStreetMap objects, when Overpass does not answer.
 """
 
@@ -11,9 +11,8 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from workshop.download import client, ign
-from workshop.download.corridor import Area, axis, distances_along, points_at, to_lambert93
+from workshop.download.corridor import LEGS, Area, axis, distances_along, file_of, points_at, to_lambert93
 from workshop.download.files import whole_file
-from workshop.paths import DATA
 
 LAYERS = (
     "troncon_de_route",
@@ -75,9 +74,14 @@ def _objects_near(layer, line, start):
 
 
 def download_layers():
-    line = axis()
+    for leg in LEGS:
+        _layers_along(leg)
+
+
+def _layers_along(leg):
+    line = axis([leg])
     for layer in LAYERS:
-        file = DATA / f"topo_{layer}.json"
+        file = file_of(f"topo_{layer}", leg)
         if file.exists():
             continue
         pieces = client.in_parallel(partial(_objects_near, layer, line), range(0, len(line), PIECE))
@@ -87,7 +91,7 @@ def download_layers():
             found[item["id"]] = dict(id=item["id"], a=properties, g=item["geometry"])
         with whole_file(file) as out:
             out.write(json.dumps(list(found.values()), ensure_ascii=False).encode())
-        print("topo", layer, len(found), "objects", flush=True)
+        print("topo", leg.name, layer, len(found), "objects", flush=True)
 
 
 def _tags(layer, properties):

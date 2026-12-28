@@ -13,8 +13,9 @@ import shapely
 from scipy.ndimage import gaussian_filter, maximum_filter
 from scipy.spatial import cKDTree
 
+from workshop.download.corridor import files_of
+from workshop.download.mountains import FOREST
 from workshop.frame import IMAGE_MARGIN, IMAGE_SIDE, TILE, tile_corner
-from workshop.paths import DATA
 from workshop.vegetation.instances import upright
 from workshop.vegetation.photo import leafy, read_photo, tint
 from workshop.vegetation.species import BRIGHTEST, IMAGES, TREE_PROPORTIONS
@@ -48,9 +49,8 @@ class Stands:
     """Stands of BD Forêt and their main species."""
 
     def __init__(self):
-        file = DATA / "massif" / "forest.json"
         shapes, species = [], []
-        for stand in json.loads(file.read_text()) if file.exists() else []:
+        for stand in (stand for file in files_of(FOREST) for stand in json.loads(file.read_text())):
             name = (stand["a"].get("tfv") or "").lower()
             if "forêt" in name or "bois" in name or "peupl" in name:
                 shapes.append(shapely.make_valid(shapely.force_2d(shapely.geometry.shape(stand["g"]))))

@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from workshop.paths import GAME
+
 TEXTURE = 'importer="texture"\ntype="CompressedTexture2D"'
 SOUND = 'importer="wav"\ntype="AudioStreamWAV"'
 
@@ -12,6 +14,12 @@ def note(file, importer, **settings):
     if not target.exists():
         lines = "".join(f"{key.replace('__', '/')}={value}\n" for key, value in settings.items())
         target.write_text(f"[remap]\n\n{importer}\n\n[params]\n\n{lines}")
+
+
+def redo(file):
+    """Makes Godot import a file again, even if it has not changed."""
+    for fingerprint in (GAME / ".godot" / "imported").glob(f"{file.name}-*.md5"):
+        fingerprint.unlink()
 
 
 def compressed_texture(file, **more):

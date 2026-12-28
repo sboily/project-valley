@@ -2,6 +2,8 @@
 slopes.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
 
@@ -11,6 +13,7 @@ from workshop.relief import survey
 SUN = np.array([-0.3775, -0.5547, 0.7415])  # towards the sun (east, north, up), as in the game
 DIRECTIONS = 16  # in which the horizon is looked for
 FARTHEST = 3500  # distance up to which a mountain hides the sky (m)
+THREADS = 6
 AROUND = 4000  # relief read around the tiles, for their horizon (m)
 
 
@@ -27,7 +30,8 @@ class SlopeLight:
         self.west, self.north = wests[0], souths[0] + survey.FAR_BLOCK
         altitudes = survey.fine_altitudes(wests, souths)
         angles = np.arange(DIRECTIONS) * np.pi / (DIRECTIONS / 2)
-        sky = np.mean([1 / (1 + _horizon(altitudes, np.cos(t), np.sin(t)) ** 2) for t in angles], 0)
+        with ThreadPoolExecutor(THREADS) as pool:
+            sky = np.mean(list(pool.map(lambda t: 1 / (1 + _horizon(altitudes, np.cos(t), np.sin(t)) ** 2), angles)), 0)
         self.sky = gaussian_filter(sky, 0.7)
         height = SUN[2] / np.hypot(*SUN[:2])
         towards_sun = _horizon(altitudes, *(SUN[:2] / np.hypot(*SUN[:2])))

@@ -1,6 +1,6 @@
 class_name World
 extends Node3D
-## The game itself: Grenoble → Le Monêtier-les-Bains, the players and all that surrounds them.
+## The game itself: Grenoble → Briançon, the players and all that surrounds them.
 ##
 ## The world is 63 km wide: to keep the physics accurate, it is recentred on the car about every kilometre. A "world"
 ## position = Godot position + offset.

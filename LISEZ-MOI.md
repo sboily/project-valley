@@ -1,21 +1,22 @@
-# Project Valley : de Grenoble au Monêtier-les-Bains
+# Project Valley : de Grenoble à Briançon
 
 [English version](README.md)
 
-103 km de route réelle à l'échelle 1:1 (Vizille, Bourg-d'Oisans, barrage du Chambon, La Grave, col du Lautaret, traversée complète du Monêtier), prêts pour Godot 4.8.
+116 km de route réelle à l'échelle 1:1 (Vizille, Bourg-d'Oisans, barrage du Chambon, La Grave, col du Lautaret, Le Monêtier, vallée de Serre Chevalier,
+Briançon et sa vieille ville dans les remparts de Vauban), prêts pour Godot 4.8.
 
 ## Jouer
 
 **Sur un Mac** (processeur Apple, M1 ou plus récent) : télécharger [Project Valley pour Mac](https://github.com/sboily/project-valley/releases/latest)
-(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il propose alors de télécharger le décor, tronçon par tronçon : 706 Mo
-pour les voitures et les montagnes lointaines, puis de 570 à 960 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 4,6 Go à
-télécharger, 6 Go sur le disque.
+(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il propose alors de télécharger le décor, tronçon par tronçon : 875 Mo
+pour les voitures et les montagnes lointaines, puis de 570 à 1 080 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 5,6 Go à
+télécharger, 7 Go sur le disque.
 
 **Mises à jour** : quand une nouvelle version du jeu est sortie, l'accueil le dit en haut à droite, et le bouton ouvre la page de téléchargement.
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
 à part, depuis le jeu : « Décor : mise à jour » apparaît dans le menu, seul ce qui a changé est téléchargé, puis un
 bouton redémarre le jeu pour s'en servir.
-Le numéro de version (« Version 0.1.3, décor 2 ») est écrit en haut à droite de l'accueil et de la pause, en bas à droite des réglages et de la
+Le numéro de version (« Version 0.2.0, décor 3 ») est écrit en haut à droite de l'accueil et de la pause, en bas à droite des réglages et de la
 page du décor, et dans le titre de la fenêtre.
 
 **Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
@@ -134,7 +135,8 @@ Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), 
 | Montée au Lautaret, Descente vers La Grave (la même dans l'autre sens) | 10,1 km | 551 m |
 | Descente vers Le Monêtier | 12,0 km | descend de 528 m |
 | Du Bourg-d'Oisans à La Grave | 26,3 km | monte de 741 m |
-| Le trajet entier | 102 km | arrive 1 231 m plus haut |
+| Du Monêtier à Briançon | 12,9 km | descend de 131 m |
+| Le trajet entier | 114 km | arrive 1 102 m plus haut |
 | Sur mesure | d'un village à un autre, au choix | |
 
 - **Points** : 10, 8, 6, 5, 4, 3, 2, 1 selon l'ordre d'arrivée. Le classement général les additionne d'une course à l'autre, adversaires compris. Il se lit à tout moment dans
@@ -149,7 +151,13 @@ Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), 
   le temps est calculé d'après leur allure (« environ »).
 
 **Conduite accompagnée**, pour un enfant : dans la page de la course, dans celle du jeu à deux, ou dans Réglages > Conduite. Il suffit d'accélérer : la voiture suit la route, freine avant les virages et contourne ce qui la gêne ; gauche
-et droite la déplacent sur la chaussée. En course, son allure suit le niveau des adversaires, jusqu'à « Difficile ». Elle ne marche que sur le trajet Grenoble – Le Monêtier : ailleurs, la conduite redevient normale.
+et droite la déplacent sur la chaussée. En course, son allure suit le niveau des adversaires, jusqu'à « Difficile ». Elle ne marche que sur le trajet Grenoble – Briançon : ailleurs, la conduite redevient normale.
+
+## La vieille ville de Briançon
+
+La route principale se termine au Champ de Mars, devant les remparts. Pour visiter la Cité Vauban, tourner juste avant, entrer par la porte de Pignerol
+et descendre la Grande Rue, « la Grande Gargouille », avec son ruisseau au milieu ; ou choisir un départ dans ses rues sur la carte. Toutes les rues
+où une voiture passe sont ouvertes : place d'Armes, collégiale, rue du Temple, porte d'Embrun, pont d'Asfeld au-dessus des gorges de la Durance.
 
 ## Heure, nuit et saison
 
@@ -163,7 +171,7 @@ les sommets et la brume traîne le matin au fond des vallées.
 
 Hiver : 26 janvier. La neige apparaît par plaques à 700 m, vers Bourg-d'Oisans, et s'épaissit en montant ; cette altitude se change au même endroit (« Neige sur le
 paysage », de Grenoble à 1 300 m). La route reste noire jusqu'à La Grave ; un peu après, la neige gagne les bords, puis l'entre-deux des traces de roues, et couvre tout
-avant le col du Lautaret. De l'autre côté elle tient plus bas, jusqu'au Monêtier. Les tunnels et la galerie du col restent secs. Les feuillus n'ont plus de feuilles, les mélèzes plus d'aiguilles.
+avant le col du Lautaret. De l'autre côté elle tient plus bas : elle couvre encore la route au Monêtier, puis s'éclaircit jusqu'à Briançon. Les tunnels et la galerie du col restent secs. Les feuillus n'ont plus de feuilles, les mélèzes plus d'aiguilles.
 
 **La route enneigée glisse** : il faut environ deux fois plus de distance pour s'arrêter (31 m au lieu de 14 depuis 60 km/h). Les voitures de la circulation y roulent plus doucement.
 

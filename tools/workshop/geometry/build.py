@@ -11,8 +11,6 @@ This file is the only one that calls the modules that furnish the road: car park
 traffic.
 """
 
-import json
-
 import shapely
 
 from workshop.buildings.along_route import add_buildings, footprints, outside_villages
@@ -31,10 +29,11 @@ from workshop.geometry.structures import add_bridges
 from workshop.geometry.terrain import build_terrain
 from workshop.geometry.tile_files import write_tiles
 from workshop.geometry.water import flood, lay_water
-from workshop.paths import ASSETS, DATA, SIGN_FONT, TEXTURES
+from workshop.paths import ASSETS, DATA, SIGN_FONT, SIGN_PLACES, TEXTURES
 from workshop.relief.distant import build_distant
 from workshop.relief.mountains import Mountains
 from workshop.relief.survey import Relief
+from workshop.road import topography
 from workshop.road.car_parks.car_parks import CarParks
 from workshop.road.dam_masonry import build_dam
 from workshop.road.street_surfaces import paved_surfaces
@@ -48,6 +47,8 @@ from workshop.signs.standard_signs import draw_standard_signs
 from workshop.vegetation.planting import Gardens, Scenery, plant_all
 from workshop.vegetation.surroundings import Surroundings
 from workshop.village.villages import Villages
+
+AROUND_BRIDGES = 2.0  # no tree of the ditches comes closer to a bridge of the ramparts (m)
 
 
 def main():
@@ -70,7 +71,8 @@ def main():
     light_towns(route, paving, tiles)
     add_guardrails(route, paving, villages.without_guardrails(route), tiles, say)
     add_bridges(relief, route, paving, tiles)
-    streets, flower_beds = lay_pavings(route, paving, tiles)
+    streets, flower_beds = lay_pavings(route, paving, villages.old_town, tiles)
+    paving.laid = streets
     lay_water(relief, waters, tiles)
     say("roads, structures and water")
 
@@ -94,9 +96,10 @@ def main():
 def pave(route, buildings, villages, say):
     """Car parks, streets, islands and pavements: their footprints, and the altitude of the streets in the route."""
     outlines = villages.footprints + footprints(buildings)
-    parks = route.car_parks = CarParks(DATA, TEXTURES, route, lambert93, TILE)
+    parks = route.car_parks = CarParks(TEXTURES, route, lambert93, TILE)
     parks.surveyed = villages.forecourts
-    paving = paved_surfaces(route, outlines, parks, villages.paved_grounds(route))
+    cobbled, old_town, squares = villages.paved_grounds(route), villages.old_town, villages.town_squares
+    paving = paved_surfaces(route, outlines, parks, cobbled, old_town, squares)
     paving.buildings = outlines
     route.street_height.add_car_parks(parks)
     paving.kerbs = parks.kerbs(shapely.union_all([paving.main_road, paving.streets, paving.pavements]))
@@ -116,14 +119,14 @@ def pave(route, buildings, villages, say):
 
 def furnish_road(route, paving, streets, places, tiles, say):
     """Signs, tunnels, dam, and what stands on the lay-bys. streets: altitude probe of the streets."""
-    municipalities = json.loads((DATA / "topo_commune.json").read_text())
-    route.municipalities = {town["a"]["code_insee"]: town["a"]["nom_officiel"] for town in municipalities}
-    atlas = SignAtlas(SIGN_FONT)
+    towns = [attributes for attributes, _ in topography.read_features("commune")]
+    route.municipalities = {town["code_insee"]: town["nom_officiel"] for town in towns}
+    atlas = SignAtlas(SIGN_FONT, SIGN_PLACES)
     draw_standard_signs(atlas)
-    lay_signs(SignScene(route, paving, tiles, TILE, streets), atlas, read_mapped_signs(DATA, lambert93), places, say)
+    lay_signs(SignScene(route, paving, tiles, TILE, streets), atlas, read_mapped_signs(lambert93), places, say)
     build_tunnels(route, tiles, TILE, atlas, say)
     build_dam(route.dam, tiles, TILE, route.ground, say)
-    atlas.image.save(TEXTURES / "materials" / "signs.png")
+    atlas.save(TEXTURES / "materials" / "signs.png")
 
     parks = route.car_parks
     tables = parks.furnish(route.street_height, route.ground)
@@ -140,6 +143,11 @@ def lay_villages(route, paving, villages, tiles, say):
     shop_signs = TEXTURES / "materials" / "shop_signs_c.png"
     villages.lay(route, paving, tiles, TILE, SIGN_FONT, shop_signs, say)
     fronts = villages.paved_grounds(route, with_squares=False)
-    trees, hedges = villages.plants(shapely.LineString(route.axis), fronts=fronts)
+    bridges = [
+        shapely.LineString(street.points[:, :2]).buffer(street.half_width + AROUND_BRIDGES)
+        for street in route.streets
+        if street.level > 0 and villages.walled_town.intersects(shapely.Point(street.points[0, :2]))
+    ]
+    trees, hedges = villages.plants(shapely.LineString(route.axis), shapely.union_all(bridges), fronts=fronts)
     say(f"village vegetation: {len(trees)} trees and {len(hedges)} hedge plants from the laser survey")
     return Gardens(villages.zone, trees, hedges)

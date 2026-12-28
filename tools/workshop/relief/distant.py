@@ -11,6 +11,7 @@ name|t (south-west corner of the block).
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates
 
+from workshop.download.corridor import squares_in_sight
 from workshop.frame import ORIGIN_EAST, ORIGIN_NORTH, TILE
 from workshop.paths import MESHES
 from workshop.relief import survey
@@ -77,11 +78,10 @@ def build_distant(relief, mountains, route, say):
     chunks, simplified = {}, {}
     for sheet in (fine, coarse):
         cells = _to_draw(sheet, sheet is fine, relief, mountains, route)
-        for west in range(survey.FAR_WEST, survey.FAR_EAST, survey.FAR_BLOCK):
-            for south in range(survey.FAR_SOUTH, survey.FAR_NORTH, survey.FAR_BLOCK):
-                inside = sheet.in_block(west, south) & cells
-                if inside.any():
-                    _add(chunks, f"{west}_{south}_{sheet.step}", sheet.mesh(inside, west, south))
+        for west, south in squares_in_sight():
+            inside = sheet.in_block(west, south) & cells
+            if inside.any():
+                _add(chunks, f"{west}_{south}_{sheet.step}", sheet.mesh(inside, west, south))
     for tile in (*relief.tiles, *mountains.outside):
         _add(simplified, f"{tile[0]}_{tile[1]}", fine.mesh(fine.in_tile(tile), *_block_of(tile)))
     np.savez(MESHES / "far.npz", **chunks)

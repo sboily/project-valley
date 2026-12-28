@@ -20,7 +20,7 @@ The scenery is updated separately, from the game: "Scenery: update" appears in t
 scenery is used once the game has restarted: the button of the scenery page does it.
 
 **Which version do I have?** It is written at the top right of the home screen and of the pause, in the bottom right corner of the settings and
-of the scenery page, and in the title of the window: "Version 0.1.3, scenery 2". Give it when you report a problem.
+of the scenery page, and in the title of the window: "Version 0.2.0, scenery 3". Give it when you report a problem.
 
 ## Controls
 
@@ -97,12 +97,18 @@ right behind player 1.
 
 ## Races
 
-Menu > Race: seven events from 3 to 102 km or a custom one between two villages, 1 to 7 opponents, four levels, with or without
+Menu > Race: eight events from 3 to 114 km or a custom one between two villages, 1 to 7 opponents, four levels, with or without
 traffic. The opponents drive real cars with the same physics as yours, brought to the power of your car. Points (10, 8, 6, 5, 4,
 3, 2, 1) add up from one race to the next in the standings, and the best times are kept.
 
 **Assisted driving**, for a child: just accelerate, the car follows the road, brakes before the bends and drives around what is
 in the way. It is offered in the race page, in the two players page and in Settings > Driving.
+
+## The old town of Briançon
+
+The main road ends at the Champ de Mars, in front of the ramparts. To visit the town fortified by Vauban, turn off just before, enter through the
+Pignerol gate and drive down the Grande Rue, with its stream in the middle, or choose a start in its streets on the map. Every street wide
+enough for a car is open: Place d'Armes, the collegiate church, Rue du Temple, the Embrun gate, and the Asfeld bridge high above the Durance.
 
 ## Time, night and season
 

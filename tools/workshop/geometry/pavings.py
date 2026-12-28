@@ -7,10 +7,11 @@ import numpy as np
 import shapely
 
 from workshop.frame import TILE, tile_corner, tile_square
-from workshop.shapes.polygons import SurfaceAltitude, largest, polygons_of, triangulate
+from workshop.shapes.polygons import SurfaceAltitude, change_within, largest, polygons_of, triangulate
 from workshop.shapes.polylines import distances_along
 
 KERB = 0.16  # width of the stone kerb (m)
+SETTS = 2.0  # what the image of the paving of an old town covers (m)
 PAVED_ISLAND = 14  # an island smaller than this is paved, a larger one is a lawn (m²)
 
 
@@ -62,16 +63,21 @@ class Paver:
             if len(faces):
                 yield tile, vertices, faces
 
-    def lay_streets(self, streets):
+    def lay_streets(self, streets, old_town):
         """Returns the surface laid, from which the exact altitude of the markings is read."""
         all_vertices, all_faces, count = [], [], 0
-        for tile, places, faces in self._triangles_by_tile(streets):
-            vertices = np.c_[places, self.altitude(places)]
-            uv = np.c_[np.full(len(places), 50.0), places[:, 1] - tile[1] * TILE]  # 50 m from the axis: no marking
-            self.tiles[tile]["streets"].triangles("roadway", vertices, faces, uv, (0.0, 0.0, 0.0))
-            all_vertices.append(vertices)
-            all_faces.append(faces + count)
-            count += len(vertices)
+        asphalt = change_within(streets, old_town, lambda shape: shape.difference(old_town))
+        for material, shape in (("roadway", asphalt), ("setts", streets.intersection(old_town))):
+            for tile, places, faces in self._triangles_by_tile(shape):
+                vertices = np.c_[places, self.altitude(places)]
+                if material == "roadway":  # 50 m from the axis: no marking
+                    uv, colour = np.c_[np.full(len(places), 50.0), places[:, 1] - tile[1] * TILE], (0.0, 0.0, 0.0)
+                else:
+                    uv, colour = (places - np.array(tile_corner(tile))) / SETTS, (1.0, 1.0, 1.0)
+                self.tiles[tile]["streets"].triangles(material, vertices, faces, uv, colour)
+                all_vertices.append(vertices)
+                all_faces.append(faces + count)
+                count += len(vertices)
         return SurfaceAltitude(np.vstack(all_vertices), np.vstack(all_faces))
 
     def lay_flat(self, shape, height, material, scale=3.0):
@@ -137,10 +143,13 @@ class Paver:
         return bed
 
 
-def lay_pavings(route, paving, tiles):
-    """Returns the altitude probe of the streets, and the flower beds of the roundabouts."""
+def lay_pavings(route, paving, old_town, tiles):
+    """old_town: where the streets are paved with setts.
+
+    Returns the altitude probe of the streets, and the flower beds of the roundabouts.
+    """
     paver = Paver(route, tiles)
-    streets = paver.lay_streets(paving.streets)
+    streets = paver.lay_streets(paving.streets, old_town)
     route.car_parks.draw(tiles, paver.squares, paver.altitude)
     plain = [island for island, roundabout in paving.islands if roundabout is None]
     small = shapely.MultiPolygon([i for i in plain if i.area < PAVED_ISLAND])

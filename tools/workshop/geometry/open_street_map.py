@@ -5,7 +5,6 @@ from dataclasses import dataclass, field
 
 from workshop.download import corridor
 from workshop.frame import STEP
-from workshop.paths import DATA
 
 TOWNS = ("city", "town", "village")
 AROUND_TOWN, AROUND_PLACE = 900, 220  # distance to the route up to which a town, or another place, is named (m)
@@ -20,15 +19,15 @@ class OpenStreetMap:
     places: dict = field(default_factory=dict)  # towns and passes: {identifier: element}
 
 
-def elements(pattern):
-    """All the elements of the downloaded files, in order."""
-    for file in sorted(DATA.glob(pattern)):
+def elements(kind):
+    """All the elements of the downloaded files of one kind, in the order of the route."""
+    for file in corridor.files_of(kind):
         yield from json.loads(file.read_text())["elements"]
 
 
 def read():
     osm = OpenStreetMap()
-    for element in elements("osm_*.json"):
+    for element in elements("osm"):
         tags = element.get("tags", {})
         if element["type"] == "node":
             osm.places[element["id"]] = element

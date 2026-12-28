@@ -18,7 +18,7 @@ const SMALL_ROADS_FROM := 0.16
 const PRIVATE_ROADS_FROM := 0.5
 const HAMLETS_FROM := 0.09
 const PLACE_SIZES: Array[int] = [16, 14, 12]  ## of the names, from the most to the least important
-const LANDMARKS: Array[String] = ["Le Bourg-d'Oisans", "La Grave", "Le Monêtier-les-Bains", "Vizille", "Col du Lautaret"]
+const LANDMARKS: Array[String] = ["Le Bourg-d'Oisans", "La Grave", "Le Monêtier-les-Bains", "Vizille", "Col du Lautaret", "Briançon"]
 
 var center := Vector2.ZERO  ## point of the world at the centre of the screen: east, south (m)
 var zoom := 0.02  ## pixels per metre
@@ -108,7 +108,7 @@ func jump_to(p: Vector2, new_zoom: float) -> void:
 
 ## margin: width of the panel that hides the left of the map (pixels).
 func show_whole_route(margin: float) -> void:
-	var frame := _frames[0].grow(1500.0)
+	var frame := _frames[0].grow_individual(4000.0, 1500.0, 4000.0, 1500.0)  # room for the names at both ends
 	zoom = minf((size.x - margin) / frame.size.x, (size.y - 60.0) / frame.size.y)
 	center = frame.get_center() - Vector2(margin / 2.0 / zoom, -20.0 / zoom)
 

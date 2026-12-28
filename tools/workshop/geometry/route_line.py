@@ -10,7 +10,6 @@ import shapely
 from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.spatial import cKDTree
 
-from workshop.frame import STEP
 from workshop.shapes.polylines import distances_along, resample, tangents, to_the_left
 
 # standard deviations of the smoothing, in points 1 m apart
@@ -19,6 +18,9 @@ SHARP_BEND = 11  # radius under which a bend is widened: a car could not take it
 LINK_REACH = 14  # length taken from both carriageways to link them (m)
 LANE = 3.6  # usual width of a lane, from which the number of lanes is deduced (m)
 SHOULDER = 0.9  # paved width added to the width given by BD TOPO, for both sides together (m)
+# Between two points of the axis: STEP, but for a hair (m). This is what came out of the first route published. With any
+# other value all the points would slide a little, and players would have to download everything again.
+SPACING = 3.0000271015923747
 FLARE = 1.25  # widening of each half of the road at the entrance of a roundabout (m)
 
 
@@ -52,9 +54,10 @@ def draw_line(segments, path):
     """Axis of the route; path: (rank of the segment, 1 or -1: direction in which it is followed)."""
     raw, numbers = _end_to_end(segments, path)
     line = _smoothed(raw, np.array([float(segments[n].roundabout) for n in numbers]))
-    axis = resample(line, STEP)
     done = distances_along(line)
-    nearest = np.clip(np.searchsorted(done, np.linspace(0, done[-1], len(axis))), 0, len(numbers) - 1)
+    wanted = np.arange(int(done[-1] / SPACING) + 1) * SPACING  # what is left at the end, less than a step, is dropped
+    axis = np.stack([np.interp(wanted, done, line[:, k]) for k in (0, 1)], 1)
+    nearest = np.clip(np.searchsorted(done, wanted), 0, len(numbers) - 1)
     tangent = tangents(axis)
     return RouteLine(axis, tangent, to_the_left(tangent), numbers[nearest], cKDTree(axis))
 

@@ -84,6 +84,15 @@ def _esplanade(values, road):
     return shapely.Polygon(np.vstack([edge, front[::-1]])).buffer(0)
 
 
+def old_town(entries):
+    return shapely.union_all([_polygon(values) for kind, values in entries if kind == "old_town"])
+
+
+def town_squares(entries):
+    """Those of an old town, paved like its streets."""
+    return shapely.union_all([_polygon(values) for kind, values in entries if kind == "square"])
+
+
 def paved_grounds(entries, road, with_squares=True):
     """Raised or paved surfaces for people on foot; without the squares, only the strips along the road."""
     grounds = []

@@ -16,6 +16,16 @@ def between_lines(a, b):
     return shapely.union_all(shapely.make_valid(cells[shapely.area(cells) > 1e-3]))
 
 
+def change_within(geometry, zone, change):
+    """The surface once `change` is applied to those of its polygons that touch the zone, and to them only."""
+    pieces = polygons_of(geometry)
+    touched = shapely.intersects(np.array(pieces, object), zone)
+    if not touched.any():
+        return geometry
+    changed = change(shapely.MultiPolygon([q for q, t in zip(pieces, touched, strict=True) if t]))
+    return shapely.MultiPolygon([q for q, t in zip(pieces, touched, strict=True) if not t] + polygons_of(changed))
+
+
 def grid_of_points(bounds, step):
     """Points every `step` metres over a rectangle (x min, y min, x max, y max)."""
     x0, y0, x1, y1 = bounds

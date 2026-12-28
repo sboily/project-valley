@@ -19,7 +19,7 @@ func run() -> void:
 	await _settle()
 	car.keyboard = false
 	for direction: float in [1.0, -1.0]:
-		var way := "towards Le Monêtier" if direction > 0.0 else "towards Grenoble"
+		var way := "towards Briançon" if direction > 0.0 else "towards Grenoble"
 		world.placement.go_to(KM, direction)
 		await _settle()
 		await _spin_round_in_the_field(way, direction)
@@ -43,7 +43,7 @@ func _settle() -> void:
 
 # ------------------------------------------------------------------ the car
 
-## Heading of the route at the car, towards Le Monêtier.
+## Heading of the route at the car, towards Briançon.
 func _route() -> Vector3:
 	return world.placement.on_route(player.index).heading
 

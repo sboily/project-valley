@@ -1,8 +1,9 @@
-"""Survey of the two places modelled building by building (workshop/village): one folder of data/ each.
+"""Survey of the places modelled building by building (workshop/village): one folder of data/ each.
 
 - buildings.json: outlines from BD TOPO;
 - laser.npz: altitude of the ground and of the roofs every 50 cm, from the laser survey (LiDAR HD);
-- roofs.npz: tint of each roof on the aerial photo.
+- roofs.npz: tint of each roof on the aerial photo;
+- walls.json: ramparts and retaining walls of OpenStreetMap, only for a fortified town.
 """
 
 import json
@@ -12,7 +13,7 @@ import numpy as np
 import shapely
 
 from workshop.download import client, ign
-from workshop.download.corridor import Area
+from workshop.download.corridor import Area, to_degrees, to_lambert93
 from workshop.download.files import whole_file
 from workshop.paths import DATA
 
@@ -26,6 +27,7 @@ class Zone(NamedTuple):
     name: str
     area: Area
     base: float  # altitude from which the laser survey counts (m)
+    fortified: bool = False
 
     def squares(self):
         """Rank of each square, from the south-west corner."""
@@ -52,7 +54,10 @@ class Zone(NamedTuple):
 ZONES = [
     Zone("monetier", Area(975392, 6435840, 977952, 6437888), 1500.0),
     Zone("bourg", Area(937280, 6444928, 938304, 6445952), 700.0),
+    Zone("briancon", Area(986112, 6428160, 988160, 6429696), 1300.0, fortified=True),
 ]
+WALLS = client.Overpass((client.MAIN, client.KUMI, client.PRIVATE_COFFEE), attempts=8, timeout=60, pause=3)
+KINDS_OF_WALLS = "city_wall|retaining_wall|wall"
 
 
 def _buildings(zone, file):
@@ -122,9 +127,27 @@ def _roof_tints(zone, buildings, file):
     print(zone.name, len(names), "roofs", flush=True)
 
 
+def _walls(zone, file):
+    west, south, east, north = zone.area
+    longitudes, latitudes = to_degrees(np.array([west, east]), np.array([south, north]))
+    box = f"{latitudes[0]:.5f},{longitudes[0]:.5f},{latitudes[1]:.5f},{longitudes[1]:.5f}"
+    answer = WALLS.ask(f'[out:json][timeout:50][bbox:{box}];way[barrier~"^({KINDS_OF_WALLS})$"];out geom;')
+    if answer is None:
+        raise client.DownloadError(f"Overpass: no walls for {zone.name}")
+    walls = []
+    for way in answer.json()["elements"]:
+        line = to_lambert93([p["lon"] for p in way["geometry"]], [p["lat"] for p in way["geometry"]])
+        walls.append(dict(id=way["id"], tags=way["tags"], line=np.round(line, 2).tolist()))
+    with whole_file(file) as out:
+        out.write(json.dumps(walls, ensure_ascii=False).encode())
+    print(zone.name, len(walls), "walls", flush=True)
+
+
 def survey_villages():
     for zone in ZONES:
         folder = DATA / zone.name
+        if zone.fortified and not (folder / "walls.json").exists():
+            _walls(zone, folder / "walls.json")
         buildings, laser, roofs = folder / "buildings.json", folder / "laser.npz", folder / "roofs.npz"
         if not buildings.exists():
             _buildings(zone, buildings)

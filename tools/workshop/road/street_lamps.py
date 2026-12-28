@@ -61,7 +61,7 @@ def main():
     distance, nearest = cKDTree(route.points[:, [0, 2]]).query(lamps[:, [0, 2]])
     height = lamps[:, 1] - route.points[nearest, 1]
     print(
-        f"{len(lamps)} lamps, of which {(lamps[:, 3] == STREET_LAMP).sum()} in Le Monêtier and "
+        f"{len(lamps)} lamps, of which {(lamps[:, 3] == STREET_LAMP).sum()} in the villages and "
         f"{(lamps[:, 3] == CANOPY_LAMP).sum()} under the canopies; "
         f"distance to the axis {np.percentile(distance, [0, 50, 100]).round(1)} m; "
         f"height {np.percentile(height, [0, 50, 100]).round(1)} m"

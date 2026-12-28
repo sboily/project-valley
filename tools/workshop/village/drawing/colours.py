@@ -16,6 +16,10 @@ def _linear_all(codes):
 PLASTERS = _linear_all(
     "b5a68c c9b286 d8c6a0 e6d9bd ece4d2 cdb58c c4b48f e9dcc0 b0a284 d3be96 c8b494 dfd0ae e6c79a e2b893"
 )
+TOWN_PLASTERS = _linear_all(
+    "cba774 d8bb89 cea28f d9b6a2 bd8e74 e0cda3 e9ddc0 ccc6b3 b8bdaa cdb393 e0d2ba c4a27b d3c6aa bca991 e4dbc5 d4bf9d"
+)
+SHUTTERS = _linear_all("6b4326 7a5a3e 4f6b5a 7d8a86 5c7383 8c3b2e 9a6b3c e0d8c4 4a5a48")
 WOODS = _linear_all("6b4326 8a5230 a9743c 5a3a28 3c2c22 b98a4e 4a3428 7a5a3e")
 METAL_SHEETS = _linear_all("d9d6cc c9c4b4 b4b7b6 e3e1da 9fa6a4 c2b69c")
 DARK_WOOD = WOODS[4]

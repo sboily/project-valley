@@ -2,7 +2,7 @@
 
 - data/far/<square>.npy: altitude every 40 m, which shapes them;
 - data/far_fine/<square>.npz: altitude every 8 m, which only lights them and casts their shadows;
-- godot/assets/textures/far/<square>.jpg: aerial photo.
+- godot/assets/textures/far/<square>.jpg: aerial photo, completed beyond the border (abroad.py).
 """
 
 import numpy as np
@@ -10,7 +10,8 @@ from PIL import Image
 from scipy.spatial import cKDTree
 
 from workshop.download import client, ign
-from workshop.download.corridor import LAUTARET, REGION, Area, axis
+from workshop.download.abroad import painted_abroad
+from workshop.download.corridor import LAUTARET, REGION, Area, axis, squares_in_sight
 from workshop.download.files import whole_file
 from workshop.download.near_tiles import PHOTO_QUALITY, width_of
 from workshop.paths import DATA, TEXTURES
@@ -44,8 +45,9 @@ def _photo(corner, pictures):
             area = Area(x + a * side, y + b * side, x + (a + 1) * side, y + (b + 1) * side)
             place = (a * PHOTO_WIDTH, (pictures - 1 - b) * PHOTO_WIDTH)
             whole.paste(ign.photo(area, PHOTO_WIDTH, PHOTO_WIDTH), place)
+    altitude = np.load(DATA / "far" / f"{x}_{y}.npy")
     with whole_file(file) as out:
-        whole.save(out, "JPEG", quality=PHOTO_QUALITY)
+        Image.fromarray(painted_abroad(np.asarray(whole), altitude, SIDE)).save(out, "JPEG", quality=PHOTO_QUALITY)
 
 
 def download_distant():
@@ -55,11 +57,12 @@ def download_distant():
         _relief(corner)
         centre = [corner[0] + SIDE / 2, corner[1] + SIDE / 2]
         close = climb.query(centre, p=np.inf)[0] < SIDE / 2 + CLOSE
-        _photo(corner, 2 if close else 1)
+        if corner in in_sight:
+            _photo(corner, 2 if close else 1)
 
-    squares = REGION.squares()
+    squares, in_sight = REGION.squares(), squares_in_sight()
     client.in_parallel(survey, squares, client.MANY_THREADS)
-    print("distant", len(squares), "tiles", flush=True)
+    print("distant", len(squares), "tiles,", len(in_sight), "photos", flush=True)
 
 
 def _fine_relief(corner):

@@ -4,7 +4,8 @@ import numpy as np
 import shapely
 
 from workshop.frame import STEP, tile_of
-from workshop.geometry.bridges import Deck, OtherRoads, build_bridge
+from workshop.geometry.bridges import ARCH_SPAN, Deck, OtherRoads, build_bridge
+from workshop.road.topography import UNPAVED
 from workshop.shapes.polylines import distances_along, resample, runs
 
 LONGEST_STONE_BRIDGE = 34  # on the route (m)
@@ -74,5 +75,7 @@ def _bridge_street(street, relief, route, others, tiles):
     road, ground = line[:, 2], relief(*line[:, :2].T)
     if np.max(road - ground) > 1.0:
         deck = Deck(line[:, :2], road, np.minimum(ground, road - 0.6), street.half_width)
-        stone = distances_along(line)[-1] < LONGEST_STONE_STREET_BRIDGE and street.importance >= 4
-        build_bridge(tiles[tile]["structures"], deck, stone, others)
+        length = distances_along(line)[-1]
+        old = street.nature == UNPAVED  # the high bridge of a fortified town, in a single arch
+        stone = old or (length < LONGEST_STONE_STREET_BRIDGE and street.importance >= 4)
+        build_bridge(tiles[tile]["structures"], deck, stone, others, length if old else ARCH_SPAN)

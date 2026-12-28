@@ -1,0 +1,35 @@
+# Briançon: old town, inside the ramparts. Lines: see table_reader.py.
+# Coordinates are counted from this origin (Lambert-93); heading: where the object faces, in degrees from north.
+origin 987000 6428000
+
+# --- the old streets, between Avenue Vauban and the gates
+old_town 436 952 470 990 500 1004 545 1021 562 1025 572 1004 568 960 566 900 600 826 598 800 592 766 560 762 530 733 490 737 448 748 444 880 440 910
+
+square 457.5 870 462 870 463 838 499 830 497 811 460 820 458 800 455.5 800
+square 452 946 472 957 482 950 503 938 503 925 480 928 462 932
+square 434 913 448 913 446 855 435 855
+square 470 744 488 746 497 739 512 736 524 722 510 721 490 721 474 728
+
+# --- water and light in the streets
+channel "Grande Rue"
+channel "Rue du Temple"
+lanterns "Grande Rue"
+lanterns "Rue du Temple"
+lanterns "Rue Porte Méane"
+lanterns "Rue Mercerie"
+lanterns "Rue de Castres"
+lanterns "Rue Haute de Castres"
+lanterns "Rue du Pont d'Asfeld"
+lanterns "Rue de la Manutention"
+lanterns "Rue Dom Chautard"
+lanterns "Rue de Roche"
+lanterns "Rue Louis Faure"
+
+# --- fountains, the well of the Place d'Armes and the terraces around it
+basin 514.6 881.5 280
+basin 526.6 954.6 292
+basin 468.9 834.2 185
+basin 486.4 766.0 98
+well 479.7 823.4 10
+table 472 829.5 5
+table 486 829.0 5
