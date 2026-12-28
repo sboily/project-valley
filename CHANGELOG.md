@@ -13,7 +13,7 @@ It comes with scenery 3, which has one more stretch to download: Le Monêtier-le
 - The old town of Briançon, fortified by Vauban, modelled street by street: ramparts, ditches and gates, houses with coloured fronts, the Grande Rue
   and its stream, the collegiate church, the Place d'Armes, the fort and its statue, the Asfeld bridge. Every street wide enough for a car is open.
 - One more race, from Le Monêtier to Briançon; the race over the whole route now goes to Briançon.
-- Near Grenoble, the oncoming cars no longer float above the street that they follow beside the main road.
+- Near Grenoble, most of the oncoming cars that floated above the street beside the main road are back on it.
 
 ## [0.1.3] - 2026-12-28
 

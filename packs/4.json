@@ -6,7 +6,7 @@
   {
    "key": "core",
    "title": "Cars, sounds and materials",
-   "version": "9c47e8ac5269",
+   "version": "82d242a2b1ca",
    "parts": [
     {
      "version": "9c47e8ac5269",
@@ -15,21 +15,29 @@
      "unpacked": 746042124,
      "sha256": "59d54cea3bcb07b8515c4f3b659c498ee22feaa1be0524687f8fb25944237d7c",
      "release": "scenery-1"
+    },
+    {
+     "version": "6cdae9349b54",
+     "file": "core-6cdae9349b54.pvp",
+     "size": 16421887,
+     "unpacked": 43624608,
+     "sha256": "ef6241f4e9e61fa2c901d6bca2d653d94b113cfd3f75450ba94a6e12a0d2de31",
+     "release": "scenery-3"
     }
    ]
   },
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "09f497e8a6ad",
+   "version": "a0dcb6dd7aae",
    "parts": [
     {
-     "version": "09f497e8a6ad",
-     "file": "map-09f497e8a6ad.pvp",
-     "size": 363963005,
-     "unpacked": 444493552,
-     "sha256": "34a2cab1d4e60d42fff5f0e6d2b760a1636d84c635283fb480ad6f7f3dfb3b0d",
-     "release": "scenery-2"
+     "version": "a0dcb6dd7aae",
+     "file": "map-a0dcb6dd7aae.pvp",
+     "size": 517021521,
+     "unpacked": 632737728,
+     "sha256": "e62c224742103be453684c23cddf7ca9ce874da992680c57484360350936e71c",
+     "release": "scenery-3"
     }
    ]
   },
@@ -38,7 +46,7 @@
    "title": "Grenoble – Vizille",
    "from": 0,
    "to": 19,
-   "version": "5fa75abe4e29",
+   "version": "10b3dbc15386",
    "parts": [
     {
      "version": "5fa75abe4e29",
@@ -47,6 +55,14 @@
      "unpacked": 1058229008,
      "sha256": "0cea5fbc830a8e2a5dbee9b437c1a83628ef25f068b8fa1c5d75de01b8a89678",
      "release": "scenery-1"
+    },
+    {
+     "version": "297523469fea",
+     "file": "km-000-019-297523469fea.pvp",
+     "size": 6437376,
+     "unpacked": 6754336,
+     "sha256": "090664a62409208456c3531fa150da139c1393e0cec860972bcb148c23fbdab9",
+     "release": "scenery-3"
     }
    ]
   },
@@ -106,7 +122,7 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "a98c2903fbf2",
+   "version": "f2cba2334bc6",
    "parts": [
     {
      "version": "a98c2903fbf2",
@@ -115,6 +131,31 @@
      "unpacked": 1134719668,
      "sha256": "e515835072f61b5cbbc4b5fe34f7ec1cc59145d498714ed0b0fc9782b9714eda",
      "release": "scenery-2"
+    },
+    {
+     "version": "94de281dac02",
+     "file": "km-079-103-94de281dac02.pvp",
+     "size": 116739981,
+     "unpacked": 136379532,
+     "sha256": "eadc70a28ec29d2b9098f539c87a61dd3856354e9ce3165954a72e5ebfa47224",
+     "release": "scenery-3"
+    }
+   ]
+  },
+  {
+   "key": "km-103-116",
+   "title": "Le Monêtier-les-Bains – Briançon",
+   "from": 103,
+   "to": 116,
+   "version": "babe646c31df",
+   "parts": [
+    {
+     "version": "babe646c31df",
+     "file": "km-103-116-babe646c31df.pvp",
+     "size": 743724047,
+     "unpacked": 875711352,
+     "sha256": "6b693df065d40169a0b1bfabcba012d3f89024667702109d5b33283576d027a9",
+     "release": "scenery-3"
     }
    ]
   }
