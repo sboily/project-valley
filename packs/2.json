@@ -1,6 +1,6 @@
 {
  "format": 2,
- "program": "0.1.1",
+ "program": "0.1.2",
  "base": "https://github.com/sboily/project-valley/releases/download",
  "packs": [
   {
@@ -16,12 +16,12 @@
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "6b26fa345878",
-   "file": "map-6b26fa345878.pvp",
-   "size": 363962658,
-   "unpacked": 444493488,
-   "sha256": "b79e0d5920eb2b757e4c687887a671e01a21766f13efd728ec9f58be067d7e63",
-   "release": "scenery-1"
+   "version": "09f497e8a6ad",
+   "file": "map-09f497e8a6ad.pvp",
+   "size": 363963005,
+   "unpacked": 444493552,
+   "sha256": "34a2cab1d4e60d42fff5f0e6d2b760a1636d84c635283fb480ad6f7f3dfb3b0d",
+   "release": "scenery-2"
   },
   {
    "key": "km-000-019",
@@ -76,12 +76,12 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "258bbc83ce94",
-   "file": "km-079-103-258bbc83ce94.pvp",
-   "size": 960782489,
-   "unpacked": 1134699700,
-   "sha256": "4d9c8dbc22b4c8dfd746b3029e7a4c74f205d337b532e482764aa9a4a86e04bd",
-   "release": "scenery-1"
+   "version": "a98c2903fbf2",
+   "file": "km-079-103-a98c2903fbf2.pvp",
+   "size": 960791826,
+   "unpacked": 1134719668,
+   "sha256": "e515835072f61b5cbbc4b5fe34f7ec1cc59145d498714ed0b0fc9782b9714eda",
+   "release": "scenery-2"
   }
  ]
 }
