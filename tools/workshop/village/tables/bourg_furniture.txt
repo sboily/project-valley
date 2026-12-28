@@ -1,0 +1,175 @@
+# Entrance of Le Bourg-d'Oisans coming from Grenoble: surveyed on street photos and aerial photos. Lines: see table_reader.py.
+# Coordinates are counted from this origin (Lambert-93); heading: where the object faces, in degrees from north.
+origin 937000 6445000
+
+# --- petrol station: drivable forecourt, island with the chargers and the cars on display, stripes
+forecourt 0 758 441 753 448 748.6 444.6 746 441 744.4 437.6 738.5 434.6 734 430.5 730 425 735 415 738 405 728 398 716 394 712 384 709 376 740 384 755 390 766 402 775 410 772 417 765 430
+pavement 754.6 433.4 757.6 433.8 762.5 426.5 767.8 418 768.7 413 767.2 408 764 404 761.4 402 760.2 403.2 762.6 405.2 764.4 407.8 765.4 412.4 764.6 417 760.2 424.1 755.8 431.2
+stripe 755.8 436.6 759 436.4 761.6 434.6 765.5 428.4 770.6 419.6 771.6 415.6 770.4 410.8 767 406 763 402
+station "Le Bourg-d'Oisans"
+canopy 745.4 414.0 58 15 7.8 red
+price_totem 756.3 432.7 122
+garage_totem 766.8 414.6 128
+charger_totem 750.6 443.4 146
+charger 758.6 429.2 98
+charger 761.9 423.9 98
+flat_fill 1d56b0 757.4 428.2 758.9 425.8 754.7 423.2 753.2 425.6
+parked 758.7 420.9 58 compact blue
+parked 762.7 414.8 76 city_car white
+parked 762.2 412.2 76 compact black
+parked 761.4 409.7 74 compact black
+parked 760.4 407.3 70 city_car white
+stripe 764.9 416.0 760.2 414.9
+stripe 764.9 413.4 759.9 412.2
+stripe 764.3 410.7 759.4 409.6
+stripe 763.3 408.2 758.4 407.0
+stripe 761.9 405.7 757.1 404.6
+advert 764.6 402.9 140
+lamp_post 766.3 404.0 236
+booth 741.0 438.4 72
+gas 738.0 426.7 58 4.6
+banner 737.3 411.5 57 15.6 1.1 3.35 .5 17181a garage .8 8.2 .87 service 10.6 4.2 .84
+banner 735.8 401.3 147 13.4 1.1 3.35 .5 17181a garage 3.4 7 .75
+banner 737.3 426.2 58 9.7 .75 2.95 .3 5f534c
+banner 727.8 426.1 329 16.2 .75 2.95 .3 5f534c
+line fence-green-high 743.6 441.6 738.4 437.8 735.6 433.6 722 428.2
+# cars at the foot of the garage
+parked 737.4 391.4 330 panel_van white
+parked 740.2 392.0 330 compact dark
+parked 743.1 392.9 330 city_car grey
+parked 724.0 386.4 335 suv navy
+parked 726.6 387.2 335 city_car white
+parked 729.3 388.0 335 compact white
+parked 732.0 388.9 155 compact steel
+parked 751.0 399.4 330 van yellow
+forecourt .1 703 413 716 394 712 385 700 384 688 396 688 412 697 417
+parked 709.8 404.4 68 compact black
+parked 711.4 401.6 68 suv dark
+parked 712.8 399.0 68 city_car white
+parked 699.6 407.0 70 city_car white
+parked 697.8 402.4 70 compact navy
+parked 700.4 399.6 70 compact white
+poster 716.8 391.2 150 1.6 3 .6 control
+
+# --- brewery, bakery and car wash
+pavement 765 395.3 772 404.2 778.2 406.7 783 398.5 776 396.4
+forecourt 0 714 372 740 380 750 385 762 391.5 771.5 392 770.4 388.6 772 386.4 780.6 384.4 789 370.5 797.5 357 788 351.6 776 351 760 342 748 340 740 339 726 345 721 358 718 370
+pavement 725.4 371.6 729 373.6 732.6 372.6 732 367.6 728.6 366 725.6 368
+brewery 776.5 368.0 61
+table 783.2 361.4 61 1
+table 781.4 364.6 61 0
+table 779.6 367.8 61 1
+table 791 358.6 40 0
+table 787.4 356.4 40 0
+gabion 785.9 360.6 61
+gabion 784.3 363.6 61
+gabion 779.6 372.4 61
+gabion 778.2 375.0 61
+gabion 776.6 377.8 61
+line chain 782.4 358.4 786.6 360.8 782.9 367.4
+poster 791.0 370.4 58 .9 .9 3.2 medallion medallion
+poster 791.0 370.4 58 .9 .3 2.8 bakery bakery
+parked 791.4 362.8 58 compact grey
+parked 784.2 377.6 125 city_car white
+parked 778.4 384.0 105 compact navy
+parked 756.0 376.4 150 compact black
+parked 762.4 380.0 330 suv white
+parked 765.6 378.6 150 panel_van grey
+parked 769.0 381.4 150 city_car black
+parked 756.6 344.2 240 city_car white
+stripe 760.2 382.6 762.2 378.6
+stripe 763.0 383.8 765.0 379.8
+stripe 766.0 385.0 768.0 381.0
+stripe 753.6 379.0 755.6 375.0
+car_wash 732.6 356.6 70
+flag 727.2 371.6 150 car_wash
+flag 730.4 371.0 150 car_wash
+flag 736.8 377.9 150 offer
+
+# --- opposite: stone walls and white fence, gate, yard of a company
+forecourt .05 792 409 801 402 807 388 804 381 794 400
+line fence-white-stone 789.5 417.8 798 414.6 803 409.8 807 403.2 809.8 395 812.5 388 814.9 383.0
+pillar 815.3 382.3 239
+shop_sign 820.6 389.4 251 2.6 1.1 4.9 sell
+gate 817.8 378.2 239 8.4
+pillar 820.2 374.0 239
+line fence-white-stone 819.9 373.4 818.9 369.8
+line fence-white-concrete 818.9 369.6 820.4 363.2 830 346.8 840.4 328.4
+poster 822.4 371.6 236 1.7 3.6 .5 concrete concrete
+poster 792.0 421.2 236 3 3.4 1.2 town
+stack 825.6 357.0 240 pipes
+stack 829.4 350.4 240 planks
+stack 833.4 343.4 240 pallets
+stack 838.4 356.4 240 bags
+truck 838 357 150 mixer dfe3e4
+stack 852 361 110 container 2f4a66
+stack 844 322.6 65 container 7a4030
+stack 847.4 324.2 65 container 7a4030
+
+# --- before the station: lorry depot, hedges, decoration shop, joinery, building materials
+line fence-black-high 713.4 499.4 721.4 484 730.4 467.6 738.8 452
+truck 707.6 487.6 62 mixer e9e9e6
+truck 710.0 476.0 65 tanker eceae4 ffffff
+truck 706.4 470.6 65 tanker c9cdd0 d5702a
+truck 691.4 482.4 152 tipper b9562a eceae4
+truck 685.2 479.2 152 mixer e9e9e6
+truck 679.0 476.0 152 tipper 9a9da0 eceae4
+truck 673.0 472.8 152 mixer e9e9e6 c8201c
+truck 727.4 455.4 152 tipper c9a23a eceae4
+truck 716.6 448.0 152 tipper 8a8d90 eceae4
+truck 722.4 451.4 152 flatbed 8a8d90 2b5fb0
+stack 727.0 443.8 150 container b02a2a
+stack 728.4 441.2 150 container 2b5fb0
+stack 729.8 438.7 150 container 2b5fb0
+stack 725.4 473.4 60 pipes 3b3d40
+stack 727.2 470.4 60 pipes b03028
+silo 572 451 0 2.4 14
+line hoarding 633.6 638.6 648.6 611.8 664.6 585.4 677.6 562.4
+line privacy_screen 677.8 562 687 546.6 692.6 536.8
+line fence-green-high 692.8 536.4 704.8 515.4
+line privacy_screen 705 515 712.8 501.4
+poster 688.6 538.6 72 3.3 1.1 4.3 control
+poster 688.6 538.6 72 3.3 1.1 3.1 furniture
+shop_sign 650.9 579.5 58 7 1.75 5.4 materials
+shop_sign 688.9 515.0 61 4.8 .8 2.75 decor
+shop_sign 610.6 647.8 56 4.0 1.3 3.1 garden
+greenhouse 609.7 667.8 148 30.8 7.4 3.5
+greenhouse 615.1 634.2 59 19 9.8 3.4
+stack 675 552 60 planks
+stack 680 549 60 planks
+stack 673.4 548.6 60 pallets
+stack 641 617 60 pallets
+stack 645 610.4 60 bags c0392b
+stack 650 602 60 pallets
+stack 654.4 594.6 60 pallets
+stack 659 587 60 bags
+stack 667 573 60 pallets
+stack 636.4 623.2 60 pipes c0452b
+
+# --- end of the dual carriageway: gravel central reservation, zebra markings, low wall at the foot of the cliff
+forecourt .8 490 900 504 900 516 880 534 850 541 836 527.7 837 503 879
+forecourt .1 527.7 837 541 836 549 820 560 800 573 775 566 772
+zebra 4 100 541 814.6 548.6 820 559.6 800 571 777 568 772
+edge lane_divider R .9 502 872 523 837.5
+
+# --- builders' merchant and white house before the roundabout
+forecourt .05 908.5 170.5 929.5 134.5 938 138 947.5 119 939 122.5 931 124.6 921 119 917.5 108.5 900 105 872 108 872 117.5 897 125.5 889 131 872 140 872 154 890 166
+line fence-black-high 908.6 171.4 919.4 152 930.4 134.8
+rack 921.6 147.4 239 13
+rack 902.6 148.4 59 20
+stack 912.4 162.0 240 pallets
+stack 914.4 157.6 240 bags c0392b
+stack 907.0 164.4 240 pallets
+stack 909.4 152.6 330 pipes 2b5fb0
+stack 915.8 139.4 330 planks
+stack 906.6 130.0 330 pallets
+stack 880.4 117.0 240 pallets
+poster 929.6 132.2 330 4.4 1.1 2.4 materials trade
+shop_sign 891.3 143.9 59 12 1.5 4.6 trade
+flag 934.6 129.8 330 offer
+mast 935.6 126.4 330 1d56b0
+mast 937.8 125.2 330 1d56b0
+parked 916.0 111.4 150 city_car white
+parked 909.0 107.6 330 compact white
+parked 901.6 107.6 330 panel_van white
+parked 897.8 131.0 330 van white

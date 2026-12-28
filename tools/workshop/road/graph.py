@@ -1,0 +1,269 @@
+"""The route and the streets as paths of the road network.
+
+The route is a path of the network of BD TOPO: junctions, slip roads and roundabouts therefore join it exactly.
+"""
+
+import copy
+from collections import defaultdict
+
+import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
+from scipy.spatial import cKDTree
+
+from workshop.road.model import Roundabout, Street
+from workshop.shapes.polylines import distances_along, resample, runs, smoothed, tangents, to_the_left
+
+REACH = 330.0  # from the route (m): beyond that, the roads are only painted on the ground
+STREET_STEP = 4.0  # spacing along the streets (m)
+ROUNDABOUT_STEP = 2.0  # the same around the roundabouts (m)
+LINK = "Liaison"  # nature of the segments added between two neighbouring carriageways
+CUT = 9  # degree of the nodes where a street is cut at the edge of the surroundings
+
+
+# ---------------------------------------------------------------- the route
+def _travel_costs(segments, itinerary):
+    """Cost of each segment near the itinerary, in both directions: {(from node, to node): (cost, rank, direction)}."""
+    tree, heading = cKDTree(itinerary), tangents(itinerary)
+    costs = {}
+    for rank, segment in enumerate(segments):
+        points = resample(segment.points[:, :2], 5.0)
+        distance, nearest = tree.query(points)
+        if distance.mean() > 170:
+            continue  # the Séchilienne bypass is 110 m from the computed itinerary
+        cosine = (tangents(points) * heading[nearest]).sum(1).mean()
+        base = distances_along(points)[-1] * (1 + (distance.mean() / 3) ** 2) + 0.01
+        for direction, start, end in ((1, segment.start, segment.end), (-1, segment.end, segment.start)):
+            if direction < 0 and segment.one_way:
+                cost = base * 400
+            else:
+                cost = base * (1 if segment.roundabout or direction * cosine > 0 else 6)
+            if (start, end) not in costs or costs[(start, end)][0] > cost:
+                costs[(start, end)] = (cost, rank, direction)
+    return costs
+
+
+def _link(start, end, places):
+    return Street(
+        points=np.c_[places[[start, end]], [np.nan] * 2],
+        start=start,
+        end=end,
+        full_width=4.0,
+        one_way=True,
+        importance=2,
+        nature=LINK,
+    )
+
+
+def _add_links(costs, segments, places):
+    """Junctions where the map does not link two neighbouring carriageways: new segments, that cost a lot."""
+    nodes = np.unique(np.array(list(costs)).ravel())
+    for i, j in cKDTree(places[nodes]).query_pairs(14.0):
+        for start, end in ((nodes[i], nodes[j]), (nodes[j], nodes[i])):
+            if (start, end) not in costs:
+                segments.append(_link(start, end, places))
+                length = float(np.hypot(*(places[start] - places[end])))
+                costs[(start, end)] = ((length + 6) * 60, len(segments) - 1, 1)
+
+
+def find_route(segments, places, itinerary):
+    """Sequence of segments nearest to the computed itinerary (points every 10 m): [(rank, direction)].
+
+    places: of the nodes. The missing links between neighbouring carriageways are added to the segments.
+    """
+    costs = _travel_costs(segments, itinerary)
+    _add_links(costs, segments, places)
+    start, end = np.array(list(costs)).T
+    graph = csr_matrix(([cost for cost, _, _ in costs.values()], (start, end)), shape=(len(places), len(places)))
+    nodes = np.unique(np.r_[start, end])
+    tree = cKDTree(places[nodes])
+    departure, arrival = nodes[tree.query(itinerary[0])[1]], nodes[tree.query(itinerary[-1])[1]]
+    distance, previous = dijkstra(graph, indices=departure, return_predecessors=True)
+    if not np.isfinite(distance[arrival]):
+        raise ValueError("route not found in BD TOPO")
+    path = []
+    node = arrival
+    while node != departure:
+        path.append(costs[(previous[node], node)][1:])
+        node = previous[node]
+    return path[::-1]
+
+
+# ---------------------------------------------------------------- streets around the route
+def _pieces_nearby(segments, route_segments, axis_tree):
+    """The segments cut at the edge of the surroundings of the route, and how many segments meet at each node."""
+    pieces = []
+    degree = defaultdict(int)
+    for rank in route_segments:
+        degree[segments[rank].start] += 1
+        degree[segments[rank].end] += 1
+    cut = 10**7  # numbers of the nodes created where a segment is cut
+    for rank, segment in enumerate(segments):
+        if rank in route_segments or segment.nature == LINK:
+            continue
+        points = resample(segment.points, ROUNDABOUT_STEP if segment.roundabout else STREET_STEP)
+        distance = axis_tree.query(points[:, :2])[0]
+        if distance.min() > REACH:
+            continue
+        degree[segment.start] += 1
+        degree[segment.end] += 1
+        if segment.level < 0:
+            continue  # underground passages: not modelled
+        for i, j in runs(distance < REACH + 40):
+            if j - i < 2:
+                continue
+            start, end = segment.start, segment.end
+            if i > 0:
+                cut += 1
+                start, degree[cut] = cut, CUT
+            if j < len(points):
+                cut += 1
+                end, degree[cut] = cut, CUT
+            pieces.append(copy.replace(segment, points=points[i:j], start=start, end=end))
+    return pieces, degree
+
+
+def _alike(a, b):
+    return (
+        a.level == b.level
+        and not a.roundabout
+        and not b.roundabout
+        and a.one_way == b.one_way
+        and abs(a.full_width - b.full_width) < 1.1
+        and (a.importance <= 4) == (b.importance <= 4)
+    )
+
+
+class _Joiner:
+    """Joins pieces end to end where only two of them meet."""
+
+    def __init__(self, pieces, degree):
+        self.pieces = pieces
+        self.degree = degree
+        self.used = np.zeros(len(pieces), bool)
+        self.at_node = defaultdict(list)
+        for rank, piece in enumerate(pieces):
+            self.at_node[piece.start].append(rank)
+            self.at_node[piece.end].append(rank)
+
+    def _followers(self, rank, node):
+        """Pieces that follow one another from this end of a piece: [(rank, reversed)]."""
+        followers = []
+        while self.degree[node] == 2 and len(self.at_node[node]) == 2:
+            following = next((x for x in self.at_node[node] if x != rank), None)
+            if following is None or self.used[following] or not _alike(self.pieces[rank], self.pieces[following]):
+                break
+            piece = self.pieces[following]
+            is_reversed = piece.end == node
+            self.used[following] = True
+            followers.append((following, is_reversed))
+            rank, node = following, piece.start if is_reversed else piece.end
+        return followers
+
+    def _street(self, rank):
+        """The whole street that goes through a piece."""
+        piece = self.pieces[rank]
+        after = self._followers(rank, piece.end)
+        before = self._followers(rank, piece.start)
+        opposite = any(is_reversed for _, is_reversed in after) or any(not is_reversed for _, is_reversed in before)
+        if piece.one_way and opposite:  # opposite one-way streets: not joined
+            for other, _ in after + before:
+                self.used[other] = False
+            after = before = []
+        chain = [(other, not is_reversed) for other, is_reversed in before[::-1]] + [(rank, False)] + after
+        chain = [(self.pieces[other], is_reversed) for other, is_reversed in chain]
+        lines = [p.points[::-1] if is_reversed else p.points for p, is_reversed in chain]
+        first, first_reversed = chain[0]
+        last, last_reversed = chain[-1]
+        longest = max(chain, key=lambda link: len(link[0].points))[0]
+        return copy.replace(
+            longest,
+            points=np.vstack([lines[0]] + [line[1:] for line in lines[1:]]),
+            start=first.end if first_reversed else first.start,
+            end=last.start if last_reversed else last.end,
+            urban=any(p.urban for p, _ in chain),
+        )
+
+    def streets(self):
+        found = []
+        for rank in range(len(self.pieces)):
+            if not self.used[rank]:
+                self.used[rank] = True
+                found.append(self._street(rank))
+        return found
+
+
+def _soften(points):
+    """Softens the angles of the plan; the ends do not move."""
+    n = len(points)
+    share = np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / 2, 0, 1)[:, None]
+    points[:, :2] = points[:, :2] * (1 - share) + smoothed(points, 1.1) * share
+
+
+def join_streets(segments, route_segments, axis_tree):
+    """Joins the segments end to end into continuous streets, limited to the surroundings of the route.
+
+    The segments of the route itself are left out. Returns the streets, and how many segments meet at each node.
+    """
+    pieces, degree = _pieces_nearby(segments, route_segments, axis_tree)
+    streets = _Joiner(pieces, degree).streets()
+    for street in streets:
+        if not street.roundabout and len(street.points) > 5:
+            _soften(street.points)
+        street.tangent = tangents(street.points)
+        street.left = to_the_left(street.tangent)
+        street.half_width = (max(street.full_width + 0.8, 6.6) if street.roundabout else street.full_width + 0.5) / 2
+    return streets, degree
+
+
+# ---------------------------------------------------------------- roundabouts
+def _rings(segments):
+    """The segments of each roundabout: those that share a node, from one to the next."""
+    leader = {}
+
+    def head(node):
+        while leader.get(node, node) != node:
+            node = leader[node]
+        return node
+
+    curved = [segment for segment in segments if segment.roundabout]
+    for segment in curved:
+        leader[head(segment.start)] = head(segment.end)
+    rings = defaultdict(list)
+    for segment in curved:
+        rings[head(segment.start)].append(segment)
+    return rings.values()
+
+
+def _fitted_circle(points):
+    """Centre and radius of the circle nearest to these points."""
+    a = np.c_[2 * points, np.ones(len(points))]
+    solution = np.linalg.lstsq(a, (points**2).sum(1), rcond=None)[0]
+    centre = solution[:2]
+    return centre, np.sqrt(max(solution[2] + centre @ centre, 0))
+
+
+def find_roundabouts(segments):
+    """Rings: centre, radius of the axis, nodes. The segments of nearly circular ones are brought onto their circle."""
+    found = []
+    for ring in _rings(segments):
+        points = np.vstack([resample(segment.points[:, :2], 1.5) for segment in ring])
+        centre, radius = _fitted_circle(points)
+        error = np.abs(np.hypot(*(points - centre).T) - radius).max()
+        closed = np.ptp(np.sort(np.arctan2(*(points - centre).T))) > 5.5
+        if not closed or radius > 60 or radius < 4:
+            continue
+        circular = error < 0.22 * radius and error < 4
+        if circular:
+            for segment in ring:
+                away = segment.points[:, :2] - centre
+                segment.points[:, :2] = centre + away * (radius / np.hypot(*away.T))[:, None]
+        found.append(
+            Roundabout(
+                centre=centre,
+                radius=radius,
+                nodes={node for segment in ring for node in (segment.start, segment.end)},
+                full_width=max(max(segment.full_width for segment in ring) + 0.8, 6.6),
+            )
+        )
+    return found

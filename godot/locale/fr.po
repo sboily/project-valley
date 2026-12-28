@@ -1,0 +1,1717 @@
+# French translation of the game. The keys are the English texts of the code; see l10n.gd.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#. Digits: the French decimal separator is a comma
+msgctxt "decimal separator"
+msgid "."
+msgstr ","
+
+#. Time of day, "15 h 30"
+msgid "%d:%02d"
+msgstr "%d h %02d"
+
+#. Name of the setting
+msgid "Language"
+msgstr "Langue"
+
+msgid "%d opponent, level: %s"
+msgid_plural "%d opponents, level: %s"
+msgstr[0] "%d adversaire, niveau %s"
+msgstr[1] "%d adversaires, niveau %s"
+
+#. First %s: the player, in lower case
+msgid "%s's best: %s"
+msgstr "record du %s : %s"
+
+msgid "best: %s"
+msgstr "record : %s"
+
+#: menu.gd
+msgid "Resume the race"
+msgstr "Reprendre la course"
+
+#: menu.gd
+msgid "Restart the race"
+msgstr "Recommencer la course"
+
+#: menu.gd
+msgid "Give up the race"
+msgstr "Abandonner la course"
+
+#: menu.gd
+msgid "Continue at %s"
+msgstr "Continuer à %s"
+
+#: menu.gd
+msgid "Continue"
+msgstr "Continuer"
+
+#: menu.gd
+msgid "Back to the road"
+msgstr "Reprendre la route"
+
+#: menu.gd
+msgid "Choose the start on the map"
+msgstr "Choisir le départ sur la carte"
+
+#: menu.gd
+msgid "Map"
+msgstr "Carte"
+
+#: menu.gd, race_pages.gd
+msgid "Race"
+msgstr "Faire une course"
+
+#: menu.gd
+msgid "Race standings"
+msgstr "Classement des courses"
+
+#: menu.gd
+msgid "Enjoy the view (free camera)"
+msgstr "Admirer la vue (caméra libre)"
+
+#: menu.gd
+msgid "Put the cars back on the road"
+msgstr "Remettre les voitures sur la route"
+
+#: menu.gd
+msgid "Put the car back on the road"
+msgstr "Remettre la voiture sur la route"
+
+#: menu.gd
+msgid "Split screen: cars, views, gamepads"
+msgstr "Écran partagé : voitures, vues, manettes"
+
+#: menu.gd
+msgid "Two players (split screen)"
+msgstr "Jouer à deux (écran partagé)"
+
+#: menu.gd
+msgid "Back to one player"
+msgstr "Revenir à un seul joueur"
+
+#: menu.gd
+msgid "Change car"
+msgstr "Changer de voiture"
+
+#: menu.gd
+msgid "Time and season (%s, %s)"
+msgstr "Heure et saison (%s, %s)"
+
+#: menu.gd
+msgid "Settings and controls"
+msgstr "Réglages et commandes"
+
+#: menu.gd, scenery_page.gd
+msgid "Quit the game"
+msgstr "Quitter le jeu"
+
+#: menu.gd
+msgid "Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."
+msgstr "Routes et bâtiments © les contributeurs d'OpenStreetMap (ODbL) et IGN. Relief et photos © IGN (Licence Ouverte 2.0). Voitures (modifiées) : Car Concept, Eric Chadwick / DGG (CC BY 4.0) ;\nCiel nocturne : NASA/Goddard SVS, ESA/Gaia/DPAC et Yale Bright Star Catalogue ; nuages : Poly Haven (CC0). Via Stunt Rally 3 : ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox et irokrhus (CC0)."
+
+#: menu.gd
+msgid "Exit full screen"
+msgstr "Quitter le plein écran"
+
+#: menu.gd
+msgid "Full screen"
+msgstr "Plein écran"
+
+#: menu.gd
+msgid "Two players"
+msgstr "Jouer à deux"
+
+#: menu.gd, race_pages.gd, road_map.gd, scenery_page.gd
+msgid "Back"
+msgstr "Retour"
+
+#: l10n.gd, menu.gd, player.gd
+msgid "Player %d"
+msgstr "Joueur %d"
+
+#: menu.gd
+msgid "Gearbox"
+msgstr "Boîte de vitesses"
+
+#: l10n.gd, menu.gd
+msgid "Automatic"
+msgstr "Automatique"
+
+#: menu.gd
+msgid "Manual"
+msgstr "Manuelle"
+
+#: menu.gd, race_pages.gd
+msgid "Driving"
+msgstr "Conduite"
+
+#: menu.gd, race_pages.gd, settings.gd, steering_wheel.gd
+msgid "Standard"
+msgstr "Normale"
+
+#: menu.gd, race_pages.gd
+msgid "Assisted"
+msgstr "Accompagnée"
+
+#: menu.gd
+msgid "View"
+msgstr "Vue"
+
+#: menu.gd
+msgid "Swap the controls"
+msgstr "Échanger les commandes"
+
+#: menu.gd
+msgid "Layout of the two views"
+msgstr "Place des deux images"
+
+#: menu.gd
+msgid "One gamepad per player; with only one, the other player gets the keyboard. Press a button to see whose it is. More than %d km apart, a %d-second countdown brings player 2 back to player 1; in a race, the player who is behind joins the other."
+msgstr "Une manette par joueur ; s'il n'y en a qu'une, l'autre joueur a le clavier. Appuyez sur un bouton pour voir à qui il est. À plus de %d km l'un de l'autre, un compte à rebours de %d secondes ramène le joueur 2 près du joueur 1 ; en course, c'est le joueur en retard qui rejoint l'autre."
+
+#: menu.gd
+msgid "Start together"
+msgstr "Commencer à deux"
+
+#: menu.gd, race_pages.gd, sounds.gd
+msgid "Car"
+msgstr "Voiture"
+
+#: menu.gd
+msgid "Time"
+msgstr "Heure"
+
+#: menu.gd
+msgid "Controls"
+msgstr "Commandes"
+
+#: menu.gd
+msgid "Wheel"
+msgstr "Volant"
+
+#: menu.gd
+msgid "Display"
+msgstr "Affichage"
+
+#: menu.gd
+msgid "Sound"
+msgstr "Son"
+
+#: menu.gd
+msgid "Time and season"
+msgstr "Heure et saison"
+
+#: menu.gd
+msgid "A race is on: the car chosen here will be used for the next one."
+msgstr "Une course est en cours : la voiture choisie ici servira pour la suivante."
+
+#: menu.gd
+msgid "Player %d's car"
+msgstr "Voiture du joueur %d"
+
+#: menu.gd
+msgid "0 to 100 in %s s"
+msgstr "0 à 100 en %s s"
+
+#: menu.gd
+msgid "4.8 tonnes"
+msgstr "4,8 tonnes"
+
+#: menu.gd
+msgid "Dawn"
+msgstr "Aube"
+
+#: menu.gd
+msgid "Morning"
+msgstr "Matin"
+
+#: menu.gd
+msgid "Noon"
+msgstr "Midi"
+
+#: menu.gd
+msgid "Afternoon"
+msgstr "Après-midi"
+
+#: menu.gd
+msgid "Golden hour"
+msgstr "Soir doré"
+
+#: menu.gd
+msgid "Sunset"
+msgstr "Coucher"
+
+#: menu.gd
+msgid "Dusk"
+msgstr "Crépuscule"
+
+#: menu.gd
+msgid "Starry night"
+msgstr "Nuit étoilée"
+
+#: menu.gd
+msgid "Season"
+msgstr "Saison"
+
+#: menu.gd
+msgid "Snow on the landscape"
+msgstr "Neige sur le paysage"
+
+#: menu.gd
+msgid "Passage of time"
+msgstr "Le temps passe"
+
+#: menu.gd
+msgid "Moon"
+msgstr "Lune"
+
+#: menu.gd
+msgid "Daytime sky"
+msgstr "Ciel de la journée"
+
+#: menu.gd
+msgid "Clear"
+msgstr "Dégagé"
+
+#: menu.gd
+msgid "A few clouds"
+msgstr "Quelques nuages"
+
+#: menu.gd
+msgid "On the road, %s and %s move the time forward or back. Clouds clear in the evening: nights are starry, above all without a moon."
+msgstr "En route, %s et %s font avancer ou reculer l'heure. Les nuages se dissipent le soir : les nuits sont étoilées, surtout sans lune."
+
+#: menu.gd
+msgid "Muted"
+msgstr "Coupé"
+
+#: menu.gd
+msgid "Very low"
+msgstr "Très faible"
+
+#: menu.gd
+msgid "Low volume"
+msgstr "Faible"
+
+#: menu.gd, race.gd
+msgid "Moderate"
+msgstr "Moyen"
+
+#: menu.gd, settings.gd
+msgid "Normal"
+msgstr "Normal"
+
+#: menu.gd
+msgid "Loud"
+msgstr "Fort"
+
+#: menu.gd, sounds.gd
+msgid "Engine"
+msgstr "Moteur"
+
+#: menu.gd
+msgid "Tyres, wind, impacts and traffic"
+msgstr "Pneus, vent, chocs et circulation"
+
+#: menu.gd
+msgid "Sound is off while paused and in the free camera."
+msgstr "Le son se tait pendant la pause et en caméra libre."
+
+#: menu.gd, settings.gd
+msgid "Keyboard"
+msgstr "Clavier"
+
+#: menu.gd
+msgid "Keyboard (2nd choice)"
+msgstr "Clavier (2e choix)"
+
+#: menu.gd, settings.gd
+msgid "Gamepad"
+msgstr "Manette"
+
+#: menu.gd
+msgid "Gamepad connected: %s."
+msgstr "Manette branchée : %s."
+
+#: menu.gd
+msgid "No gamepad connected."
+msgstr "Aucune manette branchée."
+
+#: menu.gd
+msgid " Esc cancels a choice, Delete clears it. D-pad left or right: a short press sets the turn signal, a long press changes village. The right stick, or the mouse with its button held, turns the camera; the wheel moves it away."
+msgstr " Échap annule un choix, Suppr l'efface. Croix gauche ou droite : un appui bref met le clignotant, un appui long change de village. Le stick droit, ou la souris bouton enfoncé, tourne la caméra ; la molette l'éloigne."
+
+#: menu.gd
+msgid "Default controls"
+msgstr "Commandes d'origine"
+
+#: menu.gd
+msgid "Press a key…"
+msgstr "Appuyez sur une touche…"
+
+#: menu.gd
+msgid "Press a button…"
+msgstr "Appuyez sur un bouton…"
+
+#: menu.gd
+msgid "Force feedback"
+msgstr "Retour de force"
+
+#: menu.gd
+msgid "Lock to lock"
+msgstr "D'une butée à l'autre"
+
+#: menu.gd
+msgid "In the menus: D-pad or red dial to move, × or Enter to confirm, Circle to go back.\nManual gearbox: the paddles change gear; at a standstill, the left one engages reverse."
+msgstr "Dans les menus : croix directionnelle ou molette rouge pour se déplacer, × ou Entrée pour valider, Rond pour revenir.\nBoîte manuelle : les palettes passent les rapports ; à l'arrêt, celle de gauche enclenche la marche arrière."
+
+#: menu.gd
+msgid "Driving view"
+msgstr "Vue au volant"
+
+#: menu.gd
+msgid "Inside view angle"
+msgstr "Angle de la vue intérieure"
+
+#: menu.gd
+msgid "Very narrow"
+msgstr "Très serré"
+
+#: menu.gd
+msgid "Narrow"
+msgstr "Serré"
+
+#: menu.gd
+msgid "Wide"
+msgstr "Large"
+
+#: menu.gd
+msgid "Very wide"
+msgstr "Très large"
+
+#: menu.gd
+msgid "Steering sensitivity"
+msgstr "Sensibilité de la direction"
+
+#: menu.gd
+msgid "Very gentle"
+msgstr "Très douce"
+
+#: menu.gd
+msgid "Gentle"
+msgstr "Douce"
+
+#: menu.gd
+msgid "Quick"
+msgstr "Vive"
+
+#: menu.gd
+msgid "Very quick"
+msgstr "Très vive"
+
+#: menu.gd
+msgid "Stability control"
+msgstr "Aide à la trajectoire"
+
+#: menu.gd, race_pages.gd
+msgid "No"
+msgstr "Non"
+
+#: menu.gd, race_pages.gd
+msgid "Yes"
+msgstr "Oui"
+
+#: menu.gd
+msgid "Traffic on the road"
+msgstr "Circulation sur la route"
+
+#: menu.gd
+msgid "Fuel consumption"
+msgstr "Le réservoir se vide"
+
+#: menu.gd
+msgid "Gamepad vibration"
+msgstr "Vibrations de la manette"
+
+#: menu.gd, settings.gd, steering_wheel.gd
+msgid "Off"
+msgstr "Aucune"
+
+#: menu.gd
+msgid "Mild"
+msgstr "Légères"
+
+#: menu.gd, settings.gd
+msgid "Medium"
+msgstr "Normales"
+
+#: menu.gd
+msgid "Intense"
+msgstr "Fortes"
+
+#: menu.gd
+msgid "Stick dead zone"
+msgstr "Jeu au centre du stick"
+
+#: menu.gd
+msgid "Stability control corrects skids. Without it, the car slides more easily.\nAssisted driving keeps the car on the road and brakes by itself before bends: you only have to accelerate."
+msgstr "L'aide à la trajectoire corrige les dérapages. Sans elle, la voiture part plus facilement en glisse.\nLa conduite accompagnée garde la voiture sur la route et freine seule avant les virages : il suffit d'accélérer."
+
+#: menu.gd
+msgid "View distance"
+msgstr "Distance d'affichage"
+
+#: menu.gd
+msgid "Grass"
+msgstr "Herbe"
+
+#: menu.gd
+msgid "Shadows"
+msgstr "Ombres"
+
+#: menu.gd
+msgid "Image sharpness"
+msgstr "Finesse de l'image"
+
+#: menu.gd
+msgid "Reduced"
+msgstr "Allégée"
+
+#: menu.gd
+msgid "Balanced"
+msgstr "Intermédiaire"
+
+#: menu.gd
+msgid "Full"
+msgstr "Maximale"
+
+#: menu.gd
+msgid "Mirrors in the inside view"
+msgstr "Rétroviseurs de la vue intérieure"
+
+#: menu.gd
+msgid "Sky reflection"
+msgstr "Reflet du ciel"
+
+#: menu.gd
+msgid "Road behind"
+msgstr "Route derrière"
+
+#: menu.gd
+msgid "Speed and place in the inside view"
+msgstr "Vitesse et lieu écrits dans la vue intérieure"
+
+#: menu.gd
+msgid "On the dashboard"
+msgstr "Sur le tableau de bord"
+
+#: menu.gd
+msgid "Also on screen"
+msgstr "Aussi à l'écran"
+
+#: menu.gd
+msgid "Vertical sync"
+msgstr "Synchronisation verticale"
+
+#: menu.gd
+msgid "Frames per second"
+msgstr "Nombre d'images par seconde"
+
+#: menu.gd
+msgid "Hidden"
+msgstr "Caché"
+
+#: menu.gd
+msgid "Shown"
+msgstr "Affiché"
+
+#: menu.gd
+msgid "Full screen: also with F11, Alt + Enter or Ctrl + Cmd + F. The game reopens the way you left it.\nIf the game stutters: lower the image sharpness, then the shadows and the grass."
+msgstr "Plein écran : aussi avec F11, Alt + Entrée ou Ctrl + Cmd + F. Le jeu rouvre comme on l'a laissé.\nSi le jeu saccade : baisser la finesse de l'image, puis les ombres et l'herbe."
+
+#: menu.gd
+msgid " Last button: %s."
+msgstr " Dernier bouton : %s."
+
+#: menu.gd
+msgid "Clutch"
+msgstr "Embr."
+
+#: menu.gd
+msgid "Brake"
+msgstr "Frein"
+
+#: menu.gd
+msgid "Gas"
+msgstr "Accél."
+
+#: menu.gd
+msgid "%d:00"
+msgstr "%d h"
+
+#: menu.gd
+msgid "Loading the landscape"
+msgstr "Chargement du paysage"
+
+#: settings.gd
+msgid "Accelerate"
+msgstr "Accélérer"
+
+#: settings.gd
+msgid "Brake / reverse"
+msgstr "Freiner / marche arrière"
+
+#: settings.gd
+msgid "Steer left"
+msgstr "Tourner à gauche"
+
+#: settings.gd
+msgid "Steer right"
+msgstr "Tourner à droite"
+
+#: settings.gd
+msgid "Handbrake"
+msgstr "Frein à main"
+
+#: settings.gd
+msgid "Gear up"
+msgstr "Rapport supérieur"
+
+#: settings.gd
+msgid "Gear down"
+msgstr "Rapport inférieur"
+
+#: settings.gd
+msgid "Change view"
+msgstr "Changer de vue"
+
+#: settings.gd
+msgid "Free camera (drone)"
+msgstr "Caméra libre (drone)"
+
+#: settings.gd
+msgid "Headlights"
+msgstr "Phares"
+
+#: settings.gd
+msgid "Time forward (hold)"
+msgstr "Avancer l'heure (maintenir)"
+
+#: settings.gd
+msgid "Time back (hold)"
+msgstr "Reculer l'heure (maintenir)"
+
+#: settings.gd
+msgid "Horn"
+msgstr "Klaxon"
+
+#: settings.gd
+msgid "Left turn signal"
+msgstr "Clignotant gauche"
+
+#: settings.gd
+msgid "Right turn signal"
+msgstr "Clignotant droit"
+
+#: settings.gd
+msgid "Hazard lights"
+msgstr "Feux de détresse"
+
+#: settings.gd
+msgid "Refuel, call for assistance"
+msgstr "Faire le plein, appeler l'assistance"
+
+#: settings.gd
+msgid "Back on the road"
+msgstr "Remettre sur la route"
+
+#: settings.gd
+msgid "Open the map"
+msgstr "Ouvrir la carte"
+
+#: settings.gd
+msgid "Next village"
+msgstr "Village suivant"
+
+#: settings.gd
+msgid "Previous village"
+msgstr "Village précédent"
+
+#: settings.gd
+msgid "Menu"
+msgstr "Menu"
+
+#: settings.gd
+msgid "Side by side"
+msgstr "Côte à côte"
+
+#: settings.gd
+msgid "Top and bottom"
+msgstr "Haut et bas"
+
+#: settings.gd
+msgid "Near"
+msgstr "Proche"
+
+#: settings.gd
+msgid "Far"
+msgstr "Lointaine"
+
+#: settings.gd
+msgid "None"
+msgstr "Aucun"
+
+#: settings.gd
+msgid "Light"
+msgstr "Léger"
+
+#: settings.gd
+msgid "Heavy"
+msgstr "Dense"
+
+#: settings.gd
+msgid "Stopped"
+msgstr "Arrêté"
+
+#: settings.gd
+msgid "Real time (one hour per hour)"
+msgstr "Normal (une heure par heure)"
+
+#: settings.gd
+msgid "One hour in 6 minutes"
+msgstr "Une heure en 6 minutes"
+
+#: settings.gd
+msgid "One hour in 2 minutes"
+msgstr "Une heure en 2 minutes"
+
+#: settings.gd
+msgid "One hour in 30 seconds"
+msgstr "Une heure en 30 secondes"
+
+#: settings.gd
+msgid "No moon"
+msgstr "Sans lune"
+
+#: settings.gd
+msgid "Crescent"
+msgstr "Croissant"
+
+#: settings.gd
+msgid "Half moon"
+msgstr "Demi-lune"
+
+#: settings.gd
+msgid "Full moon"
+msgstr "Pleine lune"
+
+#: settings.gd
+msgid "Summer"
+msgstr "Été"
+
+#: settings.gd
+msgid "Autumn"
+msgstr "Automne"
+
+#: settings.gd
+msgid "Winter"
+msgstr "Hiver"
+
+#: settings.gd
+msgid "From Grenoble up"
+msgstr "Dès Grenoble"
+
+#: settings.gd
+msgid "Above 500 m"
+msgstr "Dès 500 m"
+
+#: settings.gd
+msgid "Above 700 m"
+msgstr "Dès 700 m"
+
+#: settings.gd
+msgid "Above 1000 m"
+msgstr "Dès 1000 m"
+
+#: settings.gd
+msgid "Above 1300 m"
+msgstr "Dès 1300 m"
+
+#: settings.gd
+msgid "Never"
+msgstr "Jamais"
+
+#: settings.gd
+msgid "As in real life"
+msgstr "Comme en vrai"
+
+#: settings.gd
+msgid "4 times faster"
+msgstr "4 fois plus vite"
+
+#: settings.gd
+msgid "8 times faster"
+msgstr "8 fois plus vite"
+
+#: settings.gd
+msgid "Low"
+msgstr "Basses"
+
+#: settings.gd
+msgid "Fine"
+msgstr "Fines"
+
+#: settings.gd
+msgid "G923 wheel"
+msgstr "Volant G923"
+
+#: settings.gd
+msgid "Keyboard, left side (%s)"
+msgstr "Clavier, à gauche (%s)"
+
+#: settings.gd
+msgid "Keyboard, arrows"
+msgstr "Clavier, flèches"
+
+#: player.gd, scenery_page.gd, settings.gd
+msgid " or "
+msgstr " ou "
+
+#: settings.gd
+msgid "Accelerator"
+msgstr "Accélérateur"
+
+#: settings.gd
+msgid "Brake pedal"
+msgstr "Pédale de frein"
+
+#: settings.gd
+msgid "Wheel left"
+msgstr "Volant à gauche"
+
+#: settings.gd
+msgid "Wheel right"
+msgstr "Volant à droite"
+
+#: settings.gd
+msgid "Space"
+msgstr "Espace"
+
+#: settings.gd
+msgid "Esc"
+msgstr "Échap"
+
+#: settings.gd
+msgid "Page Down"
+msgstr "Page suiv."
+
+#: settings.gd
+msgid "Page Up"
+msgstr "Page préc."
+
+#: settings.gd
+msgid "Enter"
+msgstr "Entrée"
+
+#: settings.gd
+msgid "Backspace"
+msgstr "Retour arr."
+
+#: settings.gd
+msgid "Shift"
+msgstr "Maj"
+
+#: settings.gd
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#: settings.gd
+msgid "Tab"
+msgstr "Tab"
+
+#: settings.gd
+msgid "Cross"
+msgstr "Croix"
+
+#: settings.gd, steering_wheel.gd
+msgid "Circle"
+msgstr "Rond"
+
+#: settings.gd, steering_wheel.gd
+msgid "Square"
+msgstr "Carré"
+
+#: settings.gd, steering_wheel.gd
+msgid "Triangle"
+msgstr "Triangle"
+
+#: settings.gd
+msgid "Left stick click"
+msgstr "Clic stick gauche"
+
+#: settings.gd
+msgid "Right stick click"
+msgstr "Clic stick droit"
+
+#: settings.gd, steering_wheel.gd
+msgid "D-pad ↑"
+msgstr "Croix ↑"
+
+#: settings.gd, steering_wheel.gd
+msgid "D-pad ↓"
+msgstr "Croix ↓"
+
+#: settings.gd, steering_wheel.gd
+msgid "D-pad ←"
+msgstr "Croix ←"
+
+#: settings.gd, steering_wheel.gd
+msgid "D-pad →"
+msgstr "Croix →"
+
+#: settings.gd
+msgid "Left trigger"
+msgstr "Gâchette gauche"
+
+#: settings.gd
+msgid "Right trigger"
+msgstr "Gâchette droite"
+
+#: settings.gd
+msgid "Left stick ←"
+msgstr "Stick gauche ←"
+
+#: settings.gd
+msgid "Left stick →"
+msgstr "Stick gauche →"
+
+#: settings.gd
+msgid "Left stick ↑"
+msgstr "Stick gauche ↑"
+
+#: settings.gd
+msgid "Left stick ↓"
+msgstr "Stick gauche ↓"
+
+#: settings.gd
+msgid "Right stick ←"
+msgstr "Stick droit ←"
+
+#: settings.gd
+msgid "Right stick →"
+msgstr "Stick droit →"
+
+#: settings.gd
+msgid "Right stick ↑"
+msgstr "Stick droit ↑"
+
+#: settings.gd
+msgid "Right stick ↓"
+msgstr "Stick droit ↓"
+
+#: settings.gd
+msgid "Button "
+msgstr "Bouton "
+
+#: race_pages.gd
+msgid "Overall standings"
+msgstr "Classement général"
+
+#: race_pages.gd
+msgid "To the start!"
+msgstr "Au départ !"
+
+#: race_pages.gd
+msgid "Choose two different villages"
+msgstr "Choisissez deux villages différents"
+
+#: race_pages.gd
+msgid "Start point"
+msgstr "Départ"
+
+#: player.gd, race_pages.gd
+msgid "Finish"
+msgstr "Arrivée"
+
+#: race_pages.gd
+msgid "Opponents"
+msgstr "Adversaires"
+
+#: race_pages.gd
+msgid "Their level"
+msgstr "Leur niveau"
+
+#: race_pages.gd
+msgid "They wait for you"
+msgstr "Ils vous attendent"
+
+#: race_pages.gd
+msgid "Traffic"
+msgstr "Circulation"
+
+#: race_pages.gd
+msgid "Road closed"
+msgstr "Route fermée"
+
+#: race_pages.gd
+msgid "Assisted driving, for a child: the car stays on the road and brakes before bends. Accelerating is enough; left and right move it across the road."
+msgstr "Conduite accompagnée, pour un enfant : la voiture reste sur la route et freine avant les virages. Accélérer suffit ; gauche et droite la déplacent sur la chaussée."
+
+#: race_overlay.gd, race_pages.gd
+msgid ", %d m %s"
+msgstr ", %d m %s"
+
+#: race_overlay.gd, race_pages.gd
+msgid "higher at the finish"
+msgstr "plus haut à l'arrivée"
+
+#: race_overlay.gd, race_pages.gd
+msgid "lower at the finish"
+msgstr "plus bas à l'arrivée"
+
+#: race_pages.gd
+msgid "%s of %d"
+msgstr "%s sur %d"
+
+#: race_pages.gd
+msgid "%s, level: %s"
+msgstr "%s, niveau %s"
+
+#: race_pages.gd
+msgid "Time taken"
+msgstr "Temps"
+
+#: race_pages.gd
+msgid "Points"
+msgstr "Points"
+
+#: race_pages.gd
+msgid "Total"
+msgstr "Total"
+
+#: race_pages.gd
+msgid "about "
+msgstr "environ "
+
+#: race_pages.gd
+msgid "%s: best time in this race."
+msgstr "%s : meilleur temps sur cette course."
+
+#: race_pages.gd
+msgid "“About”: still on the road when the race ended."
+msgstr "« Environ » : encore en route quand la course s'est arrêtée."
+
+#: race_pages.gd
+msgid "Race again"
+msgstr "Recommencer"
+
+#: race_pages.gd
+msgid "Another race"
+msgstr "Une autre course"
+
+#: race_pages.gd
+msgid "Standings"
+msgstr "Classement"
+
+#: race_pages.gd
+msgid "Drive on"
+msgstr "Continuer la route"
+
+#: race_pages.gd
+msgid "No race yet. The winner scores %d points, then %s."
+msgstr "Aucune course pour l'instant. Le premier marque %d points, puis %s."
+
+#: race_pages.gd
+msgid "Races"
+msgstr "Courses"
+
+#: race_pages.gd
+msgid "Wins"
+msgstr "Victoires"
+
+#: race_pages.gd
+msgid "Reset"
+msgstr "Remettre à zéro"
+
+#: race_pages.gd
+msgid "Press once more to erase all points"
+msgstr "Appuyer encore une fois pour effacer tous les points"
+
+#: race.gd
+msgid "Through Le Monêtier"
+msgstr "Traversée du Monêtier"
+
+#: race.gd
+msgid "The Commères climb"
+msgstr "Rampe des Commères"
+
+#: race.gd
+msgid "Climb to the Lautaret"
+msgstr "Montée au Lautaret"
+
+#: race.gd
+msgid "Descent to La Grave"
+msgstr "Descente vers La Grave"
+
+#: race.gd
+msgid "Descent to Le Monêtier"
+msgstr "Descente vers Le Monêtier"
+
+#: race.gd
+msgid "From Le Bourg-d'Oisans to La Grave"
+msgstr "Du Bourg-d'Oisans à La Grave"
+
+#: race.gd
+msgid "The whole route"
+msgstr "Le trajet entier"
+
+#: race.gd
+msgid "Custom"
+msgstr "Sur mesure"
+
+#: race.gd
+msgid "Easy"
+msgstr "Facile"
+
+#: race.gd
+msgid "Hard"
+msgstr "Difficile"
+
+#: race.gd
+msgid "Expert"
+msgstr "Expert"
+
+#: race_scenery.gd
+msgid "START"
+msgstr "DÉPART"
+
+#: race_scenery.gd
+msgid "FINISH"
+msgstr "ARRIVÉE"
+
+#: race_overlay.gd
+msgid "of %d"
+msgstr "sur %d"
+
+#: race_overlay.gd
+msgid "%d h %02d min %s s"
+msgstr "%d h %02d min %s s"
+
+#: race_overlay.gd
+msgid "%d min %s s"
+msgstr "%d min %s s"
+
+#: race_overlay.gd
+msgid "%s is still racing: %s km"
+msgstr "%s roule encore : %s km"
+
+#: race_overlay.gd
+msgid "%s has finished"
+msgstr "%s est arrivé"
+
+#: race_overlay.gd
+msgid "%s %s s %s"
+msgstr "%s %s s %s"
+
+#: hud.gd, race_overlay.gd
+msgid "ahead"
+msgstr "devant"
+
+#: hud.gd, race_overlay.gd
+msgid "behind"
+msgstr "derrière"
+
+#: race_overlay.gd
+msgid "%s, %s km away"
+msgstr "%s à %s km"
+
+#: race_overlay.gd
+msgid "Finish in %s km"
+msgstr "Arrivée dans %s km"
+
+#: race_overlay.gd
+msgid "Finished"
+msgstr "Arrivé"
+
+#: race_overlay.gd
+msgid "Your best time: %s"
+msgstr "Votre record : %s"
+
+#: race_overlay.gd
+msgid "%s: skip"
+msgstr "%s : passer"
+
+#: race_overlay.gd
+msgid "Go!"
+msgstr "Partez !"
+
+#: hud.gd
+msgid "%d fps"
+msgstr "%d images/s"
+
+#: hud.gd
+msgid "%s\nOff the route · altitude %d m"
+msgstr "%s\nHors du trajet · %d m d'altitude"
+
+#: hud.gd
+msgid "%s\nkm %s / %.0f · altitude %d m\n%s"
+msgstr "%s\nkm %s / %.0f · %d m d'altitude\n%s"
+
+#: hud.gd
+msgid "%s in %s km"
+msgstr "%s dans %s km"
+
+#: hud.gd
+msgid "%s: %s %s"
+msgstr "%s à %s %s"
+
+#: hud.gd
+msgid "You are too far from player %d\nBack to them in %d s"
+msgstr "Vous êtes trop loin du joueur %d\nRetour près de lui dans %d s"
+
+#: hud.gd
+msgid "Player %d is too far away\nThey come back to you in %d s"
+msgstr "Le joueur %d est trop loin\nIl revient près de vous dans %d s"
+
+#: hud.gd
+msgid "You have left the race\n%s: rejoin it"
+msgstr "Vous avez quitté la course\n%s : y revenir"
+
+#: hud.gd
+msgid "Turn around!\nThe finish is the other way"
+msgstr "Demi-tour !\nL'arrivée est de l'autre côté"
+
+#: world.gd
+msgid "Back with player %d"
+msgstr "Vous revoilà près du joueur %d"
+
+#: camera.gd
+msgid "Front"
+msgstr "Avant"
+
+#: camera.gd
+msgid "Inside"
+msgstr "Intérieure"
+
+#: camera.gd
+msgid "Rear"
+msgstr "Arrière"
+
+#: camera.gd
+msgid "Rear, higher"
+msgstr "Arrière, plus haute"
+
+#: camera.gd
+msgid "View: "
+msgstr "Vue : "
+
+#: camera.gd
+msgid "Left stick: fly · right stick: look · triggers: up, down · %s, %s: speed · %s or %s: back to the car"
+msgstr "Stick gauche : voler · stick droit : regarder · gâchettes : monter, descendre · %s, %s : vitesse · %s ou %s : revenir à la voiture"
+
+#: camera.gd
+msgid "Mouse: look · %s %s %s %s: fly · %s / %s: up, down · Shift: faster · wheel: speed · %s or Esc: back to the car"
+msgstr "Souris : regarder · %s %s %s %s : voler · %s / %s : monter, descendre · Maj : plus vite · molette : vitesse · %s ou Échap : revenir à la voiture"
+
+#: camera.gd
+msgid "Flying speed: %d km/h"
+msgstr "Vitesse de vol : %d km/h"
+
+#: road_map.gd
+msgid "Towns and villages"
+msgstr "Villes et villages"
+
+#: road_map.gd
+msgid "Start here"
+msgstr "Partir d'ici"
+
+#: road_map.gd
+msgid "Fuel station: "
+msgstr "Station : "
+
+#: road_map.gd
+msgid "altitude %d m"
+msgstr "%d m d'altitude"
+
+#: road_map.gd
+msgid "km %.1f of the route, "
+msgstr "km %.1f du trajet, "
+
+#: road_map.gd
+msgid "Unnamed road"
+msgstr "Route sans nom"
+
+#: road_map.gd
+msgid "the south"
+msgstr "le sud"
+
+#: road_map.gd
+msgid "the south-east"
+msgstr "le sud-est"
+
+#: road_map.gd
+msgid "the east"
+msgstr "l'est"
+
+#: road_map.gd
+msgid "the north-east"
+msgstr "le nord-est"
+
+#: road_map.gd
+msgid "the north"
+msgstr "le nord"
+
+#: road_map.gd
+msgid "the north-west"
+msgstr "le nord-ouest"
+
+#: road_map.gd
+msgid "the west"
+msgstr "l'ouest"
+
+#: road_map.gd
+msgid "the south-west"
+msgstr "le sud-ouest"
+
+#: road_map.gd
+msgid "One way"
+msgstr "Sens unique"
+
+#: road_map.gd
+msgid "Towards "
+msgstr "Vers "
+
+#: road_map.gd
+msgid "Left stick: move    Triggers: zoom    %s: start    %s: change direction    %s / %s: village    %s: back"
+msgstr "Stick gauche : déplacer    Gâchettes : zoomer    %s : partir    %s : changer de sens    %s / %s : village    %s : retour"
+
+#: road_map.gd
+msgid "Click a road to choose the start, double-click to leave at once. Drag to move the map, wheel to zoom."
+msgstr "Cliquez sur une route pour choisir le départ, double-cliquez pour partir tout de suite. Glissez pour déplacer la carte, molette pour zoomer."
+
+#: gauges.gd
+msgid "×1000 rpm"
+msgstr "×1000 tr/min"
+
+#: gauges.gd
+msgid "rpm ×1000"
+msgstr "tr/min ×1000"
+
+#: gauges.gd
+msgid "%d rpm"
+msgstr "%d tr/min"
+
+#: gauges.gd, settings.gd
+msgid "FUEL"
+msgstr "ESSENCE"
+
+#: gauges.gd
+msgid "WATER"
+msgstr "EAU"
+
+#: gauges.gd
+msgid "DIESEL"
+msgstr "GAZOLE"
+
+#: gauges.gd
+msgid "THROTTLE"
+msgstr "GAZ"
+
+#: gauges.gd
+msgid "MANUAL"
+msgstr "MANUEL"
+
+#: gauges.gd
+msgid "AUTO"
+msgstr "AUTO"
+
+#: fuel.gd, garage.gd
+msgid "Diesel"
+msgstr "Gazole"
+
+#: fuel.gd
+msgid "%s L of %s: €%s"
+msgstr "%s L de %s : %s €"
+
+#: fuel.gd
+msgid "Stop, or accelerate to drive off"
+msgstr "Arrêter, ou accélérer pour repartir"
+
+#: fuel.gd
+msgid "Assistance is on its way with a jerrycan…"
+msgstr "L'assistance arrive avec un jerrican…"
+
+#: fuel.gd
+msgid "Fill up with %s"
+msgstr "Faire le plein de %s"
+
+#: fuel.gd
+msgid "Out of fuel: call for assistance (%d litres)"
+msgstr "Panne sèche : appeler l'assistance (%d litres)"
+
+#: fuel.gd
+msgid "Out of fuel: coast to a safe place"
+msgstr "Panne sèche : laissez rouler jusqu'à un endroit sûr"
+
+#: fuel.gd
+msgid "Fuel station: stop beside a pump"
+msgstr "Station-service : arrêtez-vous le long d'une pompe"
+
+#: fuel.gd
+msgid "Fuel station: %s, %s"
+msgstr "Station : %s %s"
+
+#: fuel.gd
+msgid "very close"
+msgstr "tout près"
+
+#: fuel.gd
+msgid "%s km back"
+msgstr "%s km en arrière"
+
+#: fuel.gd
+msgid "in %s km"
+msgstr "dans %s km"
+
+#: fuel.gd
+msgid "€%s / L"
+msgstr "%s € / L"
+
+#: garage.gd
+msgid "Rear-wheel drive · central seat"
+msgstr "Propulsion · place centrale"
+
+#: garage.gd
+msgid "All-wheel drive · V12"
+msgstr "4 roues motrices · V12"
+
+#: garage.gd
+msgid "V12 supercar"
+msgstr "Supercar V12"
+
+#: garage.gd
+msgid "GT coupe"
+msgstr "Coupé GT"
+
+#: garage.gd
+msgid "Rear-wheel drive · track-ready"
+msgstr "Propulsion · préparé pour la piste"
+
+#: garage.gd
+msgid "Hot hatch"
+msgstr "Compacte sport"
+
+#: garage.gd
+msgid "All-wheel drive · 5 doors"
+msgstr "4 roues motrices · 5 portes"
+
+#: garage.gd
+msgid "Off-roader"
+msgstr "Tout-terrain"
+
+#: garage.gd
+msgid "All-wheel drive · at ease off the road"
+msgstr "4 roues motrices · à l'aise hors de la route"
+
+#: garage.gd
+msgid "Old truck"
+msgstr "Vieux camion"
+
+#: garage.gd
+msgid "Rear-wheel drive · 4.8 tonnes, wooden bed"
+msgstr "Propulsion · 4,8 tonnes, benne en bois"
+
+#: steering_wheel.gd
+msgid "270° (very direct)"
+msgstr "270° (très direct)"
+
+#: steering_wheel.gd
+msgid "900° (true to life)"
+msgstr "900° (comme en vrai)"
+
+#: steering_wheel.gd
+msgid "Soft"
+msgstr "Légère"
+
+#: steering_wheel.gd
+msgid "Strong"
+msgstr "Forte"
+
+#: steering_wheel.gd
+msgid "× button"
+msgstr "Bouton ×"
+
+#: steering_wheel.gd
+msgid "Left paddle"
+msgstr "Palette gauche"
+
+#: steering_wheel.gd
+msgid "Right paddle"
+msgstr "Palette droite"
+
+#: steering_wheel.gd
+msgid "+ button"
+msgstr "Bouton +"
+
+#: steering_wheel.gd
+msgid "– button"
+msgstr "Bouton –"
+
+#: steering_wheel.gd
+msgid "Dial right"
+msgstr "Molette à droite"
+
+#: steering_wheel.gd
+msgid "Dial left"
+msgstr "Molette à gauche"
+
+#: steering_wheel.gd
+msgid "Enter (dial)"
+msgstr "Entrée (molette)"
+
+#: steering_wheel.gd
+msgid "Gear lever 1"
+msgstr "Levier 1"
+
+#: steering_wheel.gd
+msgid "Gear lever 2"
+msgstr "Levier 2"
+
+#: steering_wheel.gd
+msgid "Gear lever 3"
+msgstr "Levier 3"
+
+#: steering_wheel.gd
+msgid "Gear lever 4"
+msgstr "Levier 4"
+
+#: steering_wheel.gd
+msgid "Gear lever 5"
+msgstr "Levier 5"
+
+#: steering_wheel.gd
+msgid "Gear lever 6"
+msgstr "Levier 6"
+
+#: steering_wheel.gd
+msgid "Gear lever R"
+msgstr "Levier R"
+
+#: steering_wheel.gd
+msgid "G923 wheel connected."
+msgstr "Volant G923 branché."
+
+#: steering_wheel.gd
+msgid "The wheel is switching mode, please wait a few seconds…"
+msgstr "Le volant change de mode, patientez quelques secondes…"
+
+#: steering_wheel.gd
+msgid "macOS does not let the game read the wheel. In System Settings > Privacy & Security > Input Monitoring, allow Terminal, then restart the game."
+msgstr "macOS ne laisse pas le jeu lire le volant. Dans Réglages Système > Confidentialité et sécurité > Surveillance de l'entrée, autorisez Terminal, puis relancez le jeu."
+
+#: steering_wheel.gd
+msgid "Another program is already using the wheel. Close it, then restart the game."
+msgstr "Un autre programme utilise déjà le volant. Fermez-le, puis relancez le jeu."
+
+#: steering_wheel.gd
+msgid "No wheel. Plug the G923 in by USB, with its power supply: it turns by itself, then the game recognises it."
+msgstr "Aucun volant. Branchez le G923 en USB, avec son bloc d'alimentation : il tourne tout seul, puis le jeu le reconnaît."
+
+#: menu.gd
+msgid "Start from %s"
+msgstr "Départ : %s"
+
+#: menu.gd
+msgid "Scenery (%d of %d installed)"
+msgstr "Décor (installé : %d sur %d)"
+
+#: race_pages.gd
+msgid "Scenery not downloaded"
+msgstr "Décor non téléchargé"
+
+#: road_map.gd
+msgid "Road closed: scenery not downloaded"
+msgstr "Route barrée : décor non téléchargé"
+
+#: road_map.gd
+msgid "Download…"
+msgstr "Télécharger…"
+
+#: world.gd
+msgid "The road is closed: the scenery further on has not been downloaded."
+msgstr "La route est barrée : la suite du décor n'a pas été téléchargée."
+
+#: scenery_page.gd
+msgid "Scenery of the route"
+msgstr "Décor de la route"
+
+#: scenery_page.gd
+msgid "The mountains, the villages and the road are downloaded separately, stretch by stretch. You can drive as soon as the first one is there; the others join the game while you play."
+msgstr "Les montagnes, les villages et la route se téléchargent à part, tronçon par tronçon. Vous pouvez rouler dès que le premier est là ; les autres rejoignent le jeu pendant que vous jouez."
+
+#: scenery_page.gd
+msgid "The road is closed where its scenery is missing. What you download joins the game while you play."
+msgstr "La route est barrée là où son décor manque. Ce que vous téléchargez rejoint le jeu pendant que vous jouez."
+
+#: scenery_page.gd
+msgid "Cars, sounds and distant mountains (always needed)"
+msgstr "Voitures, sons et montagnes lointaines (indispensable)"
+
+#: scenery_page.gd
+msgid "km %d to %d"
+msgstr "km %d à %d"
+
+#: scenery_page.gd
+msgid "Drive"
+msgstr "Rouler"
+
+#: scenery_page.gd
+msgid "Installed"
+msgstr "Installé"
+
+#: scenery_page.gd
+msgid "Download, %s"
+msgstr "Télécharger, %s"
+
+#: scenery_page.gd
+msgid "Update, %s"
+msgstr "Mettre à jour, %s"
+
+#: scenery_page.gd
+msgid "Waiting, %s"
+msgstr "En attente, %s"
+
+#: scenery_page.gd
+msgid "Installing…"
+msgstr "Installation…"
+
+#: scenery_page.gd
+msgid "Try again"
+msgstr "Réessayer"
+
+#: scenery_page.gd
+msgid "Pause the download"
+msgstr "Suspendre le téléchargement"
+
+#: scenery_page.gd
+msgid "Download everything, %s"
+msgstr "Tout télécharger, %s"
+
+#: scenery_page.gd
+msgid "Download stopped. %s"
+msgstr "Téléchargement arrêté. %s"
+
+#: scenery_page.gd
+msgid "Reading the list of the scenery…"
+msgstr "Lecture de la liste des décors…"
+
+#: scenery_page.gd
+msgid "Still to download: %s"
+msgstr "Reste à télécharger : %s"
+
+#: scenery_page.gd
+msgid ", at %s per second, about %s"
+msgstr ", à %s par seconde, environ %s"
+
+#: scenery_page.gd
+msgid "The new version of the scenery will be used the next time the game starts."
+msgstr "La nouvelle version du décor servira au prochain démarrage du jeu."
+
+#: scenery_page.gd
+msgid "Everything is installed."
+msgstr "Tout est installé."
+
+#: scenery_page.gd
+msgid "Free space on this disk: %s."
+msgstr "Place libre sur ce disque : %s."
+
+#: scenery_page.gd
+msgid "%s GB"
+msgstr "%s Go"
+
+#: scenery_page.gd
+msgid "%d MB"
+msgstr "%d Mo"
+
+#: scenery_page.gd
+msgid "%d min"
+msgstr "%d min"
+
+#: scenery_page.gd
+msgid "%d s"
+msgstr "%d s"
+
+#: pack_download.gd
+msgid "The file received is damaged."
+msgstr "Le fichier reçu est abîmé."
+
+#: pack_download.gd
+msgid "The address of the scenery is not a secure one."
+msgstr "L'adresse du décor n'est pas sécurisée."
+
+#: pack_download.gd
+msgid "No connection to the server."
+msgstr "Pas de connexion au serveur."
+
+#: pack_download.gd
+msgid "The connection was interrupted."
+msgstr "La connexion a été interrompue."
+
+#: pack_download.gd
+msgid "The server refuses the file."
+msgstr "Le serveur refuse le fichier."
+
+#: pack_download.gd
+msgid "The file cannot be written."
+msgstr "Le fichier ne peut pas être écrit."
+
+#: pack_download.gd, packs.gd
+msgid "The disk is full."
+msgstr "Le disque est plein."
+
+#: pack_download.gd
+msgid "Too many redirections."
+msgstr "Trop de redirections."
+
+#: packs.gd
+msgid "The list of the scenery could not be read. Check the Internet connection."
+msgstr "La liste des décors n'a pas pu être lue. Vérifiez la connexion à Internet."
+
+#: hud.gd
+msgid "You are off the road\nBack on it in %d s"
+msgstr "Vous êtes hors de la route\nRetour dans %d s"
+
+#: settings.gd
+msgid "Show or hide the small map"
+msgstr "Afficher ou cacher la petite carte"
+
+#: menu.gd
+msgid "Small round map on the screen"
+msgstr "Petite carte ronde à l'écran"
+
+#: menu.gd
+msgid "Back on the road by itself"
+msgstr "Retour automatique sur la route"
+
+#: menu.gd
+msgid "After %d seconds"
+msgstr "Après %d secondes"
+
+#: fuel_display.gd
+msgid "litres"
+msgstr "litres"
+
+#: fuel_display.gd
+msgid "euros"
+msgstr "euros"
+
+#: race_overlay.gd
+msgid "%s!"
+msgstr "%s !"

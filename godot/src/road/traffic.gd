@@ -1,0 +1,327 @@
+class_name Traffic
+extends Node3D
+## Traffic along the route, both ways. The cars (traffic_car.gd) follow their lanes (traffic_lanes.gd), keep their
+## distances, brake behind the players and turn into real physics objects when hit.
+
+signal accident(car: TrafficCar)  ## a car has just been hit
+
+const FAR := 900.0  ## beyond this, a car leaves the road and starts again further on (m)
+const APPEAR := 480.0  ## minimum distance for a car to appear while driving (m)
+const DRAW_LOT: Array[int] = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 4]  ## the models, as often as you come across them
+const ROOM := 40.0  ## no car appears closer than this to another one that drives freely (m)
+const BETWEEN_REVIEWS := 0.25  ## of who comes and goes (s)
+const CYCLE := 32.0  ## traffic lights: 17 s of green, 3 s of amber, then red, as in traffic_light.gdshader (s)
+const GREEN_END := 17.0
+const AMBER_END := 20.0
+const ALERT := 3.4  ## facing the player, a driver gets alarmed when less time than this is left before the crash (s)
+
+
+## A player or a crashed car, as seen by the cars of a lane.
+class Obstacle:
+	var s: float  ## place along the lane (m)
+	var speed: float  ## along the lane (m/s)
+	var facing: float  ## 1: goes the way of the lane; -1: comes head-on
+	var blocks: bool  ## would be hit
+	var on_lane: bool  ## to be followed rather than passed
+	var half_length: float  ## along the lane (m)
+
+
+var traffic_cars: Array[TrafficCar] = []
+var clock := 0.0  ## of the traffic lights (s)
+var lanes := TrafficLanes.new()
+var _world: World
+var _dark := false
+var _cars: Array[Car] = []  ## the players', then those of the opponents in a race
+var _players := 1  ## how many belong to players
+var _here: Array[PackedInt32Array] = []  ## for each of them, the nearest point of each lane
+var _filling := true  ## next placement: the road fills up at once, even very close
+var _wait := 0.0
+var _random := RandomNumberGenerator.new()
+
+
+func install(world: World) -> void:
+	_world = world
+	count_cars()
+	_random.randomize()
+	world.recentred.connect(func(d: Vector3) -> void:
+		for car in traffic_cars:
+			car.global_position -= d
+			car.reset_physics_interpolation())
+
+
+## Empties the road; it fills up again around the player (start, jump on the map).
+func restart() -> void:
+	for car in traffic_cars:
+		car.queue_free()
+	traffic_cars.clear()
+	_filling = true
+	_wait = 0.0
+
+
+## One more or one fewer player or opponent: the list is rebuilt.
+func count_cars() -> void:
+	_cars = _world.cars()
+	_players = _world.players.size()
+	_here.clear()
+	for car in _cars:
+		_here.append(PackedInt32Array([0, 0]))
+	_wait = 0.0
+
+
+## Removes the cars too close to a place where a player's is about to be set down.
+func clear_way(p: Vector3, radius: float) -> void:
+	for car: TrafficCar in traffic_cars.duplicate():
+		if car.global_position.distance_to(p - _world.offset) < radius:
+			_remove(car)
+	_wait = 0.0
+
+
+func _remove(car: TrafficCar) -> void:
+	traffic_cars.erase(car)
+	car.queue_free()
+
+
+func _process(_delta: float) -> void:
+	Materials.named("lights").set_shader_parameter("clock", fposmod(clock, CYCLE * 100.0))
+
+
+func _physics_process(delta: float) -> void:
+	clock += delta
+	_review_night()
+	var wanted := _wanted_cars()
+	if wanted == 0 and traffic_cars.is_empty():
+		return
+	_wait -= delta
+	var review := _wait <= 0.0
+	for n in _cars.size():
+		for lane in 2:
+			_here[n][lane] = lanes.follow(lane, _here[n][lane], _cars[n].global_position + _world.offset, review)
+	if _players > 1:  # two players far apart: more road to fill
+		wanted = roundi(wanted * (1.0 + minf(absf(_here[0][0] - _here[1][0]) * TrafficLanes.SPACING / (2.0 * FAR), 1.0)))
+	if review:
+		_wait = BETWEEN_REVIEWS
+		_remove_lost_cars(wanted)
+		_add_cars(wanted)
+	var obstacles := [_obstacles(0), _obstacles(1)]
+	for lane in 2:
+		_drive_lane(lane, obstacles[lane], delta)
+	for car in traffic_cars:
+		if car.has_crashed():
+			car.settle(delta, lerpf(1.0, Season.GRIP, _world.season.road_snow(car.global_position)))
+
+
+func _review_night() -> void:
+	if _dark != (_world.day_cycle.lamps_on > 0.15):
+		_dark = not _dark
+		for car in traffic_cars:
+			car.set_night(_dark)
+
+
+func _wanted_cars() -> int:
+	if _world.race.active() and not _world.race.with_traffic:  # road closed
+		return 0
+	var wanted: int = Settings.TRAFFICS[Settings.value("traffic")][1]
+	return ceili(wanted * lerpf(1.0, 0.4, _world.day_cycle.night))  # fewer people at night
+
+
+# ------------------------------------------------------------------ who is on the road
+
+## Distance along the lane between a place and the player nearest to it (m).
+func _distance_to_players(lane: int, s: float) -> float:
+	return absf(s - _here[_closest_player(lane, s)][lane] * TrafficLanes.SPACING)
+
+
+func _closest_player(lane: int, s: float) -> int:
+	var closest := 0
+	for n in range(1, _players):
+		if absf(s - _here[n][lane] * TrafficLanes.SPACING) < absf(s - _here[closest][lane] * TrafficLanes.SPACING):
+			closest = n
+	return closest
+
+
+## Those too far away, at the end of the road, on a closed section, too many, or crashed long ago.
+func _remove_lost_cars(wanted: int) -> void:
+	for car: TrafficCar in traffic_cars.duplicate():
+		var gap := _distance_to_players(car.lane, car.s)
+		var at_end := car.s > (lanes.points[car.lane].size() - 6) * TrafficLanes.SPACING
+		var gone := gap > FAR or at_end or traffic_cars.size() > wanted and gap > 300.0
+		if car.has_crashed():
+			gone = gone or car.crashed_for() > 25.0 and gap > 120.0 or car.global_position.y < -500.0
+		else:
+			gone = gone or not _world.closures.is_open(car.global_position + _world.offset)
+		if gone:
+			_remove(car)
+
+
+func _add_cars(wanted: int) -> void:
+	for trial in 60 if _filling else 3:
+		if traffic_cars.size() >= wanted:
+			break
+		var lane := _random.randi_range(0, 1)
+		var distance := _random.randf_range(45.0, FAR - 60.0) if _filling else _random.randf_range(APPEAR, FAR - 60.0)
+		var s := _here[_random.randi_range(0, _players - 1)][lane] * TrafficLanes.SPACING + (distance if _random.randf() < 0.62 else -distance)
+		if _may_appear(lane, s):
+			_create(lane, s)
+	if not traffic_cars.is_empty():
+		_filling = false
+
+
+func _may_appear(lane: int, s: float) -> bool:
+	if s < 30.0 or s > (lanes.points[lane].size() - 10) * TrafficLanes.SPACING:
+		return false
+	if not _filling and _distance_to_players(lane, s) < APPEAR - 1.0:  # nor in full view of the other player
+		return false
+	for here in _here:
+		if absf(s - here[lane] * TrafficLanes.SPACING) < ROOM:
+			return false
+	if not _world.closures.is_open(lanes.points[lane][int(s / TrafficLanes.SPACING)]):
+		return false
+	return traffic_cars.all(func(car: TrafficCar) -> bool: return car.lane != lane or absf(car.s - s) >= 38.0)
+
+
+func _create(lane: int, s: float) -> void:
+	var car := TrafficCar.new(DRAW_LOT[_random.randi_range(0, DRAW_LOT.size() - 1)], _random)
+	car.lane = lane
+	car.s = s
+	car.v = lanes.pace_at(lane, s) * car.temper
+	for here in _here:
+		var ahead := here[lane] * TrafficLanes.SPACING - s
+		if ahead > 0.0:  # behind a player, who may be stopped: enough room to brake easily
+			car.v = minf(car.v, sqrt(2.0 * 1.6 * maxf(ahead - 25.0, 0.0)))
+	car.set_night(_dark)
+	add_child(car)
+	traffic_cars.append(car)
+	car.set_down(lanes, _world.offset)
+	car.reset_physics_interpolation()
+
+
+# ------------------------------------------------------------------ driving
+
+## What blocks a lane: first the players, then the opponents and the crashed cars.
+func _obstacles(lane: int) -> Array[Obstacle]:
+	var found: Array[Obstacle] = []
+	for n in _cars.size():
+		var car := _cars[n]
+		found.append(_obstacle(lane, _here[n][lane], car.global_position + car.global_basis.z * car.middle, car, car.half_size))
+	for car in traffic_cars:
+		if car.has_crashed():
+			car.lane_points[lane] = _nearest_to_wreck(car, lane)
+			found.append(_obstacle(lane, car.lane_points[lane], car.global_position, car, car.half_size))
+	return found
+
+
+func _nearest_to_wreck(car: TrafficCar, lane: int) -> int:
+	var p := car.global_position + _world.offset
+	if car.lane_points[lane] >= 0:
+		return lanes.nearest(lane, car.lane_points[lane], p, 40)
+	var start := int(car.s / TrafficLanes.SPACING) if lane == car.lane else _here[_closest_player(car.lane, car.s)][lane]
+	return lanes.nearest(lane, start, p, 400)
+
+
+## here: nearest point of the lane; middle: centre of the body, in the scene.
+func _obstacle(lane: int, here: int, middle: Vector3, body: RigidBody3D, half_size: Vector2) -> Obstacle:
+	var points := lanes.points[lane]
+	var i := clampi(here, 0, points.size() - 2)
+	var forward := (points[i + 1] - points[i]).normalized()
+	var from_point := middle + _world.offset - points[i]
+	var aside := absf(from_point.dot(forward.cross(Vector3.UP).normalized()))
+	var o := Obstacle.new()
+	o.s = i * TrafficLanes.SPACING + from_point.dot(forward)
+	o.speed = body.linear_velocity.dot(forward)
+	o.facing = body.global_basis.z.dot(forward)
+	var half_width := lerpf(half_size.y, half_size.x, absf(o.facing))  # across the road, it takes up the whole lane
+	o.blocks = aside < half_width + 0.95 and absf(from_point.y) < 3.0
+	o.on_lane = aside < half_width + 1.05 and absf(from_point.y) < 3.0
+	o.half_length = lerpf(half_size.x, half_size.y, absf(o.facing))
+	return o
+
+
+func _drive_lane(lane: int, obstacles: Array[Obstacle], delta: float) -> void:
+	var line := traffic_cars.filter(func(car: TrafficCar) -> bool: return car.lane == lane and not car.has_crashed())
+	line.sort_custom(func(a: TrafficCar, b: TrafficCar) -> bool: return a.s < b.s)
+	for i in line.size():
+		_advance(line[i], line[i + 1] if i + 1 < line.size() else null, obstacles, delta)
+
+
+## Driving of a car: pace of the road, distance to the one in front or to the player ("intelligent driver" model).
+func _advance(car: TrafficCar, ahead: TrafficCar, obstacles: Array[Obstacle], delta: float) -> void:
+	var nose := car.s + car.half_size.y
+	var free_speed := maxf(lanes.pace_at(car.lane, car.s) * car.temper * (1.0 - 0.32 * _world.season.road_snow(car.global_position)), 3.0)  # more slowly on snow
+	var acceleration := 1.7 * (1.0 - pow(car.v / free_speed, 4.0))
+	if ahead:
+		acceleration = minf(acceleration, _follow(car.v, free_speed, ahead.s - ahead.half_size.y - nose, ahead.v))
+	for o in obstacles:
+		if o.on_lane and o.s > car.s and o.s - car.s < 160.0:
+			acceleration = minf(acceleration, _follow(car.v, free_speed, o.s - o.half_length - nose, o.speed))
+	acceleration = maxf(minf(acceleration, _at_light(car, free_speed)), -8.0)
+	if _sees_crash_coming(car, ahead, obstacles.slice(0, _players)):
+		car.frighten()
+	car.sound_alarm(delta)
+	car.v = maxf(0.0, car.v + acceleration * delta)
+	car.s += car.v * delta
+	if _is_hit(car, delta):
+		car.crash()
+		accident.emit(car)
+		return
+	car.set_down(lanes, _world.offset, clampf(-acceleration * 0.006, -0.012, 0.03))
+	car.animate(delta, acceleration)
+
+
+## Acceleration that keeps a safe distance. headway: free road ahead (m); other: speed of what is in front (m/s).
+static func _follow(v: float, free_speed: float, headway: float, other: float) -> float:
+	var wish := 2.5 + maxf(0.0, v * 1.4 + v * (v - other) / (2.0 * sqrt(1.7 * 2.6)))
+	return 1.7 * (1.0 - pow(v / free_speed, 4.0) - pow(wish / maxf(headway, 0.3), 2.0))
+
+
+## Braking required by an amber or red light; on amber, the car goes through if it is too late to stop gently.
+func _at_light(car: TrafficCar, free_speed: float) -> float:
+	var acceleration := INF
+	for line in lanes.stop_lines[car.lane]:
+		var headway := line.x - car.s - car.half_size.y
+		if headway < -1.0 or headway > 110.0:
+			continue
+		var t := fposmod(clock / CYCLE + line.y, 1.0) * CYCLE
+		if t < GREEN_END or (t < AMBER_END and car.v * car.v / 7.0 > headway):
+			continue
+		acceleration = minf(acceleration, _follow(car.v, free_speed, headway + 1.8, 0.0))
+	return acceleration
+
+
+## A player comes head-on, far enough into their lane to hit them, with no other car in between.
+func _sees_crash_coming(car: TrafficCar, ahead: TrafficCar, players: Array[Obstacle]) -> bool:
+	for player in players:
+		if player.facing < -0.35 and player.s > car.s and (ahead == null or ahead.s > player.s):
+			var headway := player.s - car.s - car.half_size.y - player.half_length
+			var approach := car.v - player.speed
+			if headway < 170.0 and approach > 3.0 and headway / approach < ALERT and player.blocks:
+				return true
+	return false
+
+
+# ------------------------------------------------------------------ crashes
+
+## True if a player's car, or a crashed car still moving, is about to touch this one: it then becomes a physics object.
+func _is_hit(car: TrafficCar, delta: float) -> bool:
+	var here := car.global_position
+	for other in _cars:
+		if other.global_position.distance_squared_to(here) < 100.0 and _will_touch(car, other, other.middle, other.half_size, delta):
+			return true
+	for other in traffic_cars:
+		if other.has_crashed() and not other.sleeping and other.global_position.distance_squared_to(here) < 80.0 \
+				and _will_touch(car, other, 0.0, other.half_size, delta):
+			return true
+	return false
+
+
+## True if the other body, whose centre is "middle" metres ahead of its origin, touches the car within the next two
+## steps: no axis separates their two rectangles.
+static func _will_touch(car: TrafficCar, other: RigidBody3D, middle: float, half_size: Vector2, delta: float) -> bool:
+	var a := car.global_basis
+	var b := other.global_basis
+	var gap := other.global_position + b.z * middle + (other.linear_velocity - a.z * car.v) * delta * 2.0 - car.global_position
+	for axis: Vector3 in [a.x, a.z, b.x, b.z]:
+		var reach := absf(a.x.dot(axis)) * car.half_size.x + absf(a.z.dot(axis)) * car.half_size.y
+		var other_reach := absf(b.x.dot(axis)) * half_size.x + absf(b.z.dot(axis)) * half_size.y
+		if absf(gap.dot(axis)) > reach + other_reach + 0.06:
+			return false
+	return absf(gap.y) < 2.2

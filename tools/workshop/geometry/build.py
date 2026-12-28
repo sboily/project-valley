@@ -1,0 +1,145 @@
+"""The "geometry" step: builds the route and everything around it, for Blender (meshes) and for the game (plants,
+roads).
+
+The subjects follow each other in `main`, because each one rests on the previous ones: the roads reshape the ground, the
+water digs it, the terrain gives way to both, the buildings and the plants stand on the result.
+
+- `route` (road/model.py) holds what is known along the route, and `paving` the footprints of the streets;
+- `tiles` gathers the facets, tile by tile and group by group (facets.py), until they are written.
+
+This file is the only one that calls the modules that furnish the road: car parks, signs, tunnels, dam, villages,
+traffic.
+"""
+
+import json
+
+import shapely
+
+from workshop.buildings.along_route import add_buildings, footprints, outside_villages
+from workshop.buildings.backdrop import Backdrop
+from workshop.download import corridor
+from workshop.frame import ORIGIN_EAST, ORIGIN_NORTH, TILE
+from workshop.geometry import open_street_map
+from workshop.geometry.game_files import write_road_network, write_route
+from workshop.geometry.guardrails import add_guardrails
+from workshop.geometry.journal import Journal
+from workshop.geometry.open_street_map import lambert93, places_along
+from workshop.geometry.pavings import lay_pavings
+from workshop.geometry.roadway import lay_roadway, light_towns
+from workshop.geometry.route import build_route
+from workshop.geometry.structures import add_bridges
+from workshop.geometry.terrain import build_terrain
+from workshop.geometry.tile_files import write_tiles
+from workshop.geometry.water import flood, lay_water
+from workshop.paths import ASSETS, DATA, SIGN_FONT, TEXTURES
+from workshop.relief.distant import build_distant
+from workshop.relief.mountains import Mountains
+from workshop.relief.survey import Relief
+from workshop.road.car_parks.car_parks import CarParks
+from workshop.road.dam_masonry import build_dam
+from workshop.road.street_surfaces import paved_surfaces
+from workshop.road.traffic import write_traffic
+from workshop.road.tunnels.build import build_tunnels
+from workshop.shapes.facets import empty_tiles
+from workshop.signs.atlas import SignAtlas
+from workshop.signs.build import lay_signs
+from workshop.signs.site import SignScene, read_mapped_signs
+from workshop.signs.standard_signs import draw_standard_signs
+from workshop.vegetation.planting import Gardens, Scenery, plant_all
+from workshop.vegetation.surroundings import Surroundings
+from workshop.village.villages import Villages
+
+
+def main():
+    say = Journal()
+    relief = Relief(say)
+    osm = open_street_map.read()
+    villages = Villages(DATA)
+    say(f"{len(relief.tiles)} tiles, {len(osm.ways)} ways, {len(osm.buildings)} OSM buildings")
+
+    route = build_route(relief, osm.ways, villages, say)
+    backdrop = Backdrop()
+    mountains = Mountains(relief.distance_to_route, route.axis, backdrop)
+    buildings = outside_villages(osm.buildings, villages)
+    paving = pave(route, buildings, villages, say)
+    waters = flood(relief, route, paving, say)
+    terrain = build_terrain(relief, route, paving, waters.surface, waters.streams, mountains, say)
+
+    tiles = empty_tiles(relief.tiles)
+    lay_roadway(route, tiles)
+    light_towns(route, paving, tiles)
+    add_guardrails(route, paving, villages.without_guardrails(route), tiles, say)
+    add_bridges(relief, route, paving, tiles)
+    streets, flower_beds = lay_pavings(route, paving, tiles)
+    lay_water(relief, waters, tiles)
+    say("roads, structures and water")
+
+    places = places_along(route, osm.places)
+    furnish_road(route, paving, streets, places, tiles, say)
+    gardens = lay_villages(route, paving, villages, tiles, say)
+    # laying the villages has moved some of their buildings: their outlines are read afterwards
+    outlines = add_buildings(relief, route, paving, buildings, villages.footprints, backdrop, tiles, say)
+    surroundings = Surroundings(route, paving, waters)
+    plant_all(Scenery(relief, route, mountains, surroundings, gardens, outlines, flower_beds), say)
+
+    write_tiles(relief, terrain, tiles)
+    mountains.build_outside(say)
+    build_distant(relief, mountains, route, say)
+    write_route(route, places, relief.tiles, mountains, villages.stations(route, ORIGIN_EAST, ORIGIN_NORTH))
+    write_road_network(route)
+    write_traffic(route, corridor.axis(), ASSETS / "traffic.bin", (ORIGIN_EAST, ORIGIN_NORTH), say)
+    say("places:", ", ".join(f"{p['name']} ({p['km']:.0f})" for p in places if p["type"] != "hamlet"))
+
+
+def pave(route, buildings, villages, say):
+    """Car parks, streets, islands and pavements: their footprints, and the altitude of the streets in the route."""
+    outlines = villages.footprints + footprints(buildings)
+    parks = route.car_parks = CarParks(DATA, TEXTURES, route, lambert93, TILE)
+    parks.surveyed = villages.forecourts
+    paving = paved_surfaces(route, outlines, parks, villages.paved_grounds(route))
+    paving.buildings = outlines
+    route.street_height.add_car_parks(parks)
+    paving.kerbs = parks.kerbs(shapely.union_all([paving.main_road, paving.streets, paving.pavements]))
+    bays = parks.arrange()
+    say(
+        f"car parks: {len(parks.car_parks)} ({parks.outline.area / 1e4:.1f} ha), {bays} bays, "
+        f"{sum(len(park.cars) for park in parks.car_parks)} parked cars, "
+        f"{sum(park.marked for park in parks.car_parks)} marked, "
+        f"{sum(park.wild for park in parks.car_parks)} roadside lay-bys"
+    )
+    say(
+        f"junctions: {paving.streets.area / 1e4:.0f} ha of streets, {len(paving.islands)} islands, "
+        f"{paving.pavements.area / 1e4:.1f} ha of pavement"
+    )
+    return paving
+
+
+def furnish_road(route, paving, streets, places, tiles, say):
+    """Signs, tunnels, dam, and what stands on the lay-bys. streets: altitude probe of the streets."""
+    municipalities = json.loads((DATA / "topo_commune.json").read_text())
+    route.municipalities = {town["a"]["code_insee"]: town["a"]["nom_officiel"] for town in municipalities}
+    atlas = SignAtlas(SIGN_FONT)
+    draw_standard_signs(atlas)
+    lay_signs(SignScene(route, paving, tiles, TILE, streets), atlas, read_mapped_signs(DATA, lambert93), places, say)
+    build_tunnels(route, tiles, TILE, atlas, say)
+    build_dam(route.dam, tiles, TILE, route.ground, say)
+    atlas.image.save(TEXTURES / "materials" / "signs.png")
+
+    parks = route.car_parks
+    tables = parks.furnish(route.street_height, route.ground)
+    say(f"lay-bys: {tables} picnic tables, {len(parks.blocks)} stone blocks")
+    folder = ASSETS / "objects"
+    folder.mkdir(exist_ok=True)
+    for file in folder.glob("*.objects"):
+        file.unlink()
+    parks.objects.write(folder)
+
+
+def lay_villages(route, paving, villages, tiles, say):
+    """The areas surveyed up close; returns their vegetation."""
+    shop_signs = TEXTURES / "materials" / "shop_signs_c.png"
+    villages.lay(route, paving, tiles, TILE, SIGN_FONT, shop_signs, say)
+    fronts = villages.paved_grounds(route, with_squares=False)
+    trees, hedges = villages.plants(shapely.LineString(route.axis), fronts=fronts)
+    say(f"village vegetation: {len(trees)} trees and {len(hedges)} hedge plants from the laser survey")
+    return Gardens(villages.zone, trees, hedges)

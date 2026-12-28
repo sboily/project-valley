@@ -1,0 +1,185 @@
+class_name RaceOverlay
+extends Control
+## During a race, in each player's picture: their place, their time, who is ahead and who follows, where all the racers
+## are, and the starting lights.
+
+const RHYTHM := 0.1  ## redrawn ten times a second (s)
+const LEFT := 24.0
+const START_FADE := 1.6  ## the lights and "Go!" fade out in this time (s)
+const REACH := 80.0  ## a racer's name can be read above their car up to this distance (m)
+
+var player: Player
+var race: Race
+var _wait := 0.0
+var _names := Control.new()  ## these are redrawn every frame
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_names.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_names.show_behind_parent = true
+	_names.draw.connect(_draw_names)
+	add_child(_names)
+
+
+func _process(delta: float) -> void:
+	_wait -= delta
+	if visible != race.active():
+		visible = race.active()
+		_wait = 0.0
+	if visible:
+		_names.queue_redraw()
+	if visible and (_wait <= 0.0 or race.state == Race.INTRO or race.state == Race.COUNTDOWN or race.stopwatch < START_FADE and race.state == Race.RACING):
+		_wait = RHYTHM
+		queue_redraw()
+
+
+## The name of each racer in sight, above their car. The nearest ones hide the others.
+func _draw_names() -> void:
+	var cam := get_viewport().get_camera_3d()  # with two players, that of their half of the screen
+	var me := race.racer(player)
+	var taken: Array[Rect2] = []
+	var seen: Array = []
+	for c in race.racers:
+		var p := c.car.get_global_transform_interpolated().origin + Vector3.UP * (float(c.car.spec.head.y) + 0.5)
+		var d := cam.global_position.distance_to(p)
+		if c != me and d < REACH and d > 4.0 and not cam.is_position_behind(p):
+			seen.append([d, c, cam.unproject_position(p)])
+	seen.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for x: Array in seen:
+		var font_size := roundi(lerpf(12.0, 9.0, clampf((x[0] - 8.0) / 40.0, 0.0, 1.0)))
+		var text := L10n.player(x[1].name)
+		var l := Lettering.width(text, font_size)
+		var here := Rect2(x[2] - Vector2(l / 2.0 + 3.0, font_size + 1.0), Vector2(l + 6.0, font_size + 4.0))
+		if taken.any(func(q: Rect2) -> bool: return q.intersects(here)):
+			continue
+		taken.append(here)
+		var overlay := 0.85 * clampf((REACH - x[0]) / 25.0, 0.0, 1.0)
+		Lettering.write_outlined(_names, text, x[2], font_size, Color(1, 1, 1, overlay), Color(0, 0, 0, 0.6 * overlay), 3, 0.5)
+
+
+func _draw() -> void:
+	var c := race.racer(player)
+	if c == null:
+		return
+	if race.film < 1.0:
+		_title()
+		return
+	var y := 88.0 if race.world.two_players() else 40.0 if Settings.value("frame_counter") else 18.0
+	draw_style_box(Look.plate(Look.WHITE, Look.BLACK, 0), Rect2(LEFT, y, 122, 62))
+	var n := str(c.rank)
+	var x := LEFT + 14.0
+	Lettering.write(self, n, Vector2(x, y + 47), 48, Look.BLACK, 0.0, Look.bold())
+	x += Lettering.width(n, 48, Look.bold()) + 1.0
+	Lettering.write(self, L10n.ordinal_suffix(c.rank), Vector2(x, y + 29), 22, Look.BLACK, 0.0, Look.bold())
+	Lettering.write(self, tr("of %d") % race.racers.size(), Vector2(LEFT + 68, y + 46), 18, Look.BLACK)
+	_write(Vector2(LEFT, y + 94), L10n.duration(c.time if c.time >= 0.0 else race.stopwatch, true), 28, 0.0, Look.bold())
+	if race.state == Race.RACING and c.time < 0.0:
+		var i := race.racers.find(c)
+		if i > 0:
+			_neighbour(y + 120, race.racers[i - 1], c)
+		if i < race.racers.size() - 1:
+			_neighbour(y + 143, race.racers[i + 1], c)
+	_progression(c)
+	if race.state != Race.OVER and race.stopwatch < START_FADE:
+		_lights()
+	elif c.time >= 0.0 and race.state == Race.RACING:
+		var t := tr("%s!") % L10n.ordinal(c.rank)
+		_center_on(size.y * 0.30, t, 76)
+		var remaining := race.racers.filter(func(q: Racer) -> bool: return q.player != null and q.time < 0.0)
+		if not remaining.is_empty():
+			var left := L10n.number(maxf(race.length - remaining[0].s, 0.0) / 1000.0, 1)
+			_center_on(size.y * 0.30 + 40, tr("%s is still racing: %s km") % [L10n.player(remaining[0].name), left], 24)
+
+
+## The gap to the racer ahead or behind, in seconds.
+func _neighbour(y: float, other: Racer, me: Racer) -> void:
+	var d := other.s - me.s
+	var t := absf(d) / maxf((me if d > 0.0 else other).driver.v, 5.0)
+	var who := L10n.player(other.name)
+	var text := tr("%s has finished") % who
+	if other.time < 0.0 and t < 60.0:
+		text = tr("%s %s s %s") % [who, L10n.number(t, 1), tr("ahead") if d > 0.0 else tr("behind")]
+	elif other.time < 0.0:
+		text = tr("%s, %s km away") % [who, L10n.number(absf(d) / 1000.0, 1)]
+	_write(Vector2(LEFT + 18, y), text, 17)
+	draw_circle(Vector2(LEFT + 6, y - 6), 6.5, Look.BLACK)
+	draw_circle(Vector2(LEFT + 6, y - 6), 5.0, other.tint)
+
+
+## The race in one line: from the start, on the left, to the chequered flag, with a dot for each racer.
+func _progression(me: Racer) -> void:
+	var wide := minf(420.0, size.x - 560.0)
+	var x0 := (size.x - wide) / 2.0
+	var y := 30.0
+	draw_line(Vector2(x0 - 2, y), Vector2(x0 + wide + 2, y), Color(0, 0, 0, 0.75), 9.0)
+	draw_line(Vector2(x0, y), Vector2(x0 + wide, y), Look.WHITE, 5.0)
+	for i in 3:
+		for k in 4:
+			draw_rect(Rect2(x0 + wide + 4 + i * 5, y - 10 + k * 5, 5, 5), Look.WHITE if (i + k) % 2 == 0 else Look.BLACK)
+	for passed in 2:  # the players on top of the opponents
+		for q in race.racers:
+			if (q.player != null) != (passed == 1):
+				continue
+			var p := Vector2(x0 + wide * clampf(q.s / race.length, 0.0, 1.0), y)
+			var r := 5.5 if q.player == null else 8.5 if q == me else 7.0
+			draw_circle(p, r + 2.0, Look.WHITE if q.player else Look.BLACK)
+			draw_circle(p, r, q.tint)
+	_center_on(y + 34, tr("Finish in %s km") % L10n.number(maxf(race.length - maxf(me.s, 0.0), 0.0) / 1000.0, 1) if me.time < 0.0 else tr("Finished"), 18)
+
+
+## During the presentation: the name of the race on a sign, and how to skip.
+func _title() -> void:
+	var f := race.spec
+	var lines: Array[String] = ["%s km" % L10n.number(f.km, 1) if f.km < 99.5 else "%d km" % roundi(f.km)]
+	if absi(f.climb) > 20:
+		lines[0] += tr(", %d m %s") % [absi(f.climb), tr("higher at the finish") if f.climb > 0 else tr("lower at the finish")]
+	var n := race.racers.filter(func(q: Racer) -> bool: return q.player == null).size()
+	lines.append(tr_n("%d opponent, level: %s", "%d opponents, level: %s", n) % [n, tr(Opponents.LEVELS[race.level].name).to_lower()])
+	var r: Dictionary = Settings.records.get(f.key, {})
+	if r.has(player.saved_name()):
+		lines.append(tr("Your best time: %s") % L10n.duration(r[player.saved_name()][0]))
+	var wide := Lettering.width(tr(f.name), 34, Look.bold())
+	for l in lines:
+		wide = maxf(wide, Lettering.width(l, 19))
+	var high := 68.0 + 27.0 * lines.size()
+	var corner := Vector2(48.0, size.y - 56.0 - high)
+	var overlay := smoothstep(0.0, 0.06, race.film) * (1.0 - smoothstep(0.62, 0.72, race.film))
+	draw_set_transform(Vector2(-24.0 * (1.0 - overlay), 0.0))
+	var background := Look.plate(Color(Look.GREEN, overlay), Color(Look.WHITE, overlay), 0)
+	draw_style_box(background, Rect2(corner, Vector2(wide + 44.0, high)))
+	Lettering.write(self, tr(f.name), corner + Vector2(22.0, 44.0), 34, Color(Look.WHITE, overlay), 0.0, Look.bold())
+	for i in lines.size():
+		Lettering.write(self, lines[i], corner + Vector2(22.0, 74.0 + 27.0 * i), 19, Color(Look.WHITE, overlay))
+	draw_set_transform(Vector2.ZERO)
+	var skip := tr("%s: skip") % Settings.controls.hint("accelerate", player.seat)
+	_write(Vector2(size.x - 24.0, size.y - 24.0), skip, 16, 1.0)
+
+
+## A reminder of the gantry lights, small under the progress line: three reds one after the other, then all green.
+func _lights() -> void:
+	var gone := race.state == Race.RACING
+	var overlay := 1.0 - smoothstep(START_FADE * 0.6, START_FADE, race.stopwatch)
+	var c := Vector2(size.x / 2.0, 102.0)
+	var background := Look.plate(Color(Look.BLACK, 0.85 * overlay), Look.BLACK, 0)
+	background.set_border_width_all(0)
+	background.set_corner_radius_all(19)
+	draw_style_box(background, Rect2(c.x - 62.0, c.y - 19.0, 124.0, 38.0))
+	for i in 3:
+		var lit := gone or race.lights() > i
+		var tint := Color(0.2, 0.21, 0.22) if not lit else Color("22c55e") if gone else Color("e5202a")
+		if lit:
+			draw_circle(c + Vector2((i - 1) * 38.0, 0), 16.5, Color(tint, 0.28 * overlay))
+		draw_circle(c + Vector2((i - 1) * 38.0, 0), 12.5, Color(tint, overlay))
+	if gone:
+		Lettering.write_outlined(self, tr("Go!"), Vector2(size.x / 2.0, c.y + 50.0), 26, Color(1, 1, 1, overlay), Color(0, 0, 0, 0.7 * overlay), 6, 0.5, Look.bold())
+
+
+func _write(p: Vector2, t: String, font_size: int, alignment := 0.0, font: Font = Lettering.FONT) -> void:
+	Lettering.write_outlined(self, t, p, font_size, Color.WHITE, Color(0, 0, 0, 0.75), 7, alignment, font)
+
+
+func _center_on(y: float, t: String, font_size: int) -> void:
+	_write(Vector2(size.x / 2.0, y), t, font_size, 0.5, Look.bold())

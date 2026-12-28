@@ -1,0 +1,204 @@
+"""One building from its foot to its chimneys: roof first, then the walls that fit under it."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import NamedTuple
+
+import numpy as np
+import shapely
+
+from workshop.village.drawing.mesh import MeshBuilder, Obstacle
+from workshop.village.drawing.panel import measure
+from workshop.village.drawing.sign_sheet import SignSheet
+from workshop.village.drawing.wall import Plinth, Profile, RoadClearance, Wall
+from workshop.village.houses import church, imagined, openings, projections
+from workshop.village.houses.chimneys import draw_chimneys, draw_roof_windows
+from workshop.village.houses.facades import dress
+from workshop.village.houses.looks import Nature, choose_looks
+from workshop.village.houses.roof import read_roof
+from workshop.village.houses.roof_cover import THICKNESS, RoofCover
+from workshop.village.houses.roof_planes import altitude, main_axis
+from workshop.village.houses.shelter import draw_frame
+from workshop.village.survey import Laser, facade_near
+
+
+@dataclass
+class Site:
+    """An area and all that its buildings share."""
+
+    houses: list
+    laser: Laser
+    ground: Callable  # altitude of the terrain of the game at x, y
+    road: shapely.LineString  # axis of the route
+    signs: SignSheet
+    business_area: bool  # workshops with metal cladding rather than an old village
+    church_axis: float = 0.0
+    tree: shapely.STRtree = field(init=False)
+
+    def __post_init__(self):
+        self.tree = shapely.STRtree([house.moved_footprint for house in self.houses])
+        for house in self.houses:
+            if house.key == church.CHURCH:
+                self.church_axis = main_axis(house.footprint)
+
+    def around(self, index):
+        """Footprint of the buildings that touch this one."""
+        near = self.tree.query(self.houses[index].footprint.buffer(1))
+        return shapely.union_all([self.houses[k].footprint for k in near if k != index])
+
+
+class Side(NamedTuple):
+    """One wall of a building."""
+
+    start: np.ndarray
+    end: np.ndarray
+    length: float
+    outward: np.ndarray
+    base: float  # altitude of the ground at its foot
+    bottom: float  # altitude of its buried part
+    profile: Profile
+
+    @property
+    def middle(self):
+        return (self.start + self.end) / 2
+
+
+class HouseBuilder:
+    def __init__(self, site, index):
+        self.site, self.house = site, site.houses[index]
+        self.footprint = self.house.footprint
+        self.nature = Nature.of(self.house, site.business_area)
+        self.neighbours = site.around(index)
+        self.rng = np.random.default_rng(index * 7919 + 13)
+        self.mesh = MeshBuilder(site.signs, in_church=self.nature.sacred)
+        self.clearance = RoadClearance(site.road, site.ground, self.house.recess)
+        self.roof = self.looks = None
+
+    def build(self):
+        """The mesh builder, or None when there is nothing to draw."""
+        site, house, nature = self.site, self.house, self.nature
+        self.roof = read_roof(site, house, self.neighbours, nature.church, self.rng)
+        if self.roof is None:
+            return None
+        self.looks = choose_looks(house, nature, self.rng)
+        cover = RoofCover(self.mesh, house, self.roof, self.looks, self.clearance)
+        cover.draw(with_setbacks=not (nature.annex or nature.sacred))
+        if nature.shelter:
+            draw_frame(self.mesh, self.footprint, self.roof.slopes, site.ground, self.looks.walls.woodwork)
+            return self.mesh
+        sides = self._sides()
+        if not sides:
+            return self.mesh
+        entrance = self._entrance(sides)
+        for side in sides:
+            self._draw_side(side, side is entrance)
+        draw_chimneys(self.mesh, house, self.roof, self.looks.walls.colour, nature.annex)
+        if house.detailed and not nature.annex:
+            draw_roof_windows(self.mesh, self.roof.slopes, self.rng)
+        if nature.church:
+            church.bell_tower(self.mesh, site.ground, site.church_axis)
+        return self.mesh
+
+    # ------------------------------------------------ walls
+    def _sides(self):
+        corners = np.array(self.footprint.exterior.coords)[:-1]
+        sides = []
+        for start, end in zip(corners, np.roll(corners, -1, 0), strict=True):
+            length, _, outward = measure(start, end)
+            if length < 0.25:
+                continue
+            foot = self.site.ground(
+                np.array([start[0], end[0]]) + outward[0] * 0.3, np.array([start[1], end[1]]) + outward[1] * 0.3
+            )
+            base = float(np.median(foot))
+            bottom = float(min(foot.min(), base)) - 0.9
+            profile = self._under_roof(start, end, base, bottom)
+            if profile is None:
+                continue
+            sides.append(Side(start, end, length, outward, base, bottom, profile))
+            top = base + min(float(np.median(profile.heights)), 6.0)
+            self.mesh.obstacles.append(Obstacle(start, end, bottom, top))
+        return sides
+
+    def _under_roof(self, start, end, base, bottom):
+        """Profile of a wall, up to the underside of the slopes above it; None without any."""
+        length, along, outward = measure(start, end)
+        foot = shapely.LineString([start - outward * 0.07 + along * 0.02, end - outward * 0.07 - along * 0.02])
+        spans = []
+        for outline, plane in self.roof.slopes:
+            common = outline.intersection(foot)
+            for part in getattr(common, "geoms", [common]):
+                if part.geom_type == "LineString" and part.length > 0.02:
+                    ends = np.array(part.coords)[[0, -1]]
+                    spans.append(sorted(((p - start) @ along, altitude(plane, *p) - THICKNESS - base) for p in ends))
+        if not spans:
+            return None
+        spans.sort()
+        points = [(0.0, spans[0][0][1]), *(p for span in spans for p in span), (length, spans[-1][-1][1])]
+        points = np.array([(min(max(u, 0), length), max(v, bottom - base + 1.2)) for u, v in points])
+        outline = shapely.Polygon(np.vstack([[0, bottom - base], [length, bottom - base], points[::-1]]))
+        return Profile(outline if outline.is_valid else outline.buffer(0), points[:, 0], points[:, 1])
+
+    def _is_open(self, side, u=None):
+        """No neighbour in front of the wall, at the place u or in its middle."""
+        place = side.middle if u is None else side.start + (side.end - side.start) / side.length * u
+        return not self.neighbours.contains(shapely.Point(place + side.outward * 0.7))
+
+    def _entrance(self, sides):
+        """Side of the main door: near the road and long."""
+        possible = [side for side in sides if side.length > 2 and self._is_open(side)]
+        road = self.site.road
+        return min(
+            possible, key=lambda side: road.distance(shapely.Point(side.middle)) - side.length * 0.3, default=None
+        )
+
+    def _draw_side(self, side, is_entrance):
+        walls, plinth, profile = self.looks.walls, self.looks.plinth, side.profile
+        surveyed = facade_near(self.house.facades, side.middle, 0.6)
+        finish = surveyed.finish(walls.colour, walls.material) if surveyed else walls
+        wall = Wall(self.mesh, side.start, side.end, side.base, finish, self.house.detailed, self.clearance)
+        if surveyed:
+            plinth = surveyed.style.plinth or Plinth(plinth.height, finish.colour * 0.75)
+            dress(wall, surveyed, profile, side.bottom - side.base)
+        elif self._is_open(side):
+            self._imagine(wall, side, is_entrance)
+        wall.fill(profile.outline, plinth)
+        level = np.ptp(profile.heights) < 0.3
+        if self.house.detailed and side.length > 5 and self._is_open(side) and level and not self.nature.annex:
+            u = 0.25 if self.rng.random() < 0.5 else side.length - 0.25
+            projections.downpipe(wall, u, float(profile.heights[0]))
+
+    def _imagine(self, wall, side, is_entrance):
+        nature, profile = self.nature, side.profile
+
+        def open_at(u):
+            return self._is_open(side, u)
+
+        if nature.sacred:
+            if side.length > 4.5:
+                self._sacred_facade(wall, profile, is_entrance)
+        elif nature.workshop:
+            if side.length > 4:
+                imagined.workshop(wall, profile, self.rng, open_at)
+        elif side.length > 1.6:
+            if nature.annex:
+                imagined.annex(wall, profile, self.rng, is_entrance)
+            else:
+                storeys = self.house.topo["nombre_d_etages"]
+                imagined.HouseFacade(wall, profile, storeys, self.rng, open_at).draw(is_entrance)
+
+    def _sacred_facade(self, wall, profile, is_entrance):
+        """Church: large splayed windows; chapel: small ones, or only the door."""
+        length = wall.length
+        count = max(1, int(length // 6))
+        middles = [length * (i + 0.5) / count for i in range(count)]
+        if self.nature.church:
+            for u in middles:
+                if profile.height(u) > 8.3:
+                    church.splayed_window(wall, u, 4.6, 1.5, 3.2)
+        elif is_entrance:
+            openings.arched_door(wall, length / 2 - 0.7, 0, 1.4, 2.6)
+        else:
+            for u in middles:
+                if profile.height(u) > 3.6:
+                    openings.window(wall, u - 0.3, 1.8, 0.6, 1.4, framed=True, rise=0.3)

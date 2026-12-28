@@ -1,0 +1,57 @@
+class_name Pictograms
+## Small signs shared by the gauges, the screens, the map and the picture. Each is drawn around a point, "size" being
+## its height (px).
+
+## Frame around an empty window, body, base.
+const PUMP: Array[Rect2] = [
+	Rect2(1.0, 0.0, 9.0, 1.6), Rect2(1.0, 0.0, 1.8, 8.0), Rect2(8.2, 0.0, 1.8, 8.0), Rect2(1.0, 6.6, 9.0, 9.6), Rect2(0.0, 16.0, 11.0, 2.0),
+]
+const HOSE: Array[Vector2] = [Vector2(10, 9), Vector2(12, 9), Vector2(12, 14), Vector2(14.6, 14), Vector2(14.6, 5), Vector2(12, 2)]
+const ARROW: Array[Vector2] = [
+	Vector2(-0.60, 0.0), Vector2(0.02, -0.52), Vector2(0.02, -0.22), Vector2(0.56, -0.22), Vector2(0.56, 0.22),
+	Vector2(0.02, 0.22), Vector2(0.02, 0.52),
+]
+
+
+## Fuel pump of the French highway code.
+static func fuel(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
+	var unit := size / 18.0
+	var corner := center - Vector2(8.0, 9.0) * unit
+	for part in PUMP:
+		on.draw_rect(Rect2(corner + part.position * unit, part.size * unit), color)
+	on.draw_polyline(_placed(HOSE, corner, Vector2(unit, unit)), color, 1.5 * unit, true)
+
+
+## Solid arrow, to the left (1) or the right (-1).
+static func arrow(on: CanvasItem, center: Vector2, size: float, side: int, color: Color) -> void:
+	var outline := _placed(ARROW, center, Vector2(side, 1.0) * size)
+	on.draw_colored_polygon(outline, color)
+	outline.append(outline[0])
+	on.draw_polyline(outline, color, maxf(size * 0.05, 1.0), true)
+
+
+## Handbrake: an exclamation mark in a circle.
+static func handbrake(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
+	on.draw_arc(center, size * 0.42, 0.0, TAU, 32, color, size * 0.09, true)
+	on.draw_line(center + Vector2(0, -size * 0.24), center + Vector2(0, size * 0.07), color, size * 0.10, true)
+	on.draw_circle(center + Vector2(0, size * 0.22), size * 0.06, color, true, -1.0, true)
+
+
+## Headlight with its rays: level on full beam, pointing down when dipped.
+static func headlight(on: CanvasItem, center: Vector2, size: float, full_beam: bool, color: Color) -> void:
+	var lens := PackedVector2Array()
+	for k in 13:
+		var angle := -PI * 0.5 + PI * k / 12.0
+		lens.append(center + Vector2(size * 0.06, 0) + Vector2(cos(angle) * size * 0.40, sin(angle) * size * 0.34))
+	lens.append(lens[0])
+	on.draw_polyline(lens, color, size * 0.08, true)
+	for k in 4:
+		var y := (k - 1.5) * size * 0.19
+		on.draw_line(center + Vector2(-size * 0.06, y), center + Vector2(-size * 0.50, y + (0.0 if full_beam else size * 0.13)), color, size * 0.08, true)
+
+
+static func _placed(shape: Array[Vector2], center: Vector2, scale: Vector2) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for point in shape:
+		points.append(center + point * scale)
+	return points

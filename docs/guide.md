@@ -1,0 +1,122 @@
+# Player's guide
+
+[Version française](../LISEZ-MOI.md)
+
+## Starting
+
+The home menu offers to resume where you stopped, or to choose a start on the map: click anywhere on a road (the wheel
+zooms, dragging moves the map), choose the direction, then Go. A double click starts at once. The list on the left leads
+straight to the towns and villages.
+
+F11, Alt + Enter, Ctrl + Cmd + F, the button of the menu and the green button of the window (Mac) switch to full screen. The
+game reopens the way you left it.
+
+## Controls
+
+They can all be changed in Menu > Settings > Controls.
+
+| Action | Keyboard | Gamepad (Xbox / PlayStation) |
+| --- | --- | --- |
+| Accelerate, brake / reverse | ↑ ↓ or W S | triggers RT / LT (R2 / L2) |
+| Steer | ← → or A D | left stick |
+| Handbrake | Space | A / cross |
+| Change view: rear, high rear, front, inside | C or V | Y / triangle |
+| Turn the camera around the car | mouse, button held (or two fingers on the trackpad) | right stick |
+| Move the camera away or closer | wheel or pinch | |
+| Free camera (drone) | F | right stick click |
+| Headlights (at night they come on by themselves: main beam) | L | X / square |
+| Horn, as long as it is held | K | left stick click (L3) |
+| Left, right turn signal (again: off) | B, N | D-pad left, right, short press |
+| Hazard lights | J | D-pad up |
+| Time forward, back: ten minutes, or continuously when held | H, G | to be chosen in the settings |
+| Fill up at a pump, call for assistance when out of fuel | E | B / circle |
+| Back on the road, where you left it and the way you were going | R | D-pad down |
+| Show or hide the small round map | I | to be chosen in the settings |
+| Map | M | Select / Back |
+| Next / previous village | Page Down / Page Up | D-pad right / left, long press |
+| Menu | Esc or P | Start |
+
+After five seconds off the road the car comes back by itself (Settings > Driving). The turn signal goes off once the bend is
+over, as in a real car.
+
+In the inside view every car has its own dashboard, with working gauges, mirrors and, except in the old truck, a navigation
+screen. The small round map hides when the dashboard already shows one.
+
+With the free camera the game is paused and you fly where you like: mouse or right stick to look, driving controls to move,
+E / Q or the triggers to go up and down, Shift to go faster, wheel to set the speed, F or Esc to return to the car.
+
+The game follows the language of the system, English or French; Settings > Display changes it at once. Place names and road
+signs stay in French, as on the real road.
+
+## Logitech G923 wheel (Mac)
+
+Plug in the wheel (PlayStation / PC version) with its power supply and pedals: the game recognises it, even while driving. As
+soon as you turn it or press a pedal, it drives; a key or a gamepad takes over again.
+
+| Wheel | Action |
+| --- | --- |
+| Left and right paddles | gear down, gear up (manual gearbox) |
+| Cross / circle / square / triangle | handbrake / fill up / headlights / view |
+| R2, L2 | horn, hazard lights |
+| L3 / R3 | left, right turn signal |
+| Options / Share | menu / map |
+| D-pad: down, left, right | back on the road, previous village, next village |
+| + and – | time forward, back |
+
+Settings > Wheel shows the angle, the pedals and the last button live, and sets the force, the range (270 to 900°) and the
+buttons. On Linux and Windows the wheel works at best as an ordinary gamepad, without force feedback.
+
+**Manual gearbox**: Settings > Wheel or Driving, for each player. Paddles, X and Z, or RB and LB. At a standstill in first gear,
+"gear down" engages reverse: the accelerator then drives backwards. The clutch pedal works but is not required.
+
+## Two players, split screen
+
+Menu > Two players: side by side or one above the other. Each player has their own car, view, fuel tank, horn and vibrations.
+
+| Connected | Player 1 | Player 2 |
+| --- | --- | --- |
+| Two gamepads | the first one, or keyboard and mouse | the second one |
+| One gamepad | keyboard and mouse | the gamepad |
+| The wheel and a gamepad | the wheel or the keyboard | the gamepad |
+| The wheel only | the wheel | the keyboard |
+| Nothing | W A S D, Space and the rest of the keyboard | arrow keys, Enter for the handbrake, the keys next to right Shift |
+
+The players stay within 2 km of each other: beyond that, a countdown of ten seconds starts, then player 2 is brought back
+right behind player 1.
+
+## Races
+
+Menu > Race: seven events from 3 to 102 km or a custom one between two villages, 1 to 7 opponents, four levels, with or without
+traffic. The opponents drive real cars with the same physics as yours, brought to the power of your car. Points (10, 8, 6, 5, 4,
+3, 2, 1) add up from one race to the next in the standings, and the best times are kept.
+
+**Assisted driving**, for a child: just accelerate, the car follows the road, brakes before the bends and drives around what is
+in the way. It is offered in the race page, in the two players page and in Settings > Driving.
+
+## Time, night and season
+
+H and G, or Menu > Time and season: the hour, the speed at which time passes, the moon, the clouds and the season. Summer is
+10 August, autumn 18 October, winter 26 January. In winter the snow starts at an altitude that you choose; the road itself is
+snowy around the Col du Lautaret, where it takes about twice the distance to stop.
+
+## Fuel
+
+The gauge is above the speed, with the litres and the kilometres left. Consumption follows the power that the engine delivers. By
+default the tank empties four times faster than in reality; Settings > Driving changes that. There are three filling stations, all
+on the right when coming from Grenoble: Vizille (km 18), Le Bourg-d'Oisans (km 48) and La Grave (km 76.5). Stop next to a pump and
+press E. Out of fuel, E calls for assistance, which brings 10 litres.
+
+## Cars
+
+| Car | Top speed | 0 to 100 km/h | Stops from 80 km/h in | Character |
+| --- | --- | --- | --- | --- |
+| Concept | 271 km/h | 6.0 s | 23 m | rear-wheel drive, central driver |
+| V12 supercar | 351 km/h | 3.3 s | 20 m | four-wheel drive, glued to the road |
+| GT coupe | 299 km/h | 5.5 s | 21 m | rear-wheel drive, V8, prepared for the track |
+| Hot hatch | 250 km/h | 6.0 s | 23 m | four-wheel drive, four cylinders |
+| Off-roader | 188 km/h | 9.1 s | 27 m | diesel, keeps its grip in the grass |
+| Old truck | 98 km/h | never | 29 m | 4.8 tonnes, wooden bed |
+
+## If the picture is slow
+
+Settings > Display: lower the image sharpness and the view distance first, then the shadows, the grass and the mirrors.

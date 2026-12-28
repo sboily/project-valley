@@ -1,0 +1,56 @@
+class_name CarCard
+extends Button
+## A car of the garage: its picture, its name and its figures.
+
+const SIZE := Vector2(290, 262)
+
+var chosen := false:
+	set(yes):
+		chosen = yes
+		var tint := Look.GREEN if yes else Look.WHITE
+		_band.add_theme_stylebox_override("panel", Look.plate(tint, tint, 6))
+		for label: Label in _labels:
+			label.add_theme_color_override("font_color", Look.WHITE if yes else Look.BLACK)
+var _band := PanelContainer.new()
+var _labels: Array[Label] = []
+
+
+## model: an entry of Garage.MODELS.
+func _init(model: Dictionary) -> void:
+	name = "car_" + model.key
+	custom_minimum_size = SIZE
+	Look.style(self, 18, 3)
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
+	column.add_theme_constant_override("separation", 0)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(column)
+	var picture := TextureRect.new()
+	picture.texture = load("res://assets/garage/%s.jpg" % model.key)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.custom_minimum_size.y = 158
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(picture)
+	_band.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_band)
+	_add_figures(model)
+
+
+func _add_figures(model: Dictionary) -> void:
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 0)
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_band.add_child(lines)
+	var top_speed: float = model.measures[0]
+	var to_100: float = model.measures[1]  # zero for the truck, which takes far too long
+	var liveliness := tr("0 to 100 in %s s") % L10n.number(to_100, 1) if to_100 > 0.0 else tr("4.8 tonnes")
+	_labels = [
+		Look.label(model.name, 20, Look.BLACK, true),
+		Look.label(model.kind, 13, Look.BLACK),
+		Look.label("%d km/h  ·  %s" % [top_speed, liveliness], 16, Look.BLACK, true),
+	]
+	for label in _labels:
+		lines.add_child(label)

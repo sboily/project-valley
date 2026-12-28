@@ -1,0 +1,74 @@
+"""Petrol station and starter: running pump, clicking nozzle, engine being started."""
+
+import numpy as np
+
+from workshop.sounds.synthesis import (
+    RATE,
+    at_loudness,
+    at_peak,
+    band,
+    clock,
+    fade_in,
+    fade_out,
+    filtered,
+    high_pass,
+    length_of,
+    low_pass,
+    slow_wave,
+    whole_waves,
+    write,
+)
+
+
+def write_service_sounds():
+    random = np.random.default_rng(80)  # the same for all: their order matters
+    write("pump", pump(random))
+    write("clunk", nozzle(random), looped=False)
+    write("starter", starter(random), looped=False)
+
+
+def pump(random):
+    length = length_of(3.0)
+    t = clock(length)
+    motor = sum(
+        gain * np.sin(2 * np.pi * whole_waves(frequency, length) * t + random.random() * 6)
+        for frequency, gain in ((49, 0.8), (98, 1.0), (147, 0.35), (196, 0.45), (392, 0.16), (588, 0.1))
+    ) * (1 + 0.12 * np.sin(2 * np.pi * whole_waves(11.7, length) * t))
+    flow = filtered(random.standard_normal(length), band(1250, 700), low_pass(3600), high_pass(300))
+    flow = flow * (0.8 + 0.4 * slow_wave(random, length, 2, 9))
+    return at_loudness(motor / motor.std() + 0.5 * flow / flow.std(), -24)
+
+
+def nozzle(random):
+    """Two clicks: the trigger, then the catch."""
+    duration = 0.22
+    length = length_of(duration)
+    t = clock(length)
+    sound = 0
+    for start, gain, frequency, fall in (
+        (0, 1.0, 1850, 0.006),
+        (0, 0.7, 760, 0.014),
+        (0.045, 0.8, 2300, 0.005),
+        (0.045, 0.5, 980, 0.012),
+    ):
+        since = np.maximum(t - start, 0)
+        sound = sound + (t > start) * gain * np.exp(-since / fall) * np.sin(2 * np.pi * frequency * since)
+    sound = sound + 0.3 * random.standard_normal(length) * np.exp(-t / 0.004)
+    return at_peak(sound, 0.8) * fade_out(t, duration, 0.02)
+
+
+def starter(random):
+    """Electric motor slowed down by each compression, then the engine catches."""
+    duration, caught = 0.95, 0.70
+    length = length_of(duration)
+    t = clock(length)
+    compression = 0.5 + 0.5 * np.sin(2 * np.pi * 10.5 * t - 1.2)
+    phase = 2 * np.pi * np.cumsum(330 * (1 - 0.16 * compression) * (1 - np.exp(-t / 0.05))) / RATE
+    motor = np.tanh(2 * np.sin(phase)) * 0.5 + 0.4 * np.sin(2.51 * phase) + 0.3 * np.sin(6.02 * phase)
+    sound = motor * (0.55 + 0.45 * compression)
+    brushes = filtered(random.standard_normal(length), band(900, 700), low_pass(3000))
+    sound = sound + 0.5 * brushes / brushes.std() * compression
+    sound *= fade_in(t, 0.012) * np.clip((0.78 - t) / 0.06, 0, 1)
+    since = np.maximum(t - caught, 0)
+    sound += (t > caught) * 1.6 * np.sin(2 * np.pi * 62 * since) * np.exp(-since / 0.07)
+    return at_loudness(filtered(sound, low_pass(4200)), -16) * fade_out(t, duration, 0.05)

@@ -1,0 +1,34 @@
+"""Command line of the workshop: one command per step, in the order in which they follow one another.
+
+    uv run workshop STEP [options of the step]
+
+The steps "export", "renders" and "cockpits" run inside Blender: see tools/build.sh.
+"""
+
+import importlib
+import sys
+
+STEPS = {
+    "assets": ("workshop.download.assets", "free models, photos of materials, stars and Moon"),
+    "download": ("workshop.download.region", "relief, aerial photos, roads and buildings"),
+    "geometry": ("workshop.geometry.build", "road, relief, tunnels, bridges, buildings, plants"),
+    "textures": ("workshop.textures.build", "images of the materials"),
+    "garage": ("workshop.cars.garage", "cars of the players"),
+    "sounds": ("workshop.sounds.build", "engines, tyres, wind, horns"),
+    "sky": ("workshop.sky.build", "atmosphere, clouds, stars, Moon, shadows of the mountains"),
+    "street-lamps": ("workshop.road.street_lamps", "places of the lamps"),
+    "seasons": ("workshop.vegetation.seasons", "where leaves fall and where snow cannot reach"),
+    "snowbanks": ("workshop.road.snowbanks", "snow pushed to the side of the road, marker poles"),
+    "driving-lines": ("workshop.road.driving_lines", "lines followed by the automatic drivers"),
+    "packs": ("workshop.packs.build", "the scenery cut into files to download"),
+}
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in STEPS:
+        print(__doc__)
+        for name, (_, what) in STEPS.items():
+            print(f"    {name:14} {what}")
+        sys.exit(2)
+    step = sys.argv.pop(1)
+    importlib.import_module(STEPS[step][0]).main()

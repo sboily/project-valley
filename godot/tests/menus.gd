@@ -1,0 +1,248 @@
+extends "res://tests/support/game_test.gd"
+## Goes through the menus as a player would (keyboard, then simulated gamepad) and takes a screenshot of each page:
+## GAME_TEST=1 Godot --path godot --resolution 1280x720 --script res://tests/menus.gd -- FOLDER
+## GAME_TEST keeps the player's settings from being read or changed.
+
+const STATION := 48030.0  ## where the station of Le Bourg-d'Oisans is along the route (m)
+const START := 8318  ## point of the route chosen on the map
+const ON_MAP := Vector2(700, 300)  ## where the map is clicked
+
+var menu: Node
+var day_cycle: Node
+
+
+func run() -> void:
+	folder = picture_folder()
+	open_world(0.05, true)
+	menu = world.menu
+	day_cycle = world.day_cycle
+	await frames(5)
+	await wait_for_scenery()
+	await photo("home")
+	verify("home screen open, game paused", menu.is_open and paused)
+	await _open_the_map()
+	await _choose_a_start()
+	await _drive_with_the_keyboard()
+	await _change_the_controls()
+	await _change_how_the_car_drives()
+	await _change_display_and_sound()
+	await _change_the_time()
+	await _go_through_the_seasons()
+	await _choose_a_car()
+	await _return_with_the_gamepad()
+	await _drive_with_the_gamepad()
+	await _start_from_the_map_with_the_gamepad()
+
+
+## A setting of the open page takes the focus.
+func _focus_on(control: String) -> Control:
+	var found: Control = menu.page.find_child(control, true, false)
+	found.grab_focus()
+	return found
+
+
+# ------------------------------------------------------------------ map and driving
+
+func _open_the_map() -> void:
+	await gestures.tap_key(KEY_DOWN)
+	await gestures.tap_key(KEY_ENTER)
+	verify("map opened with the keyboard", menu.page_name == "map")
+	await frames(20)
+	await photo("map_whole")
+	var places: Array = world.route.places
+	menu.map.go_to_place(places[places.find_custom(func(place: Dictionary) -> bool: return place.name == "La Grave")])
+	await frames(120)
+	await photo("map_la_grave")
+	menu.map._list.find_child("station_48", true, false).pressed.emit()
+	await frames(120)
+	await photo("map_station")
+	var station: Vector3 = world.points[point_at(STATION / 1000.0)]
+	verify("the map offers the station of Le Bourg-d'Oisans", menu.map.choice.position.distance_to(station) < 12.0)
+
+
+func _choose_a_start() -> void:
+	var view: Control = menu.map.view
+	view.center = Vector2(world.points[START].x, world.points[START].z)
+	view.zoom = 1.6
+	view._goal = Vector2.INF
+	await frames(60)
+	await gestures.click(ON_MAP)
+	await photo("map_close")
+	var goal: Vector3 = menu.map.choice.position
+	await gestures.click(ON_MAP, true)
+	verify("double-click: the game starts", not menu.is_open)
+	await photo("loading")
+	await wait_for_scenery()
+	await frames(30)
+	var gap: float = world.world_position().distance_to(goal)
+	verify("car set down at the chosen point (%.1f m)" % gap, gap < 8.0)
+	await photo("chosen_start")
+
+
+func _drive_with_the_keyboard() -> void:
+	var start: Vector3 = world.world_position()
+	await gestures.tap_key(KEY_UP, 240)
+	var distance: float = world.world_position().distance_to(start)
+	verify("up arrow: the car moves forward (%.0f m)" % distance, distance > 5.0)
+	await gestures.tap_key(KEY_ESCAPE)
+	verify("Esc opens the pause menu", menu.is_open and paused)
+	await photo("pause")
+
+
+# ------------------------------------------------------------------ settings
+
+func _change_the_controls() -> void:
+	menu.show_settings("Controls")
+	await photo("controls")
+	await _start_picking("accelerate", 0)
+	await photo("key_picking")
+	await gestures.tap_key(KEY_I)
+	await _start_picking("accelerate", 2)
+	await gestures.tap_button(JOY_BUTTON_RIGHT_SHOULDER)
+	var keys: Dictionary = settings.controls.keys
+	verify("accelerate = I and RB", keys.accelerate[0] == KEY_I and keys.accelerate[2] == "b10")
+	settings.reset_controls()
+	keys = settings.controls.keys
+	verify("original controls restored", keys.accelerate[0] == KEY_UP and keys.accelerate[2] == "a5+")
+
+
+## Asks for another key (slot 0 or 1) or gamepad button (2) for this action.
+func _start_picking(action: String, slot: int) -> void:
+	_focus_on("%s_%d" % [action, slot])
+	await gestures.tap_key(KEY_ENTER)
+	verify("picking in progress for %s" % str([action, slot]), load("res://src/menu/widgets/binding_button.gd").listening != null)
+
+
+func _change_how_the_car_drives() -> void:
+	var camera: Node = world.camera
+	menu.show_settings("Driving")
+	await frames(3)
+	_focus_on("choice_view")
+	await gestures.tap_key(KEY_RIGHT)
+	verify("menu: right arrow picks the high view", camera.view == camera.View.HIGH)
+	await gestures.tap_key(KEY_LEFT)
+	verify("menu: left arrow goes back to the rear view", camera.view == camera.View.EXTERIOR)
+	var fuel: Node = world.players[0].fuel
+	var hidden: bool = not fuel._display.visible
+	_focus_on("choice_fuel_use")
+	await gestures.tap_key(KEY_RIGHT)
+	await gestures.tap_key(KEY_RIGHT)
+	verify("right arrow, twice: the tank empties four times faster", hidden and fuel._display.visible and fuel.factor() == 4.0)
+	await photo("driving")
+
+
+func _change_display_and_sound() -> void:
+	menu.show_settings("Display")
+	for i in 3:
+		await gestures.tap_key(KEY_DOWN)
+	await gestures.tap_key(KEY_RIGHT)
+	verify("right arrow changes the view distance", settings.value("distance") == 2)
+	await photo("display")
+	await gestures.tap_key(KEY_LEFT)
+	menu.show_settings("Sound")
+	await gestures.tap_key(KEY_DOWN)
+	await gestures.tap_key(KEY_LEFT)
+	verify("left arrow turns the engine down", is_equal_approx(settings.value("engine_volume"), 0.6))
+	await photo("sound")
+
+
+func _change_the_time() -> void:
+	menu.show_settings("Time")
+	await frames(5)
+	await photo("time")
+	_focus_on("sky_band")
+	var before: float = day_cycle.hour
+	await gestures.tap_key(KEY_RIGHT)
+	verify("right arrow moves the time forward (%.2f then %.2f)" % [before, day_cycle.hour], day_cycle.hour > before)
+	await gestures.tap_key(KEY_LEFT)
+	verify("left arrow moves it back", is_equal_approx(day_cycle.hour, before))
+
+
+## Hours between sunrise and sunset.
+func _daylight() -> float:
+	var markers: Vector2 = day_cycle.markers()
+	return markers.y - markers.x
+
+
+func _go_through_the_seasons() -> void:
+	var markers: Vector2 = day_cycle.markers()
+	var summer := _daylight()
+	_focus_on("choice_season")
+	await gestures.tap_key(KEY_RIGHT)
+	var autumn := _daylight()
+	verify("right arrow goes to autumn: %.1f h of daylight instead of %.1f h" % [autumn, summer], settings.value("season") == 1 and autumn < summer - 3.0)
+	await frames(20)
+	await photo("autumn")
+	await gestures.tap_key(KEY_RIGHT)
+	var winter := _daylight()
+	verify("then to winter: %.1f h of daylight" % winter, settings.value("season") == 2 and winter < autumn - 1.0)
+	await frames(20)
+	await photo("winter")
+	await _move_the_snow_line()
+	_focus_on("choice_season")
+	await gestures.tap_key(KEY_LEFT)
+	await gestures.tap_key(KEY_LEFT)
+	verify("the snow choice disappears outside winter", not menu.page.find_child("choice_snow", true, false).visible)
+	verify("left arrow goes back to summer", settings.value("season") == 0 and day_cycle.markers().is_equal_approx(markers))
+
+
+func _move_the_snow_line() -> void:
+	verify("in winter, you choose where the snow starts", _focus_on("choice_snow").visible)
+	await gestures.tap_key(KEY_RIGHT)
+	verify("right arrow moves the snow line up", settings.value("snow") == 3 and world.season.snow_coat(1000.0) == 0.0)
+	await gestures.tap_key(KEY_LEFT)
+
+
+func _choose_a_car() -> void:
+	menu.show_settings("Car")
+	await photo("garage")
+	for key: String in ["truck", "coupe"]:
+		_focus_on("car_" + key)
+		await gestures.tap_key(KEY_ENTER)
+		await frames(20)
+		verify("Enter picks the car \"%s\"" % key, world.car.spec.key == key and settings.value("car") == key)
+	await photo("garage_coupe")
+
+
+# ------------------------------------------------------------------ gamepad
+
+func _return_with_the_gamepad() -> void:
+	menu.show_settings("Display")
+	for key: Key in [KEY_DOWN, KEY_DOWN, KEY_RIGHT, KEY_LEFT]:  # the focus is on a setting
+		await gestures.tap_key(key)
+	await gestures.tap_button(JOY_BUTTON_B)
+	verify("B goes back to the pause menu", menu.page_name == "pause")
+	await gestures.tap_button(JOY_BUTTON_A)
+	verify("A goes back to driving", not menu.is_open and not paused)
+
+
+func _drive_with_the_gamepad() -> void:
+	var start: Vector3 = world.world_position()
+	await gestures.move_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await seconds(2.0)
+	await gestures.move_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	var distance: float = world.world_position().distance_to(start)
+	verify("right trigger: the car moves forward (%.0f m)" % distance, distance > 5.0)
+	await gestures.move_axis(JOY_AXIS_LEFT_X, -0.6)
+	await frames(30)
+	verify("stick to the left: the wheels turn left", world.car.steering > 0.02)
+	await gestures.move_axis(JOY_AXIS_LEFT_X, 0.0)
+	for i in 3:
+		await gestures.tap_button(JOY_BUTTON_Y)
+	await frames(20)
+	verify("Y, three times, goes to the inside view", world.camera.view == world.camera.View.INTERIOR)
+	await photo("inside_view")
+
+
+func _start_from_the_map_with_the_gamepad() -> void:
+	await gestures.tap_button(JOY_BUTTON_BACK)
+	verify("Select opens the map", menu.page_name == "map")
+	await gestures.tap_button(JOY_BUTTON_RIGHT_SHOULDER)
+	await frames(120)
+	await photo("map_gamepad")
+	await gestures.tap_button(JOY_BUTTON_X)
+	await gestures.tap_button(JOY_BUTTON_A)
+	verify("A starts from the target point", not menu.is_open)
+	await wait_for_scenery()
+	await gestures.tap_button(JOY_BUTTON_START)
+	verify("Start opens the pause menu", menu.is_open)

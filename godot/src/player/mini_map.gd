@@ -1,0 +1,102 @@
+class_name MiniMap
+extends Control
+## Round map in the bottom left corner: the roads around the car, as on the navigation screen of the dashboard, turned
+## the way it is heading. The other player and the opponents of a race are dots of their colour.
+
+const MARGIN := 24.0  ## from the edges of the picture
+const BACKGROUND := Color(0.050, 0.060, 0.072, 0.86)
+const RANGE := Vector2(230.0, 420.0)  ## what the radius covers, at a standstill and at high speed (m)
+const CAR_PLACE := 0.28  ## the car stands below the centre, to see further ahead (share of the radius)
+
+var player: Player
+var world: World
+var radius := 100.0
+var picture := Vector2.ZERO  ## size of the player's picture
+var _plan := RoadPlan.new()
+var _over := Control.new()  ## what is drawn on top of the roads
+var _reach := RANGE.x
+var _heading := 0.0
+var _dots: Array[Array] = []  ## place, colour, size
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plan.reach = 560.0
+	_plan.thickness = 1.8
+	_plan.tints = [Color(0.66, 0.71, 0.78), Color(0.42, 0.47, 0.54)]
+	_plan.material = ShaderMaterial.new()
+	_plan.material.shader = preload("res://shaders/round.gdshader")
+	add_child(_plan)
+	add_child(_over)
+	_over.draw.connect(_draw_over)
+
+
+## Smaller when the picture is low: two players, one above the other.
+func _arrange() -> void:
+	radius = clampf(picture.y * 0.14, 50.0, 100.0)
+	position = Vector2(MARGIN, picture.y - MARGIN - 2.0 * radius)
+	size = Vector2.ONE * 2.0 * radius
+	_plan.material.set_shader_parameter("center", position + size / 2.0)
+	_plan.material.set_shader_parameter("radius", radius - 2.0)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	if picture != get_viewport_rect().size:  # the window has changed, or the split screen
+		picture = get_viewport_rect().size
+		_arrange()
+	var car := player.car
+	var frame := car.get_global_transform_interpolated()
+	var p := frame.origin + world.offset
+	var here := Vector2(p.x, p.z)
+	_plan.network = player.network()
+	_plan.recenter(here)
+	_heading = atan2(-frame.basis.z.x, -frame.basis.z.z)  # north is towards -z
+	_reach = lerpf(_reach, lerpf(RANGE.x, RANGE.y, clampf(car.linear_velocity.length() / 36.0, 0.0, 1.0)), 1.0 - exp(-1.5 * delta))
+	var zoom := radius / _reach
+	var t := Transform2D(_heading, Vector2.ZERO).scaled(Vector2(zoom, zoom))
+	t.origin = _car_place() + t.basis_xform(_plan.center - here)
+	_plan.transform = t
+	_dots.clear()
+	for c in world.race.racers:
+		if c.player != player:
+			_dot(c.car, c.tint, t, 5.0 if c.player else 4.0)
+	if world.two_players() and not world.race.active():
+		var other := world.players[1 - player.seat]
+		_dot(other.car, Hud.TINTS[other.seat], t, 5.0)
+	_over.queue_redraw()
+
+
+func _car_place() -> Vector2:
+	return Vector2(radius, radius * (1.0 + CAR_PLACE))
+
+
+## Someone else: at the edge, in their direction, when they are further than the map reaches.
+func _dot(car: Car, tint: Color, t: Transform2D, dot_size: float) -> void:
+	var p := car.get_global_transform_interpolated().origin + world.offset
+	var middle := Vector2.ONE * radius
+	_dots.append([middle + (t * (Vector2(p.x, p.z) - _plan.center) - middle).limit_length(radius - 9.0), tint, dot_size])
+
+
+func _draw() -> void:
+	draw_circle(Vector2.ONE * radius, radius, BACKGROUND, true, -1.0, true)
+
+
+func _draw_over() -> void:
+	var middle := Vector2.ONE * radius
+	_over.draw_arc(middle, radius - 1.0, 0.0, TAU, 72, Color(0, 0, 0, 0.55), 6.0, true)
+	_over.draw_arc(middle, radius - 1.0, 0.0, TAU, 72, Look.WHITE, 2.5, true)
+	for d in _dots:
+		_over.draw_circle(d[0], d[2] + 1.5, Look.WHITE, true, -1.0, true)
+		_over.draw_circle(d[0], d[2], d[1], true, -1.0, true)
+	var c := _car_place()
+	for x: Array in [[15.0, Color(0.02, 0.04, 0.08)], [11.5, Look.WHITE]]:
+		var s: float = x[0]
+		var arrow := PackedVector2Array([c + Vector2(0, -s), c + Vector2(s * 0.74, s * 0.78), c + Vector2(0, s * 0.42), c + Vector2(-s * 0.74, s * 0.78)])
+		_over.draw_colored_polygon(arrow, x[1])
+	var n := middle + Vector2.UP.rotated(_heading) * (radius - 1.0)  # north, on the rim
+	_over.draw_circle(n, 9.0, Color(0.02, 0.03, 0.04), true, -1.0, true)
+	Lettering.write(_over, "N", n + Vector2(0.0, 4.7), 13, Color(1.0, 0.42, 0.34), 0.5, Look.bold())

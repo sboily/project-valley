@@ -1,0 +1,70 @@
+class_name TimeTab
+extends SettingsTab
+## Time and season. The time is set on a strip that shows the colour of the sky, or with a button; the scenery changes
+## behind it.
+
+enum {SUNRISE, SUNSET, DAY, CLOCK}  ## what a moment is counted from
+## Moments offered: name, reference, then hours after it — or share of the day between sunrise and sunset.
+const MOMENTS: Array[Array] = [
+	["Dawn", SUNRISE, -0.35], ["Morning", SUNRISE, 2.6], ["Noon", DAY, 0.5], ["Afternoon", DAY, 0.7],
+	["Golden hour", SUNSET, -1.1], ["Sunset", SUNSET, -0.1], ["Dusk", SUNSET, 0.6], ["Starry night", CLOCK, 23.5],
+]
+
+var _clock := Look.label("", 30, Look.BLACK, true)
+var _band: SkyBand
+var _day_cycle: DayCycle
+
+
+func _init(menu: Menu) -> void:
+	super(menu)
+	_day_cycle = _world.day_cycle
+	var top := _add_row(14)
+	_clock.custom_minimum_size.x = 120
+	top.add_child(_clock)
+	_band = SkyBand.new(_day_cycle)
+	_band.name = "sky_band"
+	_band.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_band.chosen.connect(_set_time)
+	top.add_child(_band)
+	var row := _add_row(6)
+	for moment in MOMENTS:
+		var b := Look.button(moment[0], _go_to_moment.bind(moment[1], moment[2]), 15, 7)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(b)
+	_choice_from(tr("Season"), "season", Settings.SEASONS)
+	_choice_from(tr("Snow on the landscape"), "snow", Settings.SNOWS)
+	_choice_from(tr("Passage of time"), "time_rate", Settings.TIME_RATES)
+	_choice_from(tr("Moon"), "moon", Settings.MOONS)
+	_choice(tr("Daytime sky"), "clouds", [0, 1], [tr("Clear"), tr("A few clouds")])
+	var keys := [Settings.controls.label("time_forward", Controls.KEY_1), Settings.controls.label("time_back", Controls.KEY_1)]
+	_add_help(tr("On the road, %s and %s move the time forward or back. Clouds clear in the evening: nights are starry, above all without a moon.") % keys, 14)
+	_show_time()
+	refresh()
+
+
+## The altitude of the snow only matters in winter.
+func refresh() -> void:
+	find_child("choice_snow", true, false).visible = int(Settings.value("season")) == Season.WINTER
+
+
+func _show_time() -> void:
+	_clock.text = _day_cycle.text()
+	_band.hour = _day_cycle.hour
+
+
+func _set_time(hour: float) -> void:
+	_day_cycle.adjust(hour)
+	_show_time()
+
+
+func _go_to_moment(reference: int, amount: float) -> void:
+	var sun := _day_cycle.markers()  # sunrise and sunset depend on the season
+	match reference:
+		SUNRISE:
+			_set_time(sun.x + amount)
+		SUNSET:
+			_set_time(sun.y + amount)
+		DAY:
+			_set_time(lerpf(sun.x, sun.y, amount))
+		CLOCK:
+			_set_time(amount)

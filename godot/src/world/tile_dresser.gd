@@ -1,0 +1,285 @@
+class_name TileDresser
+extends RefCounted
+## Dresses a tile from the files made by the workshop: materials, trees, shrubs, rocks, parked cars, grass, snowbanks.
+## Everything here runs in background tasks, except complete().
+
+const FOREST_SHARE := 2.4  ## range of the trees on the detailed mountains, as a share of the other trees' range
+const SHRUB_SHARE := 0.32  ## the same for the shrubs
+const HALF_TILE := 380.0  ## added to the ranges, which Godot counts from the middle of each group (m)
+const HALF_CELL := 50.0  ## the same for the grass
+const MAX_GROUP := 24000  ## triangles in a group of rocks or parked cars; beyond this it is split in four
+const BOULDERS := 6  ## the first models: large enough to be seen from afar, and to stop a car
+const GRASS_CELLS := 64
+const FLOATS := 16  ## per plant or object: transform, then four values of its own
+## Display range of the small objects (m), on top of half the diagonal of a tile.
+const RANGES := {"road_marking": 1100.0, "signs": 900.0, "guardrails": 1300.0}
+const HALF_DIAGONAL := 362.0
+const WITHOUT_SHADOW: Array[String] = ["mountain_terrain", "backdrop", "road_marking", "water"]
+
+var tree_range := 1900.0
+var grass_range := 130.0
+var _neutral: Texture2D = load("res://assets/textures/control/neutral.png")  ## control map of the tiles that have no road
+var _tree := Plants.tree()
+var _far_tree := Plants.far_tree()
+var _tuft := Plants.tuft()
+var _shrub := Plants.shrub()
+var _rocks := Props.rocks()
+var _objects := Props.objects()
+
+
+## Applies the ranges chosen in the settings to everything already planted.
+func apply_ranges(tree: SceneTree) -> void:
+	tree.set_group("trees", "visibility_range_end", tree_range + HALF_TILE)
+	tree.set_group("far_trees", "visibility_range_end", tree_range * FOREST_SHARE + HALF_TILE)
+	tree.set_group("shrubs", "visibility_range_end", tree_range * SHRUB_SHARE + HALF_TILE)
+	tree.set_group("grass", "visibility_range_end", grass_range + HALF_CELL)
+	tree.set_group("grass", "visible", grass_range > 0.0)
+
+
+## The tile without its detail layers. "forest": in the detailed mountains, where the trees are seen from afar.
+func build(scene: PackedScene, tile_name: String, forest: bool) -> Node3D:
+	var tile: Node3D = scene.instantiate()
+	tile.name = "tile_" + tile_name
+	_dress(tile, tile_name)
+	_plant_trees(tile, tile_name, forest)
+	return tile
+
+
+## On the main thread: materials specific to the tile (ground, flat roofs). No material may be created or freed in a
+## background task, see import_tile.gd.
+static func complete(tile: Node3D) -> void:
+	var photo: Texture2D = tile.get_meta("photo")
+	for x: Array in tile.get_meta("to_finish"):
+		var mesh: ArrayMesh = x[0]
+		mesh.surface_set_material(x[1], Materials.ground(photo, x[2], tile.get_meta("relief")) if x[2] else Materials.flat_roof(photo))
+	tile.remove_meta("to_finish")
+	tile.remove_meta("relief")
+
+
+## The layer of what only shows close up.
+func build_details(tile_name: String, winter: bool) -> Node3D:
+	var layer := Node3D.new()
+	layer.name = "details"
+	layer.set_meta("winter", winter)
+	_grow_shrubs(layer, tile_name)
+	_set_rocks(layer, tile_name)
+	_park(layer, tile_name)
+	if winter:
+		SnowBanks.pile_up(layer, tile_name)
+	return layer
+
+
+## Reads a picture from a background task. Godot 4.8 never lets go of what load() returns inside a task of the
+## WorkerThreadPool: the pictures of all the tiles left behind would stay in memory. In a thread of its own, it does.
+static func _picture(path: String) -> Texture2D:
+	var t := Thread.new()
+	t.start(ResourceLoader.load.bind(path))
+	return t.wait_to_finish()
+
+
+## Gives each surface its material, from the name kept by import_tile.gd. The materials specific to the tile come later,
+## see complete().
+func _dress(tile: Node3D, tile_name: String) -> void:
+	var to_finish := []
+	tile.set_meta("photo", _picture("res://assets/textures/ground/%s.jpg" % tile_name))
+	tile.set_meta("relief", _picture("res://assets/textures/relief/%s.png" % tile_name))
+	for piece: MeshInstance3D in tile.find_children("*", "MeshInstance3D", true, false):
+		_set_display(piece)
+		var mesh: ArrayMesh = piece.mesh
+		var mountain := String(piece.name).ends_with("mountain_terrain")
+		for s in mesh.get_surface_count():
+			var material := mesh.surface_get_name(s)
+			if material.begins_with("ground_"):
+				to_finish.append([mesh, s, _neutral if mountain else _picture("res://assets/textures/control/%s.png" % tile_name)])
+			elif material.begins_with("roof_flat_"):
+				to_finish.append([mesh, s, null])
+			else:
+				mesh.surface_set_material(s, Materials.named(material))
+	tile.set_meta("to_finish", to_finish)
+
+
+## Shadow, lamps and display range of a piece of the tile, from the end of its name.
+func _set_display(piece: MeshInstance3D) -> void:
+	var piece_name := String(piece.name)
+	if WITHOUT_SHADOW.any(func(end: String) -> bool: return piece_name.ends_with(end)):
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if piece_name.ends_with("terrain"):
+		piece.layers = 2  # out of reach of the tunnel lamps
+	for kind: String in RANGES:
+		if piece_name.ends_with(kind):
+			piece.visibility_range_end = RANGES[kind] + HALF_DIAGONAL
+
+
+## .trees and .bushes files: raw MultiMesh buffer, 16 floats per plant (transform, tint, species).
+func _plant_trees(tile: Node3D, tile_name: String, forest: bool) -> void:
+	var file := "res://assets/trees/%s.trees" % tile_name
+	if FileAccess.file_exists(file):
+		var reach := tree_range * (FOREST_SHARE if forest else 1.0) + HALF_TILE
+		var plants := _group(tile, _far_tree if forest else _tree, _floats(file), FLOATS, reach)
+		plants.add_to_group("far_trees" if forest else "trees")
+
+
+func _grow_shrubs(layer: Node3D, tile_name: String) -> void:
+	var file := "res://assets/bushes/%s.bushes" % tile_name
+	if FileAccess.file_exists(file):
+		_group(layer, _shrub, _floats(file), FLOATS, tree_range * SHRUB_SHARE + HALF_TILE).add_to_group("shrubs")
+
+
+static func _floats(file: String) -> PackedFloat32Array:
+	return FileAccess.get_file_as_bytes(file).to_float32_array()
+
+
+## Reads a file made of the count of each model, then 16 floats per object: a buffer per model, empty or not.
+static func _by_model(file: String, models: int) -> Array[PackedFloat32Array]:
+	var raw := FileAccess.get_file_as_bytes(file)
+	var cursor := models * 4
+	var found: Array[PackedFloat32Array] = []
+	for k in models:
+		var size := raw.decode_u32(k * 4) * FLOATS * 4
+		found.append(raw.slice(cursor, cursor + size).to_float32_array())
+		cursor += size
+	return found
+
+
+## .rocks file: 12 models (transform, tint, solid or not). Large boulders near a road stop the car.
+func _set_rocks(layer: Node3D, tile_name: String) -> void:
+	var file := "res://assets/rocks/%s.rocks" % tile_name
+	if not FileAccess.file_exists(file):
+		return
+	var body := StaticBody3D.new()
+	var buffers := _by_model(file, Props.ROCKS)
+	for k in Props.ROCKS:
+		if buffers[k].is_empty():
+			continue
+		var boulder := k < BOULDERS
+		_split_groups(layer, _rocks[k], buffers[k], 1290.0 if boulder else 680.0, boulder)
+		if boulder:
+			_add_boulder_shapes(body, _rocks[k].get_aabb(), buffers[k])
+	if body.get_child_count() > 0:
+		layer.add_child(body)
+	else:
+		body.free()
+
+
+static func _add_boulder_shapes(body: StaticBody3D, box: AABB, t: PackedFloat32Array) -> void:
+	for i in range(0, t.size(), FLOATS):
+		if t[i + 15] < 0.5:
+			continue
+		var x := Vector3(t[i], t[i + 4], t[i + 8])
+		var z := Vector3(t[i + 2], t[i + 6], t[i + 10])
+		var block := BoxShape3D.new()
+		block.size = Vector3(box.size.x * x.length(), box.size.y * t[i + 5], box.size.z * z.length()) * 0.8
+		var shape := CollisionShape3D.new()
+		shape.shape = block
+		shape.transform = Transform3D(Basis(x.normalized(), Vector3.UP, z.normalized()), _place(t, i) + Vector3.UP * block.size.y * 0.5)
+		body.add_child(shape)
+
+
+## .objects file: 8 models (parked cars, tables). All of them stop the car.
+func _park(layer: Node3D, tile_name: String) -> void:
+	var file := "res://assets/objects/%s.objects" % tile_name
+	if not FileAccess.file_exists(file):
+		return
+	var body := StaticBody3D.new()
+	var buffers := _by_model(file, Props.OBJECTS)
+	for k in Props.OBJECTS:
+		var t := buffers[k]
+		if t.is_empty():
+			continue
+		_split_groups(layer, _objects[k], t, 1100.0, true)
+		var box := _objects[k].get_aabb()
+		var block := BoxShape3D.new()
+		block.size = box.size * Vector3(0.86, 0.9, 0.96)
+		var middle := Transform3D(Basis.IDENTITY, box.get_center() + Vector3.UP * 0.1)
+		for i in range(0, t.size(), FLOATS):
+			var shape := CollisionShape3D.new()
+			shape.shape = block
+			shape.transform = Transform3D(_basis(t, i), _place(t, i)) * middle
+			body.add_child(shape)
+	layer.add_child(body)
+
+
+static func _basis(t: PackedFloat32Array, i: int) -> Basis:
+	return Basis(Vector3(t[i], t[i + 4], t[i + 8]), Vector3(t[i + 1], t[i + 5], t[i + 9]), Vector3(t[i + 2], t[i + 6], t[i + 10]))
+
+
+static func _place(t: PackedFloat32Array, i: int) -> Vector3:
+	return Vector3(t[i + 3], t[i + 7], t[i + 11])
+
+
+## .grass file: count of each 64 m square, then 12 floats per tuft.
+func build_grass(tile_name: String) -> Node3D:
+	var layer := Node3D.new()
+	layer.name = "grass"
+	var file := "res://assets/grass/%s.grass" % tile_name
+	if not FileAccess.file_exists(file):
+		return layer
+	var raw := FileAccess.get_file_as_bytes(file)
+	var cursor := GRASS_CELLS * 4
+	for k in GRASS_CELLS:
+		var size := raw.decode_u32(k * 4) * 12 * 4
+		if size > 0:
+			var tufts := _group(layer, _tuft, raw.slice(cursor, cursor + size).to_float32_array(), 12, grass_range + HALF_CELL)
+			tufts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			tufts.visible = grass_range > 0.0
+			tufts.add_to_group("grass")
+			cursor += size
+	return layer
+
+
+## The grass takes the colours of the aerial photo of its tile.
+func tint_grass(layer: Node3D, tile: Node3D) -> void:
+	if not tile.has_meta("grass"):
+		tile.set_meta("grass", Plants.grass(tile.get_meta("photo")))
+	for tufts: GeometryInstance3D in layer.get_children():
+		tufts.material_override = tile.get_meta("grass")
+		tufts.visibility_range_end = grass_range + HALF_CELL
+
+
+## Detailed objects: a group that is too heavy is split in four, down to 128 m squares. Godot picks a simpler or finer
+## version of each group from its distance (import_tile.gd), and does not draw those out of sight.
+func _split_groups(layer: Node3D, mesh: ArrayMesh, buffer: PackedFloat32Array, reach: float, shadow: bool) -> void:
+	var triangles := mesh.surface_get_array_index_len(0) / 3
+	var groups: Array[Array] = [[buffer, 256.0]]
+	while not groups.is_empty():
+		var g: Array = groups.pop_back()
+		var t: PackedFloat32Array = g[0]
+		var side: float = g[1]
+		if t.size() / FLOATS * triangles > MAX_GROUP and side >= 128.0:
+			for part in _quarters(t, side):
+				groups.append([part, side / 2.0])
+			continue
+		var objects := _group(layer, mesh, t, FLOATS, reach)
+		var largest := 0.0
+		for i in range(0, t.size(), FLOATS):
+			largest = maxf(largest, Vector3(t[i], t[i + 4], t[i + 8]).length())
+		objects.lod_bias = largest  # Godot does not know the size of each object in the group
+		if not shadow:
+			objects.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## The objects of each square of this side.
+static func _quarters(t: PackedFloat32Array, side: float) -> Array[PackedFloat32Array]:
+	var cells := {}
+	for i in range(0, t.size(), FLOATS):
+		var c := Vector2i(floori(t[i + 3] / side), floori(t[i + 11] / side))
+		if not cells.has(c):
+			cells[c] = PackedFloat32Array()
+		cells[c].append_array(t.slice(i, i + FLOATS))
+	var found: Array[PackedFloat32Array] = []
+	found.assign(cells.values())
+	return found
+
+
+static func _group(parent: Node3D, mesh: Mesh, buffer: PackedFloat32Array, size: int, reach: float) -> MultiMeshInstance3D:
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.use_colors = size == FLOATS
+	multi.mesh = mesh
+	multi.instance_count = buffer.size() / size
+	multi.buffer = buffer
+	var instance := MultiMeshInstance3D.new()
+	instance.multimesh = multi
+	instance.visibility_range_end = reach
+	parent.add_child(instance)
+	return instance

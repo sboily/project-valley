@@ -1,0 +1,152 @@
+"""What the steps of the "geometry" command share about the road: the route, its streets, its roundabouts."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, NamedTuple
+
+import numpy as np
+import shapely
+from scipy.spatial import cKDTree
+
+from workshop.frame import tile_of
+from workshop.road.structure import Line
+
+if TYPE_CHECKING:
+    from workshop.road.car_parks.car_parks import CarParks
+    from workshop.road.dam import Dam
+    from workshop.road.street_heights import StreetHeight
+    from workshop.road.tunnels.relief import TunnelRelief
+
+
+class Tunnel(NamedTuple):
+    """A tunnel or a gallery of the route."""
+
+    start: int  # points of the axis
+    end: int
+    look: str  # see workshop.road.tunnels.shape
+    name: str
+
+
+class TrafficLight(NamedTuple):
+    """A traffic light of the route, obeyed by the traffic."""
+
+    rank: int  # point of the axis
+    heading: int  # for those who drive towards Le Monêtier (1) or towards Grenoble (-1)
+    phase: float  # offset of its cycle, 0 to 1
+
+
+@dataclass
+class Street:
+    """A street, or a segment of BD TOPO before they are joined into streets: a line, and what is known of it."""
+
+    points: np.ndarray  # (n, 3): Lambert-93, and the altitude of BD TOPO
+    full_width: float  # of the roadway (m)
+    importance: int  # 1 (motorway) to 6 (path)
+    nature: str
+    lanes: int = 1
+    one_way: bool = False
+    roundabout: bool = False
+    level: int = 0  # 1 on a bridge, -1 underground
+    urban: bool = False
+    private: bool = False
+    number: str = ""
+    name: str = ""
+    municipality: str = ""
+    start: int = -1  # nodes at both ends
+    end: int = -1
+
+    # given by graph.join_streets, to the streets only
+    tangent: np.ndarray | None = None
+    left: np.ndarray | None = None
+    half_width: float = 0.0  # of what is paved (m)
+    # given by street_heights.level_streets
+    ranks: np.ndarray | None = None  # of its points among those of all the streets
+    altitude: np.ndarray | None = None
+
+
+@dataclass
+class Roundabout:
+    centre: np.ndarray
+    radius: float  # of the axis of the ring (m)
+    nodes: set
+    full_width: float  # of the ring (m)
+
+    # given by route_line.cross_roundabouts
+    on_route: bool = False
+    on_axis: np.ndarray | None = None  # points of the route that are on the ring
+    entry: int = 0  # first and last of them
+    exit: int = 0
+
+
+@dataclass
+class StreetSurfaces:
+    """Footprints (polygons) of what is paved."""
+
+    main_road: shapely.Geometry
+    streets: shapely.Geometry
+    everything: shapely.Geometry  # main road, streets and car parks
+    car_parks: shapely.Geometry
+    streets_and_car_parks: shapely.Geometry
+    pavements: shapely.Geometry
+    islands: list  # [(polygon, its roundabout or None)]
+    kerbs: shapely.Geometry | None = None  # around the car parks
+    buildings: list = field(default_factory=list)  # outlines, which the pavements and the signs avoid
+
+
+@dataclass
+class Route(Line):
+    """The route, one value every `step` metres along its axis (Lambert-93, metres).
+
+    What follows the line is completed by each step in turn, in the order below.
+    """
+
+    axis_tree: cKDTree
+    full_width: np.ndarray  # of the roadway (m); half_width: of what is paved
+    lanes: np.ndarray
+    one_way: np.ndarray
+    in_roundabout: np.ndarray
+    in_tunnel: np.ndarray  # closed tunnel or gallery
+    in_closed_tunnel: np.ndarray
+    on_bridge: np.ndarray
+    at_grade: np.ndarray  # neither on a bridge nor in a closed tunnel
+    surveyed_ground: np.ndarray  # altitude of the relief under the axis
+    tunnels: list  # [Tunnel]
+    speed_limit: np.ndarray  # km/h
+    speed: np.ndarray  # the same, 50 in the roundabouts
+    names: list
+    refs: list  # numbers of the road in OpenStreetMap
+    numbers: list  # the same in BD TOPO
+
+    # road network around it
+    segments: list  # [Street], those of BD TOPO
+    node_places: list
+    roundabouts: list
+    splitter_islands: list  # polygons, at the entrances of the roundabouts
+
+    # streets and relief: geometry/route.py
+    streets: list = field(default_factory=list)
+    axis_nodes: set = field(default_factory=set)  # nodes of the network that are on the route
+    node_degree: dict = field(default_factory=dict)  # {node: number of segments that meet there}
+    flares: list = field(default_factory=list)  # polygons: streets widened where they join a roundabout
+    street_height: "StreetHeight | None" = None
+    ground_along_road: Callable | None = None  # (x, y) -> altitude of the relief adjusted to the route only
+    ground: Callable | None = None  # (x, y) -> altitude of the ground of the game
+    tunnel_relief: "TunnelRelief | None" = None
+    dam: "Dam | None" = None
+    on_dam: np.ndarray | None = None
+    beside_dam: dict = field(default_factory=dict)  # {1 (left) or -1 (right): mask}
+
+    # furniture of the road: geometry/build.py
+    built_up: np.ndarray | None = None  # lined with houses
+    guardrails: dict = field(default_factory=dict)  # {1 (left) or -1 (right): mask}
+    car_parks: "CarParks | None" = None
+    municipalities: dict = field(default_factory=dict)  # {INSEE code: name}
+    traffic_lights: list = field(default_factory=list)
+
+    def segments_by_tile(self):
+        """{tile: ranks of the segments of the axis (from point i to i + 1) whose middle is in it}"""
+        middles = (self.axis[:-1] + self.axis[1:]) / 2
+        by_tile = {}
+        for i, middle in enumerate(middles):
+            by_tile.setdefault(tile_of(middle), []).append(i)
+        return {tile: np.array(segments) for tile, segments in by_tile.items()}

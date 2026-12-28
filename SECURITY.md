@@ -1,0 +1,33 @@
+# Security
+
+## Reporting a problem
+
+Please do not open a public issue for a security problem. Use the
+[private report form](https://github.com/sboily/project-valley/security/advisories/new) ("Security" tab, "Report a vulnerability"):
+only the maintainer reads it. Say what you did, what happened, and with which version and system. This is a project made in spare time:
+expect an answer within two weeks or so. You will be named in the changelog if you wish.
+
+Only the latest version is supported.
+
+## What the game does on your computer
+
+- **Network.** At start, the game reads one file, the list of the scenery packs (`packs/1.json` of this repository), and downloads the packs
+  that you choose from the address in that list. It sends nothing else: no account, no statistics, no identifier. A copy of the project
+  where the scenery was built with `tools/build.sh` does not use the network at all.
+- **Files.** Settings, results and packs go into the game's own folder ("user data" of Godot). Nothing is written elsewhere.
+- **Steering wheel (Mac).** The small program `wheel_mac` talks to the Logitech G923 by USB, only while the game runs. macOS may ask for
+  the "Input Monitoring" permission: refusing it only disables the wheel. The program opens that wheel alone and reads no keyboard.
+
+## How the packs are protected
+
+A pack should only hold pictures, meshes and sounds, but the format of Godot also allows code. This is why:
+
+- only `https` addresses are accepted, for the list, the packs and any redirection;
+- the list gives the size and the SHA-256 fingerprint of each file, and a file that does not match is deleted without being opened;
+- before a pack is opened, its table of contents is read: one that holds anything outside the folders of the scenery is refused;
+- even then, when a pack holds a file with the same path as a file of the program, the program's own file is used.
+
+A scene of the scenery could still carry code of its own. The trust therefore rests on the list, that is, on this repository. Do not point
+the game (`PACKS_ADDRESS`) at a list from a source that you do not trust.
+
+The tools in `tools/` download from public servers and run on the computer of whoever builds the scenery; they are not needed to play.

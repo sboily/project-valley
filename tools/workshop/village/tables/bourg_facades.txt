@@ -1,0 +1,47 @@
+# Facades at the entrance of Le Bourg-d'Oisans, surveyed on street photos. Same grammar as monetier_facades.txt; mat=ribbed: ribbed metal cladding.
+# "remove": BD TOPO buildings drawn in another way (station canopy, greenhouses, car wash), see bourg_furniture.txt.
+remove BATIMENT0000000349130699
+remove BATIMENT0000000349130713
+remove BATIMENT0000000349130716
+remove BATIMENT0000000349130718
+remove BATIMENT0000000007840748
+remove BATIMENT0000000349130686
+# garage: glazed showroom behind the pumps, white two-storey block to the north
+BATIMENT0000000349130700 937737.3 6445411.5 | wall=dedbd2 shutters=2a2c2f | V .6,.15,4.4,3; V 5.4,.15,4.4,3; p 10.2,0,1.8,2.6; V 12.4,.15,2.9,3
+BATIMENT0000000349130700 937735.8 6445401.3 | wall=dedbd2 shutters=2a2c2f | V .6,.15,3.8,3; V 4.8,.15,3.8,3; V 9,.15,3.8,3
+BATIMENT0000000349130700 937723.8 6445395.7 | wall=dedbd2 mat=ribbed shutters=c9ccd0 | G 1.2,0,4,3.6; G 7.2,0,4,3.6
+BATIMENT0000000349130700 937710.8 6445404.4 | wall=dedbd2 mat=ribbed shutters=3c4044 | f 3,2.8,2.2,.8; f 9,2.8,2.2,.8; f 15,2.8,2.2,.8; f 21,2.8,2.2,.8
+BATIMENT0000000349130700 937710.8 6445421.0 | wall=dedbd2 mat=ribbed shutters=3c4044 | P 2,0,1,2.1; f 8,2.8,2.2,.8
+BATIMENT0000000349130700 937737.3 6445426.2 | wall=ecebe6 mat=ribbed shutters=3c4044 | V .5,.2,4.2,2.5; V 5,.2,4.2,2.5; f 1.4,4.6,2.2,.75
+BATIMENT0000000349130700 937736.5 6445420.1 | wall=ecebe6 mat=ribbed shutters=3c4044 | f 2.4,4.8,.8,.7
+BATIMENT0000000349130700 937727.8 6445426.1 | wall=ecebe6 mat=ribbed shutters=3c4044 | V .5,.2,3.8,2.5; f 1.1,4.4,1.8,.75; f 5.3,4.7,.65,.7; f 6.9,4.7,.65,.7; G 8.6,3.8,1.9,1.9; P 11,0,1,2.1
+# brewery: the black facade is placed in front, see "brewery" in bourg_furniture.txt
+BATIMENT0000000349130705 937776.5 6445368.0 | wall=1b1b1d shutters=26262a |
+BATIMENT0000000349130705 937760.7 6445371.0 | wall=2a2a2d shutters=9a9da0 | P 3,0,1,2.1; f 6.5,1.5,1.6,.9; G 11,0,3,2.8; f 17,1.5,1.6,.9
+BATIMENT0000000349130705 937770.8 6445352.7 | wall=2a2a2d shutters=9a9da0 | f 14,1.5,1.6,.9; f 18,1.5,1.6,.9
+# opposite: rendered workshop with a gable
+BATIMENT0000000349130687 937819.8 6445391.8 | wall=cbbd9e shutters=8d8f90 | f 1.6,2.6,1.5,.65; f 4.5,2.6,1.5,.65; f 7.4,2.6,1.5,.65; f 10.3,2.6,1.5,.65
+BATIMENT0000002209802831 937823.1 6445383.1 | wall=cbbd9e shutters=8d8f90 |
+BATIMENT0000002209802831 937834.1 6445386.2 | wall=cbbd9e shutters=8d8f90 | G 3,0,4,3.6; G 9,0,4,3.6; P 15,0,1,2.1; f 18,1.2,1.4,1
+# red wooden joinery, decoration shop with hipped roofs
+BATIMENT0000000289918053 937668.1 6445544.1 | wall=8a4c2c mat=wood shutters=2f2a28 | W 5.2,3.1,2.4,2.2; p 5.6,0,1.6,2.3; f 10.6,3.5,1.3,1.1; f 13.4,3.5,1.1,1; G 17.6,0,4.4,3.1; V 9.6,.8,2.6,1.4
+BATIMENT0000000289918053 937669.8 6445537.8 | wall=8a4c2c mat=wood shutters=2f2a28 | f 2,1.2,1.4,1.1
+BATIMENT0000000349130708 937688.2 6445514.6 | wall=7a5336 mat=wood shutters=2f2a28 | V .7,.35,3.4,2; p 4.6,0,1.6,2.2; V 6.8,.35,3.1,2
+BATIMENT0000000349130708 937679.4 6445529.9 | wall=7a5336 mat=wood shutters=2f2a28 | V .7,.35,3.6,2; V 5.4,.35,3.6,2
+BATIMENT0000000349130708 937686.2 6445507.7 | wall=7a5336 mat=wood shutters=2f2a28 | V .7,.35,3.6,2; p 5,0,1.4,2.2; V 7,.35,2.6,2
+# building materials hall
+BATIMENT0000000349130704 937650.3 6445579.1 | wall=b4b2a8 mat=ribbed shutters=4a4e52 | G 2,0,5.4,4.4; G 9.4,0,5.4,4.4; G 16.8,0,5.4,4.4; V 24.4,.3,6,2.4; p 31.4,0,1.8,2.4; G 34.2,0,4.4,4.2
+BATIMENT0000000289918052 937647.1 6445592.7 | wall=a87a48 mat=wood shutters=3a3f45 | V 1,.4,3,2; p 5,0,1.4,2.2
+# garden centre
+BATIMENT0000000349130697 937610.1 6445647.4 | wall=a4713f mat=wood shutters=2f4a3c | p 1.2,0,1.8,2.2
+BATIMENT0000000349130697 937604.1 6445641.1 | wall=a4713f mat=wood shutters=2f4a3c | V 2,.4,3,1.9; V 6.4,.4,3,1.9; V 10.8,.4,3,1.9; f 7.4,3.4,1.6,1
+BATIMENT0000000349130696 937598.2 6445666.7 | wall=a4713f mat=wood shutters=2f4a3c | V 1,.4,3,2; V 5,.4,3,2
+# white marquee of the depot
+BATIMENT0000002490987453 937679.4 6445484.9 | wall=eeeeea mat=ribbed shutters=d9d9d4 |
+BATIMENT0000002490987453 937681.0 6445482.1 | wall=eeeeea mat=ribbed shutters=d9d9d4 |
+# builders' merchant and white house of the roundabout
+BATIMENT0000000349130690 937890.8 6445143.6 | wall=b7b9ba mat=ribbed shutters=3c4044 | V 1.4,.3,3.8,2.3; p 6,0,1.8,2.4; V 8.6,.3,3.8,2.3; G 14.8,0,4.4,3.8
+BATIMENT0000000349130690 937888.6 6445159.1 | wall=b7b9ba mat=ribbed shutters=3c4044 | G 1.8,0,4.4,3.8
+BATIMENT0000000349130692 937934.7 6445119.0 | wall=eeede6 shutters=4a4c50 | F 1.2,1,1.1,1.25; P 3.5,0,1,2.1; F 5.6,1,1.1,1.25
+BATIMENT0000000349130692 937931.0 6445112.1 | wall=eeede6 shutters=4a4c50 | F 1.6,1,1.1,1.25; F 5.4,1,1.1,1.25; F 9.4,1,1.1,1.25
+BATIMENT0000000349130692 937928.9 6445120.3 | wall=eeede6 shutters=4a4c50 | F 1.6,1,1.1,1.25; F 6,1,1.1,1.25

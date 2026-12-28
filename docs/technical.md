@@ -1,0 +1,173 @@
+# How it works
+
+Three stages, from the slowest to the fastest:
+
+1. **The workshop** (`tools/`, in Python, plus Blender driven by Python) reads the data of IGN and OpenStreetMap and writes the
+   files of the game. It only runs when the scenery changes.
+2. **The game files** (`godot/assets/`): 512 m tiles in glTF, textures and small files of places (`.trees`, `.grass`, `.rocks`,
+   `traffic.bin`, `route.json`…). Godot converts them once into `godot/.godot/`.
+3. **The game** (`godot/`), in GDScript and shaders, for Godot 4.8 (Forward+ renderer, Jolt physics at 120 Hz).
+
+Only the code is in this repository. The scenery is either downloaded by the game as packs, or rebuilt with `tools/build.sh`.
+
+## Where things are
+
+The game, `godot/src/`: one folder per subject, one class per file, the class bearing the name of the file.
+
+| Folder | Role | Start reading at |
+| --- | --- | --- |
+| `boot/` | first scene: goes straight to the world, unless scenery must be downloaded first | `boot.gd` |
+| `world/` | the landscape: tiles loaded around the players, materials, plants, tunnels, seasons and snow, barriers | `world.gd`, `scenery.gd` |
+| `sky/` | time of day, sun, Moon and stars, shadow of the mountains, street lamps | `day_cycle.gd` |
+| `road/` | the road network, the line followed by automatic drivers, traffic | `road_path.gd`, `traffic.gd` |
+| `car/` | driving: engine and gearbox, wheels, controls, lights, bodywork; the data sheets of the six cars | `car.gd`, `garage.gd` |
+| `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors | `cockpit.gd` |
+| `fuel/` | tank, filling stations, pump | `fuel.gd` |
+| `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
+| `player/` | what belongs to one player: camera, dials, small map, way back to the road, split screen | `player.gd` |
+| `race/` | events, opponents, grid, standings | `race.gd` |
+| `menu/` | home, pause and settings (`pages/`), map (`map/`), controls shared by the pages (`widgets/`) | `menu.gd` |
+| `settings/` | settings and their file, controls, gamepads, steering wheel, languages | `settings.gd` |
+| `packs/` | downloadable scenery | `packs.gd` |
+| `drawing/` | text, pictograms and road plan drawn by hand on several screens | |
+
+Beside it, `godot/shaders/`, `godot/locale/` (French texts), `godot/fonts/`, `godot/tests/` (see [tests.md](tests.md)) and
+`godot/assets/`, which holds everything the workshop writes and is left out of Git.
+
+The workshop, `tools/workshop/`: a Python package with one folder per subject. `uv run workshop` lists its commands, one per step;
+`tools/build.sh` runs them all, with Blender in between.
+
+| Folder | Role | Start reading at |
+| --- | --- | --- |
+| `download/` | one module per data set, every request through `client.py`; `corridor.py` says what is looked at around the road | `region.py` |
+| `geometry/` | the step that builds the landscape: the route, the ground, bridges, pavements, water, then the files of the game | `build.py` |
+| `relief/` | altitudes surveyed by laser, mountains in detail, simplified relief far away | `survey.py` |
+| `road/` | network, route and streets, their altitudes and surfaces, tunnels, dam, car parks, traffic, driving lines, snowbanks | `model.py`, `graph.py` |
+| `signs/` | the sheet of the signs (`atlas.py`, `panels.py`) and the rules that place them, one file per kind of place | `build.py` |
+| `buildings/`, `vegetation/` | houses, trees, bushes, grass and rocks | `along_route.py`, `planting.py` |
+| `village/` | the places described wall by wall: `tables/` holds the descriptions, `houses/` and `furniture/` turn them into meshes | `villages.py`, `table_reader.py` |
+| `shapes/` | lines, surfaces and facets, shared by all of the above | |
+| `cars/`, `cockpit/` | cars of the players and of the traffic; interiors, with the measures of each car in `drawings/` | `garage.py`, `assembly.py` |
+| `textures/`, `sky/`, `sounds/` | materials, atmosphere and stars, engines and tyres | `build.py` in each |
+| `blender/` | everything that runs inside Blender: export of the tiles, pictures of the plants and façades, cockpits | `export.py`, `renders.py` |
+| `packs/` | the scenery cut into files to download | `build.py` |
+
+`tools/wheel/` holds the program of the steering wheel, and `tools/fingerprints.py` compares the files built before and after a change:
+a mere tidying up must not change any of them.
+
+## Rebuilding the scenery
+
+```sh
+tools/build.sh
+```
+
+It needs [uv](https://docs.astral.sh/uv/) (Python and its packages are then installed on their own), Blender 5 and Godot 4.8;
+`BLENDER` and `GODOT` give their paths. It downloads several gigabytes from public servers of IGN, OpenStreetMap, Poly Haven, NASA
+and others, and needs about 25 GB of disk space. What is already in `data/` is not downloaded again. Please keep the request
+rates in `tools/workshop/download/client.py`: these services are free and shared.
+
+A change made by hand in `blender/grenoble-monetier.blend` does not reach Godot by itself, and `build.sh` overwrites that file.
+
+## Downloadable scenery
+
+The program weighs a few megabytes, the scenery several gigabytes. It is cut into packs:
+
+| Pack | Content |
+| --- | --- |
+| `core` | cars, sounds, sky, materials |
+| `map` | the route, the distant mountains, everything that covers the whole region |
+| `km-000-019`, `km-019-035`, `km-035-052`, `km-052-079`, `km-079-103` | the tiles around these kilometres |
+
+At first start a page offers the stretches. You can drive as soon as `core`, `map` and one stretch are there; the others join the game
+while it runs. An interrupted download resumes where it stopped. Where the scenery is missing, a "Road closed" barrier stops the
+road: no start, no race and no traffic beyond it.
+
+**In a copy of the project where `tools/build.sh` has run** (`godot/assets/route.json` exists), none of this is used: the game reads the files
+of the project and downloads nothing.
+
+**Making the packs**: `uv run workshop packs FOLDER --base ADDRESS`, after an import by Godot. The command writes the `.pvp` files and
+their list, `manifest.json`. The `.pvp` files go into a GitHub release (2 GB per file at most) and the list into the repository, as
+`packs/1.json`: the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
+
+**Updating the scenery without a new program**: each file name carries the fingerprint of its content. Make the packs again, add the files
+with a new name, then replace `packs/1.json`. Players only download what changed. When a scenery can no longer be read by older
+versions of the game, increase `FORMAT` in `packs.gd`: the list becomes `packs/2.json` and older games keep theirs.
+
+**Security**: the game only accepts `https` addresses, checks the SHA-256 fingerprint of every file before opening it, and refuses a pack
+that holds anything but scenery. See [SECURITY.md](../SECURITY.md).
+
+## The game loop
+
+`boot.tscn` is the first scene: it moves on to `world.tscn` at once unless scenery is missing. The root node of `world.tscn` carries `world.gd`, which
+creates the parts listed above and gives them the players. Godot calls `_process()` once per picture and `_physics_process()` 120 times per second:
+that is where `car.gd` asks each of its parts to work (`running_gear.gd` computes the wheels, `drivetrain.gd` the engine).
+
+Two scripts are always there, before any scene: `Settings` and `Packs`. All the rest is reached from the world (`world.race`, `world.traffic`…) or from
+a player (`player.car`, `player.camera`, `player.fuel`…).
+
+The scenery streams in: five times per second, `scenery.gd` compares the tiles present with those needed around the cars. The missing ones are read, then
+dressed in background tasks (`tile_dresser.gd`), then put in place without spending more than 1.2 ms per picture (`ADD_TIME`). Rocks, parked cars and
+bushes, then grass, are two layers added only close by. Far away, a very simplified relief stands in for the tiles (`distant_relief.gd`). The world is
+recentred on the car about every kilometre, for the precision of the physics: an absolute position is `position + world.offset`, and an object added to
+the scenery goes under the `Scenery` node.
+
+To keep the game smooth:
+
+- Collisions are cut into pieces of 1,400 triangles at import (`import_tile.gd`): in one block, each tile froze the picture for up to 40 ms.
+- After a change in `import_tile.gd`, Godot does not import anything again by itself: delete `godot/.godot/imported/*.gltf-*.md5` and
+  `*.glb-*.md5`, `touch godot/assets/{tiles,scenery}/*.gltf godot/assets/garage/*.glb`, then open the project again.
+- Never call `load()` in a background task (`WorkerThreadPool`): Godot 4.8 then keeps the file in memory until the game ends. `_picture()`
+  in `tile_dresser.gd` reads it in a thread of its own. `tests/memory.gd` checks that what is left behind leaves the memory.
+- The `Scenery` node is not interpolated between two physics steps: otherwise each group of trees costs up to 1 ms. A moving object of the scenery
+  sets its own `physics_interpolation_mode` back to "On".
+- `light_angular_distance` of the Sun stays at 0: softer shadows cost 4 ms per picture in full screen.
+- The ground shader writes a simple normal and leaves the fine relief to the light (`REFINE` in `lighting.gdshaderinc`): otherwise all its
+  work is done twice.
+
+## Notes by subject
+
+- **Players.** `player.gd` gathers what belongs to one player: car, camera, dials, fuel, sounds. `split_screen.gd` draws two pictures of the
+  same world, each with its own sun (shadows depend on the view) and ambient light. The 2 km rule is in `leash.gd`.
+- **Back on the road.** `way_back.gd` remembers the last place on a road and the direction of travel. Driving the other way for more than
+  1.5 s counts as a real U-turn, a spin does not. After `OFF_ROAD` seconds without a wheel on a road or a car park, `placement.gd` brings the car back.
+- **Driving.** `running_gear.gd` computes each wheel (spring, slip, skid, anti-lock) and `drivetrain.gd` the engine and gearbox. The settings of each car are in `garage.gd`: `grip` (1.1 = dry
+  road), `torque`, `mass`, `gears`, `tint`… One more sheet adds a car.
+- **Races.** `workshop/road/driving_lines.py` computes the line through every bend, `road_path.gd` the possible speed, `driver.gd` drives with wheel
+  and pedals. The events are in `courses.gd` (`RACES`: one more line adds a race), the opponents and their levels in `opponents.gd`, the points in `race.gd`.
+  Further than 340 m from the players, an opponent moves along the road without physics.
+- **Traffic.** Cars drive on the main route in both directions; density is `TRAFFICS` in `settings.gd`. The side streets stay empty.
+- **Inside view.** `workshop/blender/cockpits.py` models each interior in Blender from the measures in `workshop/cockpit/drawings/` (one file per car):
+  `Blender -b --factory-startup -P tools/workshop/blender/cockpits.py -- coupe`; add `--preview FOLDER eye,top` for pictures only. The three mirrors
+  share one picture, refreshed every other frame.
+- **Grass under the cars.** `car_footprints.gd` gives the shaders the place of the cars (`shaders/under_car.gdshaderinc`), so that nothing growing on the
+  ground shows inside. Anything added to the ground must do the same.
+- **Turn signals.** `turn_signals.gd` holds the lever, its rhythm and its return (`LEVER_RETURN`).
+- **Sounds.** All computed by `workshop/sounds/`, no recordings: each engine is a profile in `engine_profiles.py`.
+- **Sky.** Sun and stars are where they belong for the valley at the chosen date and hour (`SEASONS` in `settings.gd`). The night is brighter than
+  in reality, so that one can drive. The light curve is `TUNING` in `day_cycle.gd`.
+- **Winter.** The amount of snow follows a simple rule (altitude, slope, side of the pass). The altitudes are at the top of
+  `shaders/snow.gdshaderinc`, and the same formulas, for the grip, in `season.gd` (`GRIP`, `road_snow`): change them together.
+- **Languages.** Texts are written in English in the code; `locale/fr.po` holds the French. To add a language: copy `fr.po`, translate it, and add it to
+  `l10n.gd` and `project.godot`. `tests/languages.gd` checks that nothing is missing.
+- **Steering wheel.** Godot cannot drive its motor. `tools/wheel/build.sh` compiles `wheel_mac.c` into `godot/native/wheel_mac`, which talks to the wheel by
+  USB and exchanges lines of text with `steering_wheel.gd`. What is felt is computed in `force_feedback.gd`. Mac only for now.
+
+## What is real and what is made up
+
+- **Relief**: LiDAR HD of IGN. The mesh of the ground has a point every 4 to 32 m; in between, one picture per tile (`godot/assets/textures/relief/`),
+  drawn from the LiDAR at 1 or 2 m, lights the gullies, terraces and boulders.
+- **Mountains** (`workshop/relief/`): up to 6 km from the road, whatever can be seen from it is in detail: relief followed to within 2 m near cliffs and
+  gullies, photo at 56 cm per pixel, and every tree measured by laser (place, height, width). The species comes from the forest inventory
+  of IGN, the exact shape is made up. These tiles have no collisions.
+- **Roads**: line, width, roundabouts, bridges and rivers from BD TOPO (IGN); stop signs, give-way signs, traffic lights and crossings from
+  OpenStreetMap. Where nothing is recorded at a junction, a plausible sign is set.
+- **Tunnels**: place, length and width are real; the lining is chosen from the age and kind of the tunnel (`look_of()` in `workshop/road/tunnels/shape.py`).
+- **Chambon dam** (`workshop/road/dam.py`): size, profile and line from IGN and the French committee on dams; the shades of concrete are plausible.
+- **Buildings**: place, outline and height are real; façades and roofs are plausible (`workshop/buildings/houses.py`). Two places are closer to reality,
+  described wall by wall from street photos of Panoramax: Le Monêtier-les-Bains (`monetier_*.txt` in `workshop/village/tables/`) and the way
+  into Le Bourg-d'Oisans (`bourg_*.txt`). No photo is in the game, and shops carry generic names.
+- **Car parks**: outlines from OpenStreetMap and BD TOPO, surface deduced from the aerial photo; markings, parked cars and picnic tables are
+  plausible (`workshop/road/car_parks/`).
+- **Bushes and rocks**: placed where the LiDAR shows low vegetation or rough ground; their shape is made up.
+- **Street lamps**: only those of the scenery; elsewhere the night is dark.
+- **Interiors of the cars**: designed for the game, not copied from real ones.

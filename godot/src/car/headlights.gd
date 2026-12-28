@@ -1,0 +1,78 @@
+class_name Headlights
+extends Node3D
+## The two headlights of a car: dipped or full beam, and the halo seen from the front.
+
+const DIPPED := Vector2(70.0, 110.0)  ## strength, range (m)
+const FULL := Vector2(105.0, 230.0)
+const TINT := Color(1.0, 0.95, 0.86)
+## What the headlights of the other cars reach: without shadows, they would light up the cockpits from the front.
+const OUTSIDE_MASK := 0xFFFFF & ~(Car.CARS_VISUAL_LAYER | Car.PLAYER_LAYERS[0] | Car.PLAYER_LAYERS[1] | Car.INSIDE_LAYERS[0] | Car.INSIDE_LAYERS[1])
+
+var lit := false:  ## on, whether by the player or by themselves
+	set(yes):
+		if yes != lit:
+			lit = yes
+			_adjust_beam()
+var full_beam := false
+var wanted := false  ## switched on in daylight by the player
+var _automatic := false  ## tunnel or night: they come on by themselves
+var _rival: bool
+var _lamps: Array[SpotLight3D] = []
+var _halos := MeshInstance3D.new()
+
+
+## place: of the left one, in the axes of the car. rival: a race opponent's, simpler to compute.
+func _init(place: Vector3, rival: bool) -> void:
+	_rival = rival
+	var lights: Array[Array] = []
+	for side: float in [1.0, -1.0]:
+		var lamp := SpotLight3D.new()
+		lamp.transform = Transform3D(Basis.looking_at(Vector3(0, -0.012, 1.0)), Vector3(place.x * side, place.y, place.z + 0.2))
+		lamp.spot_angle = LampGlow.OPENING
+		lamp.spot_angle_attenuation = 0.05
+		lamp.spot_attenuation = 1.15
+		lamp.light_color = TINT
+		lamp.light_specular = 0.6
+		lamp.shadow_bias = 0.12
+		lamp.shadow_normal_bias = 4.0
+		lamp.shadow_blur = 0.7
+		if rival:
+			lamp.light_cull_mask = OUTSIDE_MASK
+		_lamps.append(lamp)
+		add_child(lamp)
+		lights.append([Vector3(place.x * side, place.y, place.z + 0.02), Vector3(0, 0, 1), Color(1.0, 0.95, 0.84, 0.0) * 1.7, 0.55, 5.0])
+	_halos.mesh = LampGlow.halos(lights)
+	_halos.material_override = LampGlow.halo()
+	_halos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_halos.extra_cull_margin = 2.0
+	add_child(_halos)
+	_adjust_beam()
+	Settings.change.connect(_adjust_beam)  # shadows, or no shadows
+
+
+## automatic: the place is dark enough for them to come on by themselves.
+func review(automatic: bool) -> void:
+	_automatic = automatic
+	if not (automatic or wanted):
+		full_beam = false
+	lit = automatic or wanted
+
+
+## Headlight key: by day it switches them on or off; when they are already on automatically, it switches to full beam.
+func toggle() -> void:
+	if _automatic:
+		full_beam = not full_beam
+	else:
+		wanted = not wanted
+	_adjust_beam()
+
+
+func _adjust_beam() -> void:
+	var beam := FULL if full_beam else DIPPED
+	for lamp in _lamps:
+		lamp.visible = lit
+		lamp.light_projector = LampGlow.beam(full_beam)
+		lamp.light_energy = beam.x * (0.6 if _rival else 1.0)
+		lamp.spot_range = 60.0 if _rival else beam.y
+		lamp.shadow_enabled = int(Settings.value("shadows")) > 0 and not _rival
+	_halos.set_instance_shader_parameter("lit", 0.0 if not lit else 1.6 if full_beam else 1.0)

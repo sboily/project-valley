@@ -1,0 +1,202 @@
+# Project Valley : de Grenoble au Monêtier-les-Bains
+
+[English version](README.md)
+
+103 km de route réelle à l'échelle 1:1 (Vizille, Bourg-d'Oisans, barrage du Chambon, La Grave, col du Lautaret, traversée complète du Monêtier), prêts pour Godot 4.8.
+
+## Jouer
+
+Double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
+
+Le menu d'accueil propose de reprendre là où la partie s'est arrêtée, ou de choisir un départ sur la carte : cliquer n'importe
+où sur une route (la carte s'agrandit à la molette et se déplace à la souris), choisir le sens, puis Partir. Un double-clic part
+tout de suite. La liste de gauche mène directement aux villes et villages.
+
+Le bouton « Plein écran », en haut à droite de l'accueil et de la pause, agrandit l'image ; F11, Alt + Entrée, Ctrl + Cmd + F et le bouton vert de la fenêtre aussi. Le jeu rouvre comme on l'a laissé.
+
+| Action | Clavier | Manette (Xbox / PlayStation) |
+| --- | --- | --- |
+| Accélérer, freiner / reculer | ↑ ↓ ou W S (Z S en AZERTY) | gâchettes RT / LT (R2 / L2) |
+| Tourner | ← → ou A D (Q D en AZERTY) | stick gauche |
+| Frein à main | Espace | A / croix |
+| Changer de vue : arrière, arrière plus haute, avant, intérieure | C ou V | Y / triangle |
+| Tourner la caméra autour de la voiture | souris, bouton enfoncé (ou deux doigts sur le pavé tactile) | stick droit |
+| Éloigner, rapprocher la caméra | molette ou pincement | |
+| Caméra libre (drone) | F | clic du stick droit |
+| Phares (la nuit, ils s'allument seuls : pleins phares) | L | X / carré |
+| Klaxon, tant qu'on appuie | K | clic du stick gauche (L3) |
+| Clignotant gauche, droit (encore une fois : éteint) | B, N | croix directionnelle gauche, droite, appui bref |
+| Feux de détresse | J | croix directionnelle haut |
+| Avancer, reculer l'heure : dix minutes, ou en continu si on maintient | H, G | à choisir dans les réglages |
+| Faire le plein à une pompe, appeler l'assistance en panne sèche | E | B / rond |
+| Remettre sur la route, là où on l'a quittée et dans le sens où l'on roulait | R | croix directionnelle bas |
+| Afficher ou cacher la petite carte ronde | I | à choisir dans les réglages |
+| Carte | M | Select / Back |
+| Village suivant / précédent | Page suiv. / Page préc. | croix directionnelle droite / gauche, appui long (presque une seconde) |
+| Menu | Échap ou P | Start |
+
+Le clignotant s'éteint seul quand le virage est fini, comme sur une vraie voiture : pas dans une courbe douce, ni si l'on tourne de l'autre côté. Il se voit sur la planche de bord, au-dessus de la vitesse dans les autres vues,
+et sur la carrosserie, de jour comme de nuit. Les voitures de la circulation restent sur la route principale : elles ne mettent que leurs feux de détresse, après un choc.
+
+La caméra revient seule derrière la voiture après quelques secondes de route ; à l'arrêt, elle reste où on l'a mise.
+Dans la vue avant, on ne voit pas la voiture, seulement la route (et son ombre). Le jeu retient la vue choisie, qui se règle aussi dans Menu > Réglages > Conduite.
+
+Dans la vue intérieure, chaque voiture a sa planche de bord. Les compteurs marchent (vitesse, régime, rapport, essence, eau, voyants des phares et de la réserve) ; l'écran du milieu montre la carte des routes autour, le prochain village, l'altitude,
+l'heure et la route où l'on est ; les trois rétroviseurs montrent la route derrière. Le vieux camion n'a pas d'écran : le lieu y reste écrit en bas de l'image. Ce qui se règle :
+
+- Menu > Réglages > Conduite > « Angle de la vue intérieure » : plus large, on voit mieux la planche de bord et les côtés ; plus serré, la route paraît plus proche ;
+- Menu > Réglages > Affichage > « Rétroviseurs de la vue intérieure » : « Reflet du ciel » rend 10 à 15 % d'images par seconde ;
+- Menu > Réglages > Affichage > « Vitesse et lieu écrits dans la vue intérieure » : « Aussi à l'écran » remet les grands chiffres en bas de l'image.
+
+En caméra libre, le jeu est en pause et on vole où l'on veut, le paysage se charge en chemin :
+
+| Action | Clavier et souris | Manette |
+| --- | --- | --- |
+| Regarder | souris | stick droit |
+| Voler | mêmes touches que pour conduire | stick gauche |
+| Monter, descendre | E ou Espace, Q (A en AZERTY) | gâchettes RT / LT (R2 / L2) |
+| Plus vite | Maj | |
+| Vitesse de croisière | molette ou pincement | RB / LB (R1 / L1) |
+| Revenir à la voiture | F ou Échap | clic du stick droit ou B / rond |
+
+**Langue** : le jeu suit celle du système, français ou anglais ; Menu > Réglages > Affichage > « Langue » la change tout de suite. Les noms de lieux et les panneaux restent en français, comme en vrai.
+
+Les commandes du premier tableau se changent dans Menu > Réglages, où se trouvent aussi la distance d'affichage, les ombres, l'herbe, la
+finesse de l'image, le plein écran, la sensibilité de la direction, les vibrations, l'aide à la trajectoire,
+la circulation (aucune, légère, normale, dense), la vitesse à laquelle le réservoir se vide et le volume du moteur et des autres sons.
+
+## Volant Logitech G923
+
+Brancher le volant (version PlayStation / PC) en USB, avec son bloc d'alimentation et son pédalier : il tourne tout seul pour se régler, puis le jeu le reconnaît, même en cours de partie. Rien à installer. Dès
+qu'on le tourne ou qu'on appuie sur une pédale, c'est lui qui conduit ; une touche ou une manette de conduite reprend la main.
+
+| Volant | Action |
+| --- | --- |
+| Palettes gauche et droite | rapport inférieur, supérieur (boîte manuelle) |
+| × / Rond / Carré / Triangle | frein à main / faire le plein / phares / vue |
+| R2 | klaxon |
+| L3 / R3 | clignotant gauche, droit |
+| L2 | feux de détresse |
+| Options / Share | menu / carte |
+| Croix : bas, gauche, droite | remettre sur la route, village précédent, suivant |
+| + et – | avancer, reculer l'heure |
+| Dans les menus | croix ou molette rouge pour se déplacer, × ou Entrée pour valider, Rond pour revenir |
+
+Menu > Réglages > Volant montre en direct l'angle, les pédales et le dernier bouton, et règle la force, l'amplitude (270 à 900°, 720° au départ) et les boutons. Le volant tire vers la ligne droite d'autant plus que la voiture
+tourne fort, s'allège quand l'avant va glisser, tremble dans l'herbe et quand l'antiblocage travaille ; les diodes montrent le régime. Au volant, la « sensibilité de la direction » ne sert pas : les roues suivent l'angle, sans correction.
+
+**Boîte manuelle** : Menu > Réglages > Volant ou Conduite, pour chacun des deux joueurs. Palettes, X et Z (la touche W d'un clavier AZERTY), ou RB et LB d'une manette. Le rapport et le compte-tours s'affichent à côté de la vitesse et passent
+au rouge quand il faut changer. À l'arrêt en première, rapport inférieur enclenche la marche arrière : c'est alors l'accélérateur qui fait reculer. Avec le volant, la pédale d'embrayage débraye, sans être obligatoire ; le moteur ne cale pas.
+En boîte automatique, au volant, il faut relâcher le frein à l'arrêt puis appuyer de nouveau pour reculer.
+
+## À deux, en écran partagé
+
+Menu > Jouer à deux : l'écran se coupe en deux, côte à côte ou l'un au-dessus de l'autre. Le joueur 1 a la plaque rouge, le joueur 2 la bleue ; chacun a sa voiture,
+sa vue, son réservoir, son klaxon et ses vibrations. Les voitures se touchent vraiment, et la circulation compte avec les deux. Si les deux prennent la même voiture, celle du joueur 2 change de couleur.
+
+| Manettes branchées | Joueur 1 | Joueur 2 |
+| --- | --- | --- |
+| Deux | la première, ou le clavier et la souris | la deuxième |
+| Une | clavier et souris | la manette |
+| Le volant et une manette | le volant ou le clavier | la manette |
+| Le volant seul | le volant | le clavier |
+| Aucune | Z Q S D (W A S D en QWERTY), espace, et le reste du clavier | flèches ; frein à main : Entrée ; les trois touches à gauche de Maj droite : klaxon, remise sur la route, vue ; les deux à gauche d'Effacer : clignotants ; Effacer : détresse |
+
+« Échanger les commandes » inverse les deux ; dans cette page, appuyer sur un bouton éclaire le joueur à qui il appartient. Une manette branchée en cours de partie va au joueur qui n'en a pas.
+Les deux peuvent ouvrir le menu, qui met tout le monde en pause. La carte emmène les deux voitures, l'une derrière l'autre.
+
+**Les joueurs restent à moins de 2 km l'un de l'autre.** Au-delà, un message et un compte à rebours de 10 secondes s'affichent ; s'ils ne se sont pas rapprochés, le joueur 2 est ramené sur la
+route, juste derrière le joueur 1 et à la même allure. La distance de l'autre s'affiche sous la plaque. Croix du bas (ou R) remet seulement sa propre voiture sur la route.
+
+À deux, il n'y a pas de caméra libre. Le paysage est dessiné deux fois : sur le Mac où le jeu a été fait (M5 Max), 45 à 70 images par seconde au lieu de 60 à 100. Si besoin, baisser la finesse de l'image ou les ombres.
+
+## Courses
+
+Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), leur niveau, puis « Au départ ! ». La caméra remonte la grille jusqu'à votre voiture
+(accélérer passe cette présentation, et « Recommencer la course » s'en dispense), puis trois feux rouges s'allument l'un après l'autre sur le portique, rappelés en petit en haut de l'image : au vert, partez.
+
+| Course | Longueur | Dénivelé |
+| --- | --- | --- |
+| Traversée du Monêtier | 3,2 km | descend de 87 m |
+| Rampe des Commères | 5,4 km | monte de 261 m |
+| Montée au Lautaret, Descente vers La Grave (la même dans l'autre sens) | 10,1 km | 551 m |
+| Descente vers Le Monêtier | 12,0 km | descend de 528 m |
+| Du Bourg-d'Oisans à La Grave | 26,3 km | monte de 741 m |
+| Le trajet entier | 102 km | arrive 1 231 m plus haut |
+| Sur mesure | d'un village à un autre, au choix | |
+
+- **Points** : 10, 8, 6, 5, 4, 3, 2, 1 selon l'ordre d'arrivée. Le classement général les additionne d'une course à l'autre, adversaires compris. Il se lit à tout moment dans
+  Menu > Classement des courses, à l'accueil comme en pause, et se remet à zéro dans cette page. Le meilleur temps de chaque
+  joueur est gardé pour chaque course.
+- **Adversaires** : Chamois, Marmotte, Bouquetin, Hermine, Tétras, Gypaète et Truite ont leur nom en petit au-dessus de la voiture et leur couleur sur la ligne de progression, en haut de l'image. Ils conduisent de vraies voitures,
+  avec la même physique que la vôtre, dont la puissance est ramenée à celle de votre voiture : changer de voiture ne rend pas la course plus facile. Contre le vieux camion, ils prennent des camions.
+- « Ils vous attendent » : devant vous ils ralentissent, derrière ils accélèrent un peu.
+- « Circulation » : la route est fermée aux autres voitures, sauf si on le demande. Avec la circulation, les adversaires restent dans leur file, doublent quand la voie d'en face est libre, et ont parfois des accidents.
+- R (croix du bas) remet sur la route, là où on l'a quittée : un raccourci ne compte pas. En course, le réservoir ne se vide pas ; la carte et le changement de voiture attendent la fin.
+- **À deux** : c'est le joueur en retard qui est ramené derrière l'autre au-delà de 2 km, et seulement tant que personne n'est arrivé. La course se termine quand les deux ont franchi la ligne ; pour les adversaires encore en route,
+  le temps est calculé d'après leur allure (« environ »).
+
+**Conduite accompagnée**, pour un enfant : dans la page de la course, dans celle du jeu à deux, ou dans Réglages > Conduite. Il suffit d'accélérer : la voiture suit la route, freine avant les virages et contourne ce qui la gêne ; gauche
+et droite la déplacent sur la chaussée. En course, son allure suit le niveau des adversaires, jusqu'à « Difficile ». Elle ne marche que sur le trajet Grenoble – Le Monêtier : ailleurs, la conduite redevient normale.
+
+## Heure, nuit et saison
+
+L'heure s'affiche en haut à droite. Touches H et G en roulant (et en caméra libre), ou Menu > Heure et saison : un curseur sur les
+24 heures, huit moments tout prêts (aube, midi, coucher du soleil, nuit étoilée…), la vitesse à laquelle le temps passe (arrêté, une heure
+en 6 minutes…), la lune (absente, croissant, demi-lune, pleine) et les nuages de la journée. Pour voir le plus d'étoiles : nuit étoilée, sans lune, phares éteints.
+
+La saison se choisit au même endroit. Été : 10 août. Automne : 18 octobre, avec des jours plus courts et un soleil plus bas ; les feuillus vont de l'or au rouge,
+les mélèzes sont dorés, les sapins et les pins restent verts, les alpages sont roux, les feuilles tombent et s'amassent au bord de la route, une première neige poudre
+les sommets et la brume traîne le matin au fond des vallées.
+
+Hiver : 26 janvier. La neige apparaît par plaques à 700 m, vers Bourg-d'Oisans, et s'épaissit en montant ; cette altitude se change au même endroit (« Neige sur le
+paysage », de Grenoble à 1 300 m). La route reste noire jusqu'à La Grave ; un peu après, la neige gagne les bords, puis l'entre-deux des traces de roues, et couvre tout
+avant le col du Lautaret. De l'autre côté elle tient plus bas, jusqu'au Monêtier. Les tunnels et la galerie du col restent secs. Les feuillus n'ont plus de feuilles, les mélèzes plus d'aiguilles.
+
+**La route enneigée glisse** : il faut environ deux fois plus de distance pour s'arrêter (31 m au lieu de 14 depuis 60 km/h). Les voitures de la circulation y roulent plus doucement.
+
+## Carburant
+
+La jauge est au-dessus du compteur, avec les litres et les kilomètres possibles au rythme du moment. La consommation vient de la puissance que le moteur fournit :
+elle monte dans les côtes, à grande vitesse et pied au plancher, et tombe à zéro en descente, pied levé. Par défaut le réservoir se vide quatre fois plus vite qu'en vrai,
+pour qu'un trajet complet demande un arrêt ; Menu > Réglages > Conduite > « Le réservoir se vide » : jamais, comme en vrai, 4 ou 8 fois plus vite.
+
+Trois stations-service, toutes à droite en venant de Grenoble : Vizille (km 18), l'entrée du Bourg-d'Oisans (km 48) et La Grave (km 76,5). Elles sont sur la carte et dans la liste des départs.
+S'arrêter le long d'une pompe, appuyer sur E : le plein s'arrête seul, ou quand on rappuie, ou quand on accélère. Le voyant s'allume à 12 % ; sous 30 %, la station où aller s'affiche.
+En panne sèche, le moteur se coupe : une fois arrêté, E appelle l'assistance, qui apporte 10 litres. Chaque voiture garde son propre niveau d'une partie à l'autre.
+Rien n'est à payer : les euros ne sont qu'affichés.
+
+## Voitures
+
+Menu > Changer de voiture (ou l'onglet Voiture des réglages). Le changement se fait sur place, à l'arrêt. Chiffres relevés dans le jeu, sur le plat :
+
+| Voiture | Vitesse maxi | 0 à 100 km/h | Arrêt depuis 80 km/h | Caractère |
+| --- | --- | --- | --- | --- |
+| Concept | 271 km/h | 6,0 s | 23 m | propulsion, conducteur au centre |
+| Supercar V12 | 351 km/h | 3,3 s | 20 m | quatre roues motrices, très collée à la route |
+| Coupé GT | 299 km/h | 5,5 s | 21 m | propulsion, V8, préparé pour la piste |
+| Compacte sport | 250 km/h | 6,0 s | 23 m | quatre roues motrices, quatre cylindres |
+| Tout-terrain | 188 km/h | 9,1 s | 27 m | diesel, garde de l'adhérence dans l'herbe |
+| Vieux camion | 98 km/h | jamais | 29 m | 4,8 tonnes, benne en bois |
+
+## Si l'image ralentit
+
+Menu > Réglages > Affichage : baisser d'abord la finesse de l'image et la distance d'affichage, puis les ombres, l'herbe et les rétroviseurs.
+Sous la finesse maximale, l'image est calculée plus petite, puis agrandie avec netteté.
+
+## Pour aller plus loin
+
+Le reste de la documentation est en anglais, comme le code :
+
+| Fichier | Contenu |
+| --- | --- |
+| [docs/technical.md](docs/technical.md) | rôle de chaque fichier, fabrication du décor, paquets à télécharger, fonctionnement du jeu, part du réel et de l'inventé |
+| [docs/tests.md](docs/tests.md) | essais automatiques |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | signaler un problème, proposer une modification |
+| [SECURITY.md](SECURITY.md) | ce que le jeu fait sur l'ordinateur et sur le réseau, signaler une faille |
+| [CREDITS.md](CREDITS.md) | auteurs et licences des cartes, des voitures, du ciel et des matières |
+| [CHANGELOG.md](CHANGELOG.md) | nouveautés |
+
+Le code est sous [licence MIT](LICENSE). Mentions obligatoires si le jeu est diffusé, déjà affichées en bas du menu : © les contributeurs
+d'OpenStreetMap (ODbL), relief, photos, BD TOPO et BD Forêt © IGN (Licence Ouverte 2.0), et les auteurs des voitures et du ciel (voir
+[CREDITS.md](CREDITS.md)).

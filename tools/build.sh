@@ -1,0 +1,48 @@
+#!/bin/zsh
+# Rebuilds everything from data/: geometry, Blender export (tiles shared between 6 processes), Godot import.
+# Usage: tools/build.sh [path of the Godot binary]
+# To publish the result, cut it into packs afterwards: uv run workshop packs OUT --base URL
+set -e
+cd "${0:A:h}/.."
+mkdir -p godot/assets/tiles
+BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
+GODOT=${1:-${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}}
+LOGS=$(mktemp -d)
+PROCESSES=6
+
+steps() { for step in "$@"; do uv run -q workshop $step; done }
+
+# blender SCRIPT [arguments]: silent; if it fails, shows the end of what it said.
+blender() {
+    local log="$LOGS/${(j:-:)@}.log"
+    $BLENDER -b --factory-startup --python-exit-code 1 --python tools/workshop/blender/$1.py -- "${@:2}" > "$log" 2>&1 && return
+    echo "Blender failed: $*"
+    tail -20 "$log"
+    return 1
+}
+
+# render FILE KIND WHICH: only if the image is missing (delete data/renders to make them all again).
+render() { [ -e "data/renders/$1.npz" ] || blender renders $2 $3; }
+
+steps assets download geometry
+
+# Images of trees, grass and facades computed by Cycles.
+for k in {0..7}; do render tree_$k tree $k; done
+for k in {0..7}; do render grasses_$k grasses $k; done
+for k in {0..3}; do render bush_$k bush $k; done
+# Winter: bare broadleaves and larches, bare bushes, snow on the firs and pines. They take the size of the previous ones.
+for k in {0..4}; do render bare_$k bare $k; render snowy_tree_$k snow $k; done
+for k in {0..3}; do render bare_bush_$k bare_bush $k; done
+for style in house chalet old modern; do render facade_$style facade $style; done
+
+steps textures garage sounds sky street-lamps seasons snowbanks driving-lines
+blender cockpits
+
+JOBS=()
+for k in {0..$((PROCESSES - 1))}; do blender export tiles $k $PROCESSES & JOBS+=($!); done
+blender export scenery & JOBS+=($!)
+blender export scene & JOBS+=($!)
+for job in $JOBS; do wait $job; done
+
+"$GODOT" --headless --path godot --import > "$LOGS/import.log" 2>&1 || { tail -20 "$LOGS/import.log"; exit 1; }
+echo "Done. $(ls godot/assets/tiles/*.gltf | wc -l | tr -d ' ') tiles."

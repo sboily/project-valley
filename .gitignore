@@ -1,0 +1,12 @@
+# Downloaded data and files built by tools/build.sh: too heavy for Git
+/data/
+/blender/
+/godot/.godot/
+/godot/assets/
+/godot/native/
+/godot/override.cfg
+# Python
+/.venv/
+__pycache__/
+.ruff_cache/
+.DS_Store

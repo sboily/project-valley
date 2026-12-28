@@ -1,0 +1,173 @@
+class_name Player
+extends Node
+## A player: their car, camera, display, fuel, sounds, and where they are on the route. There is one, or two in split
+## screen.
+## Controls other than driving are read here: view, headlights, fuel, back on the road, next or previous village.
+
+var seat := 0  ## 0: player 1; 1: player 2
+var car: Car
+var camera: Camera
+var hud: Hud
+var fuel: Fuel
+var sounds: CarSounds
+var sun: DirectionalLight3D  ## the sun as they see it: its shadows are tuned to their view
+var ambience: Environment  ## ambient light and exposure, which change in a tunnel
+var index := 0  ## point of the route's centre line nearest to their car
+var gap := 0.0  ## distance from their car to the centre line (m)
+var way_back := WayBack.new(self)  ## where they left the road
+var tunnel := 0.0  ## their camera is deep in a tunnel (0 to 1)
+
+var _world: World
+var _held := ""  ## control being held, which will act if it stays so
+var _direction := 0
+var _since := 0.0
+const LONG_PRESS := 0.8  ## seconds
+
+
+func install(world: World) -> void:
+	_world = world
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+
+
+## "Player 1" or "Player 2", as saved; L10n.player() translates it.
+func saved_name() -> String:
+	return "Player %d" % (seat + 1)
+
+
+func world_position() -> Vector3:
+	return car.global_position + _world.offset
+
+
+## True when looking from the driver's seat.
+func in_cabin() -> bool:
+	return camera.view == Camera.View.INTERIOR and not camera.home and not camera.drone.flying
+
+
+## The dashboard already gives the speed, the time and the place: nothing to write on top.
+func reads_dials() -> bool:
+	return in_cabin() and not Settings.value("on_screen_texts")
+
+
+## There is a navigation screen in this car.
+func on_map() -> bool:
+	return car.spec.get("map", true)
+
+
+func km() -> float:
+	return index * float(_world.route.step) / 1000.0
+
+
+func network() -> RoadNetwork:
+	return _world.network
+
+
+## Where they are: road, kilometre, length of the route, altitude, next village and what is left until there, time.
+func place() -> Dictionary:
+	var here := km()
+	var total := _world.points.size() * float(_world.route.step) / 1000.0
+	var l := {
+		km = here, total = total, altitude = roundi(world_position().y), road_name = "", off = gap > 45.0, hour = _world.day_cycle.text(),
+		next_village = tr("Finish"), finish = true, remaining = maxf(total - here, 0.0),
+	}
+	if l.off:
+		var r := _world.network.nearest(world_position(), 30.0, true)
+		l.road_name = _world.network.names[r.road] if not r.is_empty() else ""
+	else:
+		l.altitude = roundi(_world.points[index].y)
+		for r: Array in _world.route.roads:
+			if r[0] <= here:
+				l.road_name = " ".join([r[1], r[2]]).strip_edges()
+	for v: Dictionary in _world.villages():
+		if v.km > here + 0.05:
+			l.next_village = v.name
+			l.finish = false
+			l.remaining = v.km - here
+			break
+	return l
+
+
+func follow_axis() -> void:
+	var p := world_position()
+	var shortest := INF
+	for i in range(maxi(index - 20, 0), mini(index + 21, _world.points.size())):
+		var d := _world.points[i].distance_squared_to(p)
+		if d < shortest:
+			shortest = d
+			index = i
+	gap = sqrt(shortest)
+
+
+## Search along the whole route, after a jump or a detour by another road.
+func find_axis() -> void:
+	index = _world.nearest_point(world_position())
+	follow_axis()
+
+
+## What the scenery loads around: their car, or their free camera.
+func focus() -> Vector3:
+	return camera.global_position if camera.drone.flying else car.global_position
+
+
+## Ambient light, depending on whether their camera is outside or deep in a tunnel, and automatic headlights.
+func adapt_light(delta: float) -> void:
+	var depth := _world.tunnels.depth(camera.global_position + _world.offset)
+	tunnel = move_toward(tunnel, smoothstep(2.0, 34.0, depth), delta * 2.5)
+	var day := _world.day_cycle
+	ambience.ambient_light_energy = lerpf(day.ambience, 0.34, tunnel)
+	ambience.ambient_light_sky_contribution = lerpf(1.0, 0.0, tunnel)
+	ambience.tonemap_exposure = lerpf(day.exposure, 1.0, tunnel)
+	ambience.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if tunnel > 0.6 else Environment.REFLECTION_SOURCE_SKY
+	car.adapt_to_light(_world.tunnels.depth(world_position()) > -25.0 or day.lamps_on > 0.3, day.night)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_echo() or _world == null:
+		return
+	if _is_pressed(e, "view"):
+		camera.change_view()
+	elif _is_pressed(e, "headlights"):
+		car.headlights.toggle()
+	elif _is_pressed(e, "left_signal"):
+		car.signals.push(1)
+		_watch_for(e, "previous_village", -1)
+	elif _is_pressed(e, "right_signal"):
+		car.signals.push(-1)
+		_watch_for(e, "next_village", 1)
+	elif _is_pressed(e, "hazard"):
+		car.signals.hazard = not car.signals.hazard
+	elif _is_pressed(e, "refuel"):
+		fuel.act()
+	elif seat == 0 and e.is_action_pressed("mini_map"):
+		Settings.adjust("mini_map", not Settings.value("mini_map"))
+	elif _is_pressed(e, "recenter"):
+		_world.placement.put_back(self)
+	elif seat == 0 and _is_pressed(e, "next_village"):
+		_world.placement.change_village(1)
+	elif seat == 0 and _is_pressed(e, "previous_village"):
+		_world.placement.change_village(-1)
+
+
+## The d-pad has two uses: a short press switches a turn signal on, a long press changes village.
+func _watch_for(e: InputEvent, action: String, direction: int) -> void:
+	_held = ""
+	if seat == 0 and _is_pressed(e, action):
+		_held = action
+		_direction = direction
+		_since = 0.0
+
+
+func _process(delta: float) -> void:
+	if _held == "":
+		return
+	if not Input.is_action_pressed(_held):
+		_held = ""
+		return
+	_since += delta
+	if _since > LONG_PRESS:
+		_held = ""
+		car.signals.lever = 0
+		_world.placement.change_village(_direction)
+
+
+func _is_pressed(e: InputEvent, action: String) -> bool:
+	return e.is_action_pressed(Controls.action(action, seat))

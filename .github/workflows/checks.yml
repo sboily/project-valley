@@ -1,0 +1,19 @@
+# Style and obvious mistakes of the Python code. The game itself needs the scenery: its checks run on a computer that has it, see docs/tests.md.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff check
+      - run: uvx ruff format --check

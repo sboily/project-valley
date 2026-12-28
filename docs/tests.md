@@ -1,0 +1,82 @@
+# Checking the game
+
+The checks need the scenery (built or, for some, downloaded). They run from the root of the project.
+
+## All of them
+
+```sh
+tools/test.sh                # everything that needs no window, four tests at a time: about two minutes
+tools/test.sh 2              # two at a time
+tools/test.sh 4 fuel packs   # only these
+```
+
+It prints one line per test (result, command, number of checks, time) and, under a failed one, what went wrong and where to read everything it
+said. The exit code is 0 if all is well, 1 otherwise. `GODOT` gives another path to the Godot program, `LIMIT` another time limit for each test
+(300 seconds).
+
+The traffic and the opponents of a race are drawn at random: a check of `two_players` or `race_menu` may very rarely fail because of a car that
+was in the way. If it passes the next time, it was that.
+
+## One at a time
+
+In the commands below, `Godot` stands for the Godot 4.8 program (on a Mac: `/Applications/Godot.app/Contents/MacOS/Godot`), and `HEADLESS` for
+`--headless --audio-driver Dummy --fixed-fps 60 --path godot`.
+
+`GAME_TEST=1` keeps the checks away from the settings of the player, and from the gamepads and the steering wheel plugged in: always set it. Each
+test prints a line per check (`ok` or `FAILED`), then `NAME: all good` or its number of failures, which is also its exit code. An error in a
+script counts as a failure. A test that does not print this last line did not go to its end, whatever its exit code.
+
+| Command | What it checks |
+| --- | --- |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/languages.gd` | every text is translated, the language changes while playing |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/route.gd -- 0 12` | an automatic driver from km 0 to km 12 |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/measures.gd` | speed, acceleration and braking of the six cars (with `--fixed-fps 120`) |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/way_back.gd` | return to the road, small map |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/turn_signals.gd` | turn signals, full screen, size of the settings pages |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/cockpit.gd -- -` | inside view of the six cars |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/steering_wheel.gd` | a simulated wheel, manual gearbox (`WHEEL=1`: the real wheel) |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/packs.gd` | download of the scenery from a small local server; nothing goes out |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/saved_settings.gd` | saved files that are damaged or come from another version |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/memory.gd` | what is left behind leaves the memory |
+| `GAME_TEST=1 TRAFFIC=3 Godot HEADLESS --script res://tests/closures.gd` | barrier where the scenery is missing or damaged |
+| `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/traffic.gd -- 12` | traffic around km 12 |
+| `GAME_TEST=1 TRAFFIC=2 CAR=0 Godot HEADLESS --script res://tests/impacts.gd -- 92` | seven collisions with the traffic (`CAR`: 0 to 5) |
+| `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/horn.gd -- 92` | horn and alarm of oncoming cars |
+| `GAME_TEST=1 FUEL=2 Godot HEADLESS --script res://tests/fuel.gd` | three filling stations, out of fuel, assistance |
+| `GAME_TEST=1 SEASON=2 TRAFFIC=0 Godot HEADLESS --script res://tests/snow.gd` | snow along the route, braking compared with summer |
+| `GAME_TEST=1 TRAFFIC=2 FUEL=1 Godot HEADLESS --script res://tests/two_players.gd` | controls, distance and return of two players |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/two_players_road.gd -- 76.4 1.4 60` | two automatic drivers 1.4 km apart for a minute |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/race.gd -- lautaret 2 5 0.5` | a race: level, opponents, pace of the player (more settings at the top of the script) |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/starting_grid.gd` | start of a race on an open road: no car in the grid, no early gear change |
+| `GAME_TEST=1 TRAFFIC=2 FUEL=1 PART=alone Godot HEADLESS --script res://tests/race_menu.gd` | a race from the menu to the standings (`PART=two`: two players) |
+| `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/assisted_driving.gd -- 57 1 120` | assisted driving for two minutes |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/menus.gd -- -` | every page of the menus, with the keyboard then a gamepad |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/camera.gd -- -` | the four views, the free camera |
+
+## With a window
+
+`GAME_TEST=1 Godot --path godot --resolution 1280x720 --script … -- FOLDER` saves pictures into FOLDER, which must exist, for `menus.gd`,
+`camera.gd`, `time_of_day.gd`, `two_players.gd`, `race_menu.gd`, `fuel.gd`, `steering_wheel.gd`, `horn.gd` (after the kilometre: `92 FOLDER`),
+`photos.gd` (followed by kilometres, `63.3 88.9i`; `i` for the inside view) and `cockpit.gd` (followed by `coupe,truck 92 ahead,left`).
+`thumbnails.gd` makes the pictures of the garage again, at 1160x632, in `godot/assets/garage/`.
+
+`time_of_day.gd` only passes with a window: it measures the brightness of the picture and the shadow of the mountains.
+
+`GAME_TEST=1 Godot --headless --audio-driver Dummy --path godot --script res://tests/sounds.gd -- FILE.wav` checks nothing: it records twenty
+seconds of driving, in real time.
+
+## Variables
+
+`TRAFFIC` (0 none to 3 heavy), `CAR` (0 to 5), `FUEL` (0 never, 1 as in real life, 2 and 3 faster), `SEASON` (0 summer, 1 autumn, 2 winter),
+`SNOW` (0 to 4, the snow line in winter), `HOUR`, `MOON`, `GAME_LANGUAGE=fr`, and `PACKS=FOLDER
+PACKS_ADDRESS=http://127.0.0.1:PORT/manifest.json` to read the packs of a server on this computer.
+
+## Writing one
+
+A test extends `godot/tests/support/game_test.gd` and writes `run()`, which calls one function per theme. The base opens the game
+(`open_world`), waits (`wait_for_scenery`, `seconds`, `happens_within`), notes the checks (`verify`), takes the pictures (`photo`) and leaves
+with the right exit code. The other files of `support/` are the gestures of a simulated player (`gestures`), a simple autopilot (`autopilot`), a
+small web server, the time taken by the frames, and the count of the errors in the scripts.
+
+A test is read before `Settings` and `Packs` exist: load the scripts of the game inside the functions, with `load("res://src/…")`. Then add its
+line to the table of `tools/test.sh`, and to the one above.

@@ -1,0 +1,23 @@
+# The other petrol stations along the route, drawn more simply from the aerial photo. Lines: see table_reader.py.
+# --- Vizille: supermarket station, at the end of the car park
+origin 917000 6445000
+forecourt 0 531.5 303 535 311.5 543 311 550 314.5 557 315.5 561.5 311 562.5 301 567 287.5 564 277 561 277 561.6 281.2 563.2 283.4 562.6 288.5 556 292.6 548 296.6 541 299.4 537.4 298.8 536 300
+station "Vizille"
+canopy 553.6 304.6 294 17 6.8 white
+price_totem 521.4 288.6 26
+kiosk 546.4 312.0 204 5.4 2.6 station e8e4da
+stripe 539.4 299.8 545 298.6 552 295.2
+lamp_post 562.0 295.6 280
+lamp_post 538.6 312.4 160
+# --- La Grave: station and garage at the entrance of the village
+origin 959000 6443000
+forecourt .25 361 726 361 724 369 722 378 718 388 717.4 397 717 401 720.6 409.8 720.4 411.4 716.4 419 719 424.5 720.6 425.4 727 418.4 731 420.4 738 421.2 745 410 742 390 736
+station "La Grave"
+canopy 401.4 731.4 341 12.4 6.2 white
+kiosk 405.0 723.6 341 7.6 4.6 station e8e4da
+price_totem 389.0 730.6 251
+lamp_post 419.6 735.4 300
+parked 413.4 723.6 160 city_car white
+parked 416.6 722.6 160 compact grey
+parked 420.8 723.2 340 compact dark
+parked 384.4 721.4 250 panel_van white

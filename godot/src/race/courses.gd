@@ -1,0 +1,78 @@
+class_name Courses
+extends RefCounted
+## The races one can choose, and their length and climb.
+
+## Start and finish in kilometres, on straights that are wide and outside tunnels. A start further than the finish
+## means driving towards Grenoble.
+const RACES: Array[Dictionary] = [
+	{key = "monetier", name = "Through Le Monêtier", from = 99.6, to = 102.8},
+	{key = "commeres", name = "The Commères climb", from = 53.0, to = 58.42},
+	{key = "lautaret", name = "Climb to the Lautaret", from = 77.7, to = 87.78},
+	{key = "la_grave", name = "Descent to La Grave", from = 87.78, to = 77.7},
+	{key = "guisane", name = "Descent to Le Monêtier", from = 88.65, to = 100.7},
+	{key = "oisans", name = "From Le Bourg-d'Oisans to La Grave", from = 50.6, to = 76.88},
+	{key = "whole", name = "The whole route", from = 1.2, to = 102.8},
+	{key = CUSTOM, name = "Custom"},  ## from one village to another, as chosen
+]
+const CUSTOM := "custom"
+
+var _world: World
+
+
+func _init(world: World) -> void:
+	_world = world
+
+
+## The chosen race: key, name, choice (its key in RACES), from, to and km in kilometres, climb in metres.
+func describe(choice: String) -> Dictionary:
+	var race: Dictionary = RACES.filter(func(r: Dictionary) -> bool: return r.key == choice)[0]
+	var key := choice
+	var from: float = race.get("from", 0.0)
+	var to: float = race.get("to", 0.0)
+	if choice == CUSTOM:
+		key = "custom_%s_%s" % [Settings.value("custom_from"), Settings.value("custom_to")]
+		from = _good_line(_place_km(Settings.value("custom_from")))
+		to = _good_line(_place_km(Settings.value("custom_to")))
+	return {key = key, name = race.name, choice = choice, from = from, to = to, km = absf(to - from), climb = roundi(_height_at(to) - _height_at(from))}
+
+
+## The choices saved by another version of the game may no longer exist.
+static func forget_unknown_choices() -> void:
+	if not RACES.any(func(r: Dictionary) -> bool: return r.key == Settings.value("race_id")):
+		Settings.note("race_id", Settings.VALUES.race_id)
+	if not Settings.value("level") in range(Opponents.LEVELS.size()):
+		Settings.note("level", Settings.VALUES.level)
+	if not Settings.value("opponents") in range(1, Opponents.RIVALS.size() + 1):
+		Settings.note("opponents", Settings.VALUES.opponents)
+
+
+func _height_at(km: float) -> float:
+	return _world.points[clampi(roundi(km * 1000.0 / _world.road_path.spacing), 0, _world.points.size() - 1)].y
+
+
+func _place_km(place: String) -> float:
+	for village: Dictionary in _world.villages():
+		if village.name == place:
+			return village.km
+	return _world.villages()[0].km
+
+
+## A good place for a start or finish line, less than a kilometre away: straight, wide, in the open.
+func _good_line(km: float) -> float:
+	var road := _world.road_path
+	var first := maxi(roundi((km - 1.0) * 1000.0 / road.spacing), 20)
+	var last := mini(roundi((km + 1.0) * 1000.0 / road.spacing), _world.points.size() - 40)
+	var lowest := INF
+	var found := km
+	for i in range(first, last, 2):
+		var here := i * road.spacing / 1000.0
+		var score := absf(here - km) * 1.2
+		for k in range(-6, 7, 2):
+			score += absf(road.curvature(RoadPath.CLOSED, i + k)) * 12.0 + maxf(3.4 - road.half_width(i + k), 0.0) * 0.2
+		for tunnel: Array in _world.route.tunnels:
+			if here > tunnel[0] - 0.09 and here < tunnel[1] + 0.09:
+				score += 9.0
+		if score < lowest:
+			lowest = score
+			found = here
+	return found
