@@ -15,6 +15,7 @@ signal connection(yes: bool)
 const DEVICE := 30
 const DRIVING := 40
 const PROGRAM := "res://native/wheel_mac"
+const PROGRAM_IN_APP := "../Helpers/wheel_mac"  ## in the game installed on a Mac, from the folder of its executable
 const AXES := {throttle = 6, brake = 7, clutch = 8, steering = 9}  ## indices of the axes sent to the game
 const FULL_TURN := 90.0  ## angle that counts as "fully turned" for on/off controls (degrees)
 const AMPLITUDES: Array[Array] = [[270, "270° (very direct)"], [360, "360°"], [540, "540°"], [720, "720°"], [900, "900° (true to life)"]]
@@ -60,7 +61,7 @@ func _ready() -> void:
 
 
 func _start_program() -> void:
-	var f := ProjectSettings.globalize_path(PROGRAM)
+	var f := _program_path()
 	if not f.is_absolute_path() or not FileAccess.file_exists(f):  # never a program from the current folder
 		return
 	var p := OS.execute_with_pipe(f, [], false)
@@ -69,6 +70,12 @@ func _start_program() -> void:
 	_tube = p.stdio
 	_pid = p.pid
 	_amplitude = 0
+
+
+static func _program_path() -> String:
+	if OS.has_feature("template"):
+		return OS.get_executable_path().get_base_dir().path_join(PROGRAM_IN_APP).simplify_path()
+	return ProjectSettings.globalize_path(PROGRAM)
 
 
 func _physics_process(delta: float) -> void:

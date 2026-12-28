@@ -4,8 +4,10 @@ config_version=5
 [application]
 
 config/name="Grenoble – Monêtier"
+config/version="0.1.0"
 run/main_scene="res://src/boot/boot.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
+config/icon="res://icon.svg"
 
 [autoload]
 

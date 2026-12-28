@@ -89,6 +89,8 @@ of the project and downloads nothing.
 their list, `manifest.json`. The `.pvp` files go into a GitHub release (2 GB per file at most) and the list into the repository, as
 `packs/1.json`: the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
 
+The commands, in order, are in [releasing.md](releasing.md), with those that make the program to install.
+
 **Updating the scenery without a new program**: each file name carries the fingerprint of its content. Make the packs again, add the files
 with a new name, then replace `packs/1.json`. Players only download what changed. When a scenery can no longer be read by older
 versions of the game, increase `FORMAT` in `packs.gd`: the list becomes `packs/2.json` and older games keep theirs.

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+	<defs>
+		<linearGradient id="sky" x1="0" y1="100" x2="0" y2="640" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#2f6fb7"/>
+			<stop offset="0.65" stop-color="#8fc3e6"/>
+			<stop offset="1" stop-color="#f6dcb0"/>
+		</linearGradient>
+		<linearGradient id="far" x1="0" y1="250" x2="0" y2="640" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#7a8fae"/>
+			<stop offset="1" stop-color="#a9b9c9"/>
+		</linearGradient>
+		<linearGradient id="meadow" x1="0" y1="600" x2="0" y2="924" gradientUnits="userSpaceOnUse">
+			<stop offset="0" stop-color="#7fa355"/>
+			<stop offset="1" stop-color="#47703a"/>
+		</linearGradient>
+		<clipPath id="tile">
+			<rect x="100" y="100" width="824" height="824" rx="185" ry="185"/>
+		</clipPath>
+	</defs>
+	<g clip-path="url(#tile)">
+		<rect x="100" y="100" width="824" height="824" fill="url(#sky)"/>
+		<path d="M100 560 L230 430 L320 500 L520 235 L610 345 L660 310 L820 500 L924 430 L924 700 L100 700 Z" fill="url(#far)"/>
+		<path d="M520 235 L610 345 L660 310 L742 407 L690 388 L655 420 L612 392 L560 438 L520 385 L478 425 L425 361 Z" fill="#ffffff"/>
+		<path d="M230 430 L320 500 L300 545 L240 500 L188 520 L178 482 Z" fill="#ffffff" fill-opacity="0.75"/>
+		<path d="M100 600 C200 520 330 560 470 640 L470 740 L100 740 Z" fill="#3f6a4a"/>
+		<path d="M924 540 C800 520 660 580 540 640 L540 740 L924 740 Z" fill="#4c7a4d"/>
+		<path d="M100 690 C300 610 420 632 512 632 C620 632 760 600 924 670 L924 924 L100 924 Z" fill="url(#meadow)"/>
+		<path d="M516 632 C560 652 650 664 640 694 C626 734 360 742 330 800 C310 842 330 890 350 924 L760 924 C690 880 600 850 612 812 C632 760 760 742 752 690 C744 650 600 646 530 630 Z" fill="#3a3f47"/>
+		<path d="M516 632 C560 652 650 664 640 694 C626 734 360 742 330 800 C310 842 330 890 350 924 L368 924 C348 890 330 844 348 806 C378 752 640 740 652 694 C660 662 570 650 522 631 Z" fill="#ffffff"/>
+		<path d="M760 924 C690 880 600 850 612 812 C632 760 760 742 752 690 C744 650 600 646 530 630 L526 630 C598 648 732 654 740 690 C746 736 614 756 594 810 C582 854 668 884 734 924 Z" fill="#ffffff"/>
+		<path d="M690 700 C684 712 662 722 640 730 L632 724 C654 716 674 708 680 698 Z M596 746 C566 756 530 768 506 780 L492 774 C520 760 554 750 586 740 Z M478 798 C462 812 460 828 464 842 L444 842 C438 826 442 808 460 794 Z M470 862 C480 884 498 906 514 924 L486 924 C472 906 456 886 448 862 Z" fill="#ffffff"/>
+	</g>
+</svg>

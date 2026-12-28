@@ -5,6 +5,8 @@
 /godot/assets/
 /godot/native/
 /godot/override.cfg
+# Made by tools/release/
+/dist/
 # Python
 /.venv/
 __pycache__/

@@ -192,6 +192,7 @@ Le reste de la documentation est en anglais, comme le code :
 | --- | --- |
 | [docs/technical.md](docs/technical.md) | rôle de chaque fichier, fabrication du décor, paquets à télécharger, fonctionnement du jeu, part du réel et de l'inventé |
 | [docs/tests.md](docs/tests.md) | essais automatiques |
+| [docs/releasing.md](docs/releasing.md) | publier une version : décor, image disque pour Mac |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | signaler un problème, proposer une modification |
 | [SECURITY.md](SECURITY.md) | ce que le jeu fait sur l'ordinateur et sur le réseau, signaler une faille |
 | [CREDITS.md](CREDITS.md) | auteurs et licences des cartes, des voitures, du ciel et des matières |
