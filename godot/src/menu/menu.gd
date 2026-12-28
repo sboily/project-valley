@@ -127,7 +127,8 @@ func _remember_position() -> void:
 
 
 ## By the menu, the window or the keyboard. The sounds stop first: the mixer lets go of them a little later.
-func quit() -> void:
+## again: the game then starts anew by itself.
+func quit(again := false) -> void:
 	if not at_home:
 		_remember_position()
 	get_tree().paused = true
@@ -135,6 +136,7 @@ func quit() -> void:
 	for player: Node in root.find_children("*", "AudioStreamPlayer", true, false) + root.find_children("*", "AudioStreamPlayer3D", true, false):
 		player.stop()
 	await get_tree().create_timer(0.1).timeout
+	OS.set_restart_on_exit(again)
 	get_tree().quit()
 
 
@@ -201,6 +203,7 @@ func _build_page(which: String) -> MenuPage:
 		"scenery":
 			var scenery := SceneryPage.new(false)
 			scenery.left.connect(come_back)
+			scenery.restart.connect(quit.bind(true))
 			return scenery
 	if map == null:
 		map = RoadMap.new(self)

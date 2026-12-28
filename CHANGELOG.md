@@ -5,6 +5,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-28
+
+### Added
+
+- After an update of the scenery, a button restarts the game to use it.
+
+### Changed
+
+- An update of the scenery only downloads the files that changed, not the whole stretch. The scenery already installed stays as it is.
+
 ## [0.1.2] - 2026-12-28
 
 ### Added

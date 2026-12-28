@@ -86,12 +86,16 @@ road: no start, no race and no traffic beyond it.
 of the project and downloads nothing.
 
 **Making the packs**: `uv run workshop packs FOLDER --release NAME`, after an import by Godot. The command writes the `.pvp` files and
-their list, `manifest.json`. The files go into a GitHub release (2 GB per file at most) and the list into the repository, as `packs/2.json`:
+their list, `manifest.json`. The files go into a GitHub release (2 GB per file at most) and the list into the repository, as `packs/3.json`:
 the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
 
-**Updates**: the name of each file carries the fingerprint of its content, and the list says in which release it is. Players only download
-what changed. A new version is downloaded next to the old one, and replaces it at the next start. The list also names the latest version of the
-program (`packs/program_version.gd`): the home screen then offers its download page, and installs nothing by itself.
+**Updates**: a pack is made of parts. The first one is the whole pack; each update adds a small one, which only holds the files that changed since.
+The game mounts them from the latest to the first, and Godot keeps the first version it meets of each file. After eight parts, or when the updates
+weigh more than 40 % of the pack, the command makes a new whole one (`packs/updates.py`). The name of each file carries the fingerprint of its
+content, and players only download those they do not have. They serve from the next start on: the scenery page offers it.
+
+The list also names the latest version of the program (`packs/program_version.gd`): the home screen then offers its download page, and installs
+nothing by itself.
 
 The commands, in order, are in [releasing.md](releasing.md), with those that make the program to install.
 

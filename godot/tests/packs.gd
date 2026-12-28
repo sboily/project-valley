@@ -7,6 +7,7 @@ const WebServer := preload("res://tests/support/web_server.gd")
 const PORT := 8765
 const FIRST_VERSION := "0123456789ab"
 const SECOND_VERSION := "ba9876543210"
+const UPDATED := "c0ffee000000"  ## version of the packs that received one more part
 const INTRUDER_VERSION := "bad000000bad"
 const IMAGE := "uid://b3r0jf4dbvuz"  ## identifier that the first pack brings along
 const BLOCK := 100000  ## (bytes)
@@ -34,7 +35,9 @@ func run() -> void:
 	_check_what_is_mounted()
 	await _refuse_a_pack_with_a_script()
 	await _close_halfway_and_go_on()
+	await _come_from_an_older_game()
 	await _update()
+	await _install_a_pack_in_two_parts()
 	await _do_without_network()
 	await _do_without_the_list()
 	_refuse_unsafe_addresses()
@@ -82,6 +85,15 @@ func _pack(content: Dictionary) -> Dictionary:
 
 ## Puts a pack on the server and returns its line in the list. description: what it says of itself.
 func _publish(key: String, version: String, content: Dictionary, description := {}) -> Dictionary:
+	return {key = key, title = key, version = version, parts = [_publish_part(key, version, content, description)]}
+
+
+## The same pack after an update that only brings these files.
+func _publish_update(pack: Dictionary, content: Dictionary, description := {}) -> Dictionary:
+	return pack.merged({version = UPDATED, parts = pack.parts + [_publish_part(pack.key, SECOND_VERSION, content, description)]}, true)
+
+
+func _publish_part(key: String, version: String, content: Dictionary, description: Dictionary) -> Dictionary:
 	content["res://packs/%s-%s.json" % [key, version]] = JSON.stringify(description).to_utf8_buffer()
 	var pack := _pack(content)
 	var release := "scenery-%s" % version.left(2)
@@ -90,12 +102,11 @@ func _publish(key: String, version: String, content: Dictionary, description := 
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update(pack.bytes)
-	return {key = key, title = key, release = release, version = version, file = file, size = pack.bytes.size(), unpacked = pack.unpacked_size,
-		sha256 = hashing.finish().hex_encode()}
+	return {release = release, version = version, file = file, size = pack.bytes.size(), unpacked = pack.unpacked_size, sha256 = hashing.finish().hex_encode()}
 
 
 func _publish_list(lines: Array, base := "") -> void:
-	server.files["/list.json"] = JSON.stringify({format = 2, program = program, base = base, packs = lines}).to_utf8_buffer()
+	server.files["/list.json"] = JSON.stringify({format = 3, program = program, base = base, packs = lines}).to_utf8_buffer()
 
 
 func _publish_first_version() -> void:
@@ -131,18 +142,24 @@ func _close_game() -> void:
 
 func _refuse_a_suspicious_list() -> void:
 	_start_game()
-	_publish_list([core.merged({file = "../core.pvp"}, true)])
+	_publish_list([_with_part(core, {file = "../core.pvp"})])
 	verify("not playable without scenery", not packs.playable() and not packs.local)
 	await _until_list_read()
 	verify("a list with a suspicious file name is refused: %s" % packs.error, packs.list.is_empty() and packs.error != "")
-	_publish_list([core.merged({release = "../scenery-1"}, true)])
+	_publish_list([_with_part(core, {release = "../scenery-1"})])
 	packs.retry()
 	await _until_list_read()
 	verify("a suspicious release name, too", packs.list.is_empty() and packs.error != "")
 
 
+## The same pack, with something else in its first part.
+func _with_part(pack: Dictionary, changes: Dictionary) -> Dictionary:
+	return pack.merged({parts = [pack.parts[0].merged(changes, true)]}, true)
+
+
+## Address of the latest part of a pack.
 func _path(pack: Dictionary) -> String:
-	return "/%s/%s" % [pack.release, pack.file]
+	return "/%s/%s" % [pack.parts[-1].release, pack.parts[-1].file]
 
 
 func _read_the_list() -> void:
@@ -218,22 +235,46 @@ func _close_halfway_and_go_on() -> void:
 	await _until(func() -> bool: return packs.job != null and packs.job.received >= 200000)
 	_close_game()
 	var kept := PackDownload.size_of(folder.path_join("packs/km-010-020-%s.pck.part" % FIRST_VERSION))
-	verify("closed halfway, %d bytes kept" % kept, kept >= 200000 and kept < int(second_stretch.size))
+	verify("closed halfway, %d bytes kept" % kept, kept >= 200000 and kept < int(second_stretch.parts[0].size))
 	_start_game()
 	verify("playable at once at the next start", packs.playable() and packs.has_tile("1_1"))
 	var arrived := await _until(func() -> bool: return packs.has_tile("2_1"))
 	verify("the download goes on by itself", arrived and packs.missing().is_empty() and server.asked.has("%s %d" % [_path(second_stretch), kept]))
 
 
-## A new version is used only once every pack in use has its own.
+## Up to version 0.1.2, a pack was a single file and the list had another format.
+func _come_from_an_older_game() -> void:
+	_close_game()
+	var lines := [core, map, first_stretch, second_stretch].map(func(pack: Dictionary) -> Dictionary:
+		return {key = pack.key, title = pack.title}.merged(pack.parts[0]))
+	_write("manifest.json", JSON.stringify({format = 2, program = program, base = "", packs = lines}))
+	_write("in_use.json", JSON.stringify({packs = lines}))
+	server.asked.clear()
+	_start_game()
+	verify("the packs of an older game serve at once", packs.playable() and packs.has_tile("2_1") and packs.release_in_use() == 1)
+	await _until_list_read()
+	verify("they are up to date for the new one",
+		packs.list.size() == 4 and packs.missing().is_empty() and not packs.to_restart() and server.asked == ["/list.json 0"])
+
+
+func _write(file: String, text: String) -> void:
+	var writing := FileAccess.open(folder.path_join("packs").path_join(file), FileAccess.WRITE)
+	writing.store_string(text)
+	writing.close()
+
+
+## A new version is used only once every pack in use has its own. The map gets one more part, the stretch is replaced.
 func _update() -> void:
-	var new_map := _publish("map", SECOND_VERSION, {"res://assets/packs_test/map.bin": large})
+	var new_map := _publish_update(map, {"res://assets/packs_test/more.txt": "more".to_utf8_buffer()})
 	var new_stretch := _publish("km-000-010", SECOND_VERSION, {"res://assets/packs_test/a.bin": large}, {tiles = ["1_1", "1_3"]})
 	_publish_list([core, new_map, new_stretch, second_stretch])
 	_start_game()
 	await _until_list_read()
 	verify("two packs to update: %s" % [packs.missing()],
 		packs.missing() == ["map", "km-000-010"] and packs.outdated() == packs.missing() and packs.playable())
+	var weight := int(new_map.parts[1].size)
+	verify("only the new part of the map is to come: %d bytes" % weight,
+		packs.remaining(["map"]) == weight and packs.size_of_update("map") == weight and weight < 5000)
 	packs.fetch(["map"])
 	await _until(func() -> bool: return packs.state_of("map") == packs.READY)
 	verify("the game keeps the versions that go together", _version_in_use("map") == FIRST_VERSION and not packs.to_restart())
@@ -246,17 +287,35 @@ func _update() -> void:
 	verify("everything received: to be used at the next start", packs.to_restart() and _version_in_use("map") == FIRST_VERSION)
 	_start_game()
 	verify("new version in use, the previous one removed",
-		_version_in_use("map") == SECOND_VERSION and packs.has_tile("1_3") and _outdated_files().is_empty() and packs.missing().is_empty())
+		_version_in_use("map") == UPDATED and packs.has_tile("1_3") and _outdated_files().is_empty() and packs.missing().is_empty())
+	verify("the new part of the map serves", FileAccess.get_file_as_string("res://assets/packs_test/more.txt") == "more")
+
+
+## Installed after an update came out: the whole pack, then the update, whose files win.
+func _install_a_pack_in_two_parts() -> void:
+	var c := "res://assets/packs_test/c.txt"
+	var d := "res://assets/packs_test/d.txt"
+	var whole := _publish("km-020-030", FIRST_VERSION, {c: "old".to_utf8_buffer(), d: "same".to_utf8_buffer()}, {tiles = ["3_1", "3_2"]})
+	var updated := _publish_update(whole, {c: "new".to_utf8_buffer()}, {tiles = ["3_1", "3_3"]})
+	_publish_list(packs.list + [updated])
+	packs.refresh()
+	await _until_list_read()
+	verify("both parts are to come", packs.remaining([updated.key]) == int(whole.parts[0].size) + int(updated.parts[1].size))
+	packs.fetch([updated.key])
+	var arrived := await _until(func() -> bool: return packs.has_tile("3_3"))
+	verify("a pack in two parts joins the game", arrived and packs.missing().is_empty() and not packs.to_restart())
+	verify("the update wins, the rest stays", FileAccess.get_file_as_string(c) == "new" and FileAccess.get_file_as_string(d) == "same")
+	verify("the tiles are those of the update", packs.has_tile("3_1") and not packs.has_tile("3_2"))
 
 
 func _version_in_use(key: String) -> String:
 	return packs._in_use[key].version
 
 
-## What is left of the packs that have a second version.
+## What is left of the stretch that was replaced.
 func _outdated_files() -> Array:
 	return Array(DirAccess.get_files_at(folder.path_join("packs"))).filter(func(file: String) -> bool:
-		return FIRST_VERSION in file and ("map" in file or "km-000" in file))
+		return FIRST_VERSION in file and "km-000" in file)
 
 
 func _do_without_network() -> void:
@@ -268,9 +327,7 @@ func _do_without_network() -> void:
 
 ## The list kept on the disk is damaged: what is installed still serves, tiles included.
 func _do_without_the_list() -> void:
-	var file := FileAccess.open(folder.path_join("packs/manifest.json"), FileAccess.WRITE)
-	file.store_string("{\"packs\": [")
-	file.close()
+	_write("manifest.json", "{\"packs\": [")
 	_start_game()
 	await _until_list_read()
 	verify("with a damaged list, too", packs.playable() and packs.has_tile("1_3") and packs.has_tile("2_1"))

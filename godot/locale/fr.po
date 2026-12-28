@@ -1536,6 +1536,10 @@ msgstr "Décor (installé : %d sur %d)"
 msgid "Scenery: update, %s"
 msgstr "Décor : mise à jour, %s"
 
+#: main_page.gd
+msgid "Scenery: update ready"
+msgstr "Décor : mise à jour prête"
+
 #: main_page.gd. A number such as 0.2.0
 msgid "New version available: %s"
 msgstr "Nouvelle version disponible : %s"
@@ -1637,8 +1641,12 @@ msgid ", at %s per second, about %s"
 msgstr ", à %s par seconde, environ %s"
 
 #: scenery_page.gd
-msgid "The new version of the scenery will be used the next time the game starts."
-msgstr "La nouvelle version du décor servira au prochain démarrage du jeu."
+msgid "Restart the game"
+msgstr "Redémarrer le jeu"
+
+#: scenery_page.gd
+msgid "The new version of the scenery is ready: the game has to restart to use it."
+msgstr "La nouvelle version du décor est prête : le jeu doit redémarrer pour s'en servir."
 
 #: scenery_page.gd
 msgid "Everything is installed."

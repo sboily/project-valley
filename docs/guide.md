@@ -17,10 +17,10 @@ When a new version of the game is out, the home screen says so at the top right:
 Applications in place of the old one: your settings, your results and the scenery are kept.
 
 The scenery is updated separately, from the game: "Scenery: update" appears in the home menu, and only what changed is downloaded. The new
-scenery is used the next time the game starts.
+scenery is used once the game has restarted: the button of the scenery page does it.
 
 **Which version do I have?** It is written at the top right of the home screen and of the pause, in the bottom right corner of the settings and
-of the scenery page, and in the title of the window: "Version 0.1.2, scenery 2". Give it when you report a problem.
+of the scenery page, and in the title of the window: "Version 0.1.3, scenery 2". Give it when you report a problem.
 
 ## Controls
 

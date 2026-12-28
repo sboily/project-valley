@@ -50,7 +50,7 @@ func show_state() -> void:
 	var left := Packs.remaining(_keys)
 	var total := 0
 	for key: String in _keys:
-		total += int(Packs.find(key).get("size", 0))
+		total += Packs.size_of_update(key)
 	var done := 100.0 * (1.0 - float(left) / maxf(total, 1.0))
 	match state:
 		Packs.READY:

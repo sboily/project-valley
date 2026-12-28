@@ -72,7 +72,7 @@ func _offer_the_updates_first() -> void:
 	for file in files:
 		FileAccess.open(packs.folder + file, FileAccess.WRITE).close()
 	for key: String in ["core", "map", "km-000-019", "km-019-035"]:
-		packs.list.append({key = key, title = key, version = "222222222222", size = 200000000.0, unpacked = 300000000.0})
+		packs.list.append({key = key, title = key, version = "222222222222", parts = [{version = "222222222222", size = 200000000.0}]})
 	menu.show_page("scenery")
 	await frames(3)
 	var button: Button = menu.page.find_child("all", true, false)
@@ -87,7 +87,14 @@ func _offer_the_updates_first() -> void:
 	packs.change.emit()
 	await frames(2)
 	button = menu.page.find_child("all", true, false)
+	verify("then to start again: %s" % button.text, button.text == "Restart the game")
+	await photo("scenery_updated")
+	packs._in_use = {core = packs.list[0], map = packs.list[1]}
+	packs.change.emit()
+	await frames(2)
+	button = menu.page.find_child("all", true, false)
 	verify("then the rest: %s" % button.text, button.text == "Download everything, 400 MB")
+	packs._in_use = {}
 	packs.list.clear()
 	for file in DirAccess.get_files_at(packs.folder):
 		DirAccess.remove_absolute(packs.folder + file)

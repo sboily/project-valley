@@ -3,6 +3,7 @@ extends MenuPage
 ## The scenery to download, stretch by stretch: shown at the first start (boot.gd), then from the menu.
 
 signal left  ## "Drive" or "Back"
+signal restart  ## an update has arrived: the game is to start again to use it
 
 const TEXT_WIDTH := 800.0
 
@@ -92,7 +93,7 @@ func _show_state() -> void:
 		row.show_state()
 	var stopped := Packs.error != ""
 	var to_come := _next_ones()
-	_all.visible = stopped or Packs.busy() or not to_come.is_empty() or Packs.list.is_empty()
+	_all.visible = stopped or Packs.busy() or Packs.to_restart() or not to_come.is_empty() or Packs.list.is_empty()
 	_all.disabled = Packs.list.is_empty() and not stopped
 	if stopped or not Packs.busy():
 		Look.green(_all)
@@ -103,6 +104,8 @@ func _show_state() -> void:
 		_all.text = tr("Try again")
 	elif Packs.busy():
 		_all.text = tr("Pause the download")
+	elif Packs.to_restart():
+		_all.text = tr("Restart the game")
 	else:
 		var offer := tr("Download everything, %s") if Packs.outdated().is_empty() else tr("Update, %s")
 		_all.text = offer % PackRow.bytes(Packs.remaining(to_come))
@@ -127,7 +130,7 @@ func _situation() -> String:
 		var pace := tr(", at %s per second, about %s") % [PackRow.bytes(int(speed)), _duration(remaining / speed)] if speed > 1000.0 else ""
 		return tr("Still to download: %s") % PackRow.bytes(remaining) + pace
 	if Packs.to_restart():
-		return tr("The new version of the scenery will be used the next time the game starts.")
+		return tr("The new version of the scenery is ready: the game has to restart to use it.")
 	if Packs.missing().is_empty():
 		return tr("Everything is installed.")
 	return tr("Free space on this disk: %s.") % PackRow.bytes(DirAccess.open(Packs.folder).get_space_left())
@@ -143,6 +146,8 @@ func _on_all() -> void:
 		Packs.retry()
 	elif Packs.busy():
 		Packs.cancel(_queued())
+	elif Packs.to_restart():
+		restart.emit()
 	else:
 		Packs.fetch(_next_ones())
 

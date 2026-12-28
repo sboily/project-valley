@@ -1,4 +1,4 @@
-"""Writes one pack: finds what Godot made of each file, has Godot write its .pck, then compresses it.
+"""Reads and writes one pack: finds what Godot made of each file, has Godot write a .pck, then compresses it.
 
 A .pvp file is an ordinary .pck compressed in blocks: "PVP1", then for each block its raw size, its compressed size (32
 bits each, little endian) and a zstd frame. The game reads it in godot/src/packs/pack_download.gd.
@@ -10,6 +10,7 @@ import os
 import re
 import struct
 import subprocess
+from dataclasses import dataclass
 from pathlib import Path
 
 import zstandard
@@ -57,15 +58,29 @@ def _identifiers(paths):
     return found
 
 
+@dataclass(frozen=True)
+class Content:
+    """Everything a pack holds, as Godot has imported it."""
+
+    files: dict  # path in the game -> file
+    fingerprints: dict  # path in the game -> SHA-256
+    listing: bytes  # what packs.gd reads when it mounts the pack
+    version: str  # fingerprint of all this: a pack that has not changed keeps its version
+
+
+def read_content(pack, work):
+    files = dict(sorted(file for path in pack.paths for file in _game_files(path, work)))
+    fingerprints = {name: hashlib.sha256(file.read_bytes()) for name, file in files.items()}
+    listing = {"identifiers": _identifiers(pack.paths)} if pack.tiles is None else {"tiles": pack.tiles}
+    listing = json.dumps(listing).encode()
+    whole = hashlib.sha256(listing)
+    for name, fingerprint in fingerprints.items():
+        whole.update(name.encode() + fingerprint.digest())
+    fingerprints = {name: fingerprint.hexdigest() for name, fingerprint in fingerprints.items()}
+    return Content(files, fingerprints, listing, whole.hexdigest()[:12])
+
+
 # ---------------------------------------------------------------- writing
-def _version(listing, files):
-    """Fingerprint of the content: a pack that has not changed keeps its name, and nobody downloads it again."""
-    content = hashlib.sha256(listing.read_bytes())
-    for name, file in files:
-        content.update(name.encode() + hashlib.sha256(file.read_bytes()).digest())
-    return content.hexdigest()[:12]
-
-
 def _write_pck(files, work, engine):
     file_list, target = work / "list.json", work / "raw.pck"
     file_list.write_text(json.dumps([[name, str(file)] for name, file in files]))
@@ -94,22 +109,17 @@ def _compress(source, target):
     return target.stat().st_size, fingerprint.hexdigest()
 
 
-def write_pack(pack, out, engine):
-    """Returns the entry of the pack in the manifest. `engine`: the program of Godot."""
-    work = out / "work" / pack.key
+def write_part(key, version, files, listing, out, engine):
+    """Writes OUT/KEY-VERSION.pvp; returns its description in the manifest. `engine`: the program of Godot."""
+    work = out / "work" / key
     work.mkdir(parents=True, exist_ok=True)
-    files = sorted(file for path in pack.paths for file in _game_files(path, work))
-    listing = work / "listing.json"  # what packs.gd reads when it mounts the pack
-    listing.write_text(
-        json.dumps({"identifiers": _identifiers(pack.paths)} if pack.tiles is None else {"tiles": pack.tiles})
-    )
-    version = _version(listing, files)
-    files.append((f"res://packs/{pack.key}-{version}.json", listing))
-    raw, target = _write_pck(files, work, engine), out / f"{pack.key}-{version}.pvp"
+    listing_file = work / "listing.json"
+    listing_file.write_bytes(listing)
+    listed = [*files.items(), (f"res://packs/{key}-{version}.json", listing_file)]
+    raw, target = _write_pck(listed, work, engine), out / f"{key}-{version}.pvp"
     size, fingerprint = _compress(raw, target)
     unpacked = raw.stat().st_size
     raw.unlink()
     sizes = f"{unpacked / 1e6:7.0f} MB -> {size / 1e6:6.0f} MB"
-    print(f"{pack.key:12} {len(files):6} files {sizes}  {target.name}", flush=True)
-    names = {"key": pack.key, "title": pack.title, **pack.description, "version": version, "file": target.name}
-    return names | {"size": size, "unpacked": unpacked, "sha256": fingerprint}
+    print(f"{key:12} {len(listed):6} files {sizes}  {target.name}", flush=True)
+    return {"version": version, "file": target.name, "size": size, "unpacked": unpacked, "sha256": fingerprint}

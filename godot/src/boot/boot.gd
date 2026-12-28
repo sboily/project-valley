@@ -15,6 +15,9 @@ func _ready() -> void:
 	add_child(picture)
 	var page := SceneryPage.new(true)
 	page.left.connect(_drive)
+	page.restart.connect(func() -> void:
+		OS.set_restart_on_exit(true)
+		get_tree().quit())
 	add_child(page)
 
 

@@ -29,7 +29,7 @@ func refresh() -> void:
 	_version.text = _version_text()
 	if _scenery:
 		_scenery.text = _scenery_text()
-		_scenery.visible = Packs.busy() or not Packs.missing().is_empty()
+		_scenery.visible = Packs.busy() or Packs.to_restart() or not Packs.missing().is_empty()
 	if _update:
 		_update.text = tr("New version available: %s") % Packs.program
 		_update.visible = ProgramVersion.is_newer(Packs.program)
@@ -98,6 +98,8 @@ func _settings_button() -> Button:
 
 
 func _scenery_text() -> String:
+	if Packs.to_restart():
+		return tr("Scenery: update ready")
 	var outdated := Packs.outdated()
 	if not outdated.is_empty() and not Packs.busy():
 		return tr("Scenery: update, %s") % PackRow.bytes(Packs.remaining(outdated))

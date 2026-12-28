@@ -2,24 +2,25 @@ extends Node
 ## The scenery, kept apart from the program: packs downloaded once, then read as if they were part of the game.
 ## Loaded automatically at start-up, before everything else, under the name "Packs".
 ##
-## A manifest on GitHub lists the packs, each with the release it is in; "workshop packs" makes both. "core" and "map"
-## are always needed; each of the others holds the tiles around a stretch of the route, and the road is closed where they
-## are missing (closures.gd). The manifest also names the latest version of the program (program_version.gd).
-## The name of a pack carries the fingerprint of its content: a new version is downloaded next to the old one, and
-## replaces it at the next start, once every pack in use has its new version.
+## A manifest on GitHub lists the packs; "workshop packs" makes both. "core" and "map" are always needed; each of the
+## others holds the tiles around a stretch of the route, and the road is closed where they are missing (closures.gd).
+## The manifest also names the latest version of the program (program_version.gd).
+##
+## A pack is made of parts: first the whole of it, then what each update has changed since. Each part is a file, in a
+## release of its own, whose name carries the fingerprint of its content. An update only brings the parts that are not
+## there yet, next to those in use; it serves from the next start on, once every pack in use has all its parts.
 ## In a copy of the project where the scenery was built with tools/build.sh, no pack is used: "local" is true.
 
 signal change  ## the list, the queue or the state of a pack
 signal mounted(key: String)  ## a pack has just joined the game
 
-const FORMAT := 2  ## to be raised when the game can no longer read older packs, or they can no longer read it
+const FORMAT := 3  ## to be raised when the game can no longer read older packs, or they can no longer read it
 const ADDRESS := "https://raw.githubusercontent.com/sboily/project-valley/main/packs/%d.json" % FORMAT
 const BASE: Array[String] = ["core", "map"]
 const MARGIN := 300 << 20  ## disk space left free (bytes)
-## What the fields of a pack must look like: they become file names and addresses.
-const SHAPES := {
-	key = "^[a-z0-9-]{1,40}$", release = "^[a-z0-9][a-z0-9.-]{0,39}$", version = "^[0-9a-f]{12}$", sha256 = "^[0-9a-f]{64}$", file = "^[A-Za-z0-9_-]+\\.pvp$",
-}
+## What the fields of a pack and of its parts must look like: they become file names and addresses.
+const PACK_SHAPES := {key = "^[a-z0-9-]{1,40}$", version = "^[0-9a-f]{12}$"}
+const PART_SHAPES := {release = "^[a-z0-9][a-z0-9.-]{0,39}$", version = "^[0-9a-f]{12}$", sha256 = "^[0-9a-f]{64}$", file = "^[A-Za-z0-9_-]+\\.pvp$"}
 enum {ABSENT, OUTDATED, WAITING, BUSY, READY}
 
 var local := FileAccess.file_exists("res://assets/route.json") and not OS.has_environment("PACKS")
@@ -94,15 +95,15 @@ func state_of(key: String) -> int:
 	if key in _queue:
 		return BUSY if job and _queue[0] == key else WAITING
 	var p := find(key)
-	if p and FileAccess.file_exists(_path(p)):
+	if p and _missing_parts(p).is_empty():
 		return READY
 	return OUTDATED if _any_version(key) else ABSENT
 
 
-## Everything on the disk is up to date, but the game still uses the previous version.
+## Everything on the disk is up to date, but the game still uses the previous version: see Menu.quit.
 func to_restart() -> bool:
 	return _queue.is_empty() and _complete() and list.any(func(p: Dictionary) -> bool:
-		return FileAccess.file_exists(_path(p)) and _version_in_use(p.key) != p.version)
+		return _missing_parts(p).is_empty() and _version_in_use(p.key) != p.version)
 
 
 func _version_in_use(key: String) -> String:
@@ -113,8 +114,19 @@ func _version_in_use(key: String) -> String:
 func release_in_use() -> int:
 	var latest := 0
 	for p: Dictionary in _in_use.values():
-		latest = maxi(latest, str(p.get("release", "")).get_slice("-", 1).to_int())
+		for part: Dictionary in _parts(p):
+			latest = maxi(latest, str(part.get("release", "")).get_slice("-", 1).to_int())
 	return latest
+
+
+## Size of what the latest version of a pack adds to the one in use: all of it if none is (bytes).
+func size_of_update(key: String) -> int:
+	var there := _parts(_in_use.get(key, {})).map(func(part: Dictionary) -> String: return part.get("version", ""))
+	var total := 0
+	for part: Dictionary in _parts(find(key)):
+		if not part.get("version") in there:
+			total += int(part.get("size", 0))
+	return total
 
 
 ## Bytes still to download for these packs.
@@ -122,8 +134,8 @@ func remaining(keys: Array) -> int:
 	var total := 0
 	for key: String in keys:
 		var p := find(key)
-		if p and not FileAccess.file_exists(_path(p)):
-			total += int(p.size) - (job.received if job and _queue[0] == key else PackDownload.size_of(_path(p) + ".part"))
+		for part: Dictionary in _missing_parts(p) if p else []:
+			total += int(part.size) - PackDownload.size_of(_path(key, part) + ".part")
 	return total
 
 
@@ -191,7 +203,7 @@ func _on_list(result: int, code: int, _headers: PackedStringArray, body: PackedB
 	var text := body.get_string_from_utf8()
 	if result == HTTPRequest.RESULT_SUCCESS and code == 200 and _read_list(text):
 		_store("manifest.json", JSON.parse_string(text))
-		if job and find(_queue[0]).get("version") != _job_version:
+		if job and not _parts(find(_queue[0])).any(func(part: Dictionary) -> bool: return part.get("version") == _job_version):
 			job.close(true)
 			job = null
 		_queue.assign(_queue.filter(func(k: String) -> bool: return not find(k).is_empty()))
@@ -218,9 +230,14 @@ func _read_list(text: String) -> bool:
 
 ## Whether a line of the list describes a pack.
 static func _is_sound(p: Variant) -> bool:
-	if not p is Dictionary or float(p.get("size", 0)) <= 0.0 or float(p.get("unpacked", 0)) <= 0.0:
+	if not p is Dictionary or not p.get("parts") is Array or p.parts.is_empty() or not _has_shapes(p, PACK_SHAPES):
 		return false
-	return SHAPES.keys().all(func(field: String) -> bool: return RegEx.create_from_string(SHAPES[field]).search(str(p.get(field))) != null)
+	return p.parts.all(func(part: Variant) -> bool:
+		return part is Dictionary and float(part.get("size", 0)) > 0.0 and float(part.get("unpacked", 0)) > 0.0 and _has_shapes(part, PART_SHAPES))
+
+
+static func _has_shapes(described: Dictionary, shapes: Dictionary) -> bool:
+	return shapes.keys().all(func(field: String) -> bool: return RegEx.create_from_string(shapes[field]).search(str(described.get(field))) != null)
 
 
 static func _read(text: String) -> Dictionary:
@@ -244,11 +261,20 @@ func _note_in_use() -> void:
 
 # --------------------------------------------------------------- the files
 
-func _path(p: Dictionary) -> String:
-	return "%s%s-%s.pck" % [folder, p.key, p.version]
+## The parts of a pack, the oldest first. Before version 0.1.3, a pack was a single file, described by its own line.
+static func _parts(p: Dictionary) -> Array:
+	return p.get("parts", [p])
 
 
-## The files of a pack, whatever their version.
+func _path(key: String, part: Dictionary) -> String:
+	return "%s%s-%s.pck" % [folder, key, part.version]
+
+
+func _missing_parts(p: Dictionary) -> Array:
+	return _parts(p).filter(func(part: Dictionary) -> bool: return not FileAccess.file_exists(_path(p.key, part)))
+
+
+## Whether some file of a pack is there, whatever its version.
 func _any_version(key: String) -> bool:
 	var shape := RegEx.create_from_string("^" + key + "-[0-9a-f]{12}\\.pck$")
 	return Array(DirAccess.get_files_at(folder)).any(func(f: String) -> bool: return shape.search(f) != null)
@@ -256,23 +282,27 @@ func _any_version(key: String) -> bool:
 
 ## Every pack present on the disk is there in its latest version.
 func _complete() -> bool:
-	return list.all(func(p: Dictionary) -> bool: return FileAccess.file_exists(_path(p)) or not _any_version(p.key))
+	return list.all(func(p: Dictionary) -> bool: return _missing_parts(p).is_empty() or not _any_version(p.key))
 
 
 func _mount_all(packs: Array) -> void:
 	for p: Dictionary in packs:
-		if FileAccess.file_exists(_path(p)):
+		if _missing_parts(p).is_empty():
 			_mount(p)
 
 
-## The files of the program always win over those of a pack.
+## A file already there is never replaced: those of the program win over those of a pack and, the latest part being
+## mounted first, those of an update win over the ones they replace.
 func _mount(p: Dictionary) -> void:
-	if not ProjectSettings.load_resource_pack(_path(p), false):
-		push_error("Unreadable pack: " + _path(p))
-		DirAccess.remove_absolute(_path(p))  # it will be downloaded again
-		return
+	var parts := _parts(p).duplicate()
+	parts.reverse()
+	for part: Dictionary in parts:
+		if not ProjectSettings.load_resource_pack(_path(p.key, part), false):
+			push_error("Unreadable pack: " + _path(p.key, part))
+			DirAccess.remove_absolute(_path(p.key, part))  # it will be downloaded again
+			return
 	_in_use[p.key] = p
-	var listing := _read(FileAccess.get_file_as_string("res://packs/%s-%s.json" % [p.key, p.version]))
+	var listing := _read(FileAccess.get_file_as_string("res://packs/%s-%s.json" % [p.key, parts[0].version]))
 	for t: String in listing.get("tiles", []):
 		_tiles[t] = true
 	var identifiers: Dictionary = listing.get("identifiers", {})
@@ -281,10 +311,14 @@ func _mount(p: Dictionary) -> void:
 			ResourceUID.add_id(ResourceUID.text_to_id(x), identifiers[x])
 
 
-## Removes the packs, finished or not, that the list no longer names. At start-up only: a pack in use cannot be removed.
+## Removes the files, finished or not, that the list no longer names. At start-up only: a pack in use cannot be removed.
 func _clean_up() -> void:
+	var named := {}
+	for p: Dictionary in list:
+		for part: Dictionary in _parts(p):
+			named["%s-%s" % [p.key, part.version]] = true
 	for f in DirAccess.get_files_at(folder):
-		if f.get_extension() in ["pck", "part", "tmp"] and not list.any(func(p: Dictionary) -> bool: return f.begins_with("%s-%s." % [p.key, p.version])):
+		if f.get_extension() in ["pck", "part", "tmp"] and not named.has(f.get_slice(".", 0)):
 			DirAccess.remove_absolute(folder + f)
 
 
@@ -293,27 +327,33 @@ func _process(_delta: float) -> void:
 		if not job.finished():
 			return
 		job.close()
-		var key := _queue[0]
-		if job.state == PackDownload.DONE:
-			_queue.pop_front()
-			var p := find(key)
-			# a new version waits for the next start if the game already uses the previous one
-			if not _in_use.has(key) and BASE.all(func(k: String) -> bool: return not _in_use.has(k) or _version_in_use(k) == find(k).version):
-				_mount(p)
-				_note_in_use()
-				mounted.emit(key)
-		else:
+		if job.state != PackDownload.DONE:
 			error = job.error
 		job = null
 		_note_queue()
 	elif error == "" and not _queue.is_empty() and not list.is_empty():
-		var p := find(_queue[0])
-		var needed := int(p.size) - PackDownload.size_of(_path(p) + ".part") + int(p.unpacked) + MARGIN
-		if DirAccess.open(folder).get_space_left() < needed:
-			error = tr("The disk is full.")
-			change.emit()
-			return
+		var missing_parts := _missing_parts(find(_queue[0]))
+		if missing_parts.is_empty():
+			_receive(_queue.pop_front())
+		else:
+			_download(_queue[0], missing_parts[0])
+
+
+func _download(key: String, part: Dictionary) -> void:
+	var needed := int(part.size) - PackDownload.size_of(_path(key, part) + ".part") + int(part.unpacked) + MARGIN
+	if DirAccess.open(folder).get_space_left() < needed:
+		error = tr("The disk is full.")
+	else:
 		job = PackDownload.new()
-		_job_version = p.version
-		job.start(_base_address.path_join(p.release).path_join(p.file), _path(p), int(p.size), int(p.unpacked), p.sha256)
-		change.emit()
+		_job_version = part.version
+		job.start(_base_address.path_join(part.release).path_join(part.file), _path(key, part), int(part.size), int(part.unpacked), part.sha256)
+	change.emit()
+
+
+## All the parts of this pack are there. An update waits for the next start if the game already uses the previous version.
+func _receive(key: String) -> void:
+	if not _in_use.has(key) and BASE.all(func(k: String) -> bool: return not _in_use.has(k) or _version_in_use(k) == find(k).version):
+		_mount(find(key))
+		_note_in_use()
+		mounted.emit(key)
+	_note_queue()

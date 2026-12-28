@@ -11,7 +11,7 @@ Only the latest version is supported.
 
 ## What the game does on your computer
 
-- **Network.** At start, the game reads one file of this repository, `packs/2.json`: the list of the scenery packs and the number of the latest
+- **Network.** At start, the game reads one file of this repository, `packs/3.json`: the list of the scenery packs and the number of the latest
   version. It downloads the packs that you choose from the address in that list. When a newer version of the game is out, it offers to open
   its download page in your browser, and never installs anything by itself. It sends nothing else: no account, no statistics, no identifier. A copy of the project
   where the scenery was built with `tools/build.sh` does not use the network at all.

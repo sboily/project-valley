@@ -2,8 +2,8 @@
 
     uv run workshop packs OUT --release scenery-2 [--only core,map,km-000-019]
 
-OUT receives one .pvp file per pack and manifest.json. A pack that has not changed since the list published in packs/
-stays in the release where it already is: only the others are to be put in the new one.
+OUT receives manifest.json, contents.json.gz and one .pvp file per pack that has changed since the list published in
+packs/: only what changed, or the whole pack when that has become too much (updates.py).
 
     core         cars, sounds, sky, materials: changes rarely
     map          the route, the distant mountains, everything that covers the whole region
@@ -20,13 +20,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from workshop.packs.content import all_packs
-from workshop.packs.writing import PackError, write_pack
+from workshop.packs.updates import CONTENTS, parts_of, published_contents, write_contents
+from workshop.packs.writing import PackError, read_content
 from workshop.paths import ROOT
 
-FORMAT = 2  # as in godot/src/packs/packs.gd: a game reads only the packs of its own format
+FORMAT = 3  # as in godot/src/packs/packs.gd: a game reads only the packs of its own format
 PUBLISHED = ROOT / "packs" / f"{FORMAT}.json"  # the list that the games read
 RELEASES = "https://github.com/sboily/project-valley/releases/download"
-AT_ONCE = 4  # packs written at the same time
+AT_ONCE = 4  # packs read or written at the same time
 
 
 def _options():
@@ -40,27 +41,40 @@ def _options():
     return parser.parse_args()
 
 
-def _with_release(entry, published, new_release):
-    """The same entry, with the release where its file is, or will be."""
-    before = next((pack for pack in published.get("packs", []) if pack["file"] == entry["file"]), None)
-    return entry | {"release": before["release"] if before else new_release}
+def _write_what_changed(packs, published, options):
+    """Lines of the packs in the new list."""
+    lines, before = {pack["key"]: pack for pack in published.get("packs", [])}, published_contents(published, RELEASES)
+    out = options.out.resolve()
+
+    def parts(pack):
+        key = pack.key
+        return parts_of(key, contents, lines.get(key), before.get(key), options.release, (out, options.godot))
+
+    with ThreadPoolExecutor(AT_ONCE) as pool:
+        read = pool.map(lambda pack: read_content(pack, out / "work" / pack.key), packs)
+        contents = dict(zip([pack.key for pack in packs], read, strict=True))
+        parts_of_packs = list(pool.map(parts, packs))
+    write_contents({key: content.fingerprints for key, content in contents.items()}, out / CONTENTS)
+    return [
+        {"key": pack.key, "title": pack.title, **pack.description, "version": contents[pack.key].version, "parts": made}
+        for pack, made in zip(packs, parts_of_packs, strict=True)
+    ]
 
 
 def main():
     options = _options()
-    out = options.out.resolve()
-    out.mkdir(parents=True, exist_ok=True)
+    options.out.mkdir(parents=True, exist_ok=True)
     packs = [pack for pack in all_packs() if not options.only or pack.key in options.only.split(",")]
+    published = json.loads(PUBLISHED.read_text()) if PUBLISHED.exists() else {}
     try:
-        with ThreadPoolExecutor(AT_ONCE) as pool:
-            entries = list(pool.map(lambda pack: write_pack(pack, out, options.godot), packs))
+        lines = _write_what_changed(packs, published, options)
     except PackError as error:
         sys.exit(str(error))
-    published = json.loads(PUBLISHED.read_text()) if PUBLISHED.exists() else {}
-    entries = [_with_release(entry, published, options.release) for entry in entries]
-    manifest = {"format": FORMAT, "program": published.get("program", ""), "base": RELEASES, "packs": entries}
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
-    changed = [entry["file"] for entry in entries if entry["release"] == options.release]
-    print(f"To put in the release {options.release}: {' '.join(changed) or 'nothing, no pack has changed'}")
-    download, disk = (sum(entry[size] for entry in entries) / 1e9 for size in ("size", "unpacked"))
+    manifest = {"format": FORMAT, "program": published.get("program", ""), "base": RELEASES, "packs": lines}
+    (options.out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
+    every_part = [part for line in lines for part in line["parts"]]
+    new = [part["file"] for part in every_part if part["release"] == options.release]
+    to_publish = " ".join([*new, CONTENTS]) if new else "nothing, no pack has changed"
+    print(f"To put in the release {options.release}: {to_publish}")
+    download, disk = (sum(part[size] for part in every_part) / 1e9 for size in ("size", "unpacked"))
     print(f"{download:.2f} GB to download, {disk:.2f} GB on the disk")
