@@ -11,6 +11,10 @@
 pour les voitures et les montagnes lointaines, puis de 570 à 960 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 4,6 Go à
 télécharger, 6 Go sur le disque.
 
+**Mises à jour** : quand une nouvelle version du jeu est sortie, l'accueil le dit en haut à droite, et le bouton ouvre la page de téléchargement.
+Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
+à part, depuis le jeu : « Décor : mise à jour » apparaît dans le menu, seul ce qui a changé est téléchargé, et il sert au démarrage suivant.
+
 **Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
 
 Le menu d'accueil propose de reprendre là où la partie s'est arrêtée, ou de choisir un départ sur la carte : cliquer n'importe

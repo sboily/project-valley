@@ -41,7 +41,7 @@ func _ready() -> void:
 func _show_home() -> void:
 	at_home = true
 	open("pause")
-	loading.cover()
+	loading.cover(true)
 
 
 ## Pauses when the gamepad being used is unplugged.

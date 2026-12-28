@@ -19,6 +19,7 @@ var core: Dictionary  ## the packs on the server, as the list describes them
 var map: Dictionary
 var first_stretch: Dictionary
 var second_stretch: Dictionary
+var program := "0.0.1"  ## the latest version of the program, according to the server
 
 
 func run() -> void:
@@ -37,6 +38,7 @@ func run() -> void:
 	await _do_without_network()
 	await _do_without_the_list()
 	_refuse_unsafe_addresses()
+	_compare_versions()
 	_remove(folder)
 
 
@@ -82,17 +84,18 @@ func _pack(content: Dictionary) -> Dictionary:
 func _publish(key: String, version: String, content: Dictionary, description := {}) -> Dictionary:
 	content["res://packs/%s-%s.json" % [key, version]] = JSON.stringify(description).to_utf8_buffer()
 	var pack := _pack(content)
+	var release := "scenery-%s" % version.left(2)
 	var file := "%s-%s.pvp" % [key, version]
-	server.files["/" + file] = pack.bytes
+	server.files["/%s/%s" % [release, file]] = pack.bytes
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	hashing.update(pack.bytes)
-	return {key = key, title = key, version = version, file = file, size = pack.bytes.size(), unpacked = pack.unpacked_size,
+	return {key = key, title = key, release = release, version = version, file = file, size = pack.bytes.size(), unpacked = pack.unpacked_size,
 		sha256 = hashing.finish().hex_encode()}
 
 
 func _publish_list(lines: Array, base := "") -> void:
-	server.files["/list.json"] = JSON.stringify({format = 1, base = base, packs = lines}).to_utf8_buffer()
+	server.files["/list.json"] = JSON.stringify({format = 2, program = program, base = base, packs = lines}).to_utf8_buffer()
 
 
 func _publish_first_version() -> void:
@@ -132,6 +135,14 @@ func _refuse_a_suspicious_list() -> void:
 	verify("not playable without scenery", not packs.playable() and not packs.local)
 	await _until_list_read()
 	verify("a list with a suspicious file name is refused: %s" % packs.error, packs.list.is_empty() and packs.error != "")
+	_publish_list([core.merged({release = "../scenery-1"}, true)])
+	packs.retry()
+	await _until_list_read()
+	verify("a suspicious release name, too", packs.list.is_empty() and packs.error != "")
+
+
+func _path(pack: Dictionary) -> String:
+	return "/%s/%s" % [pack.release, pack.file]
 
 
 func _read_the_list() -> void:
@@ -140,21 +151,23 @@ func _read_the_list() -> void:
 	await _until_list_read()
 	verify("list read: %d packs, %d stretches" % [packs.list.size(), packs.sections().size()],
 		packs.list.size() == 4 and packs.sections().size() == 2 and packs.error == "")
+	verify("latest version of the program known", packs.program == program and not ProgramVersion.is_newer(packs.program))
 
 
 ## A redirection could lead to an address that is not encrypted.
 func _refuse_a_redirected_list() -> void:
+	var before := server.asked.count("/list.json 0")
 	packs.address = server.address(WebServer.MOVED + "list.json")
 	packs.refresh()
 	await _until_list_read()
-	verify("a redirected list is not followed", server.asked.count("/list.json 0") == 2 and packs.list.size() == 4)
+	verify("a redirected list is not followed", server.asked.count("/list.json 0") == before and packs.list.size() == 4)
 	packs.address = server.address("/list.json")
 
 
 ## One connection is cut, one file arrives damaged.
 func _download_through_trouble() -> void:
-	server.cut_after["/" + map.file] = 300000
-	var stretch_path: String = "/" + first_stretch.file
+	server.cut_after[_path(map)] = 300000
+	var stretch_path := _path(first_stretch)
 	var sound: PackedByteArray = server.files[stretch_path]
 	var damaged := sound.duplicate()
 	damaged[5000] ^= 0xFF
@@ -162,7 +175,7 @@ func _download_through_trouble() -> void:
 	packs.fetch([first_stretch.key])
 	verify("the packs always needed come first: %s" % [packs._queue], Array(packs._queue) == ["core", "map", "km-000-010"])
 	await _until(func() -> bool: return packs._in_use.has("map"))
-	var resumed := server.asked.filter(func(request: String) -> bool: return request.begins_with("/" + map.file) and not request.ends_with(" 0"))
+	var resumed := server.asked.filter(func(request: String) -> bool: return request.begins_with(_path(map)) and not request.ends_with(" 0"))
 	verify("cut connection resumed where it stopped: %s" % [resumed], resumed.size() == 1)
 	var from_start := stretch_path + " 0"
 	await _until(func() -> bool: return server.asked.count(from_start) > 0)
@@ -200,7 +213,7 @@ func _refuse_a_pack_with_a_script() -> void:
 
 ## Closed in the middle of a download, the game goes on by itself at the next start.
 func _close_halfway_and_go_on() -> void:
-	server.cut_after["/" + second_stretch.file] = 200000
+	server.cut_after[_path(second_stretch)] = 200000
 	packs.fetch([second_stretch.key])
 	await _until(func() -> bool: return packs.job != null and packs.job.received >= 200000)
 	_close_game()
@@ -209,7 +222,7 @@ func _close_halfway_and_go_on() -> void:
 	_start_game()
 	verify("playable at once at the next start", packs.playable() and packs.has_tile("1_1"))
 	var arrived := await _until(func() -> bool: return packs.has_tile("2_1"))
-	verify("the download goes on by itself", arrived and packs.missing().is_empty() and server.asked.has("/%s %d" % [second_stretch.file, kept]))
+	verify("the download goes on by itself", arrived and packs.missing().is_empty() and server.asked.has("%s %d" % [_path(second_stretch), kept]))
 
 
 ## A new version is used only once every pack in use has its own.
@@ -220,7 +233,7 @@ func _update() -> void:
 	_start_game()
 	await _until_list_read()
 	verify("two packs to update: %s" % [packs.missing()],
-		packs.missing() == ["map", "km-000-010"] and packs.state_of("map") == packs.OUTDATED and packs.playable())
+		packs.missing() == ["map", "km-000-010"] and packs.outdated() == packs.missing() and packs.playable())
 	packs.fetch(["map"])
 	await _until(func() -> bool: return packs.state_of("map") == packs.READY)
 	verify("the game keeps the versions that go together", _version_in_use("map") == FIRST_VERSION and not packs.to_restart())
@@ -267,6 +280,14 @@ func _do_without_the_list() -> void:
 func _refuse_unsafe_addresses() -> void:
 	var refused: Array[String] = ["http://example.org/a", "http://127.0.0.1.example.org/a", "file:///etc/passwd"]
 	verify("only encrypted connections", PackDownload.safe("https://example.org/a") and not refused.any(PackDownload.safe))
+
+
+func _compare_versions() -> void:
+	var newer: Array[String] = ["1.2.4", "1.10.0", "2.0.0"]
+	var not_newer: Array[String] = ["1.2.3", "1.2.2", "1.1.9", "0.9.9", "", "2", "2.0", "2.0.0-beta", "9.9.9 ", "a.b.c"]
+	verify("a newer version is recognised", newer.all(func(v: String) -> bool: return ProgramVersion.is_newer(v, "1.2.3")))
+	verify("the same, an older or a strange one is not", not not_newer.any(func(v: String) -> bool: return ProgramVersion.is_newer(v, "1.2.3")))
+	verify("the version of this program has three numbers", ProgramVersion.is_newer(ProgramVersion.current(), "0.0.0"))
 
 
 func _remove(place: String) -> void:

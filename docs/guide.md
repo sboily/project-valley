@@ -11,6 +11,14 @@ straight to the towns and villages.
 F11, Alt + Enter, Ctrl + Cmd + F, the button of the menu and the green button of the window (Mac) switch to full screen. The
 game reopens the way you left it.
 
+## Updates
+
+When a new version of the game is out, the home screen says so at the top right: the button opens the download page. Drag the new game into
+Applications in place of the old one: your settings, your results and the scenery are kept.
+
+The scenery is updated separately, from the game: "Scenery: update" appears in the home menu, and only what changed is downloaded. The new
+scenery is used the next time the game starts.
+
 ## Controls
 
 They can all be changed in Menu > Settings > Controls.

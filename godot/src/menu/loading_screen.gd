@@ -5,6 +5,7 @@ extends ColorRect
 signal over  ## the scenery is there
 
 const FADE := 2.5  ## per second
+const SETTLING := 0.7  ## time for the cars to come down onto their wheels (s)
 
 var active := false
 var text_shown := true:  ## false while a page of the menu covers it
@@ -12,6 +13,7 @@ var text_shown := true:  ## false while a page of the menu covers it
 		text_shown = yes
 		_column.visible = yes
 var _world: World
+var _settling := 0.0  ## time left for it (s)
 var _column := VBoxContainer.new()
 var _text := Look.label("Loading the landscape", 22, Look.WHITE, true)
 var _gauge := Look.gauge()
@@ -31,8 +33,12 @@ func _init(world: World) -> void:
 	_column.add_child(_gauge)
 
 
-## Appears if anything is missing around the cars.
-func cover() -> void:
+## Appears if anything is missing around the cars. settle: the game stays paused afterwards, so the cars come down onto
+## the road behind this screen; otherwise they would hang where they were let go.
+func cover(settle := false) -> void:
+	if _settling > 0.0:
+		_let_settle(false)
+	_settling = SETTLING if settle else 0.0
 	if _world.progress() < 1.0 or _world.still():
 		active = true
 		get_tree().paused = true
@@ -44,9 +50,22 @@ func _process(delta: float) -> void:
 	if active:
 		var progress := _world.progress()
 		_gauge.value = progress * 100.0
-		if progress >= 1.0 and not _world.still():
-			active = false
-			over.emit()
+		if progress < 1.0 or _world.still():
+			return
+		if _settling > 0.0:
+			_settling -= delta
+			_let_settle(_settling > 0.0)
+			return
+		active = false
+		over.emit()
 	elif visible:
 		modulate.a = move_toward(modulate.a, 0.0, delta * FADE)
 		visible = modulate.a > 0.0
+
+
+## The game runs, brakes held and without a sound.
+func _let_settle(yes: bool) -> void:
+	for player in _world.players:
+		player.car.retained = yes
+	AudioServer.set_bus_mute(0, yes)
+	get_tree().paused = not yes

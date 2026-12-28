@@ -5,6 +5,22 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
+### Added
+
+- The home screen says when a new version of the game is out, and opens its download page.
+- The home menu says when an update of the scenery is ready, and how big it is.
+- The version of the game is written on the home screen.
+
+### Changed
+
+- Each version of the scenery has a release of its own: only the packs that changed are downloaded again.
+
+### Fixed
+
+- On the home screen, the car floated above the road until the drive started.
+
 ## [0.1.0] - 2026-12-28
 
 First public version.

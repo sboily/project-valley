@@ -18,6 +18,7 @@ const SITUATIONS: Array[Dictionary] = [
 const DURATION := 6.5  ## of the watch after each crash (s)
 const REACTION := 0.15  ## the player brakes after this (s)
 const SUNK := 0.05  ## a wheel deeper than this is in the road (m)
+const NEAR := 280.0  ## of the player: the traffic may remove a car beyond 300 m
 const MAY_SINK_FOR := 1.5  ## while rolling over and settling (s)
 
 
@@ -65,7 +66,7 @@ func _choose_cars(situation: Dictionary) -> bool:
 	var lane := 1 if situation.from == From.AHEAD else 0
 	var same_lane: Array = world.traffic.traffic_cars.filter(func(other: Variant) -> bool: return other.lane == lane and not other.has_crashed())
 	var within_reach := same_lane.filter(func(other: Variant) -> bool:
-		return other.v > 9.0 and car.global_position.distance_to(other.global_position) < 450.0)
+		return other.v > 9.0 and car.global_position.distance_to(other.global_position) < NEAR)
 	if within_reach.is_empty():
 		return false
 	if situation.has("pile_up"):

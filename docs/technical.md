@@ -28,7 +28,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `race/` | events, opponents, grid, standings | `race.gd` |
 | `menu/` | home, pause and settings (`pages/`), map (`map/`), controls shared by the pages (`widgets/`) | `menu.gd` |
 | `settings/` | settings and their file, controls, gamepads, steering wheel, languages | `settings.gd` |
-| `packs/` | downloadable scenery | `packs.gd` |
+| `packs/` | downloadable scenery, updates | `packs.gd` |
 | `drawing/` | text, pictograms and road plan drawn by hand on several screens | |
 
 Beside it, `godot/shaders/`, `godot/locale/` (French texts), `godot/fonts/`, `godot/tests/` (see [tests.md](tests.md)) and
@@ -85,15 +85,15 @@ road: no start, no race and no traffic beyond it.
 **In a copy of the project where `tools/build.sh` has run** (`godot/assets/route.json` exists), none of this is used: the game reads the files
 of the project and downloads nothing.
 
-**Making the packs**: `uv run workshop packs FOLDER --base ADDRESS`, after an import by Godot. The command writes the `.pvp` files and
-their list, `manifest.json`. The `.pvp` files go into a GitHub release (2 GB per file at most) and the list into the repository, as
-`packs/1.json`: the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
+**Making the packs**: `uv run workshop packs FOLDER --release NAME`, after an import by Godot. The command writes the `.pvp` files and
+their list, `manifest.json`. The files go into a GitHub release (2 GB per file at most) and the list into the repository, as `packs/2.json`:
+the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
+
+**Updates**: the name of each file carries the fingerprint of its content, and the list says in which release it is. Players only download
+what changed. A new version is downloaded next to the old one, and replaces it at the next start. The list also names the latest version of the
+program (`packs/program_version.gd`): the home screen then offers its download page, and installs nothing by itself.
 
 The commands, in order, are in [releasing.md](releasing.md), with those that make the program to install.
-
-**Updating the scenery without a new program**: each file name carries the fingerprint of its content. Make the packs again, add the files
-with a new name, then replace `packs/1.json`. Players only download what changed. When a scenery can no longer be read by older
-versions of the game, increase `FORMAT` in `packs.gd`: the list becomes `packs/2.json` and older games keep theirs.
 
 **Security**: the game only accepts `https` addresses, checks the SHA-256 fingerprint of every file before opening it, and refuses a pack
 that holds anything but scenery. See [SECURITY.md](../SECURITY.md).

@@ -2,8 +2,9 @@ extends Node
 ## The scenery, kept apart from the program: packs downloaded once, then read as if they were part of the game.
 ## Loaded automatically at start-up, before everything else, under the name "Packs".
 ##
-## A manifest on GitHub lists the packs; "workshop packs" makes both. "core" and "map" are always needed; each of the
-## others holds the tiles around a stretch of the route, and the road is closed where they are missing (closures.gd).
+## A manifest on GitHub lists the packs, each with the release it is in; "workshop packs" makes both. "core" and "map"
+## are always needed; each of the others holds the tiles around a stretch of the route, and the road is closed where they
+## are missing (closures.gd). The manifest also names the latest version of the program (program_version.gd).
 ## The name of a pack carries the fingerprint of its content: a new version is downloaded next to the old one, and
 ## replaces it at the next start, once every pack in use has its new version.
 ## In a copy of the project where the scenery was built with tools/build.sh, no pack is used: "local" is true.
@@ -11,13 +12,13 @@ extends Node
 signal change  ## the list, the queue or the state of a pack
 signal mounted(key: String)  ## a pack has just joined the game
 
-const FORMAT := 1  ## to be raised when the game can no longer read older packs, or they can no longer read it
+const FORMAT := 2  ## to be raised when the game can no longer read older packs, or they can no longer read it
 const ADDRESS := "https://raw.githubusercontent.com/sboily/project-valley/main/packs/%d.json" % FORMAT
 const BASE: Array[String] = ["core", "map"]
 const MARGIN := 300 << 20  ## disk space left free (bytes)
 ## What the fields of a pack must look like: they become file names and addresses.
 const SHAPES := {
-	key = "^[a-z0-9-]{1,40}$", version = "^[0-9a-f]{12}$", sha256 = "^[0-9a-f]{64}$", file = "^[A-Za-z0-9_-]+\\.pvp$",
+	key = "^[a-z0-9-]{1,40}$", release = "^[a-z0-9][a-z0-9.-]{0,39}$", version = "^[0-9a-f]{12}$", sha256 = "^[0-9a-f]{64}$", file = "^[A-Za-z0-9_-]+\\.pvp$",
 }
 enum {ABSENT, OUTDATED, WAITING, BUSY, READY}
 
@@ -25,6 +26,7 @@ var local := FileAccess.file_exists("res://assets/route.json") and not OS.has_en
 var folder := OS.get_environment("PACKS").path_join("") if OS.has_environment("PACKS") else "user://packs/"  ## PACKS and PACKS_ADDRESS: for the tests
 var address := OS.get_environment("PACKS_ADDRESS") if OS.has_environment("PACKS_ADDRESS") else ADDRESS
 var list: Array = []  ## the packs of the latest manifest known
+var program := ""  ## the latest version of the program, according to it
 var error := ""  ## why the last download, or the reading of the list, failed
 var reading := false  ## the list is on its way
 var job: PackDownload
@@ -121,6 +123,11 @@ func busy() -> bool:
 	return not _queue.is_empty() and error == ""
 
 
+## The packs of which a newer version is out.
+func outdated() -> Array:
+	return missing().filter(func(k: String) -> bool: return state_of(k) == OUTDATED)
+
+
 ## All the packs that are missing or out of date.
 func missing() -> Array:
 	return list.map(func(p: Dictionary) -> String: return p.key).filter(func(k: String) -> bool: return state_of(k) in [ABSENT, OUTDATED])
@@ -194,6 +201,7 @@ func _read_list(text: String) -> bool:
 	if not packs.all(_is_sound):
 		return false
 	list = packs
+	program = str(m.get("program", ""))
 	_base_address = str(m.get("base", ""))
 	if _base_address == "":
 		_base_address = address.get_base_dir()
@@ -299,5 +307,5 @@ func _process(_delta: float) -> void:
 			return
 		job = PackDownload.new()
 		_job_version = p.version
-		job.start(_base_address.path_join(p.file), _path(p), int(p.size), int(p.unpacked), p.sha256)
+		job.start(_base_address.path_join(p.release).path_join(p.file), _path(p), int(p.size), int(p.unpacked), p.sha256)
 		change.emit()

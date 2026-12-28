@@ -7,6 +7,8 @@ const MANY := 7  ## beyond this number, the buttons are tighter, to stay above t
 const BACK_TO_START := 0.07  ## closer than this to the start, the car stays where it is (km)
 
 var _full_screen: Button
+var _scenery: Button  ## only when the scenery is downloaded
+var _update: Button  ## only on the home screen
 
 
 func _init(menu: Menu) -> void:
@@ -15,12 +17,20 @@ func _init(menu: Menu) -> void:
 	var buttons := _race_buttons() if _world.race.active() else _driving_buttons()
 	_add_list(buttons)
 	first = buttons[0]
-	_add_full_screen_button()
+	_add_corner_buttons()
 	_add_credits()
+	Packs.change.connect(refresh)  # the list may arrive while the page is open
+	refresh()
 
 
 func refresh() -> void:
 	_full_screen.text = _full_screen_text()
+	if _scenery:
+		_scenery.text = _scenery_text()
+		_scenery.visible = Packs.busy() or not Packs.missing().is_empty()
+	if _update:
+		_update.text = tr("New version available: %s") % Packs.program
+		_update.visible = ProgramVersion.is_newer(Packs.program)
 
 
 # ------------------------------------------------------------------ what can be done
@@ -57,9 +67,9 @@ func _driving_buttons() -> Array[Button]:
 		buttons.append(Look.button(tr("Change car"), _menu.show_settings.bind("Car")))
 	buttons.append(_time_button())
 	buttons.append(_settings_button())
-	if not Packs.local and (Packs.busy() or not Packs.missing().is_empty()):
-		var there := Packs.sections().filter(func(p: Dictionary) -> bool: return Packs.state_of(p.key) == Packs.READY).size()
-		buttons.append(Look.button(tr("Scenery (%d of %d installed)") % [there, Packs.sections().size()], _menu.show_page.bind("scenery")))
+	if not Packs.local:
+		_scenery = Look.button("", _menu.show_page.bind("scenery"))
+		buttons.append(_scenery)
 	buttons.append(_quit_button())
 	return buttons
 
@@ -83,6 +93,14 @@ func _time_button() -> Button:
 
 func _settings_button() -> Button:
 	return Look.button(tr("Settings and controls"), _menu.show_settings.bind("Controls"))
+
+
+func _scenery_text() -> String:
+	var outdated := Packs.outdated()
+	if not outdated.is_empty() and not Packs.busy():
+		return tr("Scenery: update, %s") % PackRow.bytes(Packs.remaining(outdated))
+	var there := Packs.sections().filter(func(p: Dictionary) -> bool: return Packs.state_of(p.key) == Packs.READY).size()
+	return tr("Scenery (%d of %d installed)") % [there, Packs.sections().size()]
 
 
 func _quit_button() -> Button:
@@ -150,16 +168,26 @@ static func _full_screen_text() -> String:
 	return L10n.text("Exit full screen") if Settings.value("full_screen") else L10n.text("Full screen")
 
 
-func _add_full_screen_button() -> void:
+## Top right: full screen and, on the home screen, the newer version of the game when there is one.
+func _add_corner_buttons() -> void:
+	var corner := _add_column(self, 10)
+	corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	corner.offset_right = -28
+	corner.offset_left = -28
+	corner.offset_top = 24
 	_full_screen = Look.button(_full_screen_text(), Settings.window.toggle_full_screen, 18, 8)
 	_full_screen.name = "full_screen"
-	_full_screen.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_full_screen.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_full_screen.offset_right = -28
-	_full_screen.offset_left = -28
-	_full_screen.offset_top = 24
-	_full_screen.offset_bottom = 24
-	add_child(_full_screen)
+	_full_screen.size_flags_horizontal = Control.SIZE_SHRINK_END
+	corner.add_child(_full_screen)
+	if _menu.at_home:
+		_update = Look.green(Look.button("", ProgramVersion.open_page, 18, 8), 8)
+		_update.name = "update"
+		_update.size_flags_horizontal = Control.SIZE_SHRINK_END
+		corner.add_child(_update)
+		var version := Look.label(tr("Version %s") % ProgramVersion.current(), 13, Color(Look.WHITE, 0.85))
+		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		corner.add_child(version)
 
 
 ## The licences ask for these names to be shown: see CREDITS.md.

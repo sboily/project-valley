@@ -1532,6 +1532,18 @@ msgstr "Départ : %s"
 msgid "Scenery (%d of %d installed)"
 msgstr "Décor (installé : %d sur %d)"
 
+#: main_page.gd
+msgid "Scenery: update, %s"
+msgstr "Décor : mise à jour, %s"
+
+#: main_page.gd. A number such as 0.2.0
+msgid "New version available: %s"
+msgstr "Nouvelle version disponible : %s"
+
+#: main_page.gd
+msgid "Version %s"
+msgstr "Version %s"
+
 #: race_pages.gd
 msgid "Scenery not downloaded"
 msgstr "Décor non téléchargé"

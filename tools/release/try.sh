@@ -18,7 +18,10 @@ hdiutil attach -quiet -nobrowse -readonly -mountpoint "$trial/image" "$image"
 ditto "$trial/image/Project Valley.app" "$trial/Project Valley.app"
 hdiutil detach -quiet "$trial/image"
 
-ln -sfn "$packs" "$trial/web/packs"
+mkdir -p "$trial/web/packs"
+for release in $(sed -n 's/.*"release": "\(.*\)".*/\1/p' "$packs/manifest.json" | sort -u); do
+    ln -sfn "$packs" "$trial/web/packs/$release"  # one folder holds them all here
+done
 sed "s|\"base\": \".*\"|\"base\": \"http://127.0.0.1:$port/packs\"|" "$packs/manifest.json" > "$trial/web/manifest.json"
 python3 -m http.server $port --bind 127.0.0.1 --directory "$trial/web" > "$trial/server.log" 2>&1 &
 server=$!

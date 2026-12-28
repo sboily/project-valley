@@ -20,6 +20,8 @@ func run() -> void:
 	await wait_for_scenery()
 	await photo("home")
 	verify("home screen open, game paused", menu.is_open and paused)
+	_check_the_car_is_down()
+	await _announce_a_new_version()
 	await _open_the_map()
 	await _choose_a_start()
 	await _drive_with_the_keyboard()
@@ -32,6 +34,25 @@ func run() -> void:
 	await _return_with_the_gamepad()
 	await _drive_with_the_gamepad()
 	await _start_from_the_map_with_the_gamepad()
+
+
+## Behind the home screen, the car stands on its wheels: it is let go a little above the road, then the game is paused.
+func _check_the_car_is_down() -> void:
+	var compressed: int = world.car.running_gear.wheels.filter(func(wheel: Variant) -> bool: return wheel.contact).size()
+	verify("the car is on the road, brakes free: %d wheels touch it" % compressed, compressed == 4 and not world.car.retained)
+	verify("the sound is back", not AudioServer.is_bus_mute(0))
+
+
+func _announce_a_new_version() -> void:
+	var packs := root.get_node("Packs")
+	var button: Button = menu.page.find_child("update", true, false)
+	verify("no newer version: nothing is said", not button.visible)
+	packs.program = "99.0.0"
+	packs.change.emit()
+	verify("a newer version is announced: %s" % button.text, button.is_visible_in_tree() and "99.0.0" in button.text)
+	await photo("home_new_version")
+	packs.program = ""
+	packs.change.emit()
 
 
 ## A setting of the open page takes the focus.
