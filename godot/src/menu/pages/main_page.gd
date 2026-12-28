@@ -9,6 +9,7 @@ const BACK_TO_START := 0.07  ## closer than this to the start, the car stays whe
 var _full_screen: Button
 var _scenery: Button  ## only when the scenery is downloaded
 var _update: Button  ## only on the home screen
+var _version: Label
 
 
 func _init(menu: Menu) -> void:
@@ -25,6 +26,7 @@ func _init(menu: Menu) -> void:
 
 func refresh() -> void:
 	_full_screen.text = _full_screen_text()
+	_version.text = _version_text()
 	if _scenery:
 		_scenery.text = _scenery_text()
 		_scenery.visible = Packs.busy() or not Packs.missing().is_empty()
@@ -168,7 +170,7 @@ static func _full_screen_text() -> String:
 	return L10n.text("Exit full screen") if Settings.value("full_screen") else L10n.text("Full screen")
 
 
-## Top right: full screen and, on the home screen, the newer version of the game when there is one.
+## Top right: full screen, the newer version of the game when there is one (on the home screen only), and this version.
 func _add_corner_buttons() -> void:
 	var corner := _add_column(self, 10)
 	corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -185,18 +187,15 @@ func _add_corner_buttons() -> void:
 		_update.name = "update"
 		_update.size_flags_horizontal = Control.SIZE_SHRINK_END
 		corner.add_child(_update)
-		var version := Look.label(tr("Version %s") % ProgramVersion.current(), 13, Color(Look.WHITE, 0.85))
-		version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		corner.add_child(version)
+	_version = Look.caption("", 14)
+	_version.name = "version"
+	_version.size_flags_horizontal = Control.SIZE_SHRINK_END
+	corner.add_child(_version)
 
 
 ## The licences ask for these names to be shown: see CREDITS.md.
 func _add_credits() -> void:
-	var credits := Look.label(tr("Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."), 12, Color(Look.WHITE, 0.85))
-	var banner := StyleBoxFlat.new()
-	banner.bg_color = Color(0.06, 0.07, 0.08, 0.7)
-	banner.set_content_margin_all(5)
-	credits.add_theme_stylebox_override("normal", banner)
+	var credits := Look.caption(tr("Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."), 12)
 	credits.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	credits.offset_top = -42
 	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

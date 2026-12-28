@@ -24,6 +24,7 @@ func _init(menu: Menu, tab_name: String) -> void:
 	column.add_child(Look.space(4))
 	_tab = _create_tab(tab_name, menu)
 	column.add_child(_tab)
+	_add_version()
 
 
 static func _create_tab(tab_name: String, menu: Menu) -> SettingsTab:

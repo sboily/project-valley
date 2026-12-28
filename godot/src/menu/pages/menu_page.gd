@@ -19,6 +19,25 @@ func refresh() -> void:
 	pass
 
 
+## To be told when something is reported: the version of the program, and of the scenery when it is downloaded.
+func _version_text() -> String:
+	var scenery := Packs.release_in_use()
+	if scenery == 0:
+		return tr("Version %s") % ProgramVersion.current()
+	return tr("Version %s, scenery %d") % [ProgramVersion.current(), scenery]
+
+
+## The version, in the bottom right corner.
+func _add_version() -> Label:
+	var version := Look.caption(_version_text(), 14)
+	version.name = "version"
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(version)
+	return version
+
+
 ## Darkens the landscape behind the page.
 func _darken(strength := 0.45) -> void:
 	var background := ColorRect.new()

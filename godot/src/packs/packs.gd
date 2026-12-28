@@ -109,6 +109,14 @@ func _version_in_use(key: String) -> String:
 	return _in_use[key].version if _in_use.has(key) else ""
 
 
+## The number of the latest scenery release among the packs in use: 12 for "scenery-12"; 0 without any.
+func release_in_use() -> int:
+	var latest := 0
+	for p: Dictionary in _in_use.values():
+		latest = maxi(latest, str(p.get("release", "")).get_slice("-", 1).to_int())
+	return latest
+
+
 ## Bytes still to download for these packs.
 func remaining(keys: Array) -> int:
 	var total := 0

@@ -3,6 +3,7 @@ extends Control
 
 
 func _ready() -> void:
+	_tell_the_version()
 	if Packs.playable():
 		_drive.call_deferred()
 		return
@@ -15,6 +16,12 @@ func _ready() -> void:
 	var page := SceneryPage.new(true)
 	page.left.connect(_drive)
 	add_child(page)
+
+
+## In the title of the window, and at the head of the messages that players join to a report.
+func _tell_the_version() -> void:
+	get_window().title = "%s %s" % [ProjectSettings.get_setting("application/config/name"), ProgramVersion.current()]
+	print("Project Valley %s, scenery %s" % [ProgramVersion.current(), "of this project" if Packs.local else str(Packs.release_in_use())])
 
 
 func _drive() -> void:

@@ -1540,9 +1540,13 @@ msgstr "Décor : mise à jour, %s"
 msgid "New version available: %s"
 msgstr "Nouvelle version disponible : %s"
 
-#: main_page.gd
+#: menu_page.gd
 msgid "Version %s"
 msgstr "Version %s"
+
+#: menu_page.gd
+msgid "Version %s, scenery %d"
+msgstr "Version %s, décor %d"
 
 #: race_pages.gd
 msgid "Scenery not downloaded"

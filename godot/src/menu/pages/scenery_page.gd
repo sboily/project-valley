@@ -12,6 +12,7 @@ var _column: VBoxContainer
 var _detail: Label
 var _all: Button
 var _leave: Button
+var _version: Label
 
 
 func _init(first_start: bool) -> void:
@@ -21,6 +22,7 @@ func _init(first_start: bool) -> void:
 	if not first_start:
 		_darken()
 	_column = _add_panel(860, 24, 8)
+	_version = _add_version()
 	Packs.change.connect(_build)
 	_build()
 
@@ -85,6 +87,7 @@ func _process(_delta: float) -> void:
 
 
 func _show_state() -> void:
+	_version.text = _version_text()
 	for row in _rows:
 		row.show_state()
 	var stopped := Packs.error != ""

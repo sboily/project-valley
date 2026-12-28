@@ -6,7 +6,7 @@ Thank you for your interest. Corrections, ideas, translations and new stretches 
 
 Open an [issue](https://github.com/sboily/project-valley/issues). For a problem in the game, say:
 
-- the system, the graphics card, the version of Godot and of the game;
+- the system, the graphics card, and the version written at the top right of the home screen ("Version 0.1.2, scenery 2");
 - the place: the kilometre shown at the bottom left, the car, the season and the time;
 - what you expected and what happened, with a screenshot if you can (the console messages help too).
 

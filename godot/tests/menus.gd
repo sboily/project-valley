@@ -48,12 +48,18 @@ func _announce_a_new_version() -> void:
 	var packs := root.get_node("Packs")
 	var button: Button = menu.page.find_child("update", true, false)
 	verify("no newer version: nothing is said", not button.visible)
+	verify("version shown on the home screen: %s" % _version_shown(), _version_shown() == "Version " + ProgramVersion.current())
 	packs.program = "99.0.0"
 	packs.change.emit()
 	verify("a newer version is announced: %s" % button.text, button.is_visible_in_tree() and "99.0.0" in button.text)
 	await photo("home_new_version")
 	packs.program = ""
 	packs.change.emit()
+
+
+func _version_shown() -> String:
+	var label: Label = menu.page.find_child("version", true, false)
+	return label.text if label.is_visible_in_tree() else ""
 
 
 ## Of four packs, one is up to date, one has a newer version, two were never installed.
@@ -71,7 +77,12 @@ func _offer_the_updates_first() -> void:
 	await frames(3)
 	var button: Button = menu.page.find_child("all", true, false)
 	verify("only what is installed is offered as an update: %s" % button.text, button.text == "Update, 200 MB")
+	packs._in_use = {core = {release = "scenery-2"}, map = {release = "scenery-10"}}
+	packs.change.emit()
+	await frames(2)
+	verify("version of the scenery next to it: %s" % _version_shown(), _version_shown().ends_with(", scenery 10"))
 	await photo("scenery_update")
+	packs._in_use = {}
 	DirAccess.rename_absolute(packs.folder + files[1], packs.folder + "map-222222222222.pck")
 	packs.change.emit()
 	await frames(2)

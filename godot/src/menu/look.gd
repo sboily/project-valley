@@ -110,6 +110,16 @@ static func label(t: String, font_size: int, c: Color, in_bold := false) -> Labe
 	return l
 
 
+## White text over the landscape, on a dark background that keeps it readable.
+static func caption(t: String, font_size: int) -> Label:
+	var l := label(t, font_size, Color(WHITE, 0.85))
+	var background := StyleBoxFlat.new()
+	background.bg_color = Color(0.06, 0.07, 0.08, 0.7)
+	background.set_content_margin_all(5)
+	l.add_theme_stylebox_override("normal", background)
+	return l
+
+
 static func space(h: float) -> Control:
 	var c := Control.new()
 	c.custom_minimum_size.y = h

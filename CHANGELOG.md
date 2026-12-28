@@ -7,6 +7,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [0.1.2] - 2026-12-28
 
+### Added
+
+- The version of the game and of the scenery is written on the home screen, the pause, the settings and the scenery page. The title of the
+  window gives the version of the game.
+
 ### Changed
 
 - When a new version of the scenery is out, the main button of the scenery page updates what is installed. It used to
