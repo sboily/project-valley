@@ -117,7 +117,7 @@ func adapt_light(delta: float) -> void:
 	ambience.ambient_light_sky_contribution = lerpf(1.0, 0.0, tunnel)
 	ambience.tonemap_exposure = lerpf(day.exposure, 1.0, tunnel)
 	ambience.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if tunnel > 0.6 else Environment.REFLECTION_SOURCE_SKY
-	car.adapt_to_light(_world.tunnels.depth(world_position()) > -25.0 or day.lamps_on > 0.3, day.night)
+	car.adapt_to_light(_world.tunnels.depth(world_position()) > -25.0 or day.lamps_on > 0.3 or _world.weather.is_dim(), day.night)
 
 
 func _unhandled_input(e: InputEvent) -> void:

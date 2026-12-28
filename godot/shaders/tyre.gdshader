@@ -1,6 +1,7 @@
 shader_type spatial;
 // Tyre: matt rubber, circular grooves and slanted sipes on the tread. UV = (turn of the wheel, sideways offset in m).
 #include "res://shaders/lighting.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 varying vec2 p;
 
 void vertex() {
@@ -18,5 +19,7 @@ void fragment() {
 	ALBEDO = mix(vec3(0.026, 0.026, 0.027), vec3(0.004), hollow) + circle * 0.02;
 	ROUGHNESS = mix(0.72, 0.92, band);
 	SPECULAR = 0.35 * (1.0 - hollow);
-	LIGHT_BY_SUN((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, SPECULAR);
+	vec3 here = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	SOAK(here, 0.7, 0.55)
+	LIGHT_BY_SUN(here, SPECULAR);
 }

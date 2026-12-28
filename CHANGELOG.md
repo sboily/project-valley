@@ -3,6 +3,21 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- Weather, in Time and weather: overcast, rain, heavy rain, or a weather that varies on the way. Grey sky and mist on the mountains, drops and
+  splashes, puddles and reflections, spray behind the cars, the sound of the rain on the roof and of the tyres on the wet road.
+- The wet road is slippery: about a third more distance to stop, and tyres that float at high speed in heavy rain. Opponents and traffic
+  slow down, headlights come on. Tunnels and the ground under the canopies of the filling stations stay dry.
+- In winter it snows instead of raining higher up.
+
+### Changed
+
+- "Daytime sky" is now the first two choices of the weather; what was chosen is kept.
+- The application contains the licences and credits.
+
 ## Scenery 4 - 2026-12-28
 
 - Three filling stations in the Serre Chevalier valley, where they really stand: Le Monêtier-les-Bains (km 102), Villeneuve (km 107) and Le Moulin

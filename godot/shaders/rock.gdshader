@@ -3,6 +3,7 @@ shader_type spatial;
 // the foot.
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 #include "res://shaders/terrain.gdshaderinc"
 uniform sampler2D color : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normal_tex : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -52,5 +53,6 @@ void fragment() {
 	ROUGHNESS = mix(0.92, 0.75, white);
 	SPECULAR = 0.3;
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	SOAK(pos, 0.62, 0.55)
 	LIGHT_BY_SUN(pos, SPECULAR);
 }

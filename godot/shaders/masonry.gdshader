@@ -2,6 +2,7 @@ shader_type spatial;
 // Face of a concrete dam: blocks, pour layers, dark streaks and calcite along the joints.
 // UV in metres: x = distance down the slope from the crest, y = along the crest.
 #include "res://shaders/lighting.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 uniform sampler2D color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D roughness : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -73,5 +74,7 @@ void fragment() {
 	ALBEDO = c;
 	ROUGHNESS = clamp(mix(r, r * 0.7, dark), 0.3, 1.0);
 	SPECULAR = 0.4;
-	LIGHT_BY_SUN((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, SPECULAR);
+	vec3 here = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	SOAK(here, 0.72, 0.7)
+	LIGHT_BY_SUN(here, SPECULAR);
 }

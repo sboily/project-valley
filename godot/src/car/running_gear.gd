@@ -21,10 +21,12 @@ const HANDS_OFF := 0.03  ## pedals pressed less than this count as released
 
 var wheels: Array[Wheel] = []  ## front left, front right, rear left, rear right
 var snow := Vector2.ZERO  ## under the wheels, on average: what makes the car slide, what slows it down (0 to 1)
+var water := 0.0  ## under the wheels, on average (0 to 1)
 var slides := 0.0  ## 0 = tyres gripping, 1 = full slide
 var wheelbase: float  ## distance between the axles (m)
 var droop: float  ## downward travel from the rest position (m)
 var bump_stop: float  ## upward travel before the bump stop (m)
+var _ground_grip := 1.0  ## share of the grip that snow and water leave, on average
 var _car: Car
 var _scale: float  ## mass relative to the first car's: forces grow with it
 var _traction: float  ## share of the torque sent to the front wheels
@@ -72,6 +74,8 @@ func suspend(delta: float) -> void:
 	for wheel in wheels:
 		_feel_ground(wheel, delta)
 	snow = (wheels[0].snow + wheels[1].snow + wheels[2].snow + wheels[3].snow) * 0.25
+	water = (wheels[0].water + wheels[1].water + wheels[2].water + wheels[3].water) * 0.25
+	_ground_grip = lerpf(1.0, Season.GRIP, snow.x) * _on_water(water)
 	for i in 4:
 		if wheels[i].contact:
 			_carry(wheels[i], wheels[i ^ 1])
@@ -85,6 +89,7 @@ func _feel_ground(wheel: Wheel, delta: float) -> void:
 	wheel.contact = not hit.is_empty() and hit.normal.dot(up) > 0.35
 	if not wheel.contact:
 		wheel.snow = Vector2.ZERO
+		wheel.water = 0.0
 		wheel.compression = move_toward(wheel.compression, 0.0, delta * 1.5)
 		wheel.burden = 0.0
 		return
@@ -94,6 +99,7 @@ func _feel_ground(wheel: Wheel, delta: float) -> void:
 	wheel.on_terrain = ground.ends_with("terrain")
 	wheel.looseness = 1.0 if wheel.on_terrain else (0.3 if ground.ends_with("parkings") else 0.0)
 	wheel.snow = _car.season.under_wheel(wheel.point, wheel.looseness) if _car.season else Vector2.ZERO
+	wheel.water = _car.weather.road_water(wheel.point) if _car.weather else 0.0
 	# ground texture, stronger off the asphalt: you can feel the verge
 	var bump := _grain.get_noise_2d(wheel.point.x, wheel.point.z) * lerpf(0.0035, 0.03, wheel.looseness)
 	wheel.compression = clampf(0.4 + droop + wheel.radius - anchor.distance_to(wheel.point) + bump, 0.0, droop + bump_stop + 0.1)
@@ -170,8 +176,13 @@ func _meet_road(wheel: Wheel) -> void:
 	wheel.speed_along = speed.dot(wheel.forwards)
 	wheel.speed_across = speed.dot(wheel.sideways)
 	var overload := clampf(1.0 - 0.06 * (wheel.burden / (3200.0 * _scale) - 1.0), 0.82, 1.08)  # a loaded tyre grips a little less
-	wheel.limit = wheel.burden * spec.grip * lerpf(1.0, spec.terrain, wheel.looseness) * lerpf(1.0, Season.GRIP, wheel.snow.x) * overload
+	wheel.limit = wheel.burden * spec.grip * lerpf(1.0, spec.terrain, wheel.looseness) * lerpf(1.0, Season.GRIP, wheel.snow.x) * _on_water(wheel.water) * overload
 	wheel.cornering = clampf(absf(wheel.bend_across) / TYRE_FLEX.y / _side_peak(wheel), 0.0, 1.0)
+
+
+## Share of the grip that so much water leaves at the present speed.
+func _on_water(amount: float) -> float:
+	return _car.weather.on_water(amount, _car.linear_velocity.length()) if amount > 0.0 else 1.0
 
 
 static func _side_peak(wheel: Wheel) -> float:
@@ -267,7 +278,7 @@ func _stability_control(v: float) -> float:
 	if v < 5.0:
 		return 0.0
 	var yaw := _car.angular_velocity.dot(_car.global_basis.y)
-	var fastest: float = _car.spec.grip * lerpf(1.0, Season.GRIP, snow.x) * GRAVITY / v
+	var fastest: float = _car.spec.grip * _ground_grip * GRAVITY / v
 	var wanted := clampf(v * tan(_car.steering) / (wheelbase * (1.0 + v * v * UNDERSTEER)), -fastest, fastest)
 	var too_much := yaw - wanted
 	var drift := atan2(_car.linear_velocity.dot(_car.global_basis.x), v)  # negative when the nose tucks into a left-hand bend

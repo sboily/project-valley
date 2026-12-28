@@ -39,6 +39,7 @@ var spec := {}  ## the chosen car, see garage.gd
 var half_size := Vector2(0.98, 2.3)  ## half width and half length (m)
 var middle := 0.0  ## centre of the body, towards the front (m)
 var season: Season  ## for the snow under the wheels
+var weather: Weather  ## for the water
 var drivetrain: Drivetrain
 var running_gear: RunningGear
 var headlights: Headlights

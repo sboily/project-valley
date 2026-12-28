@@ -62,7 +62,7 @@ func target_gap(at_u: float) -> float:
 
 func grip() -> float:
 	var here := road_path.point_at(u + direction * v * 1.2 / road_path.spacing, 0.0) - world.offset
-	return float(car.spec.grip) * lerpf(1.0, Season.GRIP, world.season.road_snow(here))
+	return float(car.spec.grip) * world.weather.grip(here, v)
 
 
 ## Target pace: what the road allows, according to its temper, and what the others allow.

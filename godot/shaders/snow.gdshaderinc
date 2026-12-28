@@ -23,6 +23,11 @@ float snow_coat(float altitude) {
 	return snow_cover.x * clamp((altitude - snow_cover.y) / 600.0, -1.0, 1.6);
 }
 
+// Share of what falls from the sky as snow rather than rain at this altitude.
+float frozen(float altitude) {
+	return snow_cover.x * smoothstep(-0.35, 0.0, snow_coat(altitude));
+}
+
 // Snow on the roads: none up to La Grave, then more and more; east of the pass, where it is colder, it holds lower
 // down.
 float road_snow(vec3 p) {

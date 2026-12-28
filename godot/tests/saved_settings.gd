@@ -9,6 +9,7 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	_keep_what_makes_sense()
 	_replace_what_does_not()
+	_check_the_weather()
 	_check_the_position()
 	_check_the_sections()
 	_write_whole_files()
@@ -35,6 +36,15 @@ func _replace_what_does_not() -> void:
 		and settings._sound("season", settings.SEASONS.size()) == _usual("season") and settings._sound("season", -1) == _usual("season"))
 	verify("a car that no longer exists", settings._sound("car", "tractor") == _usual("car"))
 	verify("words instead of a number", settings._sound("traffic", "many") == _usual("traffic"))
+
+
+func _check_the_weather() -> void:
+	var file := ConfigFile.new()
+	verify("no weather was saved: the usual one", settings._saved_weather(file) == _usual("weather"))
+	file.set_value("settings", "clouds", 0)
+	verify("a clear sky, chosen before there was rain, stays clear", settings._saved_weather(file) == 0)
+	file.set_value("settings", "weather", 4)
+	verify("a saved weather comes back", settings._saved_weather(file) == 4)
 
 
 func _check_the_position() -> void:

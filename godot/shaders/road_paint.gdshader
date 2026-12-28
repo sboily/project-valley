@@ -6,6 +6,7 @@ render_mode blend_mix, depth_draw_never, cull_back;
 varying float reflector;
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/snow.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 varying vec3 pos;
 
 void vertex() {
@@ -51,5 +52,6 @@ void fragment() {
 	SPECULAR = 0.4;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	reflector = 0.45;
+	SOAK(pos, 0.85, 0.5)
 	LIGHT_BY_SUN(pos, SPECULAR);
 }

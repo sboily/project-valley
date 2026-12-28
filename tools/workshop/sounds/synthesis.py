@@ -9,16 +9,17 @@ import wave
 import numpy as np
 
 from workshop import godot_import
-from workshop.paths import ASSETS
+from workshop.paths import ASSETS, GAME
 
 FOLDER = ASSETS / "sounds"
+SHIPPED = GAME / "sounds"  # kept with the code: these come with the game, not with the scenery
 RATE = 44100  # samples per second
 LOOPED, ONCE = 2, 1  # loop modes of the importer of Godot
 
 
-def write(name, samples, looped=True):
+def write(name, samples, looped=True, folder=FOLDER):
     """Writes a mono sound (-1 to 1) and tells Godot whether it repeats."""
-    file = FOLDER / f"{name}.wav"
+    file = folder / f"{name}.wav"
     with wave.open(str(file), "wb") as output:
         output.setnchannels(1)
         output.setsampwidth(2)

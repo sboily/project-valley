@@ -18,7 +18,7 @@ town of Briançon inside the ramparts of Vauban.
 | ![Autumn](docs/images/autumn.jpg) | ![Split screen](docs/images/two_players.jpg) |
 
 - Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors
-- Any hour of the day or night, summer, autumn and winter, snow that makes the road slippery
+- Any hour of the day or night, summer, autumn and winter, rain and snow that make the road slippery
 - Traffic, filling stations, races against one to seven opponents, assisted driving for children
 - One player, or two on a split screen
 - Keyboard, gamepad, or Logitech G923 wheel with force feedback (Mac)
@@ -59,7 +59,7 @@ The game downloads its scenery in the same way. On Windows, open `godot/project.
 | Map | M | Select |
 | Menu | Esc | Start |
 
-Everything else, wheel, races, two players, seasons, is in the [player's guide](docs/guide.md).
+Everything else, wheel, races, two players, weather, seasons, is in the [player's guide](docs/guide.md).
 
 ## Building the scenery
 

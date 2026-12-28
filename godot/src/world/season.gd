@@ -162,8 +162,18 @@ func road_snow(p: Vector3) -> float:
 	var r := clampf((p.y - low) / 460.0, 0.0, 1.0) * smoothstep(0.0, 0.5, snow_coat(p.y))
 	if r <= 0.0:
 		return 0.0
+	return r * (1.0 - shelter(p))
+
+
+## Share of a place that a tunnel or a gallery covers (0 to 1).
+func shelter(p: Vector3) -> float:
 	var x := _slot(p, _shelters)
-	return r * (1.0 - smoothstep(0.15, 0.75, _shelters.get_pixelv(x).r)) if x.x >= 0 else r
+	return smoothstep(0.15, 0.75, _shelters.get_pixelv(x).r) if x.x >= 0 else 0.0
+
+
+## Share of what falls from the sky as snow rather than rain at this altitude. Same formula as in snow.gdshaderinc.
+func frozen(altitude: float) -> float:
+	return smoothstep(-0.35, 0.0, snow_coat(altitude)) if winter else 0.0
 
 
 ## Snow under a wheel: x, what makes it slide; y, what slows it down. loose: 0 on a road, 1 in a meadow.

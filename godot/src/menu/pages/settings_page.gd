@@ -51,7 +51,7 @@ func refresh() -> void:
 func _add_tab_buttons(column: VBoxContainer, current: String) -> void:
 	var row := _add_row(column, 8)
 	for tab_name: String in TABS:
-		var b := Look.button(tr("Time and season") if tab_name == "Time" else tab_name, _menu.show_settings.bind(tab_name), 19)
+		var b := Look.button(tr("Time and weather") if tab_name == "Time" else tab_name, _menu.show_settings.bind(tab_name), 19)
 		if tab_name == current:
 			Look.mark(b, Look.GREEN, Look.WHITE)
 			first = b

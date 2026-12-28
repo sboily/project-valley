@@ -90,7 +90,7 @@ func _start_buttons() -> Array[Button]:
 
 func _time_button() -> Button:
 	var season := tr(Settings.SEASONS[Settings.value("season")][0]).to_lower()
-	return Look.button(tr("Time and season (%s, %s)") % [_world.day_cycle.text(), season], _menu.show_settings.bind("Time"))
+	return Look.button(tr("Time and weather (%s, %s)") % [_world.day_cycle.text(), season], _menu.show_settings.bind("Time"))
 
 
 func _settings_button() -> Button:
@@ -197,7 +197,7 @@ func _add_corner_buttons() -> void:
 
 ## The licences ask for these names to be shown: see CREDITS.md.
 func _add_credits() -> void:
-	var credits := Look.caption(tr("Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."), 12)
+	var credits := Look.caption(tr("Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Rain: Overcast, Alan Fischer (MIT). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."), 12)
 	credits.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	credits.offset_top = -42
 	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

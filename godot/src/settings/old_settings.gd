@@ -8,7 +8,7 @@ const KEYS := {
 	langue = "language", plein_ecran = "full_screen", synchro = "vsync", distance = "distance", ombres = "shadows", herbe = "grass",
 	finesse = "sharpness", compteur = "frame_counter", direction = "steering_sensitivity", vibrations = "vibrations", aide = "stability",
 	zone_morte = "dead_zone", trafic = "traffic", voiture = "car", volume_moteur = "engine_volume", volume_ambiance = "ambience_volume",
-	heure = "hour", course = "time_rate", lune = "moon", nuages = "clouds", saison = "season", neige = "snow", vue = "view",
+	heure = "hour", course = "time_rate", lune = "moon", nuages = "weather", saison = "season", neige = "snow", vue = "view",
 	essence = "fuel_use", voiture2 = "car2", vue2 = "view2", partage = "split", echange = "swapped", boite = "gearbox", boite2 = "gearbox2",
 	volant_amplitude = "wheel_range", volant_force = "wheel_force", retroviseurs = "mirrors", champ = "field_of_view",
 	textes = "on_screen_texts", guide = "assisted", guide2 = "assisted2", epreuve = "race_id", adversaires = "opponents", niveau = "level",

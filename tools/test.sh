@@ -24,6 +24,7 @@ TESTS=(
 	'TRAFFIC=2 CAR=0 impacts 92'
 	'turn_signals'
 	'SEASON=2 TRAFFIC=0 snow'
+	'TRAFFIC=0 weather'
 	'steering_wheel'
 	'menus -'
 	'packs'

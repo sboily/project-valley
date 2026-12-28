@@ -1,9 +1,11 @@
 shader_type spatial;
 render_mode cull_disabled, depth_draw_never, skip_vertex_transform, shadows_disabled;
-// Powder snow stirred up by a car: puffs that spread, then fade. They are lit like a surface facing up.
+// Powder snow or water stirred up by a car: puffs that spread, then fade. They are lit like a surface facing up.
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/snow.gdshaderinc"
 uniform sampler2D depth : hint_depth_texture, filter_nearest, repeat_disable;
+uniform vec3 tint = vec3(0.80, 0.82, 0.86);
+uniform float density = 0.34;
 varying flat float age;
 varying flat float seed_value;
 
@@ -26,8 +28,8 @@ void fragment() {
 	float d = texture(depth, SCREEN_UV).r;
 	vec4 q = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
 	a *= smoothstep(0.0, 0.5, VERTEX.z - q.z / q.w) * smoothstep(0.6, 2.5, -VERTEX.z);  // blended where it meets the ground and very close to the eye
-	ALBEDO = vec3(0.80, 0.82, 0.86);
-	ALPHA = a * 0.34 * smoothstep(1.0, 0.35, age) * smoothstep(0.0, 0.08, age);
+	ALBEDO = tint;
+	ALPHA = a * density * smoothstep(1.0, 0.35, age) * smoothstep(0.0, 0.08, age);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	NORMAL = normalize(NORMAL);

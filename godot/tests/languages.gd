@@ -85,7 +85,7 @@ func _names_in_tables() -> Array:
 	for table in named_second:
 		names.append_array(table.map(second))
 	var lists: Array[Array] = [
-		settings.SPLITS, wheel.NAMES, choices.NO_YES, choices.DRIVING, choices.GEARBOXES, _game_script("menu/map/start_choice").COMPASS,
+		settings.SPLITS, settings.WEATHERS, wheel.NAMES, choices.NO_YES, choices.DRIVING, choices.GEARBOXES, _game_script("menu/map/start_choice").COMPASS,
 		_game_script("menu/pages/settings_page").TABS]
 	for list in lists:
 		names.append_array(list)

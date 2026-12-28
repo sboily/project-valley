@@ -5,6 +5,8 @@ shader_type spatial;
 // exit / 64 m; black in the streets.
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
+#include "res://shaders/rain_floor.gdshaderinc"
 uniform sampler2D new_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D new_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D worn_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -96,6 +98,12 @@ void fragment() {
 			rug = mix(rug, mix(gloss, 0.45, packed), w);
 			grain = mix(grain, vec3(hollow.x, 0.0, hollow.y) * mix(1.0, 0.35, packed), w);
 		}
+	}
+	float water = water_at(pos) * (1.0 - smoothstep(0.0, 0.3, COLOR.b));
+	if (water > 0.0) {
+		water *= 1.0 - 0.85 * sheltered(pos);
+		float hollow = 0.40 * mean + 0.28 * wide_scale + 0.24 * noise(pos.xz, 512.0) + 0.09 * traces + 0.16 * exp(-max(roadside, 0.0) / 0.5);
+		flood(pos.xz, water, hollow, length(VERTEX), c, rug, grain);
 	}
 	ALBEDO = c;
 	ROUGHNESS = rug;

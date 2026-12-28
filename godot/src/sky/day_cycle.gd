@@ -18,6 +18,10 @@ const HORIZON := 6
 const CLOUDS := 9
 const SUNRISE := -0.8  ## height of the sun when its edge touches the horizon (degrees)
 const HAZE := 3.2e-5  ## usual density of the haze (per metre)
+const DULL_HAZE := 7e-5  ## under a grey sky
+const RAIN_HAZE := 6.5e-4  ## in a downpour
+const THROUGH_CLOUDS := Vector2(0.85, 0.44)  ## share of the daylight that a layer of clouds lets through: sun on the horizon, high sun
+const GREY := Vector3(0.94, 0.985, 1.05)  ## its tint
 ## What the second player's sun and air copy from the first one's.
 const SUN_COPIED: Array[StringName] = [&"visible", &"light_energy", &"light_color", &"light_specular"]
 const AIR_COPIED: Array[StringName] = [&"fog_light_color", &"fog_light_energy", &"fog_sun_scatter", &"fog_density", &"adjustment_saturation"]
@@ -33,6 +37,7 @@ class Light:
 	var ambient: Vector3
 	var night_glow: Vector3
 	var night_sky: Vector3
+	var deck: Vector3  ## the grey layer of clouds, seen from below
 
 
 var hour := 15.5
@@ -176,22 +181,24 @@ func update_state(force: bool) -> void:
 	sun = celestial.sun
 	height = celestial.sun_height()
 	night = smoothstep(-3.0, -13.0, height)
-	lamps_on = smoothstep(1.5, -1.5, height)
+	var closed := _world.weather.now.deck
+	lamps_on = smoothstep(1.5, -1.5, height - 3.0 * closed)
 	var moon_gap: float = Settings.MOONS[Settings.value("moon")][1]  # negative: no Moon
 	var moon_phase := (1.0 - cos(deg_to_rad(moon_gap))) * 0.5 if moon_gap >= 0.0 else 0.0  # lit part of the disc
 	moon = celestial.moon(moon_gap) if moon_gap >= 0.0 else Vector3.DOWN
 	var white := _world.season.white_ground()  # snow reflects light: the sky is brighter for it, and the eye protects itself
-	exposure = _tuned(EXPOSURE) * lerpf(1.0, 0.84, white * smoothstep(-6.0, 8.0, height))
-	ambience = lerpf(lerpf(2.5, 1.7, smoothstep(4.0, 30.0, height)), 1.25, night)
+	exposure = _tuned(EXPOSURE) * lerpf(1.0, 0.84, white * smoothstep(-6.0, 8.0, height) * (1.0 - closed)) * lerpf(1.0, 1.12, closed)
+	ambience = lerpf(lerpf(lerpf(2.5, 1.7, smoothstep(4.0, 30.0, height)), 1.45, closed), 1.25, night)
 	var light := _measure(moon_phase)
+	_veil(light, closed, white)
 	_set_lamp(light)
 	_paint_sky(light, white)
 	_sky.set_shader_parameter("altitude", clampf(altitude, 0.2, 5.0))
 	_sky.set_shader_parameter("moon_phase", moon_phase)
-	_sky.set_shader_parameter("moon_glare", lerpf(0.42, 2.6, smoothstep(2.0, -8.0, height)) if moon_gap >= 0.0 else 0.0)
+	_sky.set_shader_parameter("moon_glare", lerpf(0.42, 2.6, smoothstep(2.0, -8.0, height)) * (1.0 - closed) if moon_gap >= 0.0 else 0.0)
 	_sky.set_shader_parameter("celestial_north", celestial.axes.z)
 	_sky.set_shader_parameter("to_stars", celestial.axes.transposed())
-	_stars.set_state(celestial.axes, moon, height, night, coverage(), light.moonlight)
+	_stars.set_state(celestial.axes, moon, height, night * (1.0 - closed), coverage(), light.moonlight)
 	_set_haze(light, altitude)
 	for player in _world.players.slice(1):
 		_copy_to(player)
@@ -209,6 +216,20 @@ func _measure(moon_phase: float) -> Light:
 	light.night_glow = Vector3(0.040, 0.061, 0.096) * night + Vector3(0.036, 0.056, 0.088) * dusk + Vector3(0.016, 0.022, 0.034) * light.moonlight
 	light.night_sky = Vector3(0.0022, 0.0036, 0.0072) * night * (1.0 + 1.6 * light.moonlight)
 	return light
+
+
+## The clouds close: no more sun nor shadows, all the light comes evenly from a grey sky, brighter above
+## the snow, which sends it back. closed: 0 to 1; white: share of the ground covered by snow.
+func _veil(light: Light, closed: float, white: float) -> void:
+	const EYE := Vector3(0.3, 0.5, 0.2)
+	var above := light.sun * maxf(sun.y, 0.0) + light.ambient
+	var through := lerpf(THROUGH_CLOUDS.x, THROUGH_CLOUDS.y, smoothstep(0.0, 25.0, height))
+	var rain := lerpf(1.0, 0.6, _world.weather.now.rain * (1.0 - 0.5 * white))
+	light.deck = GREY * above.dot(EYE) * through * rain * (1.0 + 0.45 * white) + light.night_sky * 1.5 + light.moon * 0.03
+	var clear := (1.0 - closed) * (1.0 - closed)
+	light.sun *= clear
+	light.moon *= clear
+	light.ambient = light.ambient.lerp(light.deck, closed)
 
 
 ## The lamp of the game is the sun, then the Moon once night has fallen.
@@ -241,10 +262,13 @@ func _paint_sky(light: Light, white: float) -> void:
 		ground = (light.sun * maxf(sun.y, 0.0) + light.ambient) * soil + light.night_glow * lerpf(0.4, 0.8, white),
 		night_background = light.night_sky,
 		night_light = light.night_glow,
-		milky_way_strength = night * night * 1.1 * (1.0 - 0.55 * light.moonlight),
+		milky_way_strength = night * night * 1.1 * (1.0 - 0.55 * light.moonlight) * (1.0 - _world.weather.now.deck),
 		cloud_daylight = _soften(_read(CLOUDS)) * light.eye / PI,
 		cloud_moonlight = light.moon * 0.8,
 		coverage = coverage(),
+		deck = _world.weather.now.deck,
+		deck_light = light.deck,
+		mist_height = lerpf(0.10, 0.34, _world.weather.now.rain),
 	}
 	for setting: String in settings:
 		_sky.set_shader_parameter(setting, settings[setting])
@@ -253,12 +277,15 @@ func _paint_sky(light: Light, white: float) -> void:
 ## The haze takes the colour of the horizon.
 func _set_haze(light: Light, altitude: float) -> void:
 	var color := _read(HORIZON) * light.eye * light.tint * 0.72 + light.ambient * 0.25 + light.night_sky * 2.0 + light.moon * 0.05
+	var weather := _world.weather.now
+	color = color.lerp(light.deck * 0.86, weather.deck)
+	_sky.set_shader_parameter("mist", color)
 	var energy := maxf(color.x, maxf(color.y, maxf(color.z, 1e-5)))
 	_env.fog_light_color = _color(color / energy)
 	_env.fog_light_energy = energy
-	_env.fog_sun_scatter = 0.12 * smoothstep(25.0, 4.0, height) * smoothstep(-2.0, 1.0, height)
-	_env.fog_density = HAZE * (1.0 + 5.0 * _morning_mist(altitude))
-	_env.adjustment_saturation = lerpf(1.12, 0.95, night)
+	_env.fog_sun_scatter = 0.12 * smoothstep(25.0, 4.0, height) * smoothstep(-2.0, 1.0, height) * (1.0 - weather.deck)
+	_env.fog_density = lerpf(HAZE, DULL_HAZE, weather.deck) + RAIN_HAZE * weather.rain + HAZE * 5.0 * _morning_mist(altitude)
+	_env.adjustment_saturation = lerpf(lerpf(1.12, 1.04, weather.deck), 0.95, night)
 
 
 ## On autumn mornings, mist lingers at the bottom of the valleys.
@@ -278,12 +305,15 @@ func _copy_to(player: Player) -> void:
 		player.ambience.set(property, _env.get(property))
 
 
+## The wind carries the grey layer along. drift: in heights of the layer.
+func move_clouds(drift: Vector2) -> void:
+	_sky.set_shader_parameter("deck_drift", drift)
+
+
 ## Share of the clouds in the photo: those of a fine day grow during the morning and fade away in the evening.
 func coverage() -> float:
-	if int(Settings.value("clouds")) == 0:
-		return 0.0
 	var day := markers()
-	return smoothstep(day.x + 0.4, day.x + 6.4, hour) * (1.0 - smoothstep(day.y - 0.6, day.y + 1.1, hour))
+	return _world.weather.now.fair * smoothstep(day.x + 0.4, day.x + 6.4, hour) * (1.0 - smoothstep(day.y - 0.6, day.y + 1.1, hour))
 
 
 # ------------------------------------------------------------------ tables

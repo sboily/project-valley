@@ -4,6 +4,7 @@ shader_type spatial;
 varying float varnish;
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/snow.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 uniform sampler2D board : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D properties : filter_linear_mipmap, repeat_disable;  // roughness, metal
 
@@ -50,6 +51,7 @@ void fragment() {
 		METALLIC *= 1.0 - white;
 		CLEARCOAT *= 1.0 - white;
 	}
+	SOAK(here, 0.92, 0.5)
 	varnish = CLEARCOAT;
 	LIGHT_BY_SUN(here, SPECULAR);
 }

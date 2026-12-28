@@ -7,6 +7,7 @@ shader_type spatial;
 #define FINE_NORMAL
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 #include "res://shaders/terrain.gdshaderinc"
 uniform sampler2D photo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D control_map : filter_linear, repeat_disable;  // street, water, path (signed distances), building density
@@ -244,6 +245,9 @@ void fragment() {
 		rug = mix(rug, 0.7, w_powder);
 	}
 	color *= 1.0 - 0.32 * COLOR.b;  // valley sides: share of hidden sky, computed from the terrain
+	float water = water_at(pos);
+	color *= mix(1.0, 0.70, water);
+	rug *= mix(1.0, 0.62, water);
 	AO = mix(mix(0.5, 1.0, smoothstep(0.05, 0.5, hollow)), 1.0, cold * 0.6);
 	SPECULAR = 0.35;
 	ALBEDO = color;

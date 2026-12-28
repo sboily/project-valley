@@ -4,10 +4,13 @@ extends RefCounted
 ## A player is an AudioStreamPlayer or an AudioStreamPlayer3D: they have no common class with these properties.
 
 const FOLDER := "res://assets/sounds/"  ## written by the workshop ("workshop sounds")
+const SHIPPED: Dictionary[String, String] = {  ## these come with the game itself, not with the scenery
+	"rain": "res://sounds/rain.ogg", "rain_on_roof": "res://sounds/rain_on_roof.wav", "wet_road": "res://sounds/wet_road.wav",
+}
 
 
 static func load_sound(sound: String) -> AudioStream:
-	return load(FOLDER + sound + ".wav")
+	return load(SHIPPED.get(sound, FOLDER + sound + ".wav"))
 
 
 static func create(sound: String, bus: String) -> AudioStreamPlayer:

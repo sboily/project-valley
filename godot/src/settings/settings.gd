@@ -9,7 +9,7 @@ const VALUES := {
 	language = "",  # the system's; see l10n.gd
 	full_screen = false, vsync = true, distance = 1, shadows = 1, grass = 2, sharpness = 1.0, frame_counter = false,
 	steering_sensitivity = 1.0, vibrations = 0.7, stability = true, dead_zone = 0.12, traffic = 2, car = "concept", engine_volume = 0.8, ambience_volume = 0.8,
-	hour = 15.5, time_rate = 2, moon = 2, clouds = 1, season = 1, snow = 2, view = 0, fuel_use = 2,
+	hour = 15.5, time_rate = 2, moon = 2, weather = 1, season = 1, snow = 2, view = 0, fuel_use = 2,
 	car2 = "concept", view2 = 0, split = 0, swapped = false,  # with two players: player 2, layout of the pictures, swapped controls
 	gearbox = 0, gearbox2 = 0, wheel_range = 720, wheel_force = 0.7,  # each player's gearbox, automatic (0) or manual (1); steering_wheel.gd
 	mirrors = true, field_of_view = 62, on_screen_texts = false,  # inside view: mirrors that reflect the road, vertical field of view (degrees)
@@ -32,13 +32,14 @@ const SEASONS: Array[Array] = [["Summer", 222, 2.0], ["Autumn", 291, 2.0], ["Win
 const SNOWS: Array[Array] = [
 	["From Grenoble up", -300.0], ["Above 500 m", 500.0], ["Above 700 m", 700.0], ["Above 1000 m", 1000.0], ["Above 1300 m", 1300.0],
 ]
+const WEATHERS: Array[String] = ["Clear", "A few clouds", "Overcast", "Rain", "Heavy rain", "Varies on the way"]  ## in the order of weather.gd
 const FUEL_RATES: Array[Array] = [["Never", 0.0], ["As in real life", 1.0], ["4 times faster", 4.0], ["8 times faster", 8.0]]  ## fuel use: name, multiplier
 const SHADOWS: Array[Array] = [["Low", 2048, 220.0], ["Medium", 4096, 380.0], ["Fine", 8192, 600.0]]
 
 ## Settings kept as an index in a table.
 const CHOICES := {
 	distance = DISTANCES, shadows = SHADOWS, grass = GRASSES, traffic = TRAFFICS, time_rate = TIME_RATES, moon = MOONS, season = SEASONS, snow = SNOWS,
-	fuel_use = FUEL_RATES, split = SPLITS,
+	fuel_use = FUEL_RATES, split = SPLITS, weather = WEATHERS,
 }
 
 var testing := OS.has_environment("GAME_TEST")
@@ -80,6 +81,7 @@ func _load() -> void:
 	controls.read(file)
 	for setting: String in VALUES:
 		_values[setting] = _sound(setting, file.get_value("settings", setting, VALUES[setting]))
+	_values.weather = _saved_weather(file)
 	last_position = _sound_position(file.get_value("game", "position", []))
 	tanks = _dictionary(file, "game", "tanks")
 	points = _dictionary(file, "races", "points")
@@ -100,6 +102,11 @@ static func _sound(setting: String, v: Variant) -> Variant:
 	return v
 
 
+## Before there was rain, the only choice was that of the clouds: none, or a few.
+static func _saved_weather(file: ConfigFile) -> int:
+	return _sound("weather", file.get_value("settings", "weather", file.get_value("settings", "clouds", VALUES.weather)))
+
+
 static func _sound_position(v: Variant) -> Array:
 	if v is Array and v.size() == 4 and v[0] is Vector3 and v[1] is Vector3 and v[2] is float and v[3] is String:
 		return v
@@ -118,6 +125,7 @@ func _prepare_test() -> void:
 	_values.time_rate = 0
 	_values.season = int(OS.get_environment("SEASON"))
 	_values.snow = int(OS.get_environment("SNOW")) if OS.has_environment("SNOW") else VALUES.snow
+	_values.weather = int(OS.get_environment("WEATHER")) if OS.has_environment("WEATHER") else VALUES.weather
 	_values.fuel_use = int(OS.get_environment("FUEL"))
 	_values.moon = int(OS.get_environment("MOON")) if OS.has_environment("MOON") else VALUES.moon
 	_values.car = Garage.MODELS[int(OS.get_environment("CAR"))].key

@@ -73,6 +73,7 @@ func _build_car(k: int, model: int, tint: Color) -> Car:
 	car.model = model
 	car.paint = tint.srgb_to_linear()
 	car.season = _world.season
+	car.weather = _world.weather
 	car.process_mode = Node.PROCESS_MODE_PAUSABLE
 	car.freeze = true
 	_world.add_child(car)
@@ -136,7 +137,7 @@ func choose_physics(racer: Racer) -> void:
 		car.freeze = true
 		car.set_physics_process(false)
 	var in_tunnel := distance < 400.0 and _world.tunnels.depth(car.global_position + _world.offset) > -25.0
-	car.adapt_to_light(_world.day_cycle.lamps_on > 0.3 or in_tunnel, _world.day_cycle.night)
+	car.adapt_to_light(_world.day_cycle.lamps_on > 0.3 or _world.weather.is_dim() or in_tunnel, _world.day_cycle.night)
 
 
 ## "The opponents wait for me": the pace of one of them, relative to their own. Slower when ahead of the players, a

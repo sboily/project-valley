@@ -5,6 +5,7 @@ render_mode skip_vertex_transform, cull_disabled;
 #define BACKLIT
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 #include "res://shaders/terrain.gdshaderinc"
 #include "res://shaders/under_car.gdshaderinc"
 uniform sampler2D grasses : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -101,5 +102,6 @@ void fragment() {
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.2;
 	BACKLIGHT = ALBEDO * 0.7;
+	SOAK(here, 0.86, 0.62)
 	LIGHT_BY_SUN(here, SPECULAR);
 }

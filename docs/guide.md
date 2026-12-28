@@ -110,11 +110,16 @@ The main road ends at the Champ de Mars, in front of the ramparts. To visit the 
 Pignerol gate and drive down the Grande Rue, with its stream in the middle, or choose a start in its streets on the map. Every street wide
 enough for a car is open: Place d'Armes, the collegiate church, Rue du Temple, the Embrun gate, and the Asfeld bridge high above the Durance.
 
-## Time, night and season
+## Time, weather and season
 
-H and G, or Menu > Time and season: the hour, the speed at which time passes, the moon, the clouds and the season. Summer is
+H and G, or Menu > Time and weather: the hour, the weather, the season, the speed at which time passes and the moon. Summer is
 10 August, autumn 18 October, winter 26 January. In winter the snow starts at an altitude that you choose; the road itself is
 snowy around the Col du Lautaret, where it takes about twice the distance to stop.
+
+The weather is clear, with a few clouds, overcast, rainy, very rainy, or varies on the way: fine in Grenoble, rain in the Romanche valley and again
+before La Grave, blue sky towards Briançon. On a wet road it takes about a third more distance to stop (24 m instead of 18 from 70 km/h), and in
+heavy rain the tyres begin to float above 70 km/h: slow down. Headlights come on by themselves. It stays dry in the tunnels and under the
+canopies of the filling stations. In winter the rain turns to snow higher up.
 
 ## Fuel
 

@@ -1,6 +1,6 @@
 class_name TimeTab
 extends SettingsTab
-## Time and season. The time is set on a strip that shows the colour of the sky, or with a button; the scenery changes
+## Time, weather and season. The time is set on a strip that shows the colour of the sky, or with a button; the scenery changes
 ## behind it.
 
 enum {SUNRISE, SUNSET, DAY, CLOCK}  ## what a moment is counted from
@@ -31,13 +31,13 @@ func _init(menu: Menu) -> void:
 		var b := Look.button(moment[0], _go_to_moment.bind(moment[1], moment[2]), 15, 7)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(b)
+	_choice(tr("Weather"), "weather", range(Settings.WEATHERS.size()), Settings.WEATHERS)
 	_choice_from(tr("Season"), "season", Settings.SEASONS)
 	_choice_from(tr("Snow on the landscape"), "snow", Settings.SNOWS)
 	_choice_from(tr("Passage of time"), "time_rate", Settings.TIME_RATES)
 	_choice_from(tr("Moon"), "moon", Settings.MOONS)
-	_choice(tr("Daytime sky"), "clouds", [0, 1], [tr("Clear"), tr("A few clouds")])
 	var keys := [Settings.controls.label("time_forward", Controls.KEY_1), Settings.controls.label("time_back", Controls.KEY_1)]
-	_add_help(tr("On the road, %s and %s move the time forward or back. Clouds clear in the evening: nights are starry, above all without a moon.") % keys, 14)
+	_add_help(tr("On the road, %s and %s move the time forward or back. Clouds clear in the evening: nights are starry, above all without a moon. In winter, the rain turns to snow higher up.") % keys, 14)
 	_show_time()
 	refresh()
 

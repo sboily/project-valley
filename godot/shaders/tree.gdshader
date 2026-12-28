@@ -4,6 +4,7 @@ render_mode skip_vertex_transform, cull_disabled, diffuse_burley;
 #define BACKLIT
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 #include "res://shaders/under_car.gdshaderinc"
 uniform sampler2D foliage : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normals : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -144,5 +145,7 @@ void fragment() {
 	ROUGHNESS = 0.8;
 	SPECULAR = 0.25;
 	BACKLIGHT = c.rgb * tint * transparency * (1.0 - snow) * (1.0 - 0.6 * snow_cover.x) + 0.25 * snow * WHITE;
-	LIGHT_BY_SUN((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, SPECULAR);
+	vec3 here = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	SOAK(here, 0.82, 0.7)
+	LIGHT_BY_SUN(here, SPECULAR);
 }

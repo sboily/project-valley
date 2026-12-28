@@ -4,6 +4,8 @@ shader_type spatial;
 // gravel, taken from the aerial photo.
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/snow.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
+#include "res://shaders/rain_floor.gdshaderinc"
 uniform sampler2D new_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D new_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D worn_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -86,6 +88,11 @@ void fragment() {
 		c = mix(c * mix(1.0, 0.68, smoothstep(-0.1, 0.3, m)), white, b);
 		rug = mix(rug, gloss, b);
 		slope = mix(slope, vec3(hollow.x, 0.0, hollow.y), b);
+	}
+	float water = water_at(pos);
+	if (water > 0.0) {
+		water *= 1.0 - 0.85 * sheltered(pos);
+		flood(pos.xz, water, 0.42 * mean + 0.30 * wide_scale + 0.28 * small - 0.03 * w, length(VERTEX), c, rug, slope);
 	}
 	ALBEDO = c;
 	ROUGHNESS = rug;

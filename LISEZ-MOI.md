@@ -159,13 +159,18 @@ La route principale se termine au Champ de Mars, devant les remparts. Pour visit
 et descendre la Grande Rue, « la Grande Gargouille », avec son ruisseau au milieu ; ou choisir un départ dans ses rues sur la carte. Toutes les rues
 où une voiture passe sont ouvertes : place d'Armes, collégiale, rue du Temple, porte d'Embrun, pont d'Asfeld au-dessus des gorges de la Durance.
 
-## Heure, nuit et saison
+## Heure, météo et saison
 
-L'heure s'affiche en haut à droite. Touches H et G en roulant (et en caméra libre), ou Menu > Heure et saison : un curseur sur les
+L'heure s'affiche en haut à droite. Touches H et G en roulant (et en caméra libre), ou Menu > Heure et météo : un curseur sur les
 24 heures, huit moments tout prêts (aube, midi, coucher du soleil, nuit étoilée…), la vitesse à laquelle le temps passe (arrêté, une heure
-en 6 minutes…), la lune (absente, croissant, demi-lune, pleine) et les nuages de la journée. Pour voir le plus d'étoiles : nuit étoilée, sans lune, phares éteints.
+en 6 minutes…), la lune (absente, croissant, demi-lune, pleine). Pour voir le plus d'étoiles : nuit étoilée, sans lune, phares éteints.
 
-La saison se choisit au même endroit. Été : 10 août. Automne : 18 octobre, avec des jours plus courts et un soleil plus bas ; les feuillus vont de l'or au rouge,
+La météo se choisit au même endroit : dégagé, quelques nuages, couvert, pluie, forte pluie, ou « Selon les lieux » : beau à Grenoble, de la pluie dans la
+vallée de la Romanche puis de nouveau avant La Grave, et le ciel bleu vers Briançon. **La route mouillée glisse** : il faut environ un tiers de distance en
+plus pour s'arrêter (24 m au lieu de 18 depuis 70 km/h), et sous une forte pluie les pneus commencent à flotter au-dessus de 70 km/h. Les phares s'allument
+tout seuls. Les tunnels et le sol sous les auvents des stations restent secs. En hiver, la pluie devient de la neige en altitude.
+
+La saison se choisit elle aussi au même endroit. Été : 10 août. Automne : 18 octobre, avec des jours plus courts et un soleil plus bas ; les feuillus vont de l'or au rouge,
 les mélèzes sont dorés, les sapins et les pins restent verts, les alpages sont roux, les feuilles tombent et s'amassent au bord de la route, une première neige poudre
 les sommets et la brume traîne le matin au fond des vallées.
 

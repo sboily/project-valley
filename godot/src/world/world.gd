@@ -36,6 +36,7 @@ var road_sounds := RoadSounds.new()
 var day_cycle := DayCycle.new()
 var night_lights := NightLights.new()
 var season := Season.new()
+var weather := Weather.new()
 var _tunnel_lights := TunnelLights.new()
 var _footprints := CarFootprints.new()
 var _timer := 0.0
@@ -63,7 +64,7 @@ func _ready() -> void:
 	_add_sounds(players[0])
 	add_child(road_sounds)
 	road_sounds.install(self)
-	for part: Node in [day_cycle, night_lights, season, race]:
+	for part: Node in [day_cycle, night_lights, season, weather, race]:
 		add_child(part)
 		part.install(self)
 	scenery.add_child(closures)
@@ -191,6 +192,7 @@ func _welcome_second_player() -> void:
 	its_car.name = "Car2"
 	its_car.seat = 1
 	its_car.season = season
+	its_car.weather = weather
 	var its_camera := Camera.new()
 	its_camera.name = "Camera2"
 	its_camera.far = camera.far

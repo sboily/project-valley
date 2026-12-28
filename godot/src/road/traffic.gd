@@ -107,11 +107,11 @@ func _physics_process(delta: float) -> void:
 		_drive_lane(lane, obstacles[lane], delta)
 	for car in traffic_cars:
 		if car.has_crashed():
-			car.settle(delta, lerpf(1.0, Season.GRIP, _world.season.road_snow(car.global_position)))
+			car.settle(delta, _world.weather.grip(car.global_position, car.linear_velocity.length()))
 
 
 func _review_night() -> void:
-	if _dark != (_world.day_cycle.lamps_on > 0.15):
+	if _dark != (_world.day_cycle.lamps_on > 0.15 or _world.weather.is_dim()):
 		_dark = not _dark
 		for car in traffic_cars:
 			car.set_night(_dark)
@@ -243,10 +243,15 @@ func _drive_lane(lane: int, obstacles: Array[Obstacle], delta: float) -> void:
 		_advance(line[i], line[i + 1] if i + 1 < line.size() else null, obstacles, delta)
 
 
+## Share of their usual pace that the drivers keep on snow or in the rain.
+func _caution(p: Vector3) -> float:
+	return (1.0 - 0.32 * _world.season.road_snow(p)) * (1.0 - 0.14 * _world.weather.road_water(p))
+
+
 ## Driving of a car: pace of the road, distance to the one in front or to the player ("intelligent driver" model).
 func _advance(car: TrafficCar, ahead: TrafficCar, obstacles: Array[Obstacle], delta: float) -> void:
 	var nose := car.s + car.half_size.y
-	var free_speed := maxf(lanes.pace_at(car.lane, car.s) * car.temper * (1.0 - 0.32 * _world.season.road_snow(car.global_position)), 3.0)  # more slowly on snow
+	var free_speed := maxf(lanes.pace_at(car.lane, car.s) * car.temper * _caution(car.global_position), 3.0)
 	var acceleration := 1.7 * (1.0 - pow(car.v / free_speed, 4.0))
 	if ahead:
 		acceleration = minf(acceleration, _follow(car.v, free_speed, ahead.s - ahead.half_size.y - nose, ahead.v))

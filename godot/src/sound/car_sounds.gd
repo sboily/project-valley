@@ -27,6 +27,7 @@ var _flashing := false
 var _pump: AudioStreamPlayer
 var _fuel_noises := {}  ## nozzle, starter, low fuel chime
 var _inside := 0.0  ## 1 in the cockpit, smoothed
+var _open := 1.0  ## nothing overhead keeps the rain off, smoothed
 var _last_velocity := Vector3.ZERO  ## at the previous step, to feel crashes
 var _placed := true  ## the car has just been set down: its change of speed is not a crash
 var _quiet_time := 0.0  ## time before a crash can be played again
@@ -40,8 +41,9 @@ func install(world: World, player: Player) -> void:
 	_mixer = Mixer.new(player.seat)
 	_engine = EngineSound.new(_car, _mixer.engine)
 	add_child(_engine)
-	for sound: String in ["asphalt", "dirt", "wind", "screech", "scrape"]:
+	for sound: String in ["asphalt", "dirt", "wind", "screech", "scrape", "wet_road", "rain"]:
 		_rolling[sound] = _add(sound, _mixer.ambience)
+	_rolling.rain_on_roof = _add("rain_on_roof", _mixer.car)  # heard from under it
 	for k in IMPACTS.size():
 		_impacts.append(_add("impact_%d" % (k + 1), _mixer.ambience))
 	_horn = _add("horn_car", _mixer.ambience)
@@ -83,6 +85,7 @@ func _process(delta: float) -> void:
 	_engine.inside = _inside
 	_engine.update(delta)
 	_play_rolling()
+	_play_rain(delta)
 	_play_horn(delta)
 	_play_relay()
 	if _player.fuel:
@@ -99,8 +102,18 @@ func _play_rolling() -> void:
 	Voice.hold(_rolling.asphalt, (1.0 - 0.72 * snow) * 0.95 * pow(v / 38.0, 1.3) * hard, 0.6 + v / 62.0)
 	Voice.hold(_rolling.dirt, (1.1 * pow(v / 22.0, 0.9) + 0.8 * slides) * maxf(loose * (1.0 - 0.45 * snow), 0.40 * snow), 0.7 - 0.12 * snow + v / 75.0)
 	Voice.hold(_rolling.wind, minf(pow(v / 52.0, 2.0), 1.6), 0.7 + v / 95.0)
-	Voice.hold(_rolling.screech, (1.0 - snow) * 0.75 * smoothstep(0.12, 0.85, slides) * hard * clampf(v / 6.0, 0.0, 1.0), 0.86 + 0.16 * slides + v / 400.0)
+	Voice.hold(_rolling.wet_road, 0.85 * _car.running_gear.water * pow(v / 30.0, 1.2) * maxf(hard, loose * 0.5), 0.75 + v / 90.0)
+	Voice.hold(_rolling.screech, (1.0 - snow) * (1.0 - 0.8 * _car.running_gear.water) * 0.75 * smoothstep(0.12, 0.85, slides) * hard * clampf(v / 6.0, 0.0, 1.0), 0.86 + 0.16 * slides + v / 400.0)
 	Voice.hold(_rolling.scrape, 0.9 * clampf(v / 16.0, 0.0, 1.0) if _car.get_contact_count() > 0 and v > 0.8 else 0.0, 0.8 + v / 90.0)
+
+
+## The rain around, and on the roof of the car: hushed under a canopy, gone in a tunnel.
+func _play_rain(delta: float) -> void:
+	var rain := _world.weather.rain_at(_player)
+	_open = move_toward(_open, 0.25 if _world.weather.is_covered(_player) else 1.0, delta * 4.0)
+	var pace := smoothstep(5.0, 40.0, _car.linear_velocity.length())
+	Voice.hold(_rolling.rain, 1.6 * pow(rain, 0.6) * lerpf(_open, 1.0, 0.4) * lerpf(1.0, 0.7, _inside), 0.92 + 0.12 * rain)
+	Voice.hold(_rolling.rain_on_roof, 0.42 * pow(rain, 0.7) * _open * _inside * (1.0 + 0.5 * pace), 0.9 + 0.2 * rain + 0.1 * pace)
 
 
 func _play_horn(delta: float) -> void:

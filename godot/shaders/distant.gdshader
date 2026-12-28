@@ -3,6 +3,7 @@ shader_type spatial;
 // not have).
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/season.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 #include "res://shaders/terrain.gdshaderinc"
 uniform sampler2D photo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D relief : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -53,7 +54,7 @@ void fragment() {
 		ph = mix(ph, ice(raw_value) * mix(0.85, 1.08, smoothstep(0.2, 0.8, rf.b)), snow(raw_value, pos.y) * (1.0 - cold));
 		ph = mix(ph, vec3(0.74, 0.77, 0.81) * mix(0.85, 1.08, smoothstep(0.2, 0.8, rf.b)), powder(pos.y, n, noise(pos.xz / 16.0, 32.0) * 0.6 + noise(pos.xz / 64.0, 8.0) * 0.4) * 0.85);
 	}
-	ALBEDO = ph;
+	ALBEDO = ph * mix(1.0, 0.76, water_at(pos));
 	AO = mix(0.55, 1.0, smoothstep(0.05, 0.5, rf.b));
 	ROUGHNESS = 0.97;
 	SPECULAR = 0.3;

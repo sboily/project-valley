@@ -3,6 +3,7 @@ shader_type spatial;
 // meshes.
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/snow.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 uniform sampler2D color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D roughness : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -30,6 +31,7 @@ void fragment() {
 	ROUGHNESS = texture(roughness, uv).r;
 	SPECULAR = 0.5;
 	vec3 here = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	SOAK(here, 0.62, 0.5)
 	COVER_WITH_SNOW(here, n)
 	LIGHT_BY_SUN(here, SPECULAR);
 }

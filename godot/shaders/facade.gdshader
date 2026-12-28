@@ -3,6 +3,7 @@ shader_type spatial;
 // its smooth part.
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/snow.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 #include "res://shaders/window.gdshaderinc"
 uniform sampler2D color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D normal_tex : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -40,5 +41,6 @@ void fragment() {
 		float indoor = 0.75 + 0.5 * clamp(dot(texture(color, uv).rgb, vec3(2.0)), 0.0, 1.0);
 		EMISSION = interior(a, fract(a * 91.7 + 0.13), 0.0) * glass * indoor;
 	}
+	SOAK(here, 0.78, 0.8)
 	LIGHT_BY_SUN(here, SPECULAR);
 }

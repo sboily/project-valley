@@ -50,6 +50,7 @@ title=$(/usr/libexec/PlistBuddy -c "Print CFBundleExecutable" "$app/Contents/Inf
 mv "$app/Contents/MacOS/$title" "$app/Contents/MacOS/Project Valley"
 mv "$app/Contents/Resources/$title.pck" "$app/Contents/Resources/Project Valley.pck"
 /usr/libexec/PlistBuddy -c "Set CFBundleExecutable Project Valley" "$app/Contents/Info.plist"
+cp "$work/source/LICENSE" "$work/source/CREDITS.md" "$app/Contents/Resources/"  # several licences ask for it
 "$work/source/tools/wheel/build.sh" "$app/Contents/Helpers/wheel_mac" > /dev/null
 
 sign() { codesign --force --timestamp --options runtime --sign "$identity" "$@" }

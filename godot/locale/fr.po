@@ -101,8 +101,8 @@ msgid "Change car"
 msgstr "Changer de voiture"
 
 #: menu.gd
-msgid "Time and season (%s, %s)"
-msgstr "Heure et saison (%s, %s)"
+msgid "Time and weather (%s, %s)"
+msgstr "Heure et météo (%s, %s)"
 
 #: menu.gd
 msgid "Settings and controls"
@@ -113,8 +113,8 @@ msgid "Quit the game"
 msgstr "Quitter le jeu"
 
 #: menu.gd
-msgid "Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."
-msgstr "Routes et bâtiments © les contributeurs d'OpenStreetMap (ODbL) et IGN. Relief et photos © IGN (Licence Ouverte 2.0). Voitures (modifiées) : Car Concept, Eric Chadwick / DGG (CC BY 4.0) ;\nCiel nocturne : NASA/Goddard SVS, ESA/Gaia/DPAC et Yale Bright Star Catalogue ; nuages : Poly Haven (CC0). Via Stunt Rally 3 : ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox et irokrhus (CC0)."
+msgid "Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Rain: Overcast, Alan Fischer (MIT). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."
+msgstr "Routes et bâtiments © les contributeurs d'OpenStreetMap (ODbL) et IGN. Relief et photos © IGN (Licence Ouverte 2.0). Pluie : Overcast, Alan Fischer (MIT). Voitures (modifiées) : Car Concept, Eric Chadwick / DGG (CC BY 4.0) ;\nCiel nocturne : NASA/Goddard SVS, ESA/Gaia/DPAC et Yale Bright Star Catalogue ; nuages : Poly Haven (CC0). Via Stunt Rally 3 : ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox et irokrhus (CC0)."
 
 #: menu.gd
 msgid "Exit full screen"
@@ -205,8 +205,8 @@ msgid "Sound"
 msgstr "Son"
 
 #: menu.gd
-msgid "Time and season"
-msgstr "Heure et saison"
+msgid "Time and weather"
+msgstr "Heure et météo"
 
 #: menu.gd
 msgid "A race is on: the car chosen here will be used for the next one."
@@ -273,8 +273,8 @@ msgid "Moon"
 msgstr "Lune"
 
 #: menu.gd
-msgid "Daytime sky"
-msgstr "Ciel de la journée"
+msgid "Weather"
+msgstr "Météo"
 
 #: menu.gd
 msgid "Clear"
@@ -284,9 +284,25 @@ msgstr "Dégagé"
 msgid "A few clouds"
 msgstr "Quelques nuages"
 
+#: settings.gd
+msgid "Overcast"
+msgstr "Couvert"
+
+#: settings.gd
+msgid "Rain"
+msgstr "Pluie"
+
+#: settings.gd
+msgid "Heavy rain"
+msgstr "Forte pluie"
+
+#: settings.gd
+msgid "Varies on the way"
+msgstr "Selon les lieux"
+
 #: menu.gd
-msgid "On the road, %s and %s move the time forward or back. Clouds clear in the evening: nights are starry, above all without a moon."
-msgstr "En route, %s et %s font avancer ou reculer l'heure. Les nuages se dissipent le soir : les nuits sont étoilées, surtout sans lune."
+msgid "On the road, %s and %s move the time forward or back. Clouds clear in the evening: nights are starry, above all without a moon. In winter, the rain turns to snow higher up."
+msgstr "En route, %s et %s font avancer ou reculer l'heure. Les nuages se dissipent le soir : les nuits sont étoilées, surtout sans lune. En hiver, la pluie devient de la neige en altitude."
 
 #: menu.gd
 msgid "Muted"

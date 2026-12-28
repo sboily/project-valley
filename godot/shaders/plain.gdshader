@@ -27,6 +27,7 @@ uniform float reflector = 0.0;  // share of the headlight reflected back to the 
 uniform float outside = 0.0;  // 1: fixed in the scenery, snow settles on it
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/snow.gdshaderinc"
+#include "res://shaders/wet.gdshaderinc"
 
 void fragment() {
 	vec2 uv = UV * roof_tile.xy;
@@ -47,6 +48,7 @@ void fragment() {
 	}
 	vec3 here = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (outside > 0.0) {
+		SOAK(here, 0.68, 0.5)
 		vec3 n = NORMAL;
 		COVER_WITH_SNOW(here, n)
 		METALLIC *= 1.0 - snow_cover.x * smoothstep(0.3, 0.7, (INV_VIEW_MATRIX * vec4(n, 0.0)).y) * smoothstep(0.0, 0.3, snow_coat(here.y));

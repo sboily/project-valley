@@ -20,6 +20,7 @@ var normal: Vector3
 var on_terrain := false
 var looseness := 0.0  ## 0 on asphalt, a little gravel in car parks, 1 on earth
 var snow := Vector2.ZERO  ## what makes it slide, what slows it down (0 to 1)
+var water := 0.0  ## 0 on a dry road, 1 on a soaked one
 var forwards: Vector3  ## direction in which it rolls, along the ground
 var sideways: Vector3
 

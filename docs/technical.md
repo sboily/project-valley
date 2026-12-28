@@ -19,6 +19,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `boot/` | first scene: goes straight to the world, unless scenery must be downloaded first | `boot.gd` |
 | `world/` | the landscape: tiles loaded around the players, materials, plants, tunnels, seasons and snow, barriers | `world.gd`, `scenery.gd` |
 | `sky/` | time of day, sun, Moon and stars, shadow of the mountains, street lamps | `day_cycle.gd` |
+| `weather/` | overcast sky, rain, wet road, what keeps the rain off, spray behind the cars | `weather.gd` |
 | `road/` | the road network, the line followed by automatic drivers, traffic | `road_path.gd`, `traffic.gd` |
 | `car/` | driving: engine and gearbox, wheels, controls, lights, bodywork; the data sheets of the six cars | `car.gd`, `garage.gd` |
 | `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors | `cockpit.gd` |
@@ -148,9 +149,17 @@ To keep the game smooth:
 - **Grass under the cars.** `car_footprints.gd` gives the shaders the place of the cars (`shaders/under_car.gdshaderinc`), so that nothing growing on the
   ground shows inside. Anything added to the ground must do the same.
 - **Turn signals.** `turn_signals.gd` holds the lever, its rhythm and its return (`LEVER_RETURN`).
-- **Sounds.** All computed by `workshop/sounds/`, no recordings: each engine is a profile in `engine_profiles.py`.
+- **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`; the rain is the only recording. The sounds in
+  `godot/sounds/` come with the program (`Voice.SHIPPED`), the others with the scenery.
 - **Sky.** Sun and stars are where they belong for the valley at the chosen date and hour (`SEASONS` in `settings.gd`). The night is brighter than
   in reality, so that one can drive. The light curve is `TUNING` in `day_cycle.gd`.
+- **Weather.** `weather.gd` works out the conditions (`conditions.gd`: clouds, grey layer, rain, wind) from the kilometre only, so that everyone has the same at the
+  same place. `KINDS` describes each weather and `ALONG_THE_ROAD` the one that varies. The rest of the game asks it three things: `wetness`, `road_water` and
+  `grip`. A shader that draws something outdoors calls `SOAK` (`shaders/wet.gdshaderinc`); the formula of the water on the road is there and in `weather.gd`:
+  change them together.
+- **Rain.** The drops are placed by their shader around each camera. `rain_floor.gd` finds with rays the height where they stop, over 64 m around each player: that is
+  what keeps bridges and tunnels dry. The canopies of the filling stations cannot be hit by rays: they are listed in `canopies.gd`, to be completed with
+  each new station (`tests/weather.gd` checks it).
 - **Winter.** The amount of snow follows a simple rule (altitude, slope, side of the pass). The altitudes are at the top of
   `shaders/snow.gdshaderinc`, and the same formulas, for the grip, in `season.gd` (`GRIP`, `road_snow`): change them together.
 - **Languages.** Texts are written in English in the code; `locale/fr.po` holds the French. To add a language: copy `fr.po`, translate it, and add it to
