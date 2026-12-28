@@ -1,4 +1,4 @@
-"""Two shops that are not in BD TOPO as they really are: the brewery of Le Bourg-d'Oisans, the kiosk of the stations.
+"""Shops that are not in BD TOPO as they really are: a brewery, the kiosk of the stations, the front of a shop.
 
 Each function draws one object at a Spot, from the values of its line in the table (see table_reader.py), and returns
 the boxes that stop the cars.
@@ -103,3 +103,28 @@ def kiosk(spot, values, rng):
     stick_image(front, image, length / 2 - width / 2 + 0.1, 2.93, width - 0.2, 0.48, 0.012)
     mesh.block("v_lacquer", spot.centre, along, roof, (z + 3.5, z + 3.56), linear("8a8c8e"))
     return [Box(length / 2, depth / 2, 3.0)]
+
+
+# ---------------------------------------------------------------- front of a shop
+RECESS = 0.3  # between the front and the wall behind it (m)
+
+
+def shopfront(spot, values, rng):
+    """shopfront x y heading length height colour bays: ground floor laid against a building that is already there.
+
+    bays: one letter for each, V shop window, P door, G garage door, W bare wall.
+    """
+    length, height, code, bays = values
+    panel, colour, size = spot.panel(length), linear(code), length / len(bays)
+    wall = Wall(spot.mesh, panel.start, panel.point(length, 0)[:2], spot.base, Finish(colour, linear("5c5f62")))
+    for k, bay in enumerate(bays):
+        left = k * size
+        if bay == "V":
+            openings.shop_window(wall, left + 0.25, 0.5, size - 0.5, height - 0.85)
+        elif bay == "P":
+            openings.door(wall, left + size / 2 - 0.55, 0, 1.1, min(2.2, height - 0.2), glazed=True)
+        elif bay == "G":
+            openings.garage(wall, left + 0.35, 0, size - 0.7, height - 0.3)
+    wall.fill(shapely.box(0, -0.6, length, height), Plinth(0.25, colour * 0.7))
+    panel.box("v_plaster", (0, length), (-0.6, height), (-RECESS, 0), colour, sides="lrt")
+    return [Box(length / 2, 0.1, height)]

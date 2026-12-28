@@ -8,6 +8,7 @@ import numpy as np
 import shapely
 from shapely.affinity import translate
 
+from workshop.shapes.polygons import largest, polygons_of
 from workshop.village.drawing.colours import linear
 from workshop.village.drawing.wall import Finish, Plinth
 
@@ -87,8 +88,8 @@ class House:
         return translate(self.footprint, *self.recess)
 
 
-def read_houses(folder, facades, removed):
-    """The buildings of an area, and the footprints of those that the tables remove."""
+def read_houses(folder, facades, removed, cuts):
+    """The buildings of an area, and the footprints of what the tables remove or cut off."""
     with np.load(folder / "roofs.npz") as roofs:
         tints = dict(zip(roofs["key"].tolist(), roofs["tint"], strict=True))
     houses, left_out = [], []
@@ -103,6 +104,10 @@ def read_houses(folder, facades, removed):
             if key in removed:
                 left_out.append(p)
                 continue
+            if key in cuts:
+                left_out.append(p.intersection(cuts[key]))
+                rest = largest(polygons_of(p.difference(cuts[key])))
+                p = shapely.geometry.polygon.orient(rest.simplify(0.4))
             tint = tints.get(key, UNKNOWN_TINT)
             houses.append(House(key, p, feature["properties"], facades.get(key, []), tint))
     return sorted(houses, key=lambda house: house.key), left_out

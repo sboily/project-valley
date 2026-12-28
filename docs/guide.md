@@ -119,9 +119,10 @@ snowy around the Col du Lautaret, where it takes about twice the distance to sto
 ## Fuel
 
 The gauge is above the speed, with the litres and the kilometres left. Consumption follows the power that the engine delivers. By
-default the tank empties four times faster than in reality; Settings > Driving changes that. There are three filling stations, all
-on the right when coming from Grenoble: Vizille (km 18), Le Bourg-d'Oisans (km 48) and La Grave (km 76.5). Stop next to a pump and
-press E. Out of fuel, E calls for assistance, which brings 10 litres.
+default the tank empties four times faster than in reality; Settings > Driving changes that. There are six filling stations: Vizille
+(km 18), Le Bourg-d'Oisans (km 48), La Grave (km 76.5), Le Monêtier-les-Bains (km 102), Villeneuve (km 107) and Le Moulin
+Baron, just before Chantemerle (km 108). Coming from Grenoble they are on the right, except the one in Villeneuve. Stop next to a pump
+and press E. Out of fuel, E calls for assistance, which brings 10 litres.
 
 ## Cars
 

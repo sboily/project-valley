@@ -3,6 +3,11 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## Scenery 4 - 2026-12-28
+
+- Three filling stations in the Serre Chevalier valley, where they really stand: Le Monêtier-les-Bains (km 102), Villeneuve (km 107) and Le Moulin
+  Baron, just before Chantemerle (km 108). There was none after La Grave, 39 km before Briançon.
+
 ## [0.2.0] - 2026-12-28
 
 It comes with scenery 3, which has one more stretch to download: Le Monêtier-les-Bains – Briançon.

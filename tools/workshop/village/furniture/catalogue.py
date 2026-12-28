@@ -43,6 +43,7 @@ ROADSIDE_OBJECTS = {
     "gate": yard.gate,
     "brewery": shops.brewery,
     "kiosk": shops.kiosk,
+    "shopfront": shops.shopfront,
     "well": old_town.well,
     "basin": street.fountain,
 }

@@ -1,4 +1,7 @@
-"""Petrol stations: the canopy, its islands and its pumps. Dimensions measured on street and aerial photos."""
+"""Petrol stations: pumps, islands, and the large canopy on two islands. Measured on street and aerial photos.
+
+The smaller canopies, each with its own shape, are in canopies.py.
+"""
 
 from typing import NamedTuple
 
@@ -37,12 +40,12 @@ STYLES = {
 }
 
 
-def _pump(mesh, centre, along, base):
-    """Two-sided pump, 1.15 m wide; four nozzles on each side."""
+def draw_pump(mesh, centre, along, base, colour=RED):
+    """Two-sided pump, 1.15 m wide; four nozzles on each side; colour: of its top."""
     outward, block, z = np.array([along[1], -along[0]]), mesh.block, base
     block("v_lacquer", centre, along, (0.56, 0.27), (z, z + 0.12), BLACK)
     block("v_lacquer", centre, along, (0.40, 0.24), (z + 0.1, z + 1.95), GREY * 0.5)
-    block("v_lacquer", centre, along, (0.60, 0.30), (z + 1.95, z + 2.28), RED, underside=True)
+    block("v_lacquer", centre, along, (0.60, 0.30), (z + 1.95, z + 2.28), colour, underside=True)
     for s in (1, -1):
         block("v_lacquer", centre + along * s * 0.5, along, (0.085, 0.27), (z + 0.1, z + 1.97), WHITE)
     right = np.array([-outward[1], outward[0]])
@@ -60,7 +63,8 @@ def _pump(mesh, centre, along, base):
             mesh.rod(hanging(nozzle, top, 0.42 + 0.06 * k), 0.016, BLACK * 1.6, 5)
 
 
-def _island(mesh, centre, along, base, length=4.7, width=1.2):
+def draw_island(mesh, centre, along, base, length=4.7, width=1.2, colour=RED):
+    """Raised kerb under the pumps; colour: of the protective hoops."""
     outward = np.array([along[1], -along[0]])
     reach = along * (length - width) / 2
     kerb = shapely.LineString([centre - reach, centre + reach]).buffer(width / 2, quad_segs=5)
@@ -69,19 +73,37 @@ def _island(mesh, centre, along, base, length=4.7, width=1.2):
     for s in (1, -1):  # protective hoops
         end = centre + along * s * (length / 2 - 0.33)
         hoop = ((-0.36, 0.1), (-0.36, 0.8), (-0.26, 0.92), (0.26, 0.92), (0.36, 0.8), (0.36, 0.1))
-        mesh.rod([np.r_[end + outward * d, base + h] for d, h in hoop], 0.038, RED, 8)
+        mesh.rod([np.r_[end + outward * d, base + h] for d, h in hoop], 0.038, colour, 8)
 
 
-class Canopy:
-    """length: along the road; width: across; style: one of STYLES. The spot faces the road."""
+class Shelter:
+    """What all the canopies share. length: along the road; width: across. The spot faces the road."""
 
-    def __init__(self, spot, length, width, style):
+    def __init__(self, spot, length, width):
         panel = spot.panel(length)
         self.spot, self.mesh = spot, spot.mesh
         self.along, self.outward = panel.along, panel.outward
         self.length, self.width = length, width
-        self.is_red, self.style = style == "red", STYLES[style]
         self.pumps = []  # (x, y, altitude)
+
+    def _at(self, along, across):
+        return self.spot.centre + self.along * along + self.outward * across
+
+    def _ceiling_lamps(self, places):
+        """places: (along, across); road/street_lamps.py finds the lit faces by their size: 0.60 x 0.30 m."""
+        z, block = self.spot.base + HEADROOM, self.mesh.block
+        for a, b in places:
+            place = self._at(a, b)
+            block("v_lacquer", place, self.along, (0.36, 0.21), (z - 0.03, z + 0.03), GREY, underside=True)
+            block("lamp_white", place, self.along, (0.30, 0.15), (z - 0.045, z - 0.03), WHITE, underside=True)
+
+
+class LargeCanopy(Shelter):
+    """style: one of STYLES."""
+
+    def __init__(self, spot, length, width, style):
+        super().__init__(spot, length, width)
+        self.is_red, self.style = style == "red", STYLES[style]
 
     def draw(self):
         self._edges()
@@ -96,9 +118,6 @@ class Canopy:
         along, _ = axes(spot.heading)
         places = [spot.centre + along * e * self.length * ISLANDS for e in (-1, 1)]
         return [wall for p in places for wall in Spot(self.mesh, p, spot.heading, spot.base).obstacles([box])]
-
-    def _at(self, along, across):
-        return self.spot.centre + self.along * along + self.outward * across
 
     def _edges(self):
         """Fascia on the four sides; the two long ones carry the signs."""
@@ -150,24 +169,19 @@ class Canopy:
             block("v_lacquer", centre + along * a, along, (0.06, width / 2 - 0.3), (z + 0.7, z + 0.87), BLACK)
 
     def _lights(self):
-        """In the ceiling; road/street_lamps.py finds the lit faces by their size: 0.60 x 0.30 m."""
-        length, width, z, block = self.length, self.width, self.spot.base + HEADROOM, self.mesh.block
-        for a in (-length * 0.36, -length * 0.12, length * 0.12, length * 0.36):
-            for b in (-width * 0.27, width * 0.27):
-                place = self._at(a, b)
-                block("v_lacquer", place, self.along, (0.36, 0.21), (z - 0.03, z + 0.03), GREY, underside=True)
-                block("lamp_white", place, self.along, (0.30, 0.15), (z - 0.045, z - 0.03), WHITE, underside=True)
+        rows, across = (-0.36, -0.12, 0.12, 0.36), (-0.27, 0.27)
+        self._ceiling_lamps([(a * self.length, b * self.width) for a in rows for b in across])
 
     def _islands(self):
         along, outward, z, block = self.along, self.outward, self.spot.base, self.mesh.block
         for s in (-1, 1):
             middle = self.spot.centre + along * s * self.length * ISLANDS
-            _island(self.mesh, middle, along, z)
+            draw_island(self.mesh, middle, along, z)
             block("v_lacquer", middle, along, (0.17, 0.17), (z + 0.15, z + HEADROOM + 0.1), WHITE)
             block("v_lacquer", middle, along, (0.19, 0.19), (z + 0.15, z + 1.0), GREY)
             for e in (-1, 1):
                 pump = middle + along * e * 1.12
-                _pump(self.mesh, pump, along, z + 0.17)
+                draw_pump(self.mesh, pump, along, z + 0.17)
                 self.pumps.append((*pump, z))
             if s > 0 or not self.is_red:  # extinguisher and bin
                 block("v_lacquer", middle + outward * 0.32, along, (0.06, 0.13), (z + 0.17, z + 0.72), RED)

@@ -2,7 +2,8 @@
 
 FACADES, <area>_facades.txt: "building x y length | style | parts". building: number of BD TOPO; x y: middle of the foot
 of the wall (Lambert-93); style: wall, shutters, wood = colours, mat = stone, wood or ribbed, plinth = height:colour,
-terrace = 1. A line "remove building" leaves out a building drawn in another way (station canopy).
+terrace = 1. A line "remove building" leaves out a building drawn in another way (station canopy); a line "cut building
+x y x y…" takes this outline off a building.
 Parts, separated by ";", in metres from the bottom left corner of the wall seen from outside: "letter u,v,width,height".
   f window · F window with open shutters · S closed shutters · P door · p glazed door · a arched door
   A arched glazed door · W arched bay with a light surround · w small framed window · V shop window · G garage
@@ -30,7 +31,7 @@ FURNITURE, <area>_furniture.txt (Lambert-93; heading: degrees from north towards
   gantry x y, street_banner x y      above the road
   channel "Street", lanterns "Street"   water in the middle of a street, lanterns on its facades
   station "Name"                     the pumps that follow belong to it
-  canopy x y heading length width style   canopy and its pumps
+  canopy x y heading length width style   canopy and its pumps; styles: see furniture/canopies.py
   object x y heading [numbers, "texts"]   everything else: see furniture/catalogue.py
 """
 
@@ -39,6 +40,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
+import shapely
 
 from workshop.village.furniture.catalogue import ROADSIDE_OBJECTS, STREET_OBJECTS
 from workshop.village.survey import Facade, Part, Style
@@ -68,7 +70,7 @@ COORDINATES = {  # where the coordinates are among the values; for an object: th
     "canopy": slice(0, 2),
     **dict.fromkeys([*STREET_OBJECTS, *ROADSIDE_OBJECTS], slice(0, 2)),
 }
-WITH_COLOURS = ("banner", "truck", "stack", "mast", "kiosk")  # after their heading
+WITH_COLOURS = ("banner", "truck", "stack", "mast", "kiosk", "shopfront")  # after their heading
 
 
 def _lines(file):
@@ -83,11 +85,14 @@ def _part(text):
 
 
 def read_facades(area):
-    """{building: [Facade]}, and the buildings to leave out."""
-    facades, removed = {}, set()
+    """{building: [Facade]}, the buildings to leave out, and what is cut off others: {building: Polygon}."""
+    facades, removed, cuts = {}, set(), {}
     for line in _lines(TABLES / f"{area}_facades.txt"):
         if line.startswith("remove "):
             removed.add(line.split()[1])
+        if line.startswith("cut "):
+            _, building, *corners = line.split()
+            cuts[building] = shapely.Polygon(points(corners))
         if line.startswith("#") or line.count("|") < 2:
             continue
         place, style, parts = line.split("|", 2)
@@ -95,7 +100,7 @@ def read_facades(area):
         parts = [_part(text) for text in (part.strip() for part in parts.split(";")) if text]
         style = Style.read(dict(word.split("=") for word in style.split()))
         facades.setdefault(building, []).append(Facade(np.array([float(x), float(y)]), style, parts))
-    return facades, removed
+    return facades, removed, cuts
 
 
 # ---------------------------------------------------------------- furniture

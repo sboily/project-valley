@@ -229,6 +229,10 @@ IMAGES = {
     "station": (960, 160, _banner("STATION-SERVICE", "#1c4fa3", "#ffffff", 104)),
     "fuel": (960, 160, _banner("CARBURANTS", "#ecebe7", "#1c4fa3", 140)),
     "concrete": (512, 1024, _banner("BÉTON", "#f3f3f0", "#1f6fa8", 150)),
+    # lower than all the others: they come last on the sheet, and the others keep their place
+    "fuel_red": (560, 88, _banner("CARBURANTS", "#ecebe7", "#c8201c", 80)),
+    "relay": (520, 88, _banner("ÉPICERIE - PRESSE", "#17181a", "#f0efe9", 50)),
+    "groceries": (520, 88, _banner("ALIMENTATION", "#7a2348", "#f4f3ef", 64)),
 }
 
 

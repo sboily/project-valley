@@ -4,6 +4,7 @@ extends "res://tests/support/game_test.gd"
 ## [FOLDER: screenshots, with a window]
 
 const FROM_PUMP := 1.15  ## between the side of the car and the pump (m)
+const ON_SAME_ISLAND := 3.0  ## between two pumps (m)
 const STRAIGHT := 45.0  ## kilometre of a straight line: nobody holds the wheel here
 
 var car: RigidBody3D
@@ -71,9 +72,20 @@ func _pump_place(station: Dictionary, pump: int) -> Vector3:
 	return Vector3(place[0], place[1], place[2])
 
 
+## Direction of the island of a pump: towards the other pump that stands on it or, if it is alone, along the road.
+func _along_island(station: Dictionary, pump: int) -> Vector3:
+	var place := _pump_place(station, pump)
+	for other: int in station.pumps.size():
+		var along := _pump_place(station, other) - place
+		if other != pump and along.length() < ON_SAME_ISLAND:
+			return along.normalized() * signf(other - pump)
+	var here := roundi(float(station.km) * 1000.0 / float(world.route.step))
+	return (world.points[here + 1] - world.points[here]).slide(Vector3.UP).normalized()
+
+
 ## Parks the car next to a pump: side = 1 or -1, on one side of the island or the other.
 func _park(station: Dictionary, pump: int, side: float) -> void:
-	var heading := (_pump_place(station, -1) - _pump_place(station, 0)).normalized() * side
+	var heading := _along_island(station, pump) * side
 	var right := heading.cross(Vector3.UP).normalized()
 	var place: Vector3 = _pump_place(station, pump) + right * (car.half_size.x + FROM_PUMP) - heading * car.middle + Vector3.UP * 0.15
 	world.placement.set_down({position = place, heading = heading, half_width = 1.0})

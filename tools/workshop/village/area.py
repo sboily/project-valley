@@ -56,8 +56,8 @@ class Area:
         if self.folder.exists():
             self.laser = Laser(self.folder / "laser.npz")
             self.zone = self.laser.zone(EDGE)
-            self.facades, removed = read_facades(name)
-            houses, self.left_out = read_houses(self.folder, self.facades, removed)
+            self.facades, removed, cuts = read_facades(name)
+            houses, self.left_out = read_houses(self.folder, self.facades, removed, cuts)
             self.houses = [house for house in houses if self.zone.contains(house.footprint)]
 
     @property

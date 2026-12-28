@@ -181,7 +181,8 @@ La jauge est au-dessus du compteur, avec les litres et les kilomètres possibles
 elle monte dans les côtes, à grande vitesse et pied au plancher, et tombe à zéro en descente, pied levé. Par défaut le réservoir se vide quatre fois plus vite qu'en vrai,
 pour qu'un trajet complet demande un arrêt ; Menu > Réglages > Conduite > « Le réservoir se vide » : jamais, comme en vrai, 4 ou 8 fois plus vite.
 
-Trois stations-service, toutes à droite en venant de Grenoble : Vizille (km 18), l'entrée du Bourg-d'Oisans (km 48) et La Grave (km 76,5). Elles sont sur la carte et dans la liste des départs.
+Six stations-service : Vizille (km 18), l'entrée du Bourg-d'Oisans (km 48), La Grave (km 76,5), la sortie du Monêtier-les-Bains (km 102), Villeneuve (km 107) et Le Moulin Baron, juste avant Chantemerle (km 108).
+En venant de Grenoble elles sont à droite, sauf celle de Villeneuve. Elles sont sur la carte et dans la liste des départs.
 S'arrêter le long d'une pompe, appuyer sur E : le plein s'arrête seul, ou quand on rappuie, ou quand on accélère. Le voyant s'allume à 12 % ; sous 30 %, la station où aller s'affiche.
 En panne sèche, le moteur se coupe : une fois arrêté, E appelle l'assistance, qui apporte 10 litres. Chaque voiture garde son propre niveau d'une partie à l'autre.
 Rien n'est à payer : les euros ne sont qu'affichés.

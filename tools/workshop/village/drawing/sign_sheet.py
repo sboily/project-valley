@@ -32,6 +32,8 @@ BACKDROPS = {
     "SPORTS": "24457a",
     "BOULANGERIE": "7a4a26",
     "ÉGLISE": "2f5f9a",
+    "STATION-SERVICE": "1c4fa3",
+    "STATION": "1c4fa3",
 }  # colour of the shop signs; dark wood for the others
 
 

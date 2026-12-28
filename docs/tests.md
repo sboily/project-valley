@@ -43,7 +43,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/traffic.gd -- 12` | traffic around km 12 |
 | `GAME_TEST=1 TRAFFIC=2 CAR=0 Godot HEADLESS --script res://tests/impacts.gd -- 92` | seven collisions with the traffic (`CAR`: 0 to 5) |
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/horn.gd -- 92` | horn and alarm of oncoming cars |
-| `GAME_TEST=1 FUEL=2 Godot HEADLESS --script res://tests/fuel.gd` | three filling stations, out of fuel, assistance |
+| `GAME_TEST=1 FUEL=2 Godot HEADLESS --script res://tests/fuel.gd` | the filling stations, out of fuel, assistance |
 | `GAME_TEST=1 SEASON=2 TRAFFIC=0 Godot HEADLESS --script res://tests/snow.gd` | snow along the route, braking compared with summer |
 | `GAME_TEST=1 TRAFFIC=2 FUEL=1 Godot HEADLESS --script res://tests/two_players.gd` | controls, distance and return of two players |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/two_players_road.gd -- 76.4 1.4 60` | two automatic drivers 1.4 km apart for a minute |

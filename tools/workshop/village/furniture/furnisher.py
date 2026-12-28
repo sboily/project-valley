@@ -11,9 +11,9 @@ from workshop.village.drawing.colours import linear
 from workshop.village.drawing.mesh import MeshBuilder, Obstacle, Piece
 from workshop.village.drawing.outlines import triangulate
 from workshop.village.furniture import banners, old_town
+from workshop.village.furniture.canopies import new_canopy
 from workshop.village.furniture.catalogue import ROADSIDE_OBJECTS, STREET_OBJECTS
 from workshop.village.furniture.fences import fence
-from workshop.village.furniture.petrol_station import Canopy
 from workshop.village.furniture.spot import Box, Spot
 from workshop.village.table_reader import VILLAGE_FENCES, points
 
@@ -248,7 +248,7 @@ class Furnisher:
         x, y, heading, length, width, style = values
         centre = np.array([x, y])
         around = self.ground.altitudes(centre + self.rng.uniform(-4, 4, (40, 2)))
-        canopy = Canopy(self._spot(centre, heading, float(np.median(around))), length, width, style)
+        canopy = new_canopy(self._spot(centre, heading, float(np.median(around))), length, width, style)
         canopy.draw()
         canopy.mesh.obstacles = canopy.obstacles()
         self._add(centre, canopy.mesh)
