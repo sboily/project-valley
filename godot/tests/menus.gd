@@ -22,6 +22,7 @@ func run() -> void:
 	verify("home screen open, game paused", menu.is_open and paused)
 	_check_the_car_is_down()
 	await _announce_a_new_version()
+	await _offer_the_updates_first()
 	await _open_the_map()
 	await _choose_a_start()
 	await _drive_with_the_keyboard()
@@ -53,6 +54,36 @@ func _announce_a_new_version() -> void:
 	await photo("home_new_version")
 	packs.program = ""
 	packs.change.emit()
+
+
+## Of four packs, one is up to date, one has a newer version, two were never installed.
+func _offer_the_updates_first() -> void:
+	var packs := root.get_node("Packs")
+	var packs_folder: String = packs.folder
+	packs.folder = OS.get_cache_dir().path_join("project-valley-menus-%d/" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(packs.folder)
+	var files: Array[String] = ["core-222222222222.pck", "map-111111111111.pck"]
+	for file in files:
+		FileAccess.open(packs.folder + file, FileAccess.WRITE).close()
+	for key: String in ["core", "map", "km-000-019", "km-019-035"]:
+		packs.list.append({key = key, title = key, version = "222222222222", size = 200000000.0, unpacked = 300000000.0})
+	menu.show_page("scenery")
+	await frames(3)
+	var button: Button = menu.page.find_child("all", true, false)
+	verify("only what is installed is offered as an update: %s" % button.text, button.text == "Update, 200 MB")
+	await photo("scenery_update")
+	DirAccess.rename_absolute(packs.folder + files[1], packs.folder + "map-222222222222.pck")
+	packs.change.emit()
+	await frames(2)
+	button = menu.page.find_child("all", true, false)
+	verify("then the rest: %s" % button.text, button.text == "Download everything, 400 MB")
+	packs.list.clear()
+	for file in DirAccess.get_files_at(packs.folder):
+		DirAccess.remove_absolute(packs.folder + file)
+	DirAccess.remove_absolute(packs.folder)
+	packs.folder = packs_folder
+	menu.come_back()
+	await frames(3)
 
 
 ## A setting of the open page takes the focus.

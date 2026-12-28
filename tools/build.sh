@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Rebuilds everything from data/: geometry, Blender export (tiles shared between 6 processes), Godot import.
 # Usage: tools/build.sh [path of the Godot binary]
-# To publish the result, cut it into packs afterwards: uv run workshop packs OUT --base URL
+# To publish the result, cut it into packs afterwards: uv run workshop packs OUT --release NAME (docs/releasing.md)
 set -e
 cd "${0:A:h}/.."
 mkdir -p godot/assets/tiles

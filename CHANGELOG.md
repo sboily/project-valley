@@ -5,6 +5,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-28
+
+### Changed
+
+- When a new version of the scenery is out, the main button of the scenery page updates what is installed. It used to
+  download the other stretches too.
+
+### Scenery 2
+
+- Le Monêtier-les-Bains: four street lamps, a flower box and a bench that were missing are back along the main street.
+
 ## [0.1.1] - 2026-12-28
 
 ### Added

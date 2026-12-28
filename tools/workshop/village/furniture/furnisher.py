@@ -17,7 +17,7 @@ from workshop.village.furniture.spot import Box, Spot
 from workshop.village.table_reader import VILLAGE_FENCES, points
 
 CLEARANCE = 0.45  # no object closer to a street or a wall (m)
-SHIFT = 2.0  # an object too close to them may move by this much (m)
+SHIFT = 4.5  # an object too close to them may move by this much (m)
 KEPT_ANYWAY = ("shrine", "fountain")  # they stand against a wall
 PAVEMENT = 0.13  # height of the kerbs (m)
 

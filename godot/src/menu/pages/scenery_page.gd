@@ -88,8 +88,8 @@ func _show_state() -> void:
 	for row in _rows:
 		row.show_state()
 	var stopped := Packs.error != ""
-	var missing := Packs.missing()
-	_all.visible = stopped or Packs.busy() or not missing.is_empty() or Packs.list.is_empty()
+	var to_come := _next_ones()
+	_all.visible = stopped or Packs.busy() or not to_come.is_empty() or Packs.list.is_empty()
 	_all.disabled = Packs.list.is_empty() and not stopped
 	if stopped or not Packs.busy():
 		Look.green(_all)
@@ -98,10 +98,19 @@ func _show_state() -> void:
 	_all.add_theme_color_override("font_color", Look.BLACK if Packs.busy() else Look.WHITE)
 	if stopped:
 		_all.text = tr("Try again")
+	elif Packs.busy():
+		_all.text = tr("Pause the download")
 	else:
-		_all.text = tr("Pause the download") if Packs.busy() else tr("Download everything, %s") % PackRow.bytes(Packs.remaining(missing))
+		var offer := tr("Download everything, %s") if Packs.outdated().is_empty() else tr("Update, %s")
+		_all.text = offer % PackRow.bytes(Packs.remaining(to_come))
 	_leave.disabled = _first_start and not Packs.playable()
 	_detail.text = _situation()
+
+
+## What the main button downloads: the updates of what is installed, and only then the rest.
+static func _next_ones() -> Array:
+	var outdated := Packs.outdated()
+	return Packs.missing() if outdated.is_empty() else outdated
 
 
 func _situation() -> String:
@@ -132,7 +141,7 @@ func _on_all() -> void:
 	elif Packs.busy():
 		Packs.cancel(_queued())
 	else:
-		Packs.fetch(Packs.missing())
+		Packs.fetch(_next_ones())
 
 
 static func _duration(s: float) -> String:
