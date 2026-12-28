@@ -6,7 +6,7 @@
   {
    "key": "core",
    "title": "Cars, sounds and materials",
-   "version": "82d242a2b1ca",
+   "version": "369ddffdfe5b",
    "parts": [
     {
      "version": "9c47e8ac5269",
@@ -23,13 +23,21 @@
      "unpacked": 43624608,
      "sha256": "ef6241f4e9e61fa2c901d6bca2d653d94b113cfd3f75450ba94a6e12a0d2de31",
      "release": "scenery-3"
+    },
+    {
+     "version": "86dcafd88024",
+     "file": "core-86dcafd88024.pvp",
+     "size": 838195,
+     "unpacked": 22389276,
+     "sha256": "f5c4c763016ccdfeb9a5831fefb05bed139f712288265d3316ddcdec4a088cd2",
+     "release": "scenery-4"
     }
    ]
   },
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "a0dcb6dd7aae",
+   "version": "d85aea054c35",
    "parts": [
     {
      "version": "a0dcb6dd7aae",
@@ -38,6 +46,14 @@
      "unpacked": 632737728,
      "sha256": "e62c224742103be453684c23cddf7ca9ce874da992680c57484360350936e71c",
      "release": "scenery-3"
+    },
+    {
+     "version": "0dbbcf4899bc",
+     "file": "map-0dbbcf4899bc.pvp",
+     "size": 6403336,
+     "unpacked": 52146888,
+     "sha256": "711f19e4b49eea33bec1985c5d65f25d7301cd546476edcc45862d65c2743726",
+     "release": "scenery-4"
     }
    ]
   },
@@ -122,7 +138,7 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "f2cba2334bc6",
+   "version": "e193f6a34cb3",
    "parts": [
     {
      "version": "a98c2903fbf2",
@@ -139,6 +155,14 @@
      "unpacked": 136379532,
      "sha256": "eadc70a28ec29d2b9098f539c87a61dd3856354e9ce3165954a72e5ebfa47224",
      "release": "scenery-3"
+    },
+    {
+     "version": "3f0c2d476aa8",
+     "file": "km-079-103-3f0c2d476aa8.pvp",
+     "size": 5658072,
+     "unpacked": 6981264,
+     "sha256": "ac58e9113956d1a3e9223646eae930bc5d2867829651b7b61f24309516c5bf9a",
+     "release": "scenery-4"
     }
    ]
   },
@@ -147,7 +171,7 @@
    "title": "Le Monêtier-les-Bains – Briançon",
    "from": 103,
    "to": 116,
-   "version": "babe646c31df",
+   "version": "4c7ae3ed1b07",
    "parts": [
     {
      "version": "babe646c31df",
@@ -156,6 +180,14 @@
      "unpacked": 875711352,
      "sha256": "6b693df065d40169a0b1bfabcba012d3f89024667702109d5b33283576d027a9",
      "release": "scenery-3"
+    },
+    {
+     "version": "0a4df5e2a013",
+     "file": "km-103-116-0a4df5e2a013.pvp",
+     "size": 28454104,
+     "unpacked": 31060636,
+     "sha256": "624a2d2e511d151d9eca36003560e7ffec9ff7ca50b0c012cf7b5fd2e8e76c9e",
+     "release": "scenery-4"
     }
    ]
   }
