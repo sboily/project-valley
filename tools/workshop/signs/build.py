@@ -15,7 +15,8 @@ from workshop.signs.towns import TownSigns
 def lay_signs(scenery, atlas, mapped, places, say):
     """mapped: {kind: [MappedSign]}, see read_mapped_signs; places: towns and villages along the route."""
     route, surfaces = scenery.route, scenery.surfaces
-    asphalt = shapely.union_all([surfaces.main_road, surfaces.streets_and_car_parks]).buffer(0.3, quad_segs=2)
+    decks = [bridge.whole for bridge in surfaces.shared_bridges]
+    asphalt = shapely.union_all([surfaces.main_road, surfaces.streets_and_car_parks, *decks]).buffer(0.3, quad_segs=2)
     shapely.prepare(surfaces.streets)
     shapely.prepare(surfaces.streets_and_car_parks)
     posts = SignPosts(Plates(scenery.tile_facets, scenery.tile, atlas), asphalt, surfaces.buildings)

@@ -6,6 +6,8 @@ from workshop.shapes.polylines import search_threads
 from workshop.shapes.transitions import soft_step
 
 FAR_FROM_STREETS = 99.0  # stands for "no street nearby" (m)
+VERGE = 1.8  # around the roads: raised with them, even at the water's edge (m)
+RIVER_BANK = 4.0  # over this distance, the ground raised by a road comes down to a river (m)
 NEAREST, NEAREST_IN_TOWN = 3, 12  # points of the streets looked at around a place; more where walls hide some
 
 
@@ -45,8 +47,24 @@ class Earthworks:
             road = heights(x[near], y[near])
             bank = 2.5 + 1.8 * np.abs(z[near] - road)
             z[near] = road + (z[near] - road) * soft_step((from_edge[near] - 0.8) / bank)
+        self._keep_rivers(places, z, from_edge)
         z = self.route.tunnel_relief.cover(x, y, z, from_edge)
         return self.route.dam.without_wall(x, y, z)
+
+    def _keep_rivers(self, places, z, from_streets):
+        """The bank of a road stops at the water: without this, the river would vanish under it."""
+        if self.relief.shore is None:
+            return
+        shore = self.relief(*places.T, "shore")
+        near = np.flatnonzero(shore < RIVER_BANK)
+        if not len(near):
+            return
+        shore, untouched, route = shore[near], self.relief(*places[near].T), self.route
+        distance, k = route.axis_tree.query(places[near], workers=search_threads(near))
+        from_route = np.where(route.at_grade[k], distance - route.half_width[k], FAR_FROM_STREETS)
+        verge = (np.minimum(from_route, from_streets[near]) < VERGE) & (shore > 0)
+        share = np.where(verge, 1.0, shore / RIVER_BANK)
+        z[near] = np.where(z[near] > untouched, untouched + (z[near] - untouched) * share, z[near])
 
 
 def _to_the_streets(heights, places, count, ramparts=None):

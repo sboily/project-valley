@@ -90,6 +90,7 @@ class StreetSurfaces:
     streets_and_car_parks: shapely.Geometry
     pavements: shapely.Geometry
     islands: list  # [(polygon, its roundabout or None)]
+    shared_bridges: list  # [twin_carriageways.SharedBridge]
     kerbs: shapely.Geometry | None = None  # around the car parks
     buildings: list = field(default_factory=list)  # outlines, which the pavements and the signs avoid
     laid: Callable | None = None  # (places, default) -> altitude of the streets, once they are laid

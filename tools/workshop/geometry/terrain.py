@@ -7,6 +7,7 @@ from scipy.spatial import Delaunay
 
 from workshop.frame import STEP, TILE, photo_uv
 from workshop.geometry.footprints import Footprints, nearest
+from workshop.geometry.steady_triangles import go_back, previous_triangles
 from workshop.geometry.terrain_points import gather_points
 from workshop.road.tunnels.shape import GALLERY, VAULT_HEIGHT
 from workshop.shapes.facets import vertex_normals
@@ -36,23 +37,43 @@ class Triangulation:
         self.places = points[:, :2].copy()
         self.centre = self.places.mean(0)  # Lambert-93 is too far from zero for an accurate triangulation
         self.triangles = Delaunay(self.places - self.centre)
-        a, b, c = (self.places[self.triangles.simplices[:, k]] for k in range(3))
-        self.centres = (a + b + c) / 3
-        self.area = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (
-            c[:, 0] - a[:, 0]
-        )  # twice, signed
-        simplices = self.triangles.simplices
-        self.faces = np.where((self.area < 0)[:, None], simplices[:, ::-1], simplices)  # counterclockwise
+        self.faces, neighbors = self.triangles.simplices.copy(), self.triangles.neighbors.copy()
+        clockwise = self._twice_the_area() < 0
+        self.faces[clockwise], neighbors[clockwise] = self.faces[clockwise, ::-1], neighbors[clockwise, ::-1]
+        self.group = go_back(self.faces, neighbors, previous_triangles(self.places))
+        self.by_group = np.argsort(self.group, kind="stable")
+        self.first_of_group = np.r_[0, np.cumsum(np.bincount(self.group))]
+        self.area = self._twice_the_area()
+        self.centres = self.places[self.faces].mean(1)
         self.kept = np.ones(len(self.faces), bool)
+
+    def _twice_the_area(self):
+        """Negative for the clockwise triangles."""
+        a, b, c = (self.places[self.faces[:, k]] for k in range(3))
+        return (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
 
     def under(self, places):
         """Triangle under each place, and its altitude there."""
-        places = places - self.centre
-        found = self.triangles.find_simplex(places)
-        transform = self.triangles.transform[found]
-        weights = np.einsum("ijk,ik->ij", transform[:, :2], places - transform[:, 2])
-        weights = np.c_[weights, 1 - weights.sum(1)]
-        return found, (self.points[self.triangles.simplices[found], 2] * weights).sum(1)
+        found = self.triangles.find_simplex(places - self.centre)
+        weights = self._weights(found, places)
+        # scipy only knows the triangles as they were before go_back: the right one is in the same group
+        group = self.group[found]
+        size = self.first_of_group[group + 1] - self.first_of_group[group]
+        astray = np.flatnonzero((found >= 0) & (size > 1) & (weights.min(1) < 0))
+        for k in range(size[astray].max(initial=0)):
+            astray = astray[size[astray] > k]
+            candidate = self.by_group[self.first_of_group[group[astray]] + k]
+            its_weights = self._weights(candidate, places[astray])
+            better = its_weights.min(1) > weights[astray].min(1)
+            found[astray[better]], weights[astray[better]] = candidate[better], its_weights[better]
+        return found, (self.points[self.faces[found], 2] * weights).sum(1)
+
+    def _weights(self, triangles, places):
+        """Of the three corners at each place; one of them is negative outside the triangle."""
+        a, b, c = np.moveaxis(self.places[self.faces[triangles]] - places[:, None], 1, 0)
+        weights = np.stack([b[:, 0] * c[:, 1] - b[:, 1] * c[:, 0], c[:, 0] * a[:, 1] - c[:, 1] * a[:, 0]], 1)
+        weights /= np.maximum(self.area[triangles], 1e-9)[:, None]
+        return np.c_[weights, 1 - weights.sum(1)]
 
     def blocking(self, places, road, low, high):
         """Triangles kept that pass between `low` and `high` metres above the road at these places."""

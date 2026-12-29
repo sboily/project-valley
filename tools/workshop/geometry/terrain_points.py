@@ -11,9 +11,9 @@ import numpy as np
 import shapely
 
 from workshop.frame import TILE
+from workshop.geometry import under_bridges
 from workshop.geometry.footprints import nearest
 from workshop.shapes.polygons import outline_points
-from workshop.shapes.polylines import runs
 
 
 class Grid(NamedTuple):
@@ -26,8 +26,6 @@ class Grid(NamedTuple):
 
 ANYWHERE = 1e9
 BESIDE_WALL = 1.4  # no point of the grids is closer to a rampart (m)
-ACROSS_BRIDGE = 2.5  # between the points of the terrain across the end of a bridge (m)
-UNDER_BRIDGE = 0.7  # least height of the road above the ground from the start of a bridge (m)
 GRIDS = (
     Grid(4, 0, 30),
     Grid(8, 30, 130),
@@ -68,7 +66,10 @@ def gather_points(relief, route, footprints, streams, mountains):
     _add_tunnels(points, route)
     _add_route_edges(points, route, footprints)
     _add_street_edges(points, route, footprints)
-    _add_bridge_ends(points, relief, route)
+    for places, altitudes in under_bridges.ends_on_route(relief, route):
+        points.add(places, altitudes)
+    for places, altitudes in under_bridges.under_streets(relief, route, footprints):
+        points.add(places, altitudes)
     under_car_parks = route.car_parks.inner_points()  # there, the terrain stays hidden
     points.add(under_car_parks, route.street_height(*under_car_parks.T) - 0.5)
     along_roads = len(points) - on_grid
@@ -88,6 +89,7 @@ def _open_ground(relief, route, footprints, mountains):
     places = np.unique(np.vstack([_grid_points(g, relief, route, mountains) for g in GRIDS]), axis=0)
     altitudes = route.ground(*places.T)
     kept, distance = footprints.leave_free(places, altitudes)
+    kept &= ~footprints.around(footprints.street_decks, places)  # see under_bridges.py
     near = np.flatnonzero(distance < 40)
     kept[near[route.tunnel_relief.around_portals(places[near])]] = False
     if route.ramparts:
@@ -139,7 +141,8 @@ def _add_route_edges(points, route, footprints):
             places = route.axis + route.left * (side * (route.half_width + spread))[:, None]
             distance, k = nearest(route.axis_tree, places)
             kept = route.at_grade & (distance > route.half_width[k] + spread - overlap)
-            altitudes = route.altitude
+            # under the asphalt that joins the two carriageways of a bridge, the ground stays hidden
+            altitudes = route.altitude - np.where(footprints.around(footprints.between_carriageways, places), 0.1, 0)
             if spread:
                 # at the water's edge, the bank goes straight down from the road
                 kept &= ~footprints.around(footprints.around_paved, places) & ~footprints.around(
@@ -157,6 +160,7 @@ def _add_street_edges(points, route, footprints):
         places = places[footprints.off_the_route(places, margin)]
         if spread > 0:
             taken = footprints.around(footprints.paved, places) | footprints.around(footprints.shore, places)
+            taken |= footprints.around(footprints.around_decks, places)
             if route.ramparts:
                 taken |= _beyond_ramparts(places, route)
             places = places[~taken]
@@ -164,23 +168,9 @@ def _add_street_edges(points, route, footprints):
         if spread > 0:
             points.add(places, np.clip(route.ground(*places.T), road - 0.8, road + 0.05))
         else:
-            points.add(places, road - (0.06 if spread == 0 else 0.4))
-
-
-def _add_bridge_ends(points, relief, route):
-    """Where the route leaves the ground: a line across it just under the road, then the bank below the bridge."""
-    for a, b in runs(route.on_bridge):
-        for last, following in ((a - 1, a), (b, b - 1)):
-            if not (0 <= last < len(route.axis) and route.at_grade[last]):
-                continue
-            onwards = route.axis[following] - route.axis[last]
-            onwards /= np.hypot(*onwards)
-            across = np.linspace(-1, 1, 2 * int(np.ceil(route.half_width[last] / ACROSS_BRIDGE)) + 1)[1:-1]
-            line = route.axis[last] + route.left[last] * (across * route.half_width[last])[:, None]
-            points.add(line, np.full(len(line), route.altitude[last] - 0.3))
-            for away in (0.6, 3.0):
-                bank = line + onwards * away
-                points.add(bank, np.minimum(relief(*bank.T), route.altitude[last] - UNDER_BRIDGE))
+            # at the end of a bridge, the deck may be a little lower than the paving
+            under_edge = np.where(footprints.around(footprints.street_decks, places), 0.2, 0.06)
+            points.add(places, road - (under_edge if spread == 0 else 0.4))
 
 
 def _beyond_ramparts(places, route):

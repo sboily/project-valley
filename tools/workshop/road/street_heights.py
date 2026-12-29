@@ -9,6 +9,7 @@ from scipy.sparse import coo_matrix, diags
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
+from workshop.road.twin_carriageways import beside_bridge
 from workshop.shapes.polylines import search_threads
 
 FIXED = 4000.0  # weight of a point whose altitude is imposed by the main road
@@ -86,7 +87,7 @@ def _targets(streets, route, ground, route_nodes, count):
         near = (distance < route.half_width[k] + 0.6) & (False if on_bridge else route.at_grade[k])
         tips = np.zeros(len(points), bool)
         tips[0], tips[-1] = street.start in route_nodes, street.end in route_nodes
-        tied = near | tips
+        tied = near | tips | beside_bridge(street, route)[0]
         targets.altitude[ranks[tied]] = route.altitude[k[tied]]
         targets.fixed[ranks[tied]] = True
     targets.weight[targets.fixed] = FIXED

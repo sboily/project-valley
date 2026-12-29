@@ -22,6 +22,7 @@ WINDOW = 400  # pixels: a tile of the relief and part of its neighbours
 BORDER = 72  # pixels around the tile in this window
 OVERLAP = 8  # pixels that each tile of the relief shares with its neighbours, on each side
 TILE_PIXELS = 256
+FAR_FROM_WATER = 99.0  # stands for "no water nearby" (m)
 
 
 @dataclass
@@ -154,7 +155,7 @@ class _Window:
 
 
 def _dig_tile(window, rivers, lakes):
-    """New relief of a tile, and altitude of its water (NaN away from the water)."""
+    """New relief of a tile, altitude of its water (NaN away from the water), and distance to it (0 inside)."""
     wet = window.mask(rivers) & ~window.unknown
     share = gaussian_filter(wet.astype(float), 6)
     lowest = minimum_filter(window.ground, 5)
@@ -170,22 +171,28 @@ def _dig_tile(window, rivers, lakes):
     ground = np.where(inside > 0, bed, bank)
     part = window.tile_part
     known = share[part] > 1e-4
-    return known, ground[part], np.where(known & (inside[part] > -14), level[part], np.nan)
+    inside = inside[part]
+    water = np.where(known & (inside > -14), level[part], np.nan)
+    return known, ground[part], water, np.maximum(-inside, 0)
 
 
 def dig_river_beds(relief, surface, tile, lakes=()):
-    """Carves the river beds into the relief, tile by tile; computes the smooth altitude of the water, relief.water."""
+    """Carves the river beds into the relief, tile by tile; computes the smooth altitude of the water, relief.water, and
+    the distance to it, relief.shore.
+    """
     rivers = np.array(polygons_of(surface), object)
     tree = shapely.STRtree(rivers)
     relief.water = np.full_like(relief.ground, np.nan)
+    relief.shore = np.full_like(relief.ground, FAR_FROM_WATER)
     dug = {}
     for rank, (i, j) in enumerate(relief.tiles):
         around = shapely.box(i * tile - 16, j * tile - 16, (i + 1) * tile + 16, (j + 1) * tile + 16)
         if len(tree.query(around, "intersects")):
             window = _Window(relief, rank, tile)
-            known, ground, water = _dig_tile(window, rivers[tree.query(window.box, "intersects")], lakes)
+            known, ground, water, shore = _dig_tile(window, rivers[tree.query(window.box, "intersects")], lakes)
             dug[rank] = np.where(known, ground, relief.ground[rank])
             relief.water[rank] = water
+            relief.shore[rank] = np.where(known, shore, FAR_FROM_WATER)
     for rank, ground in dug.items():  # at the end only: each window reads the survey of its neighbours
         relief.ground[rank] = ground
 

@@ -27,7 +27,7 @@ class Relief:
 
     distance_to_route: {tile: smallest distance to the route (m)}; tiles: their names, in the order of the grids;
     rank: {tile: place in that order}. One grid per tile, first row to the north: `ground`, altitude of the soil;
-    `surface`, of what stands on it; `water`, see road/water.py.
+    `surface`, of what stands on it; `water` and `shore`, see road/water.py.
     """
 
     def __init__(self, say):
@@ -37,7 +37,7 @@ class Relief:
         grids = [np.load(DATA / "lidar" / f"{i}_{j}.npz") for i, j in self.tiles]
         self.ground = np.stack([g["ground"] for g in grids])
         self.surface = np.stack([g["surface"] for g in grids])
-        self.water = None
+        self.water = self.shore = None
         self.ramparts = None  # with the close survey of a walled town, once its streets are known
         self.far = _assembled(lambda west, south: np.load(DATA / "far" / f"{west}_{south}.npy"), *whole_region())
         holes = self.ground < MISSING
@@ -52,7 +52,7 @@ class Relief:
 
     def __call__(self, x, y, layer="ground"):
         """Altitudes at some places, for one of the layers "ground", "surface" or "water" (nan where there is no
-        water).
+        water); for "shore", the distance to the water.
         """
         i, j = np.floor(x / TILE).astype(int), np.floor(y / TILE).astype(int)
         n = np.array([self.rank.get(tile, -1) for tile in zip(i.tolist(), j.tolist(), strict=True)], int)
@@ -65,7 +65,7 @@ class Relief:
         south = grid[n, r + 1, c] * (1 - u) + grid[n, r + 1, c + 1] * u
         z = np.where(n < 0, np.nan, north * (1 - v) + south * v)
         unknown = np.isnan(z)
-        if unknown.any() and layer != "water":
+        if unknown.any() and layer in ("ground", "surface"):
             z[unknown] = self.far_altitude(x[unknown], y[unknown])
         if self.ramparts and layer == "ground":
             z = self.ramparts.refine(x, y, z)

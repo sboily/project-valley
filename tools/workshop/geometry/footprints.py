@@ -22,6 +22,18 @@ class Footprints:
             shapely.union_all([paving.streets_and_car_parks, paving.pavements, paving.kerbs, *islands])
         )
         self.around_paved = _prepared(self.paved.buffer(2.2, quad_segs=2))
+        self.street_decks = _prepared(
+            shapely.union_all(
+                [
+                    shapely.LineString(street.points[:, :2]).buffer(street.half_width + 0.3, cap_style="flat")
+                    for street in route.streets
+                    if street.level > 0
+                ]
+            )
+        )
+        self.around_decks = _prepared(self.street_decks.buffer(1.6, quad_segs=2))
+        gaps = [bridge.gap for bridge in paving.shared_bridges]
+        self.between_carriageways = _prepared(shapely.union_all(gaps).buffer(0.15, quad_segs=2))
         self.water = _prepared(water)
         self.shore = _prepared(water.buffer(1.3, quad_segs=2))
         self.bank = _prepared(water.buffer(3.0, quad_segs=2))

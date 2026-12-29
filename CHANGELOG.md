@@ -16,6 +16,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - Settings > Controls: the list of the controls scrolls.
 
+### Fixed
+
+- The bridge over the Guisane on the way out of Villeneuve is a single one, as in reality: both directions side by side at the same height, with no
+  gap nor railing between them. The same goes for the bridge just before the roundabout of Villeneuve and for one in Grenoble.
+- The ground no longer comes up through the asphalt of the side roads on their bridges, nor where they leave a bridge at an angle.
+- Rivers and lakes no longer vanish under the banks of the roads that run beside them, which hid them in some two hundred places.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

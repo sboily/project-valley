@@ -27,7 +27,9 @@ cp dist/packs/manifest.json packs/5.json                 # then commit and push
 
 The command compares the scenery with `contents.json.gz` of the previous release, which holds the fingerprint of every file: **never forget to
 publish the new one**. Godot does not import a model the same way twice: a tile that is imported again counts as changed, even if nothing in it
-has moved. Work from the copy of the project that made the previous release, or players download more than needed.
+has moved. Work from the copy of the project that made the previous release, or players download more than needed. The geometry step helps: it keeps
+the triangles of the terrain that it finds in `data/meshes`, so that a tile where the ground has not changed comes out the same
+(`geometry/steady_triangles.py`).
 
 `--latest=false` keeps the "Latest" label, and the link of the README, on the program.
 

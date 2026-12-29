@@ -7,11 +7,13 @@ import shapely
 from scipy.spatial import cKDTree
 
 from workshop.road.model import StreetSurfaces
+from workshop.road.twin_carriageways import shared_bridges
 from workshop.shapes.polygons import change_within, polygons_of
 from workshop.shapes.polylines import runs
 
 PAVEMENT = 1.75  # width (m)
 NARROW_FRONT = 3.2  # in an old town, the ground is paved up to the facades that are closer than this to a street (m)
+STRAIGHT_ON = -0.5  # cosine between two streets that leave a place in opposite directions
 LARGE_HOLE = 420.0  # m²: beyond that, what the streets surround is terrain and not an island
 
 
@@ -29,8 +31,8 @@ def _main_road(route):
     return shapely.union_all(bands)
 
 
-def _streets(streets, flares):
-    """The streets on the ground, with a disc at each junction."""
+def _streets(streets, others):
+    """The streets on the ground, with a disc at each junction; others: polygons to be added."""
     pieces = []
     half_widths = defaultdict(list)  # of the streets that meet at each node
     places = {}
@@ -45,7 +47,23 @@ def _streets(streets, flares):
     for node, widths in half_widths.items():
         if node in places and min(widths) > 0 and len(widths) > 1:
             pieces.append(shapely.Point(places[node]).buffer(sorted(widths)[-2], quad_segs=6))
-    return shapely.union_all(pieces + list(flares))
+    return shapely.union_all([*pieces, *_ends_of_bridges(streets), *others])
+
+
+def _ends_of_bridges(streets):
+    """Where a street leaves its bridge at an angle: the wedge between the end of the deck and that of the paving."""
+    ends = defaultdict(list)
+    for street in streets:
+        for node, end, ahead in ((street.start, 0, street.tangent[0]), (street.end, -1, -street.tangent[-1])):
+            across = street.left[end] * street.half_width
+            ends[node].append((street.level, ahead, street.points[end, :2] + [across, -across]))
+    return [
+        shapely.MultiPoint(np.vstack([deck, paving])).convex_hull
+        for around in ends.values()
+        for level, ahead, deck in around
+        for other_level, other_ahead, paving in around
+        if level > 0 and other_level == 0 and ahead @ other_ahead < STRAIGHT_ON
+    ]
 
 
 def _rounded_corners(paved):
@@ -158,7 +176,8 @@ def paved_surfaces(route, buildings, car_parks, squares, old_town, town_squares)
     from one facade to the other; town_squares: paved in the same way.
     """
     main_road = _main_road(route)
-    streets = _streets(route.streets, route.flares)
+    shared = shared_bridges(route)
+    streets = _streets(route.streets, route.flares + [bridge.gap_on_ground for bridge in shared])
     if route.ramparts:
         walls = route.ramparts.footprint
         streets = change_within(streets, walls, lambda shape: shape.difference(walls))
@@ -188,5 +207,6 @@ def paved_surfaces(route, buildings, car_parks, squares, old_town, town_squares)
         car_parks=parks,
         streets_and_car_parks=shapely.union_all([streets, parks]),
         islands=islands,
+        shared_bridges=shared,
         pavements=_without_slivers(pavements),
     )

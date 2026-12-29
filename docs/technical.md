@@ -154,7 +154,9 @@ To keep the game smooth:
 - **Houses on slopes.** The storeys of a building are level, the ground is not: `workshop/buildings/walls.py` chooses the floor that leaves the least blind
   wall, and only puts windows where the ground of the game, triangles included (`route.soil`), stays under them.
 - **Bridges.** `workshop/geometry/bridge_frame.py` gives the places along a bridge and the ground under it; `bridges.py` builds the concrete ones and
-  `stone_bridges.py` the arches.
+  `stone_bridges.py` the arches. In town, the two carriageways of a road share one deck (`road/twin_carriageways.py`,
+  `shared_decks.py`). `under_bridges.py` keeps the terrain below the decks.
+- **Rivers beside a road.** `Earthworks` raises the ground up to the roads, but its banks stop at the water (`_keep_rivers`).
 - **Inside view.** `workshop/blender/cockpits.py` models each interior in Blender from the measures in `workshop/cockpit/drawings/` (one file per car):
   `Blender -b --factory-startup -P tools/workshop/blender/cockpits.py -- coupe`; add `--preview FOLDER eye,top` for pictures only. The three mirrors
   share one picture, refreshed every other frame.
