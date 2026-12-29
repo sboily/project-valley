@@ -1,6 +1,6 @@
 {
  "format": 5,
- "program": "0.4.0",
+ "program": "0.5.0",
  "base": "https://github.com/sboily/project-valley/releases/download",
  "packs": [
   {
@@ -45,7 +45,7 @@
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "64e1eee2bb66",
+   "version": "052ceb132902",
    "parts": [
     {
      "version": "a0dcb6dd7aae",
@@ -70,6 +70,14 @@
      "unpacked": 54297172,
      "sha256": "e6d89c748cd4c89fc9e3796247c2ad062239e0ebe25b7c4b22cbd4fd72e9a297",
      "release": "scenery-5"
+    },
+    {
+     "version": "b9f3db4ddc81",
+     "file": "map-b9f3db4ddc81.pvp",
+     "size": 8362617,
+     "unpacked": 54311144,
+     "sha256": "7a49603c55c387857a1c2ea8312b812b144352ead4bbef93dcdd0324f6721318",
+     "release": "scenery-6"
     }
    ]
   },
@@ -78,7 +86,7 @@
    "title": "Grenoble – Vizille",
    "from": 0,
    "to": 19,
-   "version": "558fa77bf96e",
+   "version": "8d1058bbba49",
    "parts": [
     {
      "version": "5fa75abe4e29",
@@ -103,6 +111,14 @@
      "unpacked": 178361024,
      "sha256": "22a56854c60fb666fd5129a781bb14dc07da7ad3a19b5176d6e8ceead575046e",
      "release": "scenery-5"
+    },
+    {
+     "version": "eb35715a9f7d",
+     "file": "km-000-019-eb35715a9f7d.pvp",
+     "size": 97234153,
+     "unpacked": 107307008,
+     "sha256": "0f85a731c35c5abed568e6c113d976a6874379ee8643fb58409c2be6f9fc00a0",
+     "release": "scenery-6"
     }
    ]
   },
@@ -111,7 +127,7 @@
    "title": "Vizille – Rioupéroux",
    "from": 19,
    "to": 35,
-   "version": "5b2de4edf035",
+   "version": "2dde58c92eaf",
    "parts": [
     {
      "version": "93db925016be",
@@ -128,6 +144,14 @@
      "unpacked": 82277532,
      "sha256": "29ab1003662c66e9ac3782966b61bef1c66e650b9b25989c2a73019ec05a1716",
      "release": "scenery-5"
+    },
+    {
+     "version": "29c299a15be4",
+     "file": "km-019-035-29c299a15be4.pvp",
+     "size": 34085828,
+     "unpacked": 38167248,
+     "sha256": "8f761ab63125001cdec4af45b2a4606360ceb2e8f9ff4affa3dc93d7ee358f23",
+     "release": "scenery-6"
     }
    ]
   },
@@ -136,7 +160,7 @@
    "title": "Rioupéroux – Le Bourg-d'Oisans",
    "from": 35,
    "to": 52,
-   "version": "28b81f11ead5",
+   "version": "48d6c3f643ff",
    "parts": [
     {
      "version": "2098a61a8dae",
@@ -153,6 +177,14 @@
      "unpacked": 75804316,
      "sha256": "59126ed88b56684daaf2c04c44b875ba53290050a503b0cfba60b6c58115e8d9",
      "release": "scenery-5"
+    },
+    {
+     "version": "67921c85a067",
+     "file": "km-035-052-67921c85a067.pvp",
+     "size": 30446151,
+     "unpacked": 34790160,
+     "sha256": "2ad672a40d938d02d809ce7edf461a7a38932f52f89be442dedcc319b3c56bee",
+     "release": "scenery-6"
     }
    ]
   },
@@ -161,7 +193,7 @@
    "title": "Le Bourg-d'Oisans – La Grave",
    "from": 52,
    "to": 79,
-   "version": "fcd0e2ec3eb0",
+   "version": "932a81a10955",
    "parts": [
     {
      "version": "150a3f659561",
@@ -178,6 +210,14 @@
      "unpacked": 99106144,
      "sha256": "051de969c97c3150b3f4e64803c70d2e66d062c945057ad45c16fc778aac4e81",
      "release": "scenery-5"
+    },
+    {
+     "version": "446d80735687",
+     "file": "km-052-079-446d80735687.pvp",
+     "size": 30349997,
+     "unpacked": 34662260,
+     "sha256": "46cf93e97d3f5e15a28a0863c660971c4e582079a2367143f0ac00f3aa08e93b",
+     "release": "scenery-6"
     }
    ]
   },
@@ -186,7 +226,7 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "298153f47e12",
+   "version": "dfdc7e653c52",
    "parts": [
     {
      "version": "a98c2903fbf2",
@@ -219,6 +259,14 @@
      "unpacked": 91756812,
      "sha256": "13cc5895745f74a757fe5b522e3693f536774fe9685457ae5c02119a01c45c80",
      "release": "scenery-5"
+    },
+    {
+     "version": "3f5fbb34a173",
+     "file": "km-079-103-3f5fbb34a173.pvp",
+     "size": 36742597,
+     "unpacked": 41967192,
+     "sha256": "fb6e6e1c392430412b2823e7ade59429f6159ece802def8b8f3cba09dffd3d51",
+     "release": "scenery-6"
     }
    ]
   },
@@ -227,7 +275,7 @@
    "title": "Le Monêtier-les-Bains – Briançon",
    "from": 103,
    "to": 116,
-   "version": "981c25fa1dd9",
+   "version": "4cd59d81478a",
    "parts": [
     {
      "version": "babe646c31df",
@@ -252,6 +300,31 @@
      "unpacked": 149779976,
      "sha256": "2e2ebca687646084cd47b723e09c1750fe7b84b86bcfae9e43179d8297997bfd",
      "release": "scenery-5"
+    },
+    {
+     "version": "ce1a18521f4a",
+     "file": "km-103-116-ce1a18521f4a.pvp",
+     "size": 96903551,
+     "unpacked": 108758476,
+     "sha256": "54631f60348db87f8a15f6e4c3bab46b82fbc0d6a5269cef82b2f9df95306bcb",
+     "release": "scenery-6"
+    }
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "key": "music",
+   "title": "Stations of the car radio",
+   "version": "ade6368e1610",
+   "parts": [
+    {
+     "version": "ade6368e1610",
+     "file": "music-ade6368e1610.pvp",
+     "size": 191441980,
+     "unpacked": 192428416,
+     "sha256": "6e5826540a12f49dd0d6b63821d7c622ccf838d7c0dadfc573c14149fd6570c6",
+     "release": "scenery-6"
     }
    ]
   }
