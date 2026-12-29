@@ -3,15 +3,16 @@ extends SettingsTab
 ## Time, weather and season. The time is set on a strip that shows the colour of the sky, or with a button; the scenery changes
 ## behind it.
 
-enum {SUNRISE, SUNSET, DAY, CLOCK}  ## what a moment is counted from
+enum {SUNRISE, SUNSET, DAY, CLOCK, PRESENT}  ## what a moment is counted from
 ## Moments offered: name, reference, then hours after it — or share of the day between sunrise and sunset.
 const MOMENTS: Array[Array] = [
-	["Dawn", SUNRISE, -0.35], ["Morning", SUNRISE, 2.6], ["Noon", DAY, 0.5], ["Afternoon", DAY, 0.7],
+	["Now", PRESENT, 0.0], ["Dawn", SUNRISE, -0.35], ["Morning", SUNRISE, 2.6], ["Noon", DAY, 0.5], ["Afternoon", DAY, 0.7],
 	["Golden hour", SUNSET, -1.1], ["Sunset", SUNSET, -0.1], ["Dusk", SUNSET, 0.6], ["Starry night", CLOCK, 23.5],
 ]
 
 var _clock := Look.label("", 30, Look.BLACK, true)
 var _band: SkyBand
+var _source := Look.label("", 14, Look.GREY)  ## where the real weather comes from
 var _day_cycle: DayCycle
 
 
@@ -32,19 +33,23 @@ func _init(menu: Menu) -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(b)
 	_choice(tr("Weather"), "weather", range(Settings.WEATHERS.size()), Settings.WEATHERS)
+	add_child(_source)
+	_world.weather.live.change.connect(refresh)
 	_choice_from(tr("Season"), "season", Settings.SEASONS)
 	_choice_from(tr("Snow on the landscape"), "snow", Settings.SNOWS)
 	_choice_from(tr("Passage of time"), "time_rate", Settings.TIME_RATES)
 	_choice_from(tr("Moon"), "moon", Settings.MOONS)
 	var keys := [Settings.controls.label("time_forward", Controls.KEY_1), Settings.controls.label("time_back", Controls.KEY_1)]
 	_add_help(tr("On the road, %s and %s move the time forward or back. Clouds clear in the evening: nights are starry, above all without a moon. In winter, the rain turns to snow higher up.") % keys, 14)
-	_show_time()
 	refresh()
 
 
-## The altitude of the snow only matters in winter.
+## The altitude of the snow only matters in winter, and the real weather brings its own.
 func refresh() -> void:
-	find_child("choice_snow", true, false).visible = int(Settings.value("season")) == Season.WINTER
+	find_child("choice_snow", true, false).visible = int(Settings.value("season")) == Season.WINTER and not _world.weather.is_real()
+	_source.visible = int(Settings.value("weather")) == Weather.REAL
+	_source.text = _world.weather.live.text()
+	_show_time()
 
 
 func _show_time() -> void:
@@ -68,3 +73,5 @@ func _go_to_moment(reference: int, amount: float) -> void:
 			_set_time(lerpf(sun.x, sun.y, amount))
 		CLOCK:
 			_set_time(amount)
+		PRESENT:
+			_day_cycle.go_live()

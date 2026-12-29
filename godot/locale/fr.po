@@ -308,6 +308,34 @@ msgstr "Brouillard"
 msgid "Varies on the way"
 msgstr "Selon les lieux"
 
+#: settings.gd
+msgid "Real weather"
+msgstr "Météo réelle"
+
+#: settings.gd
+msgid "The time it is now"
+msgstr "L'heure qu'il est"
+
+#: time_tab.gd
+msgid "Now"
+msgstr "En ce moment"
+
+#: live_weather.gd
+msgid "%s %d °C"
+msgstr "%s %d °C"
+
+#: live_weather.gd
+msgid "Weather data by Open-Meteo.com: %s."
+msgstr "Données météo d'Open-Meteo.com : %s."
+
+#: live_weather.gd
+msgid "The weather could not be read: meanwhile, it varies on the way. Check the Internet connection."
+msgstr "La météo n'a pas pu être lue : en attendant, elle change selon les lieux. Vérifiez la connexion Internet."
+
+#: live_weather.gd
+msgid "Asking for the weather in the valley…"
+msgstr "Demande de la météo dans la vallée…"
+
 #: menu.gd
 msgid "On the road, %s and %s move the time forward or back. Clouds clear in the evening: nights are starry, above all without a moon. In winter, the rain turns to snow higher up."
 msgstr "En route, %s et %s font avancer ou reculer l'heure. Les nuages se dissipent le soir : les nuits sont étoilées, surtout sans lune. En hiver, la pluie devient de la neige en altitude."

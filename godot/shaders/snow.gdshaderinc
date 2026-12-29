@@ -30,9 +30,9 @@ float frozen(float altitude) {
 }
 
 // Snow on the roads: none up to La Grave, then more and more; east of the pass, where it is colder, it holds lower
-// down.
+// down. When the snow of the landscape begins above 1300 m, that of the road does so as much higher.
 float road_snow(vec3 p) {
-	float low = mix(1490.0, 1110.0, smoothstep(snow_cover.z, snow_cover.w, p.x + shadow_frame.x)) - snowfall.y;
+	float low = mix(1490.0, 1110.0, smoothstep(snow_cover.z, snow_cover.w, p.x + shadow_frame.x)) + max(snow_cover.y + snowfall.y - 1300.0, 0.0) - snowfall.y;
 	float r = clamp((p.y - low) / 460.0, 0.0, 1.0) * smoothstep(0.0, 0.5, snow_coat(p.y));
 	return r * (1.0 - smoothstep(0.15, 0.75, textureLod(shelters, (p.xz + shadow_frame.xy) * shadow_frame.zw, 0.0).r));
 }

@@ -162,17 +162,22 @@ où une voiture passe sont ouvertes : place d'Armes, collégiale, rue du Temple,
 ## Heure, météo et saison
 
 L'heure s'affiche en haut à droite. Touches H et G en roulant (et en caméra libre), ou Menu > Heure et météo : un curseur sur les
-24 heures, huit moments tout prêts (aube, midi, coucher du soleil, nuit étoilée…), la vitesse à laquelle le temps passe (arrêté, une heure
+24 heures, neuf moments tout prêts (en ce moment, aube, midi, coucher du soleil, nuit étoilée…), la vitesse à laquelle le temps passe (arrêté, une heure
 en 6 minutes…), la lune (absente, croissant, demi-lune, pleine). Pour voir le plus d'étoiles : nuit étoilée, sans lune, phares éteints.
 
 La météo se choisit au même endroit : dégagé, quelques nuages, couvert, pluie, forte pluie, chute de neige, brouillard, ou « Selon les lieux » : beau
-à Grenoble, de la pluie dans la vallée de la Romanche, du brouillard dans la plaine du Bourg-d'Oisans, un col dans les nuages, et le ciel bleu vers Briançon. **La route mouillée glisse** : il faut environ un tiers de distance en
-plus pour s'arrêter (24 m au lieu de 18 depuis 70 km/h), et sous une forte pluie les pneus commencent à flotter au-dessus de 70 km/h. Les phares s'allument
+à Grenoble, de la pluie dans la vallée de la Romanche, du brouillard dans la plaine du Bourg-d'Oisans, un col dans les nuages, et le ciel bleu vers Briançon.
+**La route mouillée glisse** : il faut environ un tiers de distance en plus pour s'arrêter (24 m au lieu de 18 depuis 70 km/h), et sous une forte pluie les pneus commencent à flotter au-dessus de 70 km/h. Les phares s'allument
 tout seuls. Les tunnels et le sol sous les auvents des stations restent secs. Après la pluie, la route met environ deux minutes à sécher, et les flaques davantage. En hiver, la pluie devient de la neige en
 altitude ; avec « Chute de neige », il neige partout et le paysage blanchit peu à peu. Aux autres saisons, la neige fond en touchant le sol.
 
 Dans le brouillard, on voit de 130 à 350 m devant soi. Côté Grenoble, il s'arrête à 860 m d'altitude : la route en sort juste après le tunnel des Commères,
 et on le voit alors d'en haut, comme une mer de nuages. Côté Briançon, il s'arrête à 1 530 m : on y entre en arrivant au Monêtier-les-Bains.
+
+« Météo réelle » est celle qu'il fait en ce moment même le long de la route, de Grenoble à Briançon : nuages, pluie, neige, brouillard, vent et, en hiver,
+altitude où commence la neige. Elle vient d'[Open-Meteo.com](https://open-meteo.com) et se relit toutes les dix minutes ; sans Internet, la dernière lue sert pendant
+trois heures, puis la météo change selon les lieux. Le bouton **En ce moment** la choisit en même temps que l'heure des horloges de la vallée et la saison du
+calendrier : le soleil se lève et se couche dans le jeu quand il le fait là-haut. Dès qu'on touche à l'heure, l'horloge repart de là.
 
 La saison se choisit elle aussi au même endroit. Été : 10 août. Automne : 18 octobre, avec des jours plus courts et un soleil plus bas ; les feuillus vont de l'or au rouge,
 les mélèzes sont dorés, les sapins et les pins restent verts, les alpages sont roux, les feuilles tombent et s'amassent au bord de la route, une première neige poudre

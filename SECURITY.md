@@ -13,9 +13,10 @@ Only the latest version is supported.
 
 - **Network.** At start, the game reads one file of this repository, `packs/3.json`: the list of the scenery packs and the number of the latest
   version. It downloads the packs that you choose from the address in that list. When a newer version of the game is out, it offers to open
-  its download page in your browser, and never installs anything by itself. It sends nothing else: no account, no statistics, no identifier. A copy of the project
-  where the scenery was built with `tools/build.sh` does not use the network at all.
-- **Files.** Settings, results and packs go into the game's own folder ("user data" of Godot). Nothing is written elsewhere.
+  its download page in your browser, and never installs anything by itself. While you have chosen "Real weather", and only then, it asks
+  api.open-meteo.com for the weather of nine places along the road every ten minutes; the question is the same for everyone. It sends nothing else: no
+  account, no statistics, no identifier. A copy of the project where the scenery was built with `tools/build.sh` only uses the network for that weather.
+- **Files.** Settings, results, packs and the last weather read go into the game's own folder ("user data" of Godot). Nothing is written elsewhere.
 - **Steering wheel (Mac).** The small program `wheel_mac` talks to the Logitech G923 by USB, only while the game runs. macOS may ask for
   the "Input Monitoring" permission: refusing it only disables the wheel. The program opens that wheel alone and reads no keyboard.
 

@@ -19,7 +19,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `boot/` | first scene: goes straight to the world, unless scenery must be downloaded first | `boot.gd` |
 | `world/` | the landscape: tiles loaded around the players, materials, plants, tunnels, seasons and snow, barriers | `world.gd`, `scenery.gd` |
 | `sky/` | time of day, sun, Moon and stars, shadow of the mountains, street lamps | `day_cycle.gd` |
-| `weather/` | overcast sky, rain, snowfall, fog and low clouds, wet road, what keeps the rain off, spray behind the cars | `weather.gd` |
+| `weather/` | overcast sky, rain, snowfall, fog and low clouds, the real weather of the moment, wet road, what keeps the rain off, spray behind the cars | `weather.gd` |
 | `road/` | the road network, the line followed by automatic drivers, traffic | `road_path.gd`, `traffic.gd` |
 | `car/` | driving: engine and gearbox, wheels, controls, lights, bodywork; the data sheets of the six cars | `car.gd`, `garage.gd` |
 | `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors | `cockpit.gd` |
@@ -162,6 +162,9 @@ To keep the game smooth:
   `LIGHT_BY_SUN` applies it: a new shader has nothing else to do. The sky does the same. The names of its local variables must not be those of a uniform of
   any shader that includes it: Godot mixes them up without a word. The few materials that are not the game's own use the engine's fog, set to the density around the
   player. Densities and thicknesses are at the top of `air.gd`.
+- **Real weather.** `live_weather.gd` asks Open-Meteo for the measures of nine places (`PLACES`) and turns each into conditions of the game; in between, a bit of both.
+  A short visibility only counts as fog when the air is damp, at the bottom of a valley; higher up it is a cloud. `present.gd` holds the clock and the calendar of the
+  valley. The service is free for programs without advertising or subscription, up to 10,000 questions a day for each player; its name must stay in the menu.
 - **Rain.** The drops are placed by their shader around each camera. `rain_floor.gd` finds with rays the height where they stop, over 64 m around each player: that is
   what keeps bridges and tunnels dry. The canopies of the filling stations cannot be hit by rays: they are listed in `canopies.gd`, to be completed with
   each new station (`tests/weather.gd` checks it).

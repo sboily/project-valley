@@ -18,6 +18,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Low clouds: when it rains, the summits disappear into them, and the Col du Lautaret with them in a downpour.
 - Puddles fill little by little, and the road takes a while to dry, bumps first.
 
+- Real weather: the clouds, rain, snow, fog and wind that there are at this moment along the road, from Open-Meteo.com. The "Now" button also takes
+  the time and the season of the valley.
+
 ### Changed
 
 - "Daytime sky" is now the first two choices of the weather; what was chosen is kept.

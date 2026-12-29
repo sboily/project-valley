@@ -18,7 +18,7 @@ town of Briançon inside the ramparts of Vauban.
 | ![Autumn](docs/images/autumn.jpg) | ![Split screen](docs/images/two_players.jpg) |
 
 - Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors
-- Any hour of the day or night, summer, autumn and winter, rain, snow and fog, a road that gets slippery, seas of clouds below
+- Any hour of the day or night, summer, autumn and winter, rain, snow and fog, a road that gets slippery, seas of clouds below; or the time and weather there really are up there
 - Traffic, filling stations, races against one to seven opponents, assisted driving for children
 - One player, or two on a split screen
 - Keyboard, gamepad, or Logitech G923 wheel with force feedback (Mac)

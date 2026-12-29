@@ -6,6 +6,7 @@ extends Node3D
 const AUTUMN := 1  ## indices in Settings.SEASONS
 const WINTER := 2
 const RISE := Vector2(24000.0, 31000.0)  ## east of La Grave and of the Lautaret (m): the snow line on the road comes down from one to the other
+const LOW_LIMIT := 1300.0  ## when the snow of the landscape begins above this altitude, that of the road does so as much higher (m)
 const GRIP := 0.46  ## what is left of the grip on a white road
 
 var _world: World
@@ -15,6 +16,7 @@ var _shelters: Image  ## tunnels and galleries, where the road stays dry
 var _autumn := false
 var winter := false
 var _limit := 700.0  ## altitude where the snow begins (m)
+var _measured := INF  ## where it really begins today; INF: as the player has chosen (m)
 var _fresh := 0.0  ## how much lower the snow that has just fallen has brought it (m)
 var _falling := 2700.0  ## altitude above which it snows instead of raining (m)
 var _wait := 0.0
@@ -136,7 +138,7 @@ func _apply() -> void:
 	_autumn = int(Settings.value("season")) == AUTUMN
 	var before := winter
 	winter = int(Settings.value("season")) == WINTER
-	_limit = Settings.SNOWS[Settings.value("snow")][1]
+	_limit = _measured if is_finite(_measured) else float(Settings.SNOWS[Settings.value("snow")][1])
 	RenderingServer.global_shader_parameter_set("autumn", 1.0 if _autumn else 0.0)
 	_cover()
 	Plants.drop_leaves(winter)
@@ -149,7 +151,14 @@ func _apply() -> void:
 	_world.day_cycle.update_state(true)
 
 
-## Altitude chosen for the first patches of snow (m).
+## The real weather brings its own snow line, see live_weather.gd; INF gives back the one that was chosen.
+func measure(limit: float) -> void:
+	if limit != _measured:
+		_measured = limit
+		_apply()
+
+
+## Altitude of the first patches of snow (m).
 func snow_line() -> float:
 	return _limit
 
@@ -178,7 +187,7 @@ func snow_coat(altitude: float) -> float:
 func road_snow(p: Vector3) -> float:
 	if not winter:
 		return 0.0
-	var low := lerpf(1490.0, 1110.0, smoothstep(RISE.x, RISE.y, p.x + _world.offset.x)) - _fresh
+	var low := lerpf(1490.0, 1110.0, smoothstep(RISE.x, RISE.y, p.x + _world.offset.x)) + maxf(_limit - LOW_LIMIT, 0.0) - _fresh
 	var r := clampf((p.y - low) / 460.0, 0.0, 1.0) * smoothstep(0.0, 0.5, snow_coat(p.y))
 	if r <= 0.0:
 		return 0.0

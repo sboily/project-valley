@@ -23,7 +23,7 @@ const DISTANCES: Array[Array] = [["Near", 1500.0, 1100.0], ["Standard", 2300.0, 
 const GRASSES: Array[Array] = [["Off", 0.0], ["Near", 70.0], ["Standard", 130.0], ["Far", 200.0]]
 const TRAFFICS: Array[Array] = [["None", 0], ["Light", 9], ["Normal", 18], ["Heavy", 32]]  ## cars driving within 900 m
 const TIME_RATES: Array[Array] = [
-	["Stopped", 0.0], ["Real time (one hour per hour)", 1.0], ["One hour in 6 minutes", 10.0], ["One hour in 2 minutes", 30.0], ["One hour in 30 seconds", 120.0],
+	["Stopped", 0.0], ["Real time (one hour per hour)", 1.0], ["One hour in 6 minutes", 10.0], ["One hour in 2 minutes", 30.0], ["One hour in 30 seconds", 120.0], ["The time it is now", 1.0],
 ]
 const MOONS: Array[Array] = [["No moon", -1.0], ["Crescent", 48.0], ["Half moon", 92.0], ["Full moon", 172.0]]  ## angle between the Moon and the sun (degrees)
 ## Name, day of the year (10 August, 18 October, 26 January), clock offset from universal time.
@@ -33,7 +33,7 @@ const SNOWS: Array[Array] = [
 	["From Grenoble up", -300.0], ["Above 500 m", 500.0], ["Above 700 m", 700.0], ["Above 1000 m", 1000.0], ["Above 1300 m", 1300.0],
 ]
 const WEATHERS: Array[String] = [  ## in the order of weather.gd
-	"Clear", "A few clouds", "Overcast", "Rain", "Heavy rain", "Snowfall", "Fog", "Varies on the way",
+	"Clear", "A few clouds", "Overcast", "Rain", "Heavy rain", "Snowfall", "Fog", "Varies on the way", "Real weather",
 ]
 const FUEL_RATES: Array[Array] = [["Never", 0.0], ["As in real life", 1.0], ["4 times faster", 4.0], ["8 times faster", 8.0]]  ## fuel use: name, multiplier
 const SHADOWS: Array[Array] = [["Low", 2048, 220.0], ["Medium", 4096, 380.0], ["Fine", 8192, 600.0]]

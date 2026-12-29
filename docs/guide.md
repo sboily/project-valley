@@ -117,13 +117,18 @@ H and G, or Menu > Time and weather: the hour, the weather, the season, the spee
 snowy around the Col du Lautaret, where it takes about twice the distance to stop.
 
 The weather is clear, with a few clouds, overcast, rainy, very rainy, snowy, foggy, or varies on the way: fine in Grenoble, rain in
-the Romanche valley, fog in the plain of Le Bourg-d'Oisans, a pass in the clouds, blue sky towards Briançon. On a wet road it takes about a third more distance to stop (24 m instead of 18 from 70 km/h), and in
-heavy rain the tyres begin to float above 70 km/h: slow down. Headlights come on by themselves. It stays dry in the tunnels and under the
+the Romanche valley, fog in the plain of Le Bourg-d'Oisans, a pass in the clouds, blue sky towards Briançon. On a wet road it takes about a third more
+distance to stop (24 m instead of 18 from 70 km/h), and in heavy rain the tyres begin to float above 70 km/h: slow down. Headlights come on by themselves. It stays dry in the tunnels and under the
 canopies of the filling stations. Once the rain is over, the road takes about two minutes to dry, the puddles more. In winter the rain turns to snow
 higher up; with "Snowfall", it falls everywhere, and the landscape whitens little by little. In the other seasons the snow melts as it lands.
 
 In the fog one sees 130 to 350 m ahead. It lies below 860 m on the Grenoble side: the road comes out of it just after the Tunnel des Commères, and
 one then looks down on it. On the Briançon side it lies below 1,530 m, from Le Monêtier-les-Bains on.
+
+"Real weather" is the one there is at this very moment along the road, from Grenoble to Briançon: clouds, rain, snowfall, fog, wind, and in winter the
+altitude where the snow begins. It comes from [Open-Meteo.com](https://open-meteo.com) and is read again every ten minutes; without the Internet the last
+one read serves for three hours, then the weather varies on the way. The **Now** button chooses it together with the time on the clocks of the valley and
+the season of the calendar: the sun rises and sets in the game when it does up there. Touch the time, and the clock goes on from there.
 
 ## Fuel
 

@@ -7,7 +7,7 @@ extends Node
 ## at the same place, whatever they did before.
 
 ## The weathers one can choose, in the order of Settings.WEATHERS.
-enum {CLEAR, FAIR, OVERCAST, LIGHT_RAIN, HEAVY_RAIN, SNOW, FOG, CHANGING, GREY_FOG}
+enum {CLEAR, FAIR, OVERCAST, LIGHT_RAIN, HEAVY_RAIN, SNOW, FOG, CHANGING, REAL, GREY_FOG}
 ## What each one is made of, see conditions.gd; what is not said is that of a clear day.
 const KINDS: Dictionary[int, Dictionary] = {
 	CLEAR: {},
@@ -51,6 +51,7 @@ var film := 0.0  ## water on the road in the open (0 to 1)
 var puddles := 0.0  ## how full they are (0 to 1)
 var fresh_snow := 0.0  ## how much lower the snow that has just fallen has brought the snow line (m)
 var air := Air.new()
+var live := LiveWeather.new()
 
 var _world: World
 var _rainfall := Rainfall.new()
@@ -58,6 +59,7 @@ var _spray := Spray.new()
 var _shown := Conditions.from({fair = -1.0})  ## what the light was last worked out for
 var _shown_snow := -1.0
 var _last_km := 0.0
+var _was_real := false
 var _drift := Vector2.ZERO  ## how far the wind has carried the fog (m)
 
 
@@ -67,6 +69,10 @@ func install(world: World) -> void:
 	for part: Node in [_rainfall, _spray]:
 		add_child(part)
 		part.install(world)
+	add_child(live)
+	live.change.connect(_follow_reality)
+	Settings.change.connect(_follow_reality)
+	_follow_reality()
 	for player in world.players:
 		player.car.weather = self
 	now = at(_here())
@@ -77,7 +83,9 @@ func install(world: World) -> void:
 ## The weather at this kilometre.
 func at(km: float) -> Conditions:
 	var chosen := int(Settings.value("weather"))
-	if chosen != CHANGING:
+	if is_real():
+		return live.at(km)
+	if chosen != CHANGING and chosen != REAL:  # the real one is not known: like the one that varies
 		return _kind(chosen, km)
 	var next := ALONG_THE_ROAD.find_custom(func(p: Vector2i) -> bool: return p.x > km)
 	if next < 0:
@@ -87,6 +95,19 @@ func at(km: float) -> Conditions:
 	var before := ALONG_THE_ROAD[next - 1]
 	var after := ALONG_THE_ROAD[next]
 	return _kind(before.y, km).blend(_kind(after.y, km), smoothstep(before.x, after.x, km))
+
+
+## The weather shown is the one that is measured in the valley at this moment.
+func is_real() -> bool:
+	return int(Settings.value("weather")) == REAL and live.known()
+
+
+## The real weather was chosen, or left, or has just come. It brings its own snow line.
+func _follow_reality() -> void:
+	if is_real() != _was_real:
+		_was_real = is_real()
+		_last_km = INF  # the ground is already what this weather has made of it
+	_world.season.measure(live.snow_limit if is_real() else INF)
 
 
 func _kind(index: int, km: float) -> Conditions:
@@ -111,8 +132,10 @@ func _here() -> float:
 
 
 func _process(delta: float) -> void:
+	if int(Settings.value("weather")) == REAL:
+		live.follow(delta)
 	var here := _here()
-	var jumped := absf(here - _last_km) > 1.0  # to another village: its weather is already there
+	var jumped := absf(here - _last_km) > 1.0  # to another village, for instance: its weather is already there
 	_last_km = here
 	var wanted := at(here)
 	if jumped:

@@ -48,10 +48,10 @@ func _answer(client: StreamPeerTCP, request: String) -> void:
 	asked.append("%s %d" % [path, from])
 	if path.begins_with(MOVED):
 		_send_head(client, "302 Found", 0, "Location: %s\r\n" % address("/" + path.trim_prefix(MOVED)))
-	elif not files.has(path):
+	elif not files.has(path.get_slice("?", 0)):
 		_send_head(client, "404 Not Found", 0)
 	else:
-		_send_file(client, path, from)
+		_send_file(client, path.get_slice("?", 0), from)
 
 
 ## Where the download is asked to resume.

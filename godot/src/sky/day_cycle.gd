@@ -16,6 +16,8 @@ const DIRECT := 0
 const AMBIENT := 3
 const HORIZON := 6
 const CLOUDS := 9
+const REAL_TIME := 1  ## indices in Settings.TIME_RATES
+const LIVE := 5
 const SUNRISE := -0.8  ## height of the sun when its edge touches the horizon (degrees)
 const HAZE := 3.2e-5  ## usual density of the haze (per metre)
 const DULL_HAZE := 7e-5  ## under a grey sky
@@ -62,6 +64,7 @@ var _shadow := MountainShadow.new()
 var _table: Array  ## one row per degree, from 20 below the horizon
 var _last_state := Vector4(INF, INF, INF, INF)
 var _markers := Vector2.ZERO
+var _was_live := false
 var _press := 0.0  ## how long the time key has been held (s)
 
 
@@ -75,11 +78,14 @@ func install(world: World) -> void:
 	_stars = StarField.new(_sky)
 	add_child(_stars)
 	add_child(_shadow)
-	hour = float(Settings.value("hour"))
+	_follow_reality()
+	if not is_live():
+		hour = float(Settings.value("hour"))
 	world.recentred.connect(func(_shift: Vector3) -> void: _shadow.fit(world.offset))
 	Settings.change.connect(func() -> void:
 		_last_state.x = INF
-		_markers = Vector2.ZERO)
+		_markers = Vector2.ZERO
+		_follow_reality())
 	_shadow.fit(world.offset)
 	update_state(true)
 
@@ -126,12 +132,36 @@ func _advance(delta: float) -> void:
 	elif _press > 0.0:
 		_press = 0.0
 		adjust(hour)
+	elif is_live():
+		hour = Present.hour()
 	elif not get_tree().paused:
 		hour = fposmod(hour + delta * float(Settings.TIME_RATES[Settings.value("time_rate")][1]) / 3600.0, 24.0)
 
 
+## The clock and the calendar are those of the real valley.
+func is_live() -> bool:
+	return int(Settings.value("time_rate")) == LIVE
+
+
+## Here and now: the time, the season and the weather that there are in the valley.
+func go_live() -> void:
+	_was_live = false
+	Settings.note("weather", Weather.REAL)
+	Settings.adjust("time_rate", LIVE)
+
+
+## The landscape takes the season of the calendar when that time is chosen; another one can still be preferred.
+func _follow_reality() -> void:
+	if is_live() and not _was_live:
+		hour = Present.hour()
+		Settings.note("season", Present.season())
+	_was_live = is_live()
+
+
 ## The time that the player asks for; it is remembered for the next game.
 func adjust(wanted: float) -> void:
+	if is_live():
+		Settings.adjust("time_rate", REAL_TIME)  # it is no longer the time it is
 	hour = fposmod(wanted, 24.0)
 	Settings.note_time(hour)
 	Settings.save()
@@ -158,12 +188,12 @@ func markers() -> Vector2:
 
 
 func day_of_year() -> int:
-	return Settings.SEASONS[Settings.value("season")][1]
+	return Present.day_of_year() if is_live() else int(Settings.SEASONS[Settings.value("season")][1])
 
 
 ## The sky at that time on the clock, which is one hour ahead of universal time in winter, two for the rest of the year.
 func _celestial(clock: float) -> Celestial:
-	return Celestial.new(day_of_year(), clock - float(Settings.SEASONS[Settings.value("season")][2]))
+	return Celestial.new(day_of_year(), clock - (Present.clock_offset() if is_live() else float(Settings.SEASONS[Settings.value("season")][2])))
 
 
 ## Extent of the altitude, shadow and foliage maps (m, before recentring).

@@ -47,6 +47,11 @@ The shapes of some cars recall real ones: keep it in mind before any commercial 
 Other sounds, dashboards, façades, road signs, race banners and shop signs are made by the tools of this project (MIT). Shops carry invented,
 generic names.
 
+## Weather
+
+"Real weather" comes from [Open-Meteo.com](https://open-meteo.com), CC BY 4.0, turned into the terms of the game. The data is not part of the game: it is
+read when the player asks for it.
+
 ## Rain
 
 | What | From | Licence |
