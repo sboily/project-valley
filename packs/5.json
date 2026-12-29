@@ -1,0 +1,259 @@
+{
+ "format": 5,
+ "program": "0.4.0",
+ "base": "https://github.com/sboily/project-valley/releases/download",
+ "packs": [
+  {
+   "key": "core",
+   "title": "Cars, sounds and materials",
+   "version": "51f07e219fb9",
+   "parts": [
+    {
+     "version": "9c47e8ac5269",
+     "file": "core-9c47e8ac5269.pvp",
+     "size": 341665650,
+     "unpacked": 746042124,
+     "sha256": "59d54cea3bcb07b8515c4f3b659c498ee22feaa1be0524687f8fb25944237d7c",
+     "release": "scenery-1"
+    },
+    {
+     "version": "6cdae9349b54",
+     "file": "core-6cdae9349b54.pvp",
+     "size": 16421887,
+     "unpacked": 43624608,
+     "sha256": "ef6241f4e9e61fa2c901d6bca2d653d94b113cfd3f75450ba94a6e12a0d2de31",
+     "release": "scenery-3"
+    },
+    {
+     "version": "86dcafd88024",
+     "file": "core-86dcafd88024.pvp",
+     "size": 838195,
+     "unpacked": 22389276,
+     "sha256": "f5c4c763016ccdfeb9a5831fefb05bed139f712288265d3316ddcdec4a088cd2",
+     "release": "scenery-4"
+    },
+    {
+     "version": "8d6a2ffee514",
+     "file": "core-8d6a2ffee514.pvp",
+     "size": 2043773,
+     "unpacked": 28720124,
+     "sha256": "350fb4b077cdf741787cb4b3fdba8cd0f9766d08a96bc84dd5ea998cb67f703a",
+     "release": "scenery-5"
+    }
+   ]
+  },
+  {
+   "key": "map",
+   "title": "The whole route and the distant mountains",
+   "version": "64e1eee2bb66",
+   "parts": [
+    {
+     "version": "a0dcb6dd7aae",
+     "file": "map-a0dcb6dd7aae.pvp",
+     "size": 517021521,
+     "unpacked": 632737728,
+     "sha256": "e62c224742103be453684c23cddf7ca9ce874da992680c57484360350936e71c",
+     "release": "scenery-3"
+    },
+    {
+     "version": "0dbbcf4899bc",
+     "file": "map-0dbbcf4899bc.pvp",
+     "size": 6403336,
+     "unpacked": 52146888,
+     "sha256": "711f19e4b49eea33bec1985c5d65f25d7301cd546476edcc45862d65c2743726",
+     "release": "scenery-4"
+    },
+    {
+     "version": "006d7bd374e5",
+     "file": "map-006d7bd374e5.pvp",
+     "size": 8572952,
+     "unpacked": 54297172,
+     "sha256": "e6d89c748cd4c89fc9e3796247c2ad062239e0ebe25b7c4b22cbd4fd72e9a297",
+     "release": "scenery-5"
+    }
+   ]
+  },
+  {
+   "key": "km-000-019",
+   "title": "Grenoble – Vizille",
+   "from": 0,
+   "to": 19,
+   "version": "558fa77bf96e",
+   "parts": [
+    {
+     "version": "5fa75abe4e29",
+     "file": "km-000-019-5fa75abe4e29.pvp",
+     "size": 898865455,
+     "unpacked": 1058229008,
+     "sha256": "0cea5fbc830a8e2a5dbee9b437c1a83628ef25f068b8fa1c5d75de01b8a89678",
+     "release": "scenery-1"
+    },
+    {
+     "version": "297523469fea",
+     "file": "km-000-019-297523469fea.pvp",
+     "size": 6437376,
+     "unpacked": 6754336,
+     "sha256": "090664a62409208456c3531fa150da139c1393e0cec860972bcb148c23fbdab9",
+     "release": "scenery-3"
+    },
+    {
+     "version": "057b8b85f890",
+     "file": "km-000-019-057b8b85f890.pvp",
+     "size": 164449391,
+     "unpacked": 178361024,
+     "sha256": "22a56854c60fb666fd5129a781bb14dc07da7ad3a19b5176d6e8ceead575046e",
+     "release": "scenery-5"
+    }
+   ]
+  },
+  {
+   "key": "km-019-035",
+   "title": "Vizille – Rioupéroux",
+   "from": 19,
+   "to": 35,
+   "version": "5b2de4edf035",
+   "parts": [
+    {
+     "version": "93db925016be",
+     "file": "km-019-035-93db925016be.pvp",
+     "size": 566671944,
+     "unpacked": 678003716,
+     "sha256": "0f3cbf90436ac060329367d3074f44c583ee42cb68cd3a506063d9249e4aa9b3",
+     "release": "scenery-1"
+    },
+    {
+     "version": "b9f738b8a51f",
+     "file": "km-019-035-b9f738b8a51f.pvp",
+     "size": 78391101,
+     "unpacked": 82277532,
+     "sha256": "29ab1003662c66e9ac3782966b61bef1c66e650b9b25989c2a73019ec05a1716",
+     "release": "scenery-5"
+    }
+   ]
+  },
+  {
+   "key": "km-035-052",
+   "title": "Rioupéroux – Le Bourg-d'Oisans",
+   "from": 35,
+   "to": 52,
+   "version": "28b81f11ead5",
+   "parts": [
+    {
+     "version": "2098a61a8dae",
+     "file": "km-035-052-2098a61a8dae.pvp",
+     "size": 615197841,
+     "unpacked": 732075784,
+     "sha256": "f1881ec5f88f18938407adb1d0cde523e0d9b8f997be885bf97d257e734039cc",
+     "release": "scenery-1"
+    },
+    {
+     "version": "64f71c4317e6",
+     "file": "km-035-052-64f71c4317e6.pvp",
+     "size": 69708550,
+     "unpacked": 75804316,
+     "sha256": "59126ed88b56684daaf2c04c44b875ba53290050a503b0cfba60b6c58115e8d9",
+     "release": "scenery-5"
+    }
+   ]
+  },
+  {
+   "key": "km-052-079",
+   "title": "Le Bourg-d'Oisans – La Grave",
+   "from": 52,
+   "to": 79,
+   "version": "fcd0e2ec3eb0",
+   "parts": [
+    {
+     "version": "150a3f659561",
+     "file": "km-052-079-150a3f659561.pvp",
+     "size": 813235130,
+     "unpacked": 969862632,
+     "sha256": "3880966504b6b78d07427009e8a53b0f8326932435a79fd9d89bb919e753e160",
+     "release": "scenery-1"
+    },
+    {
+     "version": "44f6efc47ff3",
+     "file": "km-052-079-44f6efc47ff3.pvp",
+     "size": 93719941,
+     "unpacked": 99106144,
+     "sha256": "051de969c97c3150b3f4e64803c70d2e66d062c945057ad45c16fc778aac4e81",
+     "release": "scenery-5"
+    }
+   ]
+  },
+  {
+   "key": "km-079-103",
+   "title": "La Grave – Le Monêtier-les-Bains",
+   "from": 79,
+   "to": 103,
+   "version": "298153f47e12",
+   "parts": [
+    {
+     "version": "a98c2903fbf2",
+     "file": "km-079-103-a98c2903fbf2.pvp",
+     "size": 960791826,
+     "unpacked": 1134719668,
+     "sha256": "e515835072f61b5cbbc4b5fe34f7ec1cc59145d498714ed0b0fc9782b9714eda",
+     "release": "scenery-2"
+    },
+    {
+     "version": "94de281dac02",
+     "file": "km-079-103-94de281dac02.pvp",
+     "size": 116739981,
+     "unpacked": 136379532,
+     "sha256": "eadc70a28ec29d2b9098f539c87a61dd3856354e9ce3165954a72e5ebfa47224",
+     "release": "scenery-3"
+    },
+    {
+     "version": "3f0c2d476aa8",
+     "file": "km-079-103-3f0c2d476aa8.pvp",
+     "size": 5658072,
+     "unpacked": 6981264,
+     "sha256": "ac58e9113956d1a3e9223646eae930bc5d2867829651b7b61f24309516c5bf9a",
+     "release": "scenery-4"
+    },
+    {
+     "version": "0c2a32325443",
+     "file": "km-079-103-0c2a32325443.pvp",
+     "size": 82656468,
+     "unpacked": 91756812,
+     "sha256": "13cc5895745f74a757fe5b522e3693f536774fe9685457ae5c02119a01c45c80",
+     "release": "scenery-5"
+    }
+   ]
+  },
+  {
+   "key": "km-103-116",
+   "title": "Le Monêtier-les-Bains – Briançon",
+   "from": 103,
+   "to": 116,
+   "version": "981c25fa1dd9",
+   "parts": [
+    {
+     "version": "babe646c31df",
+     "file": "km-103-116-babe646c31df.pvp",
+     "size": 743724047,
+     "unpacked": 875711352,
+     "sha256": "6b693df065d40169a0b1bfabcba012d3f89024667702109d5b33283576d027a9",
+     "release": "scenery-3"
+    },
+    {
+     "version": "0a4df5e2a013",
+     "file": "km-103-116-0a4df5e2a013.pvp",
+     "size": 28454104,
+     "unpacked": 31060636,
+     "sha256": "624a2d2e511d151d9eca36003560e7ffec9ff7ca50b0c012cf7b5fd2e8e76c9e",
+     "release": "scenery-4"
+    },
+    {
+     "version": "c752deaf384f",
+     "file": "km-103-116-c752deaf384f.pvp",
+     "size": 134658832,
+     "unpacked": 149779976,
+     "sha256": "2e2ebca687646084cd47b723e09c1750fe7b84b86bcfae9e43179d8297997bfd",
+     "release": "scenery-5"
+    }
+   ]
+  }
+ ]
+}
