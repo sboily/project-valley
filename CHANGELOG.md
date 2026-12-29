@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-29
+
 ### Added
 
 - Two waterfalls that one sees from the road (scenery 8): Le Voile de la Mariée, 230 m high, on the left after the lake of Chambon, and
