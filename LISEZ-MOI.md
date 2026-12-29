@@ -39,13 +39,16 @@ Le bouton « Plein écran », en haut à droite de l'accueil et de la pause, agr
 | Phares (la nuit, ils s'allument seuls : pleins phares) | L | X / carré |
 | Klaxon, tant qu'on appuie | K | clic du stick gauche (L3) |
 | Clignotant gauche, droit (encore une fois : éteint) | B, N | croix directionnelle gauche, droite, appui bref |
-| Feux de détresse | J | croix directionnelle haut |
+| Feux de détresse | J | croix directionnelle haut, appui bref |
 | Avancer, reculer l'heure : dix minutes, ou en continu si on maintient | H, G | à choisir dans les réglages |
 | Faire le plein à une pompe, appeler l'assistance en panne sèche | E | B / rond |
 | Remettre sur la route, là où on l'a quittée et dans le sens où l'on roulait | R | croix directionnelle bas |
 | Afficher ou cacher la petite carte ronde | I | à choisir dans les réglages |
 | Carte | M | Select / Back |
 | Village suivant / précédent | Page suiv. / Page préc. | croix directionnelle droite / gauche, appui long (presque une seconde) |
+| Radio | T | croix directionnelle haut, appui long |
+| Station précédente, suivante | Y, U | une fois les carrés affichés : LB, RB ou croix gauche, droite |
+| Morceau suivant de « Ma musique » | O | une fois les carrés affichés : croix bas |
 | Menu | Échap ou P | Start |
 
 Le clignotant s'éteint seul quand le virage est fini, comme sur une vraie voiture : pas dans une courbe douce, ni si l'on tourne de l'autre côté. Il se voit sur la planche de bord, au-dessus de la vitesse dans les autres vues,
@@ -76,7 +79,28 @@ En caméra libre, le jeu est en pause et on vole où l'on veut, le paysage se ch
 
 Les commandes du premier tableau se changent dans Menu > Réglages, où se trouvent aussi la distance d'affichage, les ombres, l'herbe, la
 finesse de l'image, le plein écran, la sensibilité de la direction, les vibrations, l'aide à la trajectoire,
-la circulation (aucune, légère, normale, dense), la vitesse à laquelle le réservoir se vide et le volume du moteur et des autres sons.
+la circulation (aucune, légère, normale, dense), la vitesse à laquelle le réservoir se vide et le volume du moteur, de la radio et des autres sons.
+
+## Radio
+
+T, ou la croix directionnelle maintenue vers le haut un court instant, allume la radio et montre ses carrés en haut de l'écran : arrêt, quatre stations, et « Ma musique ». Celui qu'on écoute est
+plus grand, avec son nom et le titre du morceau. On passe de l'un à l'autre avec Y et U, avec LB et RB, avec la croix, ou avec la molette du volant : la musique change tout de suite. Encore T, ou la
+croix vers le haut, pour éteindre. Les carrés s'en vont trois secondes après le dernier geste, et les boutons servent de nouveau à conduire. En boîte manuelle, LB et RB continuent de passer les rapports : il reste la croix.
+
+| Station | Musique |
+| --- | --- |
+| Radio Belledonne | jazz |
+| Romanche Blues | blues |
+| Écrins Rock | rock |
+| 2058 FM | techno (l'altitude du col du Lautaret) |
+
+Comme sur une vraie radio, on tombe au milieu d'un morceau, et chaque station continue pendant qu'on en écoute une autre. Loin dans un tunnel, elles grésillent. Cette musique est libre ; ses auteurs sont
+dans [docs/music.md](docs/music.md).
+
+**Ma musique** : Menu > Réglages > Son > « Ma musique », puis choisir un dossier. Le jeu joue ses fichiers MP3, Ogg et WAV, et ceux des dossiers qu'il contient, dans le désordre ; O passe au morceau suivant. Les fichiers
+d'autres formats (M4A, FLAC) ou protégés contre la copie ne peuvent pas être lus. Les fichiers restent où ils sont, et rien n'est envoyé nulle part.
+
+Le même onglet règle le volume de la radio, si elle est étouffée quand on voit la voiture de l'extérieur, et si les stations grésillent dans les tunnels. À deux, il n'y a qu'une radio, et chacun peut s'en servir.
 
 ## Volant Logitech G923
 
@@ -93,6 +117,8 @@ qu'on le tourne ou qu'on appuie sur une pédale, c'est lui qui conduit ; une tou
 | Options / Share | menu / carte |
 | Croix : bas, gauche, droite | remettre sur la route, village précédent, suivant |
 | + et – | avancer, reculer l'heure |
+| Molette rouge : appuyer, tourner | radio, station précédente ou suivante |
+| Croix : haut | morceau suivant de « Ma musique » |
 | Dans les menus | croix ou molette rouge pour se déplacer, × ou Entrée pour valider, Rond pour revenir |
 
 Menu > Réglages > Volant montre en direct l'angle, les pédales et le dernier bouton, et règle la force, l'amplitude (270 à 900°, 720° au départ) et les boutons. Le volant tire vers la ligne droite d'autant plus que la voiture

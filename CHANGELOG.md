@@ -5,6 +5,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Car radio: four stations of free music, jazz, blues, rock and techno, and your own music from a folder of your computer. T, or the d-pad held up,
+  shows the tiles at the top of the screen; the music changes at once, and you keep driving. The stations go on while you listen to something else and
+  crackle deep in the tunnels. The navigation screen writes what is playing.
+- Settings > Sound: volume of the radio, how it sounds from outside the car, crackles in the tunnels, folder of your music.
+
+### Changed
+
+- Settings > Controls: the list of the controls scrolls.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

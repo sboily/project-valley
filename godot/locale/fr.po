@@ -1863,3 +1863,91 @@ msgstr "euros"
 #: race_overlay.gd
 msgid "%s!"
 msgstr "%s !"
+
+#: sound_tab.gd
+msgid "Radio"
+msgstr "Radio"
+
+#: sound_tab.gd
+msgid "Radio, seen from outside the car"
+msgstr "Radio, en vue extérieure"
+
+#: sound_tab.gd
+msgid "As if inside"
+msgstr "Comme à l'intérieur"
+
+#: sound_tab.gd
+msgid "Muffled"
+msgstr "Étouffée"
+
+#: sound_tab.gd
+msgid "Stations in the tunnels"
+msgstr "Stations dans les tunnels"
+
+#: sound_tab.gd
+msgid "They crackle"
+msgstr "Elles grésillent"
+
+#: sound_tab.gd
+msgid "Radio: %s shows the stations, %s and %s change station. On a gamepad, hold %s, then use the d-pad or the gear buttons.\nMy music plays the MP3, Ogg and WAV files of a folder of your computer, in a random order. They stay where they are."
+msgstr "Radio : %s montre les stations, %s et %s changent de station. À la manette, maintenez %s, puis utilisez la croix ou les boutons des vitesses.\nMa musique joue les fichiers MP3, Ogg et WAV d'un dossier de votre ordinateur, dans le désordre. Ils restent où ils sont."
+
+#: folder_row.gd
+msgid "Choose a folder…"
+msgstr "Choisir un dossier…"
+
+#: radio.gd
+msgid "My music"
+msgstr "Ma musique"
+
+#: radio.gd
+msgid "Choose its folder in the settings, Sound tab"
+msgstr "Choisissez son dossier dans les réglages, onglet Son"
+
+#: radio.gd
+msgid "Looking for the music…"
+msgstr "Recherche de la musique…"
+
+#: radio.gd
+msgid "No MP3, Ogg or WAV file in this folder"
+msgstr "Aucun fichier MP3, Ogg ou WAV dans ce dossier"
+
+#: radio_strip.gd
+msgid "my music"
+msgstr "ma musique"
+
+#: radio_strip.gd
+msgid "off"
+msgstr "arrêt"
+
+#: radio_strip.gd
+msgid "Radio off"
+msgstr "Radio éteinte"
+
+#: radio_strip.gd
+msgid "%s: switch off"
+msgstr "%s : éteindre"
+
+#: radio_strip.gd
+msgid "%s: next track"
+msgstr "%s : morceau suivant"
+
+#: controls.gd
+msgid "Radio (show, on, off)"
+msgstr "Radio (afficher, allumer, éteindre)"
+
+#: controls.gd
+msgid "Previous station"
+msgstr "Station précédente"
+
+#: controls.gd
+msgid "Next station"
+msgstr "Station suivante"
+
+#: controls.gd
+msgid "Next track (my music)"
+msgstr "Morceau suivant (ma musique)"
+
+#: sound_tab.gd
+msgid "Music of the stations: %s"
+msgstr "Musique des stations : %s"

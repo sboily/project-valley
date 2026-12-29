@@ -50,6 +50,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/storm.gd` | lightning, thunder that comes later, pause, gentle flashes |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/windscreen.gd` | drops on the windscreen, wipers of the six cars, tunnel, inside and outside |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/live_weather.gd` | real weather and real time, from a small local server; nothing goes out |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/radio.gd` | car radio: buttons shared with driving, stations, the player's own music, tunnels (needs `assets/radio/`) |
 | `GAME_TEST=1 TRAFFIC=2 FUEL=1 Godot HEADLESS --script res://tests/two_players.gd` | controls, distance and return of two players |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/two_players_road.gd -- 76.4 1.4 60` | two automatic drivers 1.4 km apart for a minute |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/race.gd -- lautaret 2 5 0.5` | a race: level, opponents, pace of the player (more settings at the top of the script) |
@@ -63,7 +64,7 @@ script counts as a failure. A test that does not print this last line did not go
 
 `GAME_TEST=1 Godot --path godot --resolution 1280x720 --script … -- FOLDER` saves pictures into FOLDER, which must exist, for `menus.gd`,
 `camera.gd`, `time_of_day.gd`, `two_players.gd`, `race_menu.gd`, `fuel.gd`, `looks.gd`, `steering_wheel.gd`, `horn.gd` (after the kilometre: `92 FOLDER`),
-`photos.gd` (followed by kilometres, `63.3 88.9i`; `i` for the inside view) and `cockpit.gd` (followed by `coupe,truck 92 ahead,left`).
+`radio.gd`, `photos.gd` (followed by kilometres, `63.3 88.9i`; `i` for the inside view) and `cockpit.gd` (followed by `coupe,truck 92 ahead,left`).
 `thumbnails.gd` makes the pictures of the garage again, at 1160x632, in `godot/assets/garage/`.
 
 `time_of_day.gd` only passes with a window: it measures the brightness of the picture and the shadow of the mountains.

@@ -36,6 +36,7 @@ TESTS=(
 	'camera -'
 	'TRAFFIC=3 closures'
 	'TRAFFIC=0 old_town'
+	'TRAFFIC=0 radio'
 	'TRAFFIC=2 horn 92'
 	'cockpit -'
 	'TRAFFIC=2 looks -'

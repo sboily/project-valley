@@ -82,7 +82,8 @@ func _draw() -> void:
 			_neighbour(y + 120, race.racers[i - 1], c)
 		if i < race.racers.size() - 1:
 			_neighbour(y + 143, race.racers[i + 1], c)
-	_progression(c)
+	if not race.world.radio.strip.visible:  # the tiles of the radio take its place for a moment
+		_progression(c)
 	if race.state != Race.OVER and race.stopwatch < START_FADE:
 		_lights()
 	elif c.time >= 0.0 and race.state == Race.RACING:

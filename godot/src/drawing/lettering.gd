@@ -8,6 +8,16 @@ static func width(text: String, font_size: int, font: Font = FONT) -> float:
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
+## The text, or its beginning if it is wider than this (px).
+static func shortened(text: String, font_size: int, widest: float, font: Font = FONT) -> String:
+	if width(text, font_size, font) <= widest:
+		return text
+	var kept := text
+	while kept != "" and width(kept + "…", font_size, font) > widest:
+		kept = kept.left(-1)
+	return kept.strip_edges() + "…"
+
+
 ## At the height of its baseline. alignment: 0 starts at this place, 0.5 centred on it, 1 ends there.
 static func write(on: CanvasItem, text: String, place: Vector2, font_size: int, color: Color, alignment := 0.0, font: Font = FONT) -> void:
 	var start := place - Vector2(width(text, font_size, font) * alignment, 0.0) if alignment != 0.0 else place

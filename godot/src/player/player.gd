@@ -62,6 +62,10 @@ func network() -> RoadNetwork:
 	return _world.network
 
 
+func radio() -> Radio:
+	return _world.radio
+
+
 ## Where they are: road, kilometre, length of the route, altitude, next village and what is left until there, time.
 func place() -> Dictionary:
 	var here := km()

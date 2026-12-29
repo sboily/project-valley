@@ -25,6 +25,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors, rain on the windscreen and wipers | `cockpit.gd` |
 | `fuel/` | tank, filling stations, pump | `fuel.gd` |
 | `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
+| `radio/` | car radio: stations, the player's own music, tiles, buttons | `radio.gd` |
 | `player/` | what belongs to one player: camera, dials, small map, way back to the road, split screen | `player.gd` |
 | `race/` | events, opponents, grid, standings | `race.gd` |
 | `menu/` | home, pause and settings (`pages/`), map (`map/`), controls shared by the pages (`widgets/`) | `menu.gd` |
@@ -50,6 +51,7 @@ The workshop, `tools/workshop/`: a Python package with one folder per subject. `
 | `shapes/` | lines, surfaces and facets, shared by all of the above | |
 | `cars/`, `cockpit/` | cars of the players and of the traffic; interiors, with the measures of each car in `drawings/` | `garage.py`, `assembly.py` |
 | `textures/`, `sky/`, `sounds/` | materials, atmosphere and stars, engines and tyres | `build.py` in each |
+| `radio/` | music and tiles of the car radio; `programme.json` says what each station plays | `build.py` |
 | `blender/` | everything that runs inside Blender: export of the tiles, pictures of the plants and façades, cockpits | `export.py`, `renders.py` |
 | `packs/` | the scenery cut into files to download | `build.py` |
 
@@ -161,6 +163,12 @@ To keep the game smooth:
 - **Turn signals.** `turn_signals.gd` holds the lever, its rhythm and its return (`LEVER_RETURN`).
 - **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`, the thunder from the shape of the lightning; the rain is the only recording. The sounds in
   `godot/sounds/` come with the program (`Voice.SHIPPED`), the others with the scenery.
+- **Radio.** `programme.json` (`workshop/radio/`) lists the pieces, with their source and their fingerprint: only music that its author offers under CC0 or
+  CC BY, on their own site. `uv run workshop radio` brings them to the same loudness and writes `assets/radio/`, which Godot does not import: `music_loader.gd`
+  opens the files in a thread, like the player's own. The stations are described by `stations.json`, tiles included: adding one takes no code. A station is
+  only a list and a clock (`radio_station.gd`), which runs whether it is listened to or not. A button that also serves to drive
+  belongs to the radio while the tiles are shown (`radio_remote.gd`). The downloadable scenery does not contain the music yet: without `assets/radio/`, the player's
+  own music is alone.
 - **Sky.** Sun and stars are where they belong for the valley at the chosen date and hour (`SEASONS` in `settings.gd`). The night is brighter than
   in reality, so that one can drive. The light curve is `TUNING` in `day_cycle.gd`.
 - **Weather.** `weather.gd` works out the conditions (`conditions.gd`: clouds, grey layer and its altitude, rain, storm, snow line, fog and its top, wind) from the kilometre only, so

@@ -1,20 +1,32 @@
 class_name ControlsTab
 extends SettingsTab
-## The keys and gamepad buttons of each action.
+## The keys and gamepad buttons of each action. The list is longer than the page: it follows the row being chosen.
 
+const NAME_WIDTH := 270.0
+const BUTTON_WIDTH := 176.0
+const LIST_HEIGHT := 470.0
 
 func _init(menu: Menu) -> void:
 	super(menu)
-	var grid := _add_grid(4, 8, 1)
+	var titles := _add_row(8)
 	for title: String in ["", tr("Keyboard"), tr("Keyboard (2nd choice)"), tr("Gamepad")]:
-		grid.add_child(Look.label(title, 14, Look.GREY))
+		var label := Look.label(title, 14, Look.GREY)
+		label.custom_minimum_size.x = NAME_WIDTH if title == "" else BUTTON_WIDTH
+		titles.add_child(label)
+	var list := ScrollContainer.new()
+	list.custom_minimum_size.y = LIST_HEIGHT
+	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.follow_focus = true
+	add_child(list)
+	var grid := _add_grid(4, 8, 1)
+	grid.reparent(list, false)
 	for action: String in Controls.ACTIONS:
 		var label := Look.label(Controls.ACTIONS[action][0], 14, Look.BLACK)
-		label.custom_minimum_size.x = 270
+		label.custom_minimum_size.x = NAME_WIDTH
 		grid.add_child(label)
 		for slot: int in [Controls.KEY_1, Controls.KEY_2, Controls.GAMEPAD]:
 			var b := BindingButton.new(action, slot, 13, 1)
-			b.custom_minimum_size = Vector2(176, 20)
+			b.custom_minimum_size = Vector2(BUTTON_WIDTH, 20)
 			grid.add_child(b)
 	add_child(Look.space(2))
 	var row := _add_row(16)

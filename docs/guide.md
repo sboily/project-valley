@@ -38,13 +38,16 @@ They can all be changed in Menu > Settings > Controls.
 | Headlights (at night they come on by themselves: main beam) | L | X / square |
 | Horn, as long as it is held | K | left stick click (L3) |
 | Left, right turn signal (again: off) | B, N | D-pad left, right, short press |
-| Hazard lights | J | D-pad up |
+| Hazard lights | J | D-pad up, short press |
 | Time forward, back: ten minutes, or continuously when held | H, G | to be chosen in the settings |
 | Fill up at a pump, call for assistance when out of fuel | E | B / circle |
 | Back on the road, where you left it and the way you were going | R | D-pad down |
 | Show or hide the small round map | I | to be chosen in the settings |
 | Map | M | Select / Back |
 | Next / previous village | Page Down / Page Up | D-pad right / left, long press |
+| Radio | T | D-pad up, long press |
+| Previous, next station | Y, U | once the tiles are shown: LB, RB or D-pad left, right |
+| Next track of your own music | O | once the tiles are shown: D-pad down |
 | Menu | Esc or P | Start |
 
 After five seconds off the road the car comes back by itself (Settings > Driving). The turn signal goes off once the bend is
@@ -73,6 +76,8 @@ soon as you turn it or press a pedal, it drives; a key or a gamepad takes over a
 | Options / Share | menu / map |
 | D-pad: down, left, right | back on the road, previous village, next village |
 | + and – | time forward, back |
+| Red dial: push, turn | radio, previous or next station |
+| D-pad: up | next track of your own music |
 
 Settings > Wheel shows the angle, the pedals and the last button live, and sets the force, the range (270 to 900°) and the
 buttons. On Linux and Windows the wheel works at best as an ordinary gamepad, without force feedback.
@@ -143,6 +148,30 @@ one then looks down on it. On the Briançon side it lies below 1,530 m, from Le 
 altitude where the snow begins. It comes from [Open-Meteo.com](https://open-meteo.com) and is read again every ten minutes; without the Internet the last
 one read serves for three hours, then the weather varies on the way. The **Now** button chooses it together with the time on the clocks of the valley and
 the season of the calendar: the sun rises and sets in the game when it does up there. Touch the time, and the clock goes on from there.
+
+## Radio
+
+T, or the d-pad held up for a moment, switches the radio on and shows its tiles at the top of the screen: off, four stations, and your own
+music. The one you hear is larger, with its name and the title of the piece. Go from one to the next with Y and U, with LB and RB, with the
+d-pad, or with the dial of the wheel: the music changes at once. Press T or the d-pad up once more to switch off. The tiles leave three seconds after
+your last gesture, and the buttons go back to driving. With a manual gearbox, LB and RB keep changing gear: use the d-pad.
+
+| Station | Music |
+| --- | --- |
+| Radio Belledonne | jazz |
+| Romanche Blues | blues |
+| Écrins Rock | rock |
+| 2058 FM | techno, from the altitude of the Col du Lautaret |
+
+As on a real radio, you come in the middle of a piece, and each station goes on while you listen to another. Deep in a tunnel they crackle. The music
+is free, and its authors are thanked in [music.md](music.md).
+
+**Your own music**: Settings > Sound > My music, then choose a folder. The game plays its MP3, Ogg and WAV files, and those of the folders inside, in a
+random order; O goes to the next track. Files bought in other formats (M4A, FLAC) or protected against copying cannot be read. Your files stay
+where they are, and nothing is sent anywhere.
+
+Settings > Sound also sets the volume of the radio, whether it sounds muffled when the car is seen from outside, and whether the stations crackle in the
+tunnels. With two players there is one radio, and both can use it.
 
 ## Fuel
 

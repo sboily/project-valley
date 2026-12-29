@@ -1,7 +1,7 @@
 class_name Navigation
 extends Control
-## Navigation screen of the dashboard: the roads around the car, the route in blue, the next village, the altitude and
-## the time.
+## Navigation screen of the dashboard: the roads around the car, the route in blue, the next village, the altitude,
+## the time, and what the radio plays.
 
 const SIZE := Vector2i(960, 540)
 const BACKGROUND := Color(0.050, 0.060, 0.072)
@@ -63,6 +63,7 @@ func _draw() -> void:
 	_draw_next_village()
 	_draw_road_name(_place.road_name)
 	_draw_compass(Vector2(898, 62))
+	_draw_radio(car.player.radio().lines())
 
 
 func _draw_car(here: Vector2) -> void:
@@ -106,6 +107,16 @@ func _draw_road_name(road_name: String) -> void:
 	var x := SIZE.x * CENTER.x - wide * 0.5
 	draw_rect(Rect2(x - 22, 462, wide + 44, 62), SIGN)
 	_write(road_name, Vector2(x, 493), font_size, WHITE)
+
+
+## Above the map, as long as the radio is on: the station, and what it plays.
+func _draw_radio(lines: PackedStringArray) -> void:
+	if lines.is_empty():
+		return
+	draw_rect(Rect2(385, 16, 460, 104), SIGN)
+	Pictograms.notes(self, Vector2(425, 66), 54.0, BLUE)
+	_write(Lettering.shortened(lines[0], 40, 370.0), Vector2(464, 45), 40, WHITE)
+	_write(Lettering.shortened(lines[1], 32, 370.0), Vector2(464, 91), 32, GREY.lightened(0.4))
 
 
 func _draw_compass(center: Vector2) -> void:

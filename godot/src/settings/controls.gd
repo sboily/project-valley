@@ -32,10 +32,16 @@ const ACTIONS := {
 	mini_map = ["Show or hide the small map", KEY_I, KEY_NONE, "", ""],
 	next_village = ["Next village", KEY_PAGEDOWN, KEY_NONE, "b14", "b54"],
 	previous_village = ["Previous village", KEY_PAGEUP, KEY_NONE, "b13", "b53"],
+	radio = ["Radio (show, on, off)", KEY_T, KEY_NONE, "b11", "b61"],
+	previous_station = ["Previous station", KEY_Y, KEY_NONE, "b13", "b60"],
+	next_station = ["Next station", KEY_U, KEY_NONE, "b14", "b59"],
+	next_track = ["Next track (my music)", KEY_O, KEY_NONE, "b12", "b51"],
 	pause = ["Menu", KEY_ESCAPE, KEY_P, "b6", "b46"],
 }
 ## With two players, these still belong to everyone.
-const SHARED: Array[String] = ["time_forward", "time_back", "map", "mini_map", "pause"]
+const SHARED: Array[String] = [
+	"time_forward", "time_back", "map", "mini_map", "radio", "previous_station", "next_station", "next_track", "pause",
+]
 ## With two players and no gamepad: the arrows and the keys near them are for player 2, the rest of the keyboard for
 ## player 1.
 const NEIGHBOUR_KEYS := {

@@ -9,6 +9,7 @@ const VALUES := {
 	language = "",  # the system's; see l10n.gd
 	full_screen = false, vsync = true, distance = 1, shadows = 1, grass = 2, sharpness = 1.0, frame_counter = false,
 	steering_sensitivity = 1.0, vibrations = 0.7, stability = true, dead_zone = 0.12, traffic = 2, car = "concept", engine_volume = 0.8, ambience_volume = 0.8,
+	radio = false, station = "", radio_volume = 0.8, radio_muffled = false, radio_tunnels = true, music_folder = "",  # see radio.gd
 	hour = 15.5, time_rate = 2, moon = 2, weather = 1, season = 1, snow = 2, view = 0, fuel_use = 2,
 	car2 = "concept", view2 = 0, split = 0, swapped = false,  # with two players: player 2, layout of the pictures, swapped controls
 	gearbox = 0, gearbox2 = 0, wheel_range = 720, wheel_force = 0.7,  # each player's gearbox, automatic (0) or manual (1); steering_wheel.gd

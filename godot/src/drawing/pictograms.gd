@@ -50,6 +50,23 @@ static func headlight(on: CanvasItem, center: Vector2, size: float, full_beam: b
 		on.draw_line(center + Vector2(-size * 0.06, y), center + Vector2(-size * 0.50, y + (0.0 if full_beam else size * 0.13)), color, size * 0.08, true)
 
 
+## Switched off: a circle open at the top, with a stroke in the opening.
+static func power(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
+	var stroke := size * 0.13
+	on.draw_arc(center + Vector2(0, size * 0.05), size * 0.40, -PI * 0.5 + 0.62, PI * 1.5 - 0.62, 40, color, stroke, true)
+	on.draw_line(center + Vector2(0, -size * 0.48), center + Vector2(0, -size * 0.02), color, stroke, true)
+
+
+## Two notes of music tied together.
+static func notes(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
+	var beam: Array[Vector2] = [Vector2(-0.24, -0.38), Vector2(0.38, -0.50), Vector2(0.38, -0.32), Vector2(-0.24, -0.20)]
+	on.draw_colored_polygon(_placed(beam, center, Vector2(size, size)), color)
+	for foot: Vector2 in [Vector2(-0.34, 0.36), Vector2(0.28, 0.24)]:
+		var stem := center + (foot + Vector2(0.135, 0.0)) * size
+		on.draw_line(stem, Vector2(stem.x, center.y - size * (0.36 if foot.x < 0.0 else 0.46)), color, size * 0.07, true)
+		on.draw_circle(center + foot * size, size * 0.155, color, true, -1.0, true)
+
+
 static func _placed(shape: Array[Vector2], center: Vector2, scale: Vector2) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	for point in shape:

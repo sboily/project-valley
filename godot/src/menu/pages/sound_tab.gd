@@ -1,6 +1,6 @@
 class_name SoundTab
 extends SettingsTab
-## Volume of the engine and of everything else.
+## Volume of the engine, of the radio and of everything else, and how the radio is heard.
 
 const LEVELS: Array[float] = [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
 
@@ -10,4 +10,15 @@ func _init(menu: Menu) -> void:
 	var names := [tr("Muted"), tr("Very low"), tr("Low volume"), tr("Moderate"), tr("Normal"), tr("Loud")]
 	_choice(tr("Engine"), "engine_volume", LEVELS, names)
 	_choice(tr("Tyres, wind, impacts and traffic"), "ambience_volume", LEVELS, names)
+	add_child(Look.space(6))
+	_choice(tr("Radio"), "radio_volume", LEVELS, names)
+	_choice(tr("Radio, seen from outside the car"), "radio_muffled", [false, true], [tr("As if inside"), tr("Muffled")])
+	_choice(tr("Stations in the tunnels"), "radio_tunnels", [false, true], [tr("Clear"), tr("They crackle")])
+	add_child(FolderRow.new(tr("My music"), "music_folder"))
+	var controls := Settings.controls
+	_add_help(tr("Radio: %s shows the stations, %s and %s change station. On a gamepad, hold %s, then use the d-pad or the gear buttons.\nMy music plays the MP3, Ogg and WAV files of a folder of your computer, in a random order. They stay where they are.") % [
+		controls.label("radio", Controls.KEY_1), controls.label("previous_station", Controls.KEY_1), controls.label("next_station", Controls.KEY_1),
+		controls.label("radio", Controls.GAMEPAD)])
 	_add_help(tr("Sound is off while paused and in the free camera."))
+	if _world.radio.credits != "":
+		_add_help(tr("Music of the stations: %s") % _world.radio.credits, 13)

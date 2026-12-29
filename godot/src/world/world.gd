@@ -33,6 +33,7 @@ var race := Race.new()
 var closures := Closures.new()
 var traffic := Traffic.new()
 var road_sounds := RoadSounds.new()
+var radio := Radio.new()  ## one for everybody
 var day_cycle := DayCycle.new()
 var night_lights := NightLights.new()
 var season := Season.new()
@@ -64,7 +65,7 @@ func _ready() -> void:
 	_add_sounds(players[0])
 	add_child(road_sounds)
 	road_sounds.install(self)
-	for part: Node in [day_cycle, night_lights, season, weather, race]:
+	for part: Node in [day_cycle, night_lights, season, weather, race, radio]:
 		add_child(part)
 		part.install(self)
 	scenery.add_child(closures)
