@@ -28,6 +28,7 @@ uniform vec3 ground = vec3(0.1);  // light reflected by the ground
 uniform float milky_way_strength = 0.0;
 uniform mat3 to_stars;  // game axes -> star axes
 uniform float deck = 0.0;  // grey layer that closes the sky: 0 none, 1 no gap left
+uniform vec4 flash = vec4(0.0);  // lightning: direction, strength
 uniform vec4 shooting_star = vec4(0.0);  // shooting star: head, progress (0: none)
 uniform vec3 shooting_star_heading = vec3(1.0, 0.0, 0.0);
 
@@ -175,6 +176,9 @@ void sky() {
 		if (deck > 0.0) {
 			float thick = AT_CUBEMAP_PASS ? 0.5 : QUARTER_RES_COLOR.a;
 			vec3 grey = mix(air_haze.rgb, cloud_seen(high, thick), exp(-max(cloud_bank.y - POSITION.y, 0.0) / max(high, 0.004) * air_haze.a));
+			if (flash.w > 0.0) {  // from inside the clouds: it shows their folds
+				grey += vec3(0.72, 0.83, 1.0) * flash.w * (0.25 + 1.5 * pow(max(dot(d, flash.xyz), 0.0), 14.0)) * mix(1.3, 0.35, thick);
+			}
 			// it comes and goes by its thickest parts first
 			c = mix(c, grey, smoothstep(1.0 - deck, 1.35 - deck, thick * 0.35 + deck));
 		}

@@ -19,10 +19,10 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `boot/` | first scene: goes straight to the world, unless scenery must be downloaded first | `boot.gd` |
 | `world/` | the landscape: tiles loaded around the players, materials, plants, tunnels, seasons and snow, barriers | `world.gd`, `scenery.gd` |
 | `sky/` | time of day, sun, Moon and stars, shadow of the mountains, street lamps | `day_cycle.gd` |
-| `weather/` | overcast sky, rain, snowfall, fog and low clouds, the real weather of the moment, wet road, what keeps the rain off, spray behind the cars | `weather.gd` |
+| `weather/` | overcast sky, rain, snowfall, fog and low clouds, thunderstorms, the real weather of the moment, wet road, what keeps the rain off, spray behind the cars | `weather.gd` |
 | `road/` | the road network, the line followed by automatic drivers, traffic | `road_path.gd`, `traffic.gd` |
 | `car/` | driving: engine and gearbox, wheels, controls, lights, bodywork; the data sheets of the six cars | `car.gd`, `garage.gd` |
-| `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors | `cockpit.gd` |
+| `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors, rain on the windscreen and wipers | `cockpit.gd` |
 | `fuel/` | tank, filling stations, pump | `fuel.gd` |
 | `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
 | `player/` | what belongs to one player: camera, dials, small map, way back to the road, split screen | `player.gd` |
@@ -149,11 +149,11 @@ To keep the game smooth:
 - **Grass under the cars.** `car_footprints.gd` gives the shaders the place of the cars (`shaders/under_car.gdshaderinc`), so that nothing growing on the
   ground shows inside. Anything added to the ground must do the same.
 - **Turn signals.** `turn_signals.gd` holds the lever, its rhythm and its return (`LEVER_RETURN`).
-- **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`; the rain is the only recording. The sounds in
+- **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`, the thunder from the shape of the lightning; the rain is the only recording. The sounds in
   `godot/sounds/` come with the program (`Voice.SHIPPED`), the others with the scenery.
 - **Sky.** Sun and stars are where they belong for the valley at the chosen date and hour (`SEASONS` in `settings.gd`). The night is brighter than
   in reality, so that one can drive. The light curve is `TUNING` in `day_cycle.gd`.
-- **Weather.** `weather.gd` works out the conditions (`conditions.gd`: clouds, grey layer and its altitude, rain, snow line, fog and its top, wind) from the kilometre only, so
+- **Weather.** `weather.gd` works out the conditions (`conditions.gd`: clouds, grey layer and its altitude, rain, storm, snow line, fog and its top, wind) from the kilometre only, so
   that everyone has the same at the same place. `KINDS` describes each weather and `ALONG_THE_ROAD` the one that varies. Only the ground remembers: `film`,
   `puddles` and `fresh_snow` take their time (`settle()` brings them at once to where they are going). The rest of the game asks for `road_water`, `grip`
   and `air.sight`. A shader that draws something outdoors calls `SOAK` (`shaders/wet.gdshaderinc`); the formula of the water on the road is there and in `weather.gd`:
@@ -168,6 +168,13 @@ To keep the game smooth:
 - **Rain.** The drops are placed by their shader around each camera. `rain_floor.gd` finds with rays the height where they stop, over 64 m around each player: that is
   what keeps bridges and tunnels dry. The canopies of the filling stations cannot be hit by rays: they are listed in `canopies.gd`, to be completed with
   each new station (`tests/weather.gd` checks it).
+- **Windscreen.** `windscreen_shape.gd` describes the glass and the wipers of each car (`SHAPES`), from the drawings of its cockpit; a new car needs its own.
+  The shader keeps nothing from one picture to the next: it works out each drop from the rain received so far (`fallen`) and from what the glass had received when
+  the blade last passed there (`wiped`, 64 places along the sweep). The picture of the scenery that Godot gives to such a shader has holes where the leaves and
+  the mountains will be drawn: drops fill them with the colour of leaves.
+- **Thunderstorm.** `storm.gd` draws the bolt, lights the clouds for a tenth of a second (`day_cycle.flash`: the sky gives its light to the scenery and to the wet
+  road) and announces the thunder when it gets there (signal `thunder`). `STROKES` and `BETWEEN` keep the flashes harmless for people sensitive to flickering light:
+  never more than three in a second.
 - **Winter.** The amount of snow follows a simple rule (altitude, slope, side of the pass). The altitudes are at the top of
   `shaders/snow.gdshaderinc`, and the same formulas, for the grip, in `season.gd` (`GRIP`, `road_snow`): change them together.
 - **Languages.** Texts are written in English in the code; `locale/fr.po` holds the French. To add a language: copy `fr.po`, translate it, and add it to

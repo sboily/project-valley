@@ -15,6 +15,7 @@ const SEEN := 3.912  ## density times distance beyond which nothing shows
 const PICTURE := 256  ## side of the texture (pixels)
 
 var haze := 3.2e-5  ## density of the haze (per metre)
+var _lights: Dictionary[String, Vector3] = {}  ## what the haze, the fog and the clouds send on, see show()
 var _now := Conditions.new()
 
 
@@ -38,13 +39,19 @@ func _init() -> void:
 ## fog; under_clouds: colour of the grey layer.
 func show(now: Conditions, haze_color: Vector3, glare: Vector3, sunlight: Vector3, skylight: Vector3, under_clouds: Vector3) -> void:
 	_now = now
-	_give("air_haze", haze_color, haze)
+	_lights = {air_haze = haze_color, fog_sky = skylight, cloud_light = under_clouds}
 	_give("air_glare", glare)
 	_give("fog_sun", sunlight)
-	_give("fog_sky", skylight)
-	_give("cloud_light", under_clouds)
+	flash(Vector3.ZERO)
 	RenderingServer.global_shader_parameter_set("fog_bank", Vector4(FOG * now.fog * now.fog, now.fog_top, FOG_FRINGE, FOG_WAVES))
 	RenderingServer.global_shader_parameter_set("cloud_bank", Vector4(CLOUD * smoothstep(0.3, 1.0, now.deck), now.ceiling, CLOUD_FRINGE, CLOUD_RAGS))
+
+
+## Lightning lights up the air as well.
+func flash(light: Vector3) -> void:
+	_give("air_haze", _lights.air_haze + light * 0.7, haze)
+	_give("fog_sky", _lights.fog_sky + light)
+	_give("cloud_light", _lights.cloud_light + light)
 
 
 ## drift: how far the wind has carried the fog (m), slower than the clouds. dark: whether headlights light it up (0 to 1).

@@ -7,7 +7,7 @@ extends Node
 ## at the same place, whatever they did before.
 
 ## The weathers one can choose, in the order of Settings.WEATHERS.
-enum {CLEAR, FAIR, OVERCAST, LIGHT_RAIN, HEAVY_RAIN, SNOW, FOG, CHANGING, REAL, GREY_FOG}
+enum {CLEAR, FAIR, OVERCAST, LIGHT_RAIN, HEAVY_RAIN, STORM, SNOW, FOG, CHANGING, REAL, GREY_FOG}
 ## What each one is made of, see conditions.gd; what is not said is that of a clear day.
 const KINDS: Dictionary[int, Dictionary] = {
 	CLEAR: {},
@@ -15,6 +15,7 @@ const KINDS: Dictionary[int, Dictionary] = {
 	OVERCAST: {fair = 1.0, deck = 1.0, ceiling = 2500.0, wind = Vector2(1.0, 0.4)},
 	LIGHT_RAIN: {fair = 1.0, deck = 1.0, rain = 0.35, ceiling = 2150.0, wind = Vector2(1.2, 0.5)},
 	HEAVY_RAIN: {fair = 1.0, deck = 1.0, rain = 1.0, ceiling = 1750.0, wind = Vector2(2.6, 1.0)},
+	STORM: {fair = 1.0, deck = 1.0, rain = 1.0, storm = 1.0, ceiling = 1700.0, wind = Vector2(3.4, 1.4)},
 	SNOW: {fair = 1.0, deck = 1.0, rain = 0.8, ceiling = 1900.0, snow_line = -1000.0, wind = Vector2(1.4, 0.6)},
 	FOG: {fog = 1.0},
 	GREY_FOG: {fair = 1.0, deck = 1.0, fog = 0.9, ceiling = 2300.0},  # only on the way, between two showers
@@ -23,8 +24,8 @@ const KINDS: Dictionary[int, Dictionary] = {
 ## stays on the Grenoble side of the passes; the sky clears towards Briançon, as it often does.
 const ALONG_THE_ROAD: Array[Vector2i] = [
 	Vector2i(0, FAIR), Vector2i(12, OVERCAST), Vector2i(20, LIGHT_RAIN), Vector2i(30, HEAVY_RAIN), Vector2i(38, HEAVY_RAIN), Vector2i(45, GREY_FOG),
-	Vector2i(52, GREY_FOG), Vector2i(62, LIGHT_RAIN), Vector2i(74, HEAVY_RAIN), Vector2i(82, HEAVY_RAIN), Vector2i(89, OVERCAST), Vector2i(97, FAIR),
-	Vector2i(106, CLEAR),
+	Vector2i(52, GREY_FOG), Vector2i(62, LIGHT_RAIN), Vector2i(72, HEAVY_RAIN), Vector2i(77, STORM),
+	Vector2i(82, HEAVY_RAIN), Vector2i(89, OVERCAST), Vector2i(97, FAIR), Vector2i(106, CLEAR),
 ]
 ## Altitude of the top of the fog, by kilometre: the road comes out of it above Le Bourg-d'Oisans, and dives into it again
 ## when it reaches Le Monêtier-les-Bains.
@@ -52,6 +53,7 @@ var puddles := 0.0  ## how full they are (0 to 1)
 var fresh_snow := 0.0  ## how much lower the snow that has just fallen has brought the snow line (m)
 var air := Air.new()
 var live := LiveWeather.new()
+var storm := Storm.new()
 
 var _world: World
 var _rainfall := Rainfall.new()
@@ -66,7 +68,7 @@ var _drift := Vector2.ZERO  ## how far the wind has carried the fog (m)
 func install(world: World) -> void:
 	_world = world
 	process_mode = Node.PROCESS_MODE_ALWAYS  # the scenery behind the menu shows the weather being chosen
-	for part: Node in [_rainfall, _spray]:
+	for part: Node in [_rainfall, _spray, storm]:
 		add_child(part)
 		part.install(world)
 	add_child(live)
@@ -94,7 +96,9 @@ func at(km: float) -> Conditions:
 		return _kind(ALONG_THE_ROAD[0].y, km)
 	var before := ALONG_THE_ROAD[next - 1]
 	var after := ALONG_THE_ROAD[next]
-	return _kind(before.y, km).blend(_kind(after.y, km), smoothstep(before.x, after.x, km))
+	var between := _kind(before.y, km).blend(_kind(after.y, km), smoothstep(before.x, after.x, km))
+	between.storm *= 0.0 if _world.season.winter else 1.0
+	return between
 
 
 ## The weather shown is the one that is measured in the valley at this moment.

@@ -2,13 +2,14 @@ class_name Conditions
 extends RefCounted
 ## What the weather is like at one place.
 
-const SHARES: Array[StringName] = [&"fair", &"deck", &"rain", &"fog"]
+const SHARES: Array[StringName] = [&"fair", &"deck", &"rain", &"fog", &"storm"]
 const ALTITUDES: Array[StringName] = [&"ceiling", &"fog_top", &"snow_line"]
 const HIGH := 1500.0  ## the altitudes change by so much while a share goes from 0 to 1 (m)
 
 var fair := 0.0  ## clouds of a fine day (0 to 1)
 var deck := 0.0  ## grey layer that closes the sky (0 to 1)
 var rain := 0.0  ## from dry to a downpour (0 to 1); snow above the snow line
+var storm := 0.0  ## how often lightning strikes (0 to 1)
 var fog := 0.0  ## at the bottom of the valleys (0 to 1)
 var ceiling := 4000.0  ## altitude where the grey layer begins (m)
 var fog_top := 0.0  ## altitude where the fog ends (m)
@@ -38,6 +39,7 @@ func toward(other: Conditions, step: float) -> Conditions:
 	next.fair = move_toward(fair, other.fair, step)
 	next.deck = move_toward(deck, maxf(other.deck, 0.9) if rain > 0.05 and other.rain < 0.05 else other.deck, step)
 	next.rain = move_toward(rain, other.rain if deck > 0.7 else 0.0, step)
+	next.storm = move_toward(storm, other.storm if deck > 0.7 else 0.0, step)
 	next.fog = move_toward(fog, other.fog, step)
 	# a layer that is not there yet comes at its own altitude
 	next.ceiling = move_toward(ceiling, other.ceiling, step * HIGH) if deck > 0.0 else other.ceiling

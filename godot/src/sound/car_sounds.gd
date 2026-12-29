@@ -1,7 +1,8 @@
 class_name CarSounds
 extends Node
-## What a player hears of their own car: engine, tyres, wind, crashes, horn, turn signals and refuelling. In the cockpit
-## the treble is muffled; in a tunnel everything echoes (mixer.gd). The other cars: road_sounds.gd.
+## What a player hears of their own car: engine, tyres, wind, crashes, horn, turn signals, wipers and refuelling, and of the
+## weather around it. In the cockpit the treble is muffled; in a tunnel everything echoes (mixer.gd). The other cars:
+## road_sounds.gd.
 
 ## Car -> sound, pitch.
 const HORNS := {
@@ -10,6 +11,9 @@ const HORNS := {
 }
 ## From a scrape to an accident: change of speed that causes it, and the one that makes it loud (m/s).
 const IMPACTS: Array[Vector2] = [Vector2(0.7, 3.0), Vector2(2.2, 6.0), Vector2(6.0, 12.0)]
+const THUNDERS := {  ## from this distance on (m): what the thunder sounds like
+	0.0: ["thunder_near_1", "thunder_near_2"], 1500.0: ["thunder_far_1", "thunder_far_2"], 4000.0: ["thunder_far_2", "thunder_far_3"],
+}
 const IMPACT_GAP := 0.13  ## between two impacts (s)
 
 var _world: World
@@ -24,6 +28,8 @@ var _horn_name := ""  ## the sound it plays: that of the chosen car
 var _tick: AudioStreamPlayer  ## turn signal relay: tick, then tock
 var _tock: AudioStreamPlayer
 var _flashing := false
+var _wiper: AudioStreamPlayer
+var _thunder: Array[AudioStreamPlayer] = []  ## one clap may follow another before it has died away
 var _pump: AudioStreamPlayer
 var _fuel_noises := {}  ## nozzle, starter, low fuel chime
 var _inside := 0.0  ## 1 in the cockpit, smoothed
@@ -49,6 +55,11 @@ func install(world: World, player: Player) -> void:
 	_horn = _add("horn_car", _mixer.ambience)
 	_tick = _add("tick", _mixer.car)  # under the dashboard: nothing muffles it
 	_tock = _add("tock", _mixer.car)
+	_wiper = _add("wiper", _mixer.car)
+	_car.wiped.connect(_play_wiper)
+	for k in 3:
+		_thunder.append(_add("thunder_far_1", _mixer.ambience))
+	_world.weather.storm.thunder.connect(_play_thunder)
 	_car.stopped_car.connect(func() -> void: _placed = true)
 	Settings.change.connect(_apply_volumes)
 	_apply_volumes()
@@ -114,6 +125,27 @@ func _play_rain(delta: float) -> void:
 	var pace := smoothstep(5.0, 40.0, _car.linear_velocity.length())
 	Voice.hold(_rolling.rain, 1.6 * pow(rain, 0.6) * lerpf(_open, 1.0, 0.4) * lerpf(1.0, 0.7, _inside), 0.92 + 0.12 * rain)
 	Voice.hold(_rolling.rain_on_roof, 0.42 * pow(rain, 0.7) * _open * _inside * (1.0 + 0.5 * pace), 0.9 + 0.2 * rain + 0.1 * pace)
+
+
+## haste: 0 for the slowest stroke, 1 for the fastest. The sound lasts as long as the stroke.
+func _play_wiper(haste: float) -> void:
+	_wiper.pitch_scale = lerpf(1.0, Windscreen.SLOW / Windscreen.FAST, haste)
+	_wiper.volume_linear = lerpf(0.5, 1.0, _world.weather.now.rain) * _inside  # a downpour drums on the roof
+	_wiper.play()
+
+
+## Lightning has struck so far away (m), and its thunder gets here now.
+func _play_thunder(distance: float) -> void:
+	var sounds: Array = []
+	for from: float in THUNDERS:
+		if distance >= from:
+			sounds = THUNDERS[from]
+	var clap: AudioStreamPlayer = _thunder.pop_front()  # the one that began the longest ago
+	_thunder.append(clap)
+	clap.stream = Voice.load_sound(sounds.pick_random())
+	clap.pitch_scale = randf_range(0.88, 1.08)
+	clap.volume_linear = lerpf(1.7, 0.35, sqrt(distance / Storm.AWAY.y)) * (1.0 - 0.75 * _player.tunnel)
+	clap.play()
 
 
 func _play_horn(delta: float) -> void:

@@ -9,6 +9,7 @@ const NAVIGATION_PERIOD := 0.08
 
 var steering_wheel: Node3D
 var wheel_rest: Basis
+var windscreen: Windscreen
 var _car: Car
 var _gauges: Gauges
 var _navigation: Navigation
@@ -34,10 +35,14 @@ func assemble(car: Car, layer: int, paint: Color) -> void:
 		part.lod_bias = 8.0
 		if part.name == "mirror_glasses" or part.name == "outside":
 			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if part.name == "outside":
+			part.mesh = Windscreen.without_wipers(part.mesh, car.spec.key)
 		for i in part.mesh.get_surface_count():
 			part.set_surface_override_material(i, _surface(part.mesh.surface_get_material(i).resource_name, paint))
 	steering_wheel = model.find_child("steering", true, false)
 	wheel_rest = steering_wheel.basis
+	windscreen = Windscreen.new(car, layer)
+	add_child(windscreen)
 	hide()
 
 
@@ -81,6 +86,9 @@ func _screen(drawing: Control, size: Vector2i, paper := 0.0) -> ShaderMaterial:
 func set_active(yes: bool) -> void:
 	visible = yes
 	set_process(yes)
+	windscreen.set_process(yes)
+	if yes:
+		windscreen.settle()
 	_switch_mirrors(yes and bool(Settings.value("mirrors")))
 
 

@@ -17,13 +17,16 @@ RATE = 44100  # samples per second
 LOOPED, ONCE = 2, 1  # loop modes of the importer of Godot
 
 
-def write(name, samples, looped=True, folder=FOLDER):
-    """Writes a mono sound (-1 to 1) and tells Godot whether it repeats."""
+def write(name, samples, looped=True, folder=FOLDER, thin=1):
+    """Writes a mono sound (-1 to 1) and tells Godot whether it repeats. thin: one sample out of so many is enough for a
+    dull sound."""
+    if thin > 1:
+        samples = filtered(samples, low_pass(RATE / thin * 0.42, 6))[::thin]
     file = folder / f"{name}.wav"
     with wave.open(str(file), "wb") as output:
         output.setnchannels(1)
         output.setsampwidth(2)
-        output.setframerate(RATE)
+        output.setframerate(RATE // thin)
         output.writeframes((np.clip(samples, -1, 1) * 32767).round().astype("<i2").tobytes())
     godot_import.note(
         file,

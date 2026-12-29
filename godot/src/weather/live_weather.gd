@@ -169,6 +169,7 @@ static func _conditions(altitude: float, measures: Dictionary) -> Conditions:
 	var temperature := _number(measures, "temperature_2m", -60.0, 60.0, 10.0)
 	var dryness := maxf(temperature - _number(measures, "dew_point_2m", -90.0, 60.0, temperature - 10.0), 0.0)
 	var hours := _number(measures, "interval", 60.0, 21600.0, 900.0) / 3600.0
+	made.storm = 1.0 if code >= 95 else 0.0
 	made.rain = minf(sqrt(_number(measures, "precipitation", 0.0, 500.0, 0.0) / hours / DOWNPOUR), 1.0)
 	if code > 50:  # drizzle, rain, snow, showers and storms
 		made.rain = maxf(made.rain, DRIZZLE)

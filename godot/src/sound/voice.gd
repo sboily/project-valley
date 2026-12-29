@@ -6,6 +6,9 @@ extends RefCounted
 const FOLDER := "res://assets/sounds/"  ## written by the workshop ("workshop sounds")
 const SHIPPED: Dictionary[String, String] = {  ## these come with the game itself, not with the scenery
 	"rain": "res://sounds/rain.ogg", "rain_on_roof": "res://sounds/rain_on_roof.wav", "wet_road": "res://sounds/wet_road.wav",
+	"wiper": "res://sounds/wiper.wav",
+	"thunder_near_1": "res://sounds/thunder_near_1.wav", "thunder_near_2": "res://sounds/thunder_near_2.wav",
+	"thunder_far_1": "res://sounds/thunder_far_1.wav", "thunder_far_2": "res://sounds/thunder_far_2.wav", "thunder_far_3": "res://sounds/thunder_far_3.wav",
 }
 
 

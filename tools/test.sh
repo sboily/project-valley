@@ -28,6 +28,8 @@ TESTS=(
 	'steering_wheel'
 	'menus -'
 	'packs'
+	'TRAFFIC=0 windscreen'
+	'TRAFFIC=0 storm'
 	'TRAFFIC=0 live_weather'
 	'starting_grid'
 	'saved_settings'

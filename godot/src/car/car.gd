@@ -7,6 +7,7 @@ extends RigidBody3D
 ## Assisted driving: an autopilot (driver.gd) keeps the car on the road and brakes before the bends. The player
 ## accelerates, and the steering controls move the car across the width of the road.
 
+signal wiped(haste: float)  ## the wipers set off, up or down; haste: 0 for the slowest, 1 for the fastest
 signal stopped_car  ## brought to a stop at once: jump on the map, change of car
 
 const GROUND_LAYER := 1  ## collision layers: the ground and scenery on one side, the cars on the other

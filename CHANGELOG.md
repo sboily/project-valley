@@ -7,7 +7,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
-- Weather, in Time and weather: overcast, rain, heavy rain, or a weather that varies on the way. Grey sky and mist on the mountains, drops and
+- Weather, in Time and weather: overcast, rain, heavy rain, thunderstorm, or a weather that varies on the way. Grey sky and mist on the mountains, drops and
   splashes, puddles and reflections, spray behind the cars, the sound of the rain on the roof and of the tyres on the wet road.
 - The wet road is slippery: about a third more distance to stop, and tyres that float at high speed in heavy rain. Opponents and traffic
   slow down, headlights come on. Tunnels and the ground under the canopies of the filling stations stay dry.
@@ -17,8 +17,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   Le Monêtier-les-Bains. At night the headlights light it up, and the street lamps glow.
 - Low clouds: when it rains, the summits disappear into them, and the Col du Lautaret with them in a downpour.
 - Puddles fill little by little, and the road takes a while to dry, bumps first.
-
-- Real weather: the clouds, rain, snow, fog and wind that there are at this moment along the road, from Open-Meteo.com. The "Now" button also takes
+- Thunderstorm: lightning that lights up the whole valley and the wet road, bolts above the mountains, and the thunder that comes after the time
+  that sound takes, a crack nearby, a long rumble far away.
+- Rain on the windscreen, seen from the driver's seat: drops that gather, run down, or up when driving fast, and wipers that start by themselves
+  and hurry when needed, in the six cars.
+- Real weather: the clouds, rain, storms, snow, fog and wind that there are at this moment along the road, from Open-Meteo.com. The "Now" button also takes
   the time and the season of the valley.
 
 ### Changed

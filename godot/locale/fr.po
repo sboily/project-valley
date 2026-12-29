@@ -297,6 +297,10 @@ msgid "Heavy rain"
 msgstr "Forte pluie"
 
 #: settings.gd
+msgid "Thunderstorm"
+msgstr "Orage"
+
+#: settings.gd
 msgid "Snowfall"
 msgstr "Chute de neige"
 

@@ -6,8 +6,8 @@ extends "res://tests/support/game_test.gd"
 const WebServer := preload("res://tests/support/web_server.gd")
 const PORT := 8768
 const PATH := "/v1/forecast"
-const REAL := 8  ## indices in Settings.WEATHERS
-const CHANGING := 7
+const REAL := 9  ## indices in Settings.WEATHERS
+const CHANGING := 8
 const LIVE := 5  ## indices in Settings.TIME_RATES
 const REAL_TIME := 1
 const WINTER_EVENING := 1798565400  ## 29 December 2026, 17:30 universal time
@@ -111,6 +111,8 @@ func _read_measures() -> void:
 	verify("the west wind carries the rain eastwards", there.wind.x > 1.0 and absf(there.wind.y) < 0.01)
 	live._read(_answer({GRENOBLE: {weather_code = 51, cloud_cover_low = 100}}))
 	verify("drizzle: just a few drops", weather.at(1.0).rain > 0.05 and weather.at(1.0).rain < 0.15)
+	live._read(_answer({PLAIN: wet.merged({weather_code = 95}, true)}))
+	verify("a storm where it is measured, and only there", live._places[PLAIN].storm == 1.0 and live._places[MONETIER].storm == 0.0)
 	live._read(_answer({LAUTARET: wet.merged({snowfall = 1.0, weather_code = 75}, true)}))
 	verify("snowflakes at the pass", weather.at(88.1).rain == 1.0 and weather.at(88.1).snow_line <= 2056.0)
 

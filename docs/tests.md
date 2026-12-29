@@ -46,6 +46,8 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 FUEL=2 Godot HEADLESS --script res://tests/fuel.gd` | the filling stations, out of fuel, assistance |
 | `GAME_TEST=1 SEASON=2 TRAFFIC=0 Godot HEADLESS --script res://tests/snow.gd` | snow along the route, braking compared with summer |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/weather.gd` | overcast sky, rain, wet road and braking, puddles, fog, snowfall, shelters, weather that varies on the way |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/storm.gd` | lightning, thunder that comes later, pause, gentle flashes |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/windscreen.gd` | drops on the windscreen, wipers of the six cars, tunnel, inside and outside |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/live_weather.gd` | real weather and real time, from a small local server; nothing goes out |
 | `GAME_TEST=1 TRAFFIC=2 FUEL=1 Godot HEADLESS --script res://tests/two_players.gd` | controls, distance and return of two players |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/two_players_road.gd -- 76.4 1.4 60` | two automatic drivers 1.4 km apart for a minute |
@@ -71,8 +73,8 @@ seconds of driving, in real time.
 ## Variables
 
 `TRAFFIC` (0 none to 3 heavy), `CAR` (0 to 5), `FUEL` (0 never, 1 as in real life, 2 and 3 faster), `SEASON` (0 summer, 1 autumn, 2 winter),
-`SNOW` (0 to 4, the snow line in winter), `WEATHER` (0 clear, 1 a few clouds, 2 overcast, 3 rain, 4 heavy rain, 5 snowfall, 6 fog, 7 varies on the way, 8 real
-weather, which tests never ask for), `NOW` (seconds since 1970, instead of the present moment), `HOUR`, `MOON`, `GAME_LANGUAGE=fr`, and `PACKS=FOLDER
+`SNOW` (0 to 4, the snow line in winter), `WEATHER` (0 clear, 1 a few clouds, 2 overcast, 3 rain, 4 heavy rain, 5 thunderstorm, 6 snowfall, 7 fog, 8 varies on
+the way, 9 real weather, which tests never ask for), `NOW` (seconds since 1970, instead of the present moment), `HOUR`, `MOON`, `GAME_LANGUAGE=fr`, and `PACKS=FOLDER
 PACKS_ADDRESS=http://127.0.0.1:PORT/manifest.json` to read the packs of a server on this computer.
 
 ## Writing one

@@ -24,6 +24,8 @@ const DULL_HAZE := 7e-5  ## under a grey sky
 const RAIN_HAZE := 6.5e-4  ## in a downpour
 const SNOW_HAZE := 4.5e-3  ## when it snows as hard
 const THROUGH_CLOUDS := Vector2(0.85, 0.44)  ## share of the daylight that a layer of clouds lets through: sun on the horizon, high sun
+const FLASH := Vector3(0.33, 0.40, 0.53)  ## light of the nearest lightning in the clouds
+const FLASH_AT_NIGHT := 0.5  ## the eye is used to the dark: less is enough
 const GREY := Vector3(0.94, 0.985, 1.05)  ## its tint
 ## What the second player's sun and air copy from the first one's.
 const SUN_COPIED: Array[StringName] = [&"visible", &"light_energy", &"light_color", &"light_specular"]
@@ -305,6 +307,16 @@ func _paint_sky(light: Light, white: float) -> void:
 	}
 	for setting: String in settings:
 		_sky.set_shader_parameter(setting, settings[setting])
+
+
+## Lightning at this place of the game: the clouds light up, above all around it, and the scenery with them.
+func flash(place: Vector3, strength: float) -> void:
+	strength *= lerpf(0.8, FLASH_AT_NIGHT, night)
+	_world.weather.air.flash(FLASH * strength)
+	var towards := place - _world.players[0].camera.global_position
+	towards.y = 0.0
+	towards = (towards.normalized() + Vector3.UP * 0.25).normalized()
+	_sky.set_shader_parameter("flash", Vector4(towards.x, towards.y, towards.z, strength))
 
 
 ## The haze takes the colour of the horizon.
