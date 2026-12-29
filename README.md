@@ -15,6 +15,7 @@ town of Briançon inside the ramparts of Vauban.
 | --- | --- |
 | ![Inside view](docs/images/inside.jpg) | ![Winter](docs/images/winter.jpg) |
 | ![In front of the ramparts of Briançon](docs/images/ramparts.jpg) | ![A street of the old town of Briançon](docs/images/old_town.jpg) |
+| ![Thunderstorm in the plain of Le Bourg-d'Oisans](docs/images/storm.jpg) | ![Rain on the windscreen, at night in Le Monêtier-les-Bains](docs/images/rain.jpg) |
 | ![Autumn](docs/images/autumn.jpg) | ![Split screen](docs/images/two_players.jpg) |
 
 - Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors

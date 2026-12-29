@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-29
+
 ### Added
 
 - Weather, in Time and weather: overcast, rain, heavy rain, thunderstorm, or a weather that varies on the way. Grey sky and mist on the mountains, drops and
