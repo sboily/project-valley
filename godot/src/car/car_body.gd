@@ -15,7 +15,10 @@ var column_rest: Basis
 
 var _spec: Dictionary
 var _layer := 1
-var _tint: Color
+var _paint: Paint
+var _varnished_parts: Array[ShaderMaterial] = []
+var _plates := MeshInstance3D.new()
+var _plate_text := ""  ## and its department
 var _signal_lamps: Array[ShaderMaterial] = []  ## materials that carry a turn signal
 var _inside_out: Array[ShaderMaterial] = []  ## materials that give way to the detailed cockpit, see cabin.gdshaderinc
 var _replaced: Dictionary[MeshInstance3D, int] = {}  ## whole parts that give way to it as well -> their original shadow
@@ -27,10 +30,10 @@ static func create(spec: Dictionary) -> CarBody:
 
 ## Builds the car described by an entry of Garage, on its player's render layer. screen: picture of the small screen of
 ## the Car Concept.
-func assemble(spec: Dictionary, screen: Texture2D, layer: int, tint: Color) -> void:
+func assemble(spec: Dictionary, screen: Texture2D, layer: int, paint: Paint) -> void:
 	_spec = spec
 	_layer = layer
-	_tint = tint
+	_paint = paint
 	for i in 4:
 		var axle := i / 2
 		var pivot := Node3D.new()
@@ -44,6 +47,11 @@ func assemble(spec: Dictionary, screen: Texture2D, layer: int, tint: Color) -> v
 			part.cast_shadow = DOUBLE_SIDED  # otherwise light goes through the bodywork
 	_block_sunlight()
 	_add_contact_shadow()
+	_plates.name = "Plates"
+	_plates.layers = layer
+	_plates.cast_shadow = NO_SHADOW
+	_plates.visibility_range_end = 150.0
+	add_child(_plates)
 
 
 ## Adds the parts of the model, its wheels and its steering column.
@@ -79,6 +87,28 @@ func _add_contact_shadow() -> void:
 	shadow.position.z = _spec.middle
 	shadow.layers = _layer
 	add_child(shadow)
+
+
+## Varnished paint of the body, in the colour chosen in the garage.
+func _varnished() -> ShaderMaterial:
+	var material := _shaded(preload("res://shaders/car_body.gdshader"))
+	_paint.apply(material)
+	_varnished_parts.append(material)
+	return material
+
+
+func repaint(paint: Paint) -> void:
+	_paint = paint
+	for material in _varnished_parts:
+		paint.apply(material)
+
+
+## Number plates, at both ends.
+func show_plates(text: String, department: String) -> void:
+	if text + department == _plate_text:
+		return
+	_plate_text = text + department
+	_plates.mesh = NumberPlate.mesh(text, department, NumberPlate.on_car(_spec.plates))
 
 
 static func _window_pane() -> ShaderMaterial:

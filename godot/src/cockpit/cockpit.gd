@@ -26,7 +26,7 @@ static func accent_of(paint: Color) -> Color:
 	return Color.from_hsv(paint.h, minf(paint.s, 0.85), maxf(paint.v, 0.9))
 
 
-func assemble(car: Car, layer: int, paint: Color) -> void:
+func assemble(car: Car, layer: int, paint: Paint) -> void:
 	_car = car
 	var model: Node3D = (load(CockpitSurfaces.FOLDER + car.spec.key + ".glb") as PackedScene).instantiate()
 	add_child(model)
@@ -46,7 +46,7 @@ func assemble(car: Car, layer: int, paint: Color) -> void:
 	hide()
 
 
-func _surface(surface: String, paint: Color) -> Material:
+func _surface(surface: String, paint: Paint) -> Material:
 	match surface:
 		"mirror":
 			if _mirror_glass == null:
@@ -56,13 +56,13 @@ func _surface(surface: String, paint: Color) -> Material:
 		"cluster_screen", "dial":
 			_gauges = Gauges.create(_car.spec.style)
 			_gauges.car = _car
-			_gauges.accent = accent_of(paint)
+			_gauges.accent = accent_of(paint.color)
 			return _screen(_gauges, _car.spec.cluster, _car.spec.get("paper", 0.0))
 		"center_screen":
 			_navigation = Navigation.new()
 			_navigation.car = _car
 			return _screen(_navigation, Navigation.SIZE)
-	return CockpitSurfaces.material(surface, paint, accent_of(paint))
+	return CockpitSurfaces.material(surface, paint, accent_of(paint.color))
 
 
 ## A drawing shown on the dashboard. paper: 1 when it is lit like paper instead of giving light.

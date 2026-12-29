@@ -14,6 +14,7 @@ STEPS = {
     "geometry": ("workshop.geometry.build", "road, relief, tunnels, bridges, buildings, plants"),
     "textures": ("workshop.textures.build", "images of the materials"),
     "garage": ("workshop.cars.garage", "cars of the players"),
+    "number-plates": ("workshop.cars.number_plates", "characters of the number plates (part of the program)"),
     "sounds": ("workshop.sounds.build", "engines, tyres, wind, horns"),
     "sky": ("workshop.sky.build", "atmosphere, clouds, stars, Moon, shadows of the mountains"),
     "street-lamps": ("workshop.road.street_lamps", "places of the lamps"),

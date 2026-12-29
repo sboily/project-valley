@@ -71,7 +71,7 @@ func _build_car(k: int, model: int, tint: Color) -> Car:
 	car.rival = true
 	car.keyboard = false
 	car.model = model
-	car.paint = tint.srgb_to_linear()
+	car.paint = Paint.new(tint.srgb_to_linear(), 0.4)
 	car.season = _world.season
 	car.weather = _world.weather
 	car.process_mode = Node.PROCESS_MODE_PAUSABLE

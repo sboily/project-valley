@@ -143,7 +143,7 @@ func quit(again := false) -> void:
 # ------------------------------------------------------------------- keys and buttons
 
 func _input(e: InputEvent) -> void:
-	if BindingButton.listening or e.is_echo() or loading.active and not is_open or world.camera.drone.flying:
+	if BindingButton.listening or PlateEditor.typing or e.is_echo() or loading.active and not is_open or world.camera.drone.flying:
 		return
 	if is_open:
 		var closes_map := page_name == "map" and e.is_action_pressed("map")

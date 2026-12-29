@@ -15,6 +15,7 @@ const VALUES := {
 	mirrors = true, field_of_view = 62, on_screen_texts = false,  # inside view: mirrors that reflect the road, vertical field of view (degrees)
 	mini_map = true, self_return = true,  # small round map on the screen; back on the road by itself, see Placement.OFF_ROAD
 	assisted = false, assisted2 = false,  # each player's assisted driving
+	paint = 0, paint2 = 0, plate = "GR-091-LM", plate2 = "BR-094-MB", department = "38", department2 = "05",  # each player's paint and number plate, see paint.gd and number_plate.gd
 	race_id = "monetier", opponents = 5, level = 1, opponents_wait = false, race_traffic = false,  # see race.gd
 	custom_from = "La Grave", custom_to = "Villar-d'Arêne",
 }
@@ -41,7 +42,7 @@ const SHADOWS: Array[Array] = [["Low", 2048, 220.0], ["Medium", 4096, 380.0], ["
 ## Settings kept as an index in a table.
 const CHOICES := {
 	distance = DISTANCES, shadows = SHADOWS, grass = GRASSES, traffic = TRAFFICS, time_rate = TIME_RATES, moon = MOONS, season = SEASONS, snow = SNOWS,
-	fuel_use = FUEL_RATES, split = SPLITS, weather = WEATHERS,
+	fuel_use = FUEL_RATES, split = SPLITS, weather = WEATHERS, paint = Paint.LIST, paint2 = Paint.LIST,
 }
 
 var testing := OS.has_environment("GAME_TEST")
@@ -101,6 +102,10 @@ static func _sound(setting: String, v: Variant) -> Variant:
 		return usual
 	if setting in ["car", "car2"] and not Garage.has(v):
 		return usual
+	if setting in ["plate", "plate2"]:
+		return NumberPlate.tidy(v) if NumberPlate.tidy(v).strip_edges() != "" else usual
+	if setting in ["department", "department2"]:
+		return NumberPlate.tidy_department(v, usual)
 	return v
 
 

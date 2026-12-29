@@ -1,10 +1,10 @@
-"""The car of the player without the trademarks of its model, its number plate, and the sheet of the parked cars."""
+"""The car of the player without the trademarks of its model, and the sheet of the parked cars and of the traffic."""
 
 import io
 import json
 import struct
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 from workshop.cars.traffic_drawing import draw_sheets
 from workshop.paths import ASSETS, FREE_ASSETS
@@ -20,27 +20,12 @@ CREDIT = (
 
 
 def save_parked_cars():
-    """Colour + share of paint, and roughness + metal."""
+    """Colour + share of paint; then roughness, metal, relief and lamps."""
     with Image.open(FREE_ASSETS / "surfaces" / "weathered_brown_planks" / "diff.jpg") as wood:
         colours, finishes = draw_sheets(wood)
     colours.save(SURFACES / "cars_a.png", compress_level=4)
     finishes = finishes.resize((finishes.width // 2, finishes.height // 2), Image.BOX)
     finishes.save(SURFACES / "cars_p.png", compress_level=4)
-
-
-def save_number_plate():
-    picture = Image.new("RGB", (512, 128), (236, 236, 232))
-    draw = ImageDraw.Draw(picture)
-    for left, right in ((0, 52), (460, 512)):
-        draw.rectangle((left, 0, right, 128), fill=(20, 60, 160))
-
-    def write(centre, text, size, colour="white"):
-        draw.text(centre, text, fill=colour, font=ImageFont.load_default(size=size), anchor="mm")
-
-    write((26, 96), "F", 34)
-    write((486, 96), "38", 30)
-    write((256, 64), "GR-091-LM", 82, (18, 18, 18))
-    picture.save(CAR / "number_plate.png")
 
 
 # ---------------------------------------------------------------- trademarks
@@ -137,4 +122,3 @@ def save_cars():
     CAR.mkdir(exist_ok=True)
     save_parked_cars()
     save_car_without_logos()
-    save_number_plate()

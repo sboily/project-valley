@@ -2,7 +2,9 @@ class_name CarCard
 extends Button
 ## A car of the garage: its picture, its name and its figures.
 
-const SIZE := Vector2(290, 262)
+const WIDTH := 290
+const PICTURE := 144  ## its height, when there is room (pixels)
+const FIGURES := 90  ## height of what is written under it
 
 var chosen := false:
 	set(yes):
@@ -15,10 +17,10 @@ var _band := PanelContainer.new()
 var _labels: Array[Label] = []
 
 
-## model: an entry of Garage.MODELS.
-func _init(model: Dictionary) -> void:
+## model: an entry of Garage.MODELS; lower: by how much the picture is cut to leave room on the page (pixels).
+func _init(model: Dictionary, lower := 0) -> void:
 	name = "car_" + model.key
-	custom_minimum_size = SIZE
+	custom_minimum_size = Vector2(WIDTH, PICTURE - lower + FIGURES)
 	Look.style(self, 18, 3)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 5)
@@ -29,7 +31,7 @@ func _init(model: Dictionary) -> void:
 	picture.texture = load("res://assets/garage/%s.jpg" % model.key)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.custom_minimum_size.y = 158
+	picture.custom_minimum_size.y = PICTURE - lower
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_child(picture)
 	_band.size_flags_vertical = Control.SIZE_EXPAND_FILL

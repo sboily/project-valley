@@ -59,7 +59,7 @@ func _material(surface: String) -> ShaderMaterial:
 		"glass":
 			return _window_pane()
 		"paint":
-			return _paint()
+			return _varnished()
 		"bed":
 			return _plain(Color(0.72, 0.68, 0.62), 0.9, 0.0, load("res://assets/garage/planks.jpg"))
 		"brake":
@@ -77,9 +77,8 @@ func _picture_path(surface: String, kind: String) -> String:
 	return "res://assets/garage/%s_%s_%s.png" % [_spec.key, surface, kind]
 
 
-func _paint() -> ShaderMaterial:
-	var material := _shaded(preload("res://shaders/car_body.gdshader"))
-	material.set_shader_parameter("tint", _tint)
+func _varnished() -> ShaderMaterial:
+	var material := super()
 	if ResourceLoader.exists(_picture_path("paint", "c")):
 		material.set_shader_parameter("color", load(_picture_path("paint", "c")))
 	return material
@@ -107,6 +106,7 @@ func _pictured(surface: String) -> ShaderMaterial:
 	var material := _shaded(preload("res://shaders/garage.gdshader"))
 	material.set_shader_parameter("color", load(_picture_path(surface, "c")))
 	material.set_shader_parameter("properties", load(_picture_path(surface, "p")))
+	material.set_shader_parameter("light_value", _spec.get("shades", {}).get(surface, 1.0))
 	if ResourceLoader.exists(_picture_path(surface, "f")):
 		material.set_shader_parameter("lamps", load(_picture_path(surface, "f")))
 		_lamp_units.append(material)

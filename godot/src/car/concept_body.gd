@@ -77,7 +77,7 @@ func _restore_uv(part: MeshInstance3D) -> void:
 	part.mesh = mesh
 
 
-## What the glTF import does not render well in Godot: windows, screen, number plate, tyres, brake lights.
+## What the glTF import does not render well in Godot: windows, screen, tyres, brake lights.
 func _remake_surfaces(part: MeshInstance3D, screen: Texture2D) -> void:
 	for i in part.mesh.get_surface_count():
 		var original := part.mesh.surface_get_material(i) as BaseMaterial3D
@@ -88,8 +88,11 @@ func _remake_surfaces(part: MeshInstance3D, screen: Texture2D) -> void:
 				part.set_surface_override_material(i, _window_pane())
 				part.cast_shadow = NO_SHADOW
 				continue
-			"Tireside":
-				part.hide()  # replaced by a properly round tyre
+			"Paint 1 Carmine":
+				part.set_surface_override_material(i, _varnished())
+				continue
+			"Tireside", "License":
+				part.hide()  # replaced by a properly round tyre, and by the plate of the player
 		var material := Materials.relight(_remake(original, screen))
 		if original.resource_name == "Brakelight":
 			_rear_lights = material
@@ -107,23 +110,11 @@ func _remake(original: BaseMaterial3D, screen: Texture2D) -> BaseMaterial3D:
 			material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 			material.emission_texture = screen
 			material.emission_energy_multiplier = 1.6
-		"License":
-			material = StandardMaterial3D.new()
-			material.albedo_texture = load("res://assets/car/number_plate.png")
-			material.roughness = 0.4
 		"Interior 1", "Interior 2":
 			material.albedo_color = Color(0.085, 0.085, 0.09)
 		"Interior 3 Carmine":
 			material.albedo_color = Color(0.42, 0.03, 0.03)
 			material.roughness = 0.6
-		"Paint 1 Carmine":
-			material.normal_enabled = false
-			material.albedo_color = _tint
-			material.metallic = 0.35
-			material.roughness = 0.32
-			material.clearcoat_enabled = true
-			material.clearcoat = 1.0
-			material.clearcoat_roughness = 0.04
 	return material
 
 

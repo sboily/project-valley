@@ -25,7 +25,7 @@ var seat := 0  ## 0: player 1; 1: player 2
 var player: Player
 var rival := false  ## race opponent: no player, no controls
 var model := -1  ## index in the garage, imposed on an opponent
-var paint := Color.WHITE  ## its colour
+var paint: Paint  ## that of an opponent; of a player: the one that they chose
 var driver: Driver  ## who holds the wheel when keyboard is false
 var assisted: Driver  ## assisted driving
 var retained := false  ## on the starting grid: brakes held, the engine may rev
@@ -49,7 +49,6 @@ var _controls := CarControls.new(self)
 var _feedback := ForceFeedback.new(self)
 var _body: CarBody
 var _cockpit: Cockpit  ## the detailed interior, for players only
-var _other_tint := false
 var _darkness := 0.0
 
 @onready var _ceiling_light: float = $CeilingLight.light_energy
@@ -69,10 +68,16 @@ func _ready() -> void:
 ## Replaces the car with another one from the garage, on the spot and at a standstill. other_tint: both players picked
 ## the same one.
 func change_to(n: int, other_tint := false) -> void:
-	if spec == Garage.MODELS[n] and other_tint == _other_tint:
+	var before := paint
+	if not rival:
+		paint = Paint.chosen_by(seat, Garage.MODELS[n], other_tint)
+	if spec == Garage.MODELS[n]:
+		if not paint.same_as(before):
+			_body.repaint(paint)
+			_build_cockpit()
+		_show_plates()
 		return
 	spec = Garage.MODELS[n]
-	_other_tint = other_tint
 	mass = spec.mass
 	inertia = spec.inertia
 	center_of_mass = spec.center
@@ -102,21 +107,32 @@ func _build_collisions() -> void:
 
 
 func _build_body() -> void:
-	for part: Node in [_body, _cockpit]:
-		if part:
-			part.free()
-	_cockpit = null
+	if _body:
+		_body.free()
 	_body = CarBody.create(spec)
 	add_child(_body)
-	if rival:
-		_body.assemble(spec, null, CARS_VISUAL_LAYER, paint)
-		return
-	var tint: Color = spec.tint_2 if _other_tint else spec.tint
-	_body.assemble(spec, $Screen.get_texture(), PLAYER_LAYERS[seat], tint)
-	if Cockpit.exists(spec.key):
+	_body.assemble(spec, null if rival else $Screen.get_texture(), CARS_VISUAL_LAYER if rival else PLAYER_LAYERS[seat], paint)
+	_show_plates()
+	_build_cockpit()
+
+
+func _build_cockpit() -> void:
+	if _cockpit:
+		_cockpit.free()
+		_cockpit = null
+	if not rival and Cockpit.exists(spec.key):
 		_cockpit = Cockpit.new()
 		add_child(_cockpit)
-		_cockpit.assemble(self, INSIDE_LAYERS[seat], tint)
+		_cockpit.assemble(self, INSIDE_LAYERS[seat], paint)
+
+
+func _show_plates() -> void:
+	if rival:
+		var numbers := RandomNumberGenerator.new()
+		numbers.randomize()
+		_body.show_plates(NumberPlate.random(numbers), NumberPlate.random_department(numbers))
+	else:
+		_body.show_plates(Settings.of_player("plate", seat), Settings.of_player("department", seat))
 
 
 ## The new car keeps its headlights as they were.

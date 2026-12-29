@@ -41,7 +41,8 @@ void fragment() {
 	float lit = max(max(l.r, l.b), orange);
 	l *= 1.0 - orange;
 	ROUGHNESS = mix(ROUGHNESS, 0.15, lit);
-	EMISSION = l.r * vec3(1.0, 0.025, 0.02) * (0.12 + 0.6 * lights + 5.0 * stop) + l.b * vec3(1.0, 0.97, 0.9) * (0.05 + 5.0 * lights) + ORANGE * orange * (0.03 + 7.0 * on_side(local_pos.x));
+	EMISSION = l.r * vec3(1.0, 0.012, 0.008) * (0.03 + 0.45 * lights + 2.2 * stop) + l.b * vec3(1.0, 0.97, 0.9) * (0.05 + 5.0 * lights);
+	EMISSION += ORANGE * orange * (0.03 + 7.0 * on_side(local_pos.x));
 	AO = mix(1.0, 0.25, smoothstep(-0.3, -0.9, underneath) * smoothstep(ground + 0.35, ground, high));
 	LIGHT_BY_SUN((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, SPECULAR);
 }

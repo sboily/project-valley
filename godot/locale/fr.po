@@ -1444,6 +1444,70 @@ msgstr "dans %s km"
 msgid "€%s / L"
 msgstr "%s € / L"
 
+#: garage_tab.gd
+msgid "Paint"
+msgstr "Peinture"
+
+#: garage_tab.gd
+msgid "Number plate: click on it or press Enter, then type. With a gamepad, up and down change the character, left and right the place."
+msgstr "Plaque : clic dessus ou Entrée, puis taper au clavier. À la manette, haut et bas changent le caractère, gauche et droite la place."
+
+#: paint.gd
+msgid "As delivered"
+msgstr "D'origine"
+
+#: paint.gd
+msgid "Mountain white"
+msgstr "Blanc montagne"
+
+#: paint.gd
+msgid "Silver"
+msgstr "Argent"
+
+#: paint.gd
+msgid "Slate grey"
+msgstr "Gris ardoise"
+
+#: paint.gd
+msgid "Black"
+msgstr "Noir"
+
+#: paint.gd
+msgid "Matt grey"
+msgstr "Gris mat"
+
+#: paint.gd
+msgid "Red"
+msgstr "Rouge"
+
+#: paint.gd
+msgid "Burgundy"
+msgstr "Bordeaux"
+
+#: paint.gd
+msgid "Orange"
+msgstr "Orange"
+
+#: paint.gd
+msgid "Larch yellow"
+msgstr "Jaune mélèze"
+
+#: paint.gd
+msgid "Fir green"
+msgstr "Vert sapin"
+
+#: paint.gd
+msgid "Glacier blue"
+msgstr "Bleu glacier"
+
+#: paint.gd
+msgid "Racing blue"
+msgstr "Bleu course"
+
+#: paint.gd
+msgid "Sand"
+msgstr "Sable"
+
 #: garage.gd
 msgid "Rear-wheel drive · central seat"
 msgstr "Propulsion · place centrale"

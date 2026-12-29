@@ -105,7 +105,7 @@ func _apply_settings() -> void:
 		j.car.stability = Settings.value("stability")
 		_assist(j)
 		if not race.active():  # otherwise, at the end of the race
-			var same: bool = Settings.value("car") == Settings.value("car2")
+			var same: bool = Settings.value("car") == Settings.value("car2") and Settings.value("paint") == Settings.value("paint2")
 			j.car.change_to(Garage.index_of(Settings.of_player("car", j.seat)), j.seat > 0 and same)
 		j.camera.review()
 

@@ -40,15 +40,15 @@ const SURFACES: Dictionary[StringName, Array] = {
 
 
 ## accent: colour of the stitching, and of any surface that is not in the table.
-static func material(surface: String, paint: Color, accent: Color) -> ShaderMaterial:
+static func material(surface: String, paint: Paint, accent: Color) -> ShaderMaterial:
 	var result := ShaderMaterial.new()
 	if surface == "paint":
 		result.shader = preload("res://shaders/car_body.gdshader")
-		result.set_shader_parameter("tint", paint)
+		paint.apply(result)
 		return result
 	result.shader = preload("res://shaders/cockpit.gdshader")
 	if surface == "sheet_metal":  # metal painted in the colour of the car
-		result.set_shader_parameter("tint", _reflected(paint))
+		result.set_shader_parameter("tint", _reflected(paint.color))
 		result.set_shader_parameter("roughness", 0.38)
 		result.set_shader_parameter("varnish", 0.7)
 		return result
