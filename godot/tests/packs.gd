@@ -324,15 +324,27 @@ func _install_an_extra() -> void:
 	await _until_list_read()
 	verify("an extra is offered, apart from the stretches", packs.missing() == ["music"] and packs.outdated().is_empty()
 		and packs.sections().size() == sections and packs.extras().size() == 1 and packs.playable() and not packs.to_restart())
+	var scenery: Array = packs.list.slice(0, -1)
+	_publish_list([_publish_update(core, {"res://assets/packs_test/late.txt": "late".to_utf8_buffer()})] + scenery.slice(1), "", [music])
+	packs.refresh()
+	await _until_list_read()
 	var arrived := {}
 	packs.mounted.connect(func(key: String) -> void: arrived[key] = true)
-	packs.fetch(packs.missing())
-	await _until(func() -> bool: return arrived.has("music"))
-	verify("it joins the game at once", FileAccess.get_file_as_string("res://assets/packs_test/music.txt") == "tune" and packs.missing().is_empty())
+	packs.fetch(["music"])
+	await _until(func() -> bool: return arrived.has("music") or not packs.busy())
+	verify("it joins the game at once, an update of the scenery being out or not",
+		FileAccess.get_file_as_string("res://assets/packs_test/music.txt") == "tune" and packs.outdated() == ["core"])
+	_start_game()
+	verify("it is still there at the next start", _version_in_use("music") == FIRST_VERSION and packs.playable())
+	await _until_list_read()
+	_publish_list(scenery, "", [music])
+	packs.refresh()
+	await _until_list_read()
+	verify("nothing is missing any more", packs.missing().is_empty() and not packs.to_restart())
 
 
 func _version_in_use(key: String) -> String:
-	return packs._in_use[key].version
+	return packs._in_use[key].version if packs._in_use.has(key) else ""
 
 
 ## What is left of the stretch that was replaced.

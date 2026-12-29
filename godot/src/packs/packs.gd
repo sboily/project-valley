@@ -159,10 +159,11 @@ func missing() -> Array:
 	return list.map(func(p: Dictionary) -> String: return p.key).filter(func(k: String) -> bool: return state_of(k) in [ABSENT, OUTDATED])
 
 
-## Queues these packs, after those the game cannot do without.
+## Queues these packs, after those the route cannot do without; an extra needs none.
 func fetch(keys: Array) -> void:
 	error = ""
-	for key: String in BASE + keys:
+	var base := [] if keys.all(func(k: String) -> bool: return k in _extras) else BASE
+	for key: String in base + keys:
 		if find(key) and state_of(key) in [ABSENT, OUTDATED]:
 			_queue.append(key)
 	_note_queue()
@@ -358,9 +359,11 @@ func _download(key: String, part: Dictionary) -> void:
 	change.emit()
 
 
-## All the parts of this pack are there. An update waits for the next start if the game already uses the previous version.
+## All the parts of this pack are there. An update waits for the next start if the game already uses the previous version,
+## and so do the stretches that go with it; an extra goes with any.
 func _receive(key: String) -> void:
-	if not _in_use.has(key) and BASE.all(func(k: String) -> bool: return not _in_use.has(k) or _version_in_use(k) == find(k).version):
+	var fits := key in _extras or BASE.all(func(k: String) -> bool: return not _in_use.has(k) or _version_in_use(k) == find(k).version)
+	if not _in_use.has(key) and fits:
 		_mount(find(key))
 		_note_in_use()
 		mounted.emit(key)
