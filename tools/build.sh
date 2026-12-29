@@ -35,7 +35,7 @@ for k in {0..4}; do render bare_$k bare $k; render snowy_tree_$k snow $k; done
 for k in {0..3}; do render bare_bush_$k bare_bush $k; done
 for style in house chalet old modern; do render facade_$style facade $style; done
 
-steps textures garage sounds sky street-lamps seasons snowbanks driving-lines
+steps textures garage sounds radio sky street-lamps seasons snowbanks driving-lines
 blender cockpits
 
 JOBS=()

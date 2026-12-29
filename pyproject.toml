@@ -9,10 +9,12 @@ dependencies = [
     "opencv-python-headless",
     "openexr",
     "pillow",
+    "pyloudnorm>=0.2.0",
     "pyproj",
     "requests",
     "scipy",
     "shapely>=2.1",
+    "soundfile>=0.14.0",
     "zstandard",
 ]
 

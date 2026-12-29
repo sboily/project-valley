@@ -1,15 +1,16 @@
 """Step "sounds": the sounds of the game, computed without any recording.
 
-Writes assets/sounds/*.wav, 44.1 kHz mono. Those of the weather, added after the scenery was first offered for download,
-go to godot/sounds, beside the one recording of the game (rain.ogg, see CREDITS.md).
+Writes assets/sounds/*.wav, 44.1 kHz mono. Those of the weather and of the radio, added after the scenery was first
+offered for download, go to godot/sounds, beside the one recording of the game (rain.ogg, see CREDITS.md).
 
-    uv run workshop sounds [engines] [road] [impacts] [service] [signals] [rain] [thunder] [wipers]
+    uv run workshop sounds [engines] [road] [impacts] [service] [signals] [rain] [thunder] [wipers] [radio]
 """
 
 import sys
 
 from workshop.sounds.engines import write_engines
 from workshop.sounds.impacts import write_impacts
+from workshop.sounds.radio import write_radio_sounds
 from workshop.sounds.rain import write_rain
 from workshop.sounds.road import write_road_sounds
 from workshop.sounds.service import write_service_sounds
@@ -27,6 +28,7 @@ FAMILIES = {
     "rain": write_rain,
     "thunder": write_thunder,
     "wipers": write_wipers,
+    "radio": write_radio_sounds,
 }
 
 

@@ -1,0 +1,410 @@
+{
+  "authors": {
+    "Kevin MacLeod": {
+      "site": "https://incompetech.com/",
+      "licence": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "Jason Shaw": {
+      "site": "https://audionautix.com/",
+      "licence": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "TeknoAXE": {
+      "site": "https://teknoaxe.com/",
+      "licence": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "Loyalty Freak Music": {
+      "site": "https://loyaltyfreakmusic.com/",
+      "licence": "CC0 1.0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/"
+    }
+  },
+  "stations": {
+    "jazz": {
+      "name": "Radio Belledonne",
+      "style": "Jazz",
+      "tracks": [
+        {
+          "title": "Backbay Lounge",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Backbay%20Lounge.mp3",
+          "sha256": "9567e71a213b0026341b2c0ecd226950e7653abd235cf520fb9aee4247d74d96"
+        },
+        {
+          "title": "Apero Hour",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Apero%20Hour.mp3",
+          "sha256": "248e2bbd81c7f0bc69e4bd1ad95513e640e3eb474872acfd63b8805ed73ea9ea"
+        },
+        {
+          "title": "Deuces",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deuces.mp3",
+          "sha256": "a475a7612bc9fd9ee5af13b61bf74c10fdaae31c7d4aef8cc6e052073b3f486d"
+        },
+        {
+          "title": "Hep Cats",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hep%20Cats.mp3",
+          "sha256": "090cbdd911a87a6e1f87859082e07a7569993b94ebcdb41e3b17dcf42cbf3476"
+        },
+        {
+          "title": "George Street Shuffle",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/George%20Street%20Shuffle.mp3",
+          "sha256": "15ee9995e01ffe91678db6ba072ec13cf0bf258f17c01677c5367009932b9c07"
+        },
+        {
+          "title": "Night on the Docks - Sax",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20on%20the%20Docks%20-%20Sax.mp3",
+          "sha256": "732871fa31755c4a3ae260cccbdd4044b81ad49cabf8fbb1ee0f5927d36d7d79"
+        },
+        {
+          "title": "Mining by Moonlight",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mining%20by%20Moonlight.mp3",
+          "sha256": "683e5638ab2b3017a89d9c9a2ab7a3b516956f9dc5651740fed3508eddd35997"
+        },
+        {
+          "title": "Faster Does It",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Faster%20Does%20It.mp3",
+          "sha256": "752ce1d8573254888a370639de303af0ba091fa080b71e1d61a0cdf6efb760d8"
+        },
+        {
+          "title": "Shades of Spring",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Shades%20of%20Spring.mp3",
+          "sha256": "ba1e29f4d90f298bbd00f15c6f2b0fb2f2952598629f6ac2517e4bf26de1f455"
+        },
+        {
+          "title": "Opportunity Walks",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Opportunity%20Walks.mp3",
+          "sha256": "fb33c4af3f5d8858127af944e24b362bf04c5daceb0fc9c49c67eb515189c270"
+        },
+        {
+          "title": "Ultralounge",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ultralounge.mp3",
+          "sha256": "e03261bf6692ed0e4f8ae782c2ac1036ac9f634b5670e9f7430634346c395f6c"
+        },
+        {
+          "title": "Be Bop 25",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/BeBop25.mp3",
+          "sha256": "da875bf83d756915871e00a9121164a88dd00fb4cac01b267b0b90330c0c322f"
+        },
+        {
+          "title": "Big Swing Band",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/BigSwingBand.mp3",
+          "sha256": "1fdba3004c0dc28276aeb374ac37afbb769ebc6841c500a863d5f864a2aeb263"
+        },
+        {
+          "title": "Closer To Jazz",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/CloserToJazz.mp3",
+          "sha256": "6ef151aebb725a68af7ac6636f8206a25d1a765b4990321d63ef522a19560e22"
+        },
+        {
+          "title": "Standard Jazz Bars",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/StandardJazzBars.mp3",
+          "sha256": "cf1318e0def6108c3f41fc16348367184946516c20f3db86297f316006b60ba6"
+        },
+        {
+          "title": "Sideways Samba",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/SidewaysSamba.mp3",
+          "sha256": "2ee432954197d30320b95a915d3c029e446130f5eb0490347c87bb535dc7e159"
+        }
+      ]
+    },
+    "blues": {
+      "name": "Romanche Blues",
+      "style": "Blues",
+      "tracks": [
+        {
+          "title": "OctoBlues",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/OctoBlues.mp3",
+          "sha256": "e4835bb1d5e1146b8466a617dd17325a1e2d727e99cb6e01c2dd42a1ac8f2f4a"
+        },
+        {
+          "title": "Hustle",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Hustle.mp3",
+          "sha256": "8acbe21e78162eb14e75e914554d774585e6e7e9f29cc641047bccbd7b42dfd1"
+        },
+        {
+          "title": "Whiskey on the Mississippi",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Whiskey%20on%20the%20Mississippi.mp3",
+          "sha256": "60d5bd3b67ac9519e79f9581c53ef3eb59f5fe586f55f135996c491113ca9b28"
+        },
+        {
+          "title": "Nile's Blues",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Niles%20Blues.mp3",
+          "sha256": "11d494331d366514f6a6296a7826083e735e0be793fd18dff2835d1f98d4fd87"
+        },
+        {
+          "title": "Slow Burn",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Slow%20Burn.mp3",
+          "sha256": "0ac6773cd11996b4e613b2c2f9c99bbb77710669df4bc9b458a62cad23059124"
+        },
+        {
+          "title": "Dirt Rhodes",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dirt%20Rhodes.mp3",
+          "sha256": "e1275490a4d0ee25f635fec21b2c4a641966f08c87c070cc646dc51962d5b947"
+        },
+        {
+          "title": "DD Groove",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/DD%20Groove.mp3",
+          "sha256": "da840d332388b68997aec9d92c81a4ffb69b0de3f4e6194a8dc65bcff1fc1c2b"
+        },
+        {
+          "title": "Matt's Blues",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Matts%20Blues.mp3",
+          "sha256": "bc61f2a9ffbd9dae1f6447078532b05c76fd273df464791be411650a9d60424d"
+        },
+        {
+          "title": "Boogie Party",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Boogie%20Party.mp3",
+          "sha256": "738c7cf5b142bca6f249f731d1f7c5a5025d17b7a05ba649319b0c512c229643"
+        },
+        {
+          "title": "Acoustic Blues",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/AcousticBlues.mp3",
+          "sha256": "f8c4d4d8e67c2996929ec1da0e5ba6c295073525e4982d61bf3c0acdb5d5d1d5"
+        },
+        {
+          "title": "Big Blues",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/BigBlues.mp3",
+          "sha256": "747cd4b337056a003edca6945a13369debf00618449eef41c93189084f89a5f3"
+        },
+        {
+          "title": "Brooker's Blues",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/BrookersBlues.mp3",
+          "sha256": "6eb5b3b437692331e18ac75e945a6bf722c2ce27c9bb077eec77e7e2d629c2fd"
+        },
+        {
+          "title": "Double Blues",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/DoubleBlues.mp3",
+          "sha256": "d9efa2f7235db06fa8c337b2489b9fd7cbe0dc5ecf5414dab447c28ee5a5596a"
+        },
+        {
+          "title": "Ophelia's Blues",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/OphelieasBlues.mp3",
+          "sha256": "d572d01907b767342d8d10ff240c3df166494e7547c4c27a584b18335152f73a"
+        },
+        {
+          "title": "Solo Acoustic Blues",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/SoloAcousticBlues.mp3",
+          "sha256": "d05ded82749bb003450a8e778552b4ff38d501172f6f5ad007920951b49bb017"
+        }
+      ]
+    },
+    "rock": {
+      "name": "Écrins Rock",
+      "style": "Rock",
+      "tracks": [
+        {
+          "title": "Twisted",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Twisted.mp3",
+          "sha256": "56a2305a7b0356a9e0054fc4d8636a6d86f366578618f7271880136defe7ccda"
+        },
+        {
+          "title": "Motherlode",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Motherlode.mp3",
+          "sha256": "d70ebf2a86d4ce137c1b6f0bd14866270da04f7b21e4c61f50fa58d5d153fead"
+        },
+        {
+          "title": "Sax, Rock, and Roll",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sax%20Rock%20and%20Roll.mp3",
+          "sha256": "ac2eecf1d252ac5183b783967c958b6584a6d293a67a1a92a85ee26213b081c7"
+        },
+        {
+          "title": "Surf Shimmy",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Surf%20Shimmy.mp3",
+          "sha256": "932424252801c51a6385c1339ebb57571cee76eda6431eaa338dcacb677c4d94"
+        },
+        {
+          "title": "Neo Western",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Neo%20Western.mp3",
+          "sha256": "27046fcf6c91a3f59dc8acaca40c7d3ef200cb1054f699aa27ebc9f4a80d9c28"
+        },
+        {
+          "title": "Breakdown",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Breakdown.mp3",
+          "sha256": "255a1567fbed8969c8fcab0051a7c42400f7b8767ceed7da0c3fa6f746a6814c"
+        },
+        {
+          "title": "Radio Rock",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/RadioRock.mp3",
+          "sha256": "42ea97c2bb83c52c10469e52afabc1db04b714c4c93a33f17c18a25f79b48c3d"
+        },
+        {
+          "title": "Acoustic Rock",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/AcousticRock.mp3",
+          "sha256": "738dad1d15cd719d98467037e30bcc7533b38289941425dc0c7d244cc6a9f295"
+        },
+        {
+          "title": "Heading West",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/HeadingWest.mp3",
+          "sha256": "2fffa7efead3922cb02745917b6396bae6225a6c316802766e53a5fd076449ce"
+        },
+        {
+          "title": "Rock Your World",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/RockYourWorld.mp3",
+          "sha256": "ef3d99921311392f92384ea0a68ab3a853940298795bd9cc06f66614bf588158"
+        },
+        {
+          "title": "Skinny Leonard",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/SkinnyLeonard.mp3",
+          "sha256": "52879800b1dd25bd4ebb0ac657b94f740b0fe308e3be0210f5e26b54c5fef831"
+        },
+        {
+          "title": "Dirt Road Traveler",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/RP-DirtRoadTraveler.mp3",
+          "sha256": "24cdd557cfc2b5d1f6dc5b366f15f77a368eb2ed8a43bee97ffa279771ad7450"
+        },
+        {
+          "title": "Coming Home",
+          "artist": "TeknoAXE",
+          "source": "https://teknoaxe.com/direct_download.php?file=Coming_Home.mp3",
+          "sha256": "e70c9e59d24ca8c22ef5feb1a93f4aa19d16484228a3bbf855085d0e298a5127"
+        },
+        {
+          "title": "Until Your Engine Stops Savage",
+          "artist": "TeknoAXE",
+          "source": "https://teknoaxe.com/direct_download.php?file=Until_Your_Engine_Stops_Savage.mp3",
+          "sha256": "2233e28791f07ffee0609bd6c5073db53419a0fde1c0e717233fa376bc4de8c8"
+        },
+        {
+          "title": "Rico's Underground",
+          "artist": "TeknoAXE",
+          "source": "https://teknoaxe.com/direct_download.php?file=Ricos_Underground.mp3",
+          "sha256": "7fd5e51f74d10bd7bc3b2b122221faeea9490a1189596d5d91094eb17e26d3dd"
+        },
+        {
+          "title": "Mega Metal",
+          "artist": "Loyalty Freak Music",
+          "source": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-03MegaMetal.mp3",
+          "sha256": "56ce947af1e5536978a9b8370ddc7f3dc22fc1b6263495f90aa3ea38b03d8bf5"
+        },
+        {
+          "title": "Extra Metal",
+          "artist": "Loyalty Freak Music",
+          "source": "https://archive.org/download/LoyaltyFreakMusicHYPERMETAL2017122060804395/LoyaltyFreakMusic-HyperMetal-05ExtraMetal.mp3",
+          "sha256": "39d9caa8a2c54aa2b7a7adcdb5f0b6b59e84486e977159896e7e3b4c4b0cdaac"
+        }
+      ]
+    },
+    "techno": {
+      "name": "2058 FM",
+      "style": "Techno",
+      "tracks": [
+        {
+          "title": "Brain Dance",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Brain%20Dance.mp3",
+          "sha256": "59daa6423c9d61238dd9c31f7139606267238b6e448dc42e12e0d6d77d663b8e"
+        },
+        {
+          "title": "Raving Energy (faster)",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Raving%20Energy%20%28faster%29.mp3",
+          "sha256": "048f03a2118b317bea2b99b31f435866a1263aa6a5d6a3a5f6bff8d084b82f76"
+        },
+        {
+          "title": "Ethernight Club",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ethernight%20Club.mp3",
+          "sha256": "40c13873da38bff6da4e1e8d7e2907e05d4c308d25707aa707f3032bffe74064"
+        },
+        {
+          "title": "EDM Detection Mode",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/EDM%20Detection%20Mode.mp3",
+          "sha256": "746f7b1d4dad9c949a67bc063e0ca79da34452c69cd98f4ab9c16a712e92e951"
+        },
+        {
+          "title": "The Lift",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/The%20Lift.mp3",
+          "sha256": "ea72d7433ffcc50b3e6d52ede277f96f553697b6ffae86dce10e0bbfdc809048"
+        },
+        {
+          "title": "Show Your Moves",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Show%20Your%20Moves.mp3",
+          "sha256": "d51dc8d9ed0eccd9d94a162cf5bdf4120e5febadc2123aacf05dd52cb18de4ee"
+        },
+        {
+          "title": "Harmful or Fatal",
+          "artist": "Kevin MacLeod",
+          "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Harmful%20or%20Fatal.mp3",
+          "sha256": "a0fe0abc8641d09ffa982e4bf7e50556b0117f04280a9d2079e24639fb20ed7f"
+        },
+        {
+          "title": "Falling Sky",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/FallingSky.mp3",
+          "sha256": "f9dffb23ee39662f80ca1e537f64adb64a42d386659ace949cd8481e22391e5c"
+        },
+        {
+          "title": "Tech Talk",
+          "artist": "Jason Shaw",
+          "source": "https://audionautix.com/Music/TechTalk.mp3",
+          "sha256": "4cfb328054b5cdf2a04d5b9075adf903d947bbda7fe7fe54303f11b85a33bb39"
+        },
+        {
+          "title": "Resonance",
+          "artist": "TeknoAXE",
+          "source": "https://teknoaxe.com/direct_download.php?file=Resonance.mp3",
+          "sha256": "6c8cb62ca4f6b78f17fca1941a9a4fd103a1a49527707808fb20d4d46da31ef7"
+        },
+        {
+          "title": "High Technologic Beat Explosion",
+          "artist": "Loyalty Freak Music",
+          "source": "https://archive.org/download/LoyaltyFreakMusicROBOTDANCE2017113032423755/Loyalty_Freak_Music_-_02_-_High_Technologic_Beat_Explosion.mp3",
+          "sha256": "f1adda54b8ed9564781d5cb93bca93e10cfadc4cab2bc71a49200c7bff557f32"
+        },
+        {
+          "title": "It feels good to be alive too",
+          "artist": "Loyalty Freak Music",
+          "source": "https://archive.org/download/LoyaltyFreakMusicROBOTDANCE2017113032423755/Loyalty_Freak_Music_-_04_-_It_feels_good_to_be_alive_too.mp3",
+          "sha256": "b4cc19ebd9103961bc14a1a0a651f1310720b757f40265a98e4b762bcff97b7f"
+        }
+      ]
+    }
+  }
+}

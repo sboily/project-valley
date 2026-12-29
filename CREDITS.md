@@ -87,6 +87,18 @@ SOFTWARE.
 
 </details>
 
+## Music of the car radio
+
+| Author | Licence |
+| --- | --- |
+| Kevin MacLeod, [incompetech.com](https://incompetech.com) | CC BY 4.0 |
+| Jason Shaw, [audionautix.com](https://audionautix.com) | CC BY 4.0 |
+| TeknoAXE, [teknoaxe.com](https://teknoaxe.com) | CC BY 4.0 |
+| Loyalty Freak Music, [loyaltyfreakmusic.com](https://loyaltyfreakmusic.com) | CC0 1.0 |
+
+[docs/music.md](docs/music.md) lists every piece with its source. Silence was cut at both ends, the loudness made even and the format changed. The game
+names the author and the piece whenever it plays one. The stations, their names and their tiles are invented.
+
 ## Engine
 
 [Godot Engine](https://godotengine.org) 4.8 (MIT) with Jolt Physics (MIT). Scenery built with [Blender](https://www.blender.org) and
