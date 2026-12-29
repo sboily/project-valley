@@ -61,7 +61,6 @@ def _assemble(line, section, tags, profile, network):
         one_way=section.one_way,
         in_roundabout=section.in_roundabout,
         altitude=profile.altitude,
-        surveyed_ground=profile.surveyed_ground,
         in_tunnel=profile.in_tunnel,
         in_closed_tunnel=profile.in_closed_tunnel,
         on_bridge=profile.on_bridge,

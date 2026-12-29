@@ -49,6 +49,12 @@ class HouseFacade:
 
     WINDOW_HEIGHT = 1.3
     MOST_STOREYS = 6
+    LOWEST_DOOR = -1.0  # from the ground floor (m)
+
+    @staticmethod
+    def ground_at(_u, _half_width):
+        """Highest ground in front of an opening, from the ground floor (m): never above it. Given by each wall."""
+        return 0.0
 
     def __init__(self, wall, profile, storeys, rng, open_at):
         """storeys: their number in BD TOPO, 0 or None when it is unknown."""
@@ -76,6 +82,9 @@ class HouseFacade:
         if self.has_gable and wall.length > 6 and self.rng.random() < 0.5 and self.eave > 4.6:
             self._balcony_under_gable()
         door = self.rng.integers(len(self.middles)) if entrance else -1
+        lowest = min(self.ground_at(u, 0.6) for u in self.middles)
+        if lowest < -self.storey:  # the ground falls away: windows of a basement at that end
+            self._row(-1, -1, False)
         level = 0
         while level * self.storey + 2.3 < self.top and level < self.MOST_STOREYS:
             self._row(level, door, entrance)
@@ -106,20 +115,23 @@ class HouseFacade:
             under_roof = v + self.WINDOW_HEIGHT + 0.25
             if not self.open_at(u) or min(self.profile.height(x) for x in sides) < under_roof:
                 continue
+            if self.ground_at(u, 0.6) > v - 0.5:
+                continue
             if level == 0 and self._ground_floor(j, u, door, entrance):
                 continue
             self._window(u, v)
 
     def _ground_floor(self, j, u, door, entrance):
         """Door, garage or blind wall; False when a window goes there."""
+        v = max(self.ground_at(u, 0.7), self.LOWEST_DOOR)
         if j == door:
             if self.rng.random() < 0.3:
-                openings.arched_door(self.wall, u - 0.55, 0, 1.1, 2.2)
+                openings.arched_door(self.wall, u - 0.55, v, 1.1, 2.2)
             else:
-                openings.door(self.wall, u - 0.5, 0, 1.0, 2.1)
+                openings.door(self.wall, u - 0.5, v, 1.0, 2.1)
             return True
         if self.ground_floor_draws[j] < 0.16 and self.spacing > 2.9 and entrance:
-            openings.garage(self.wall, u - 1.2, 0, 2.4, 2.1)
+            openings.garage(self.wall, u - 1.2, v, 2.4, 2.1)
             return True
         return self.ground_floor_draws[j] > 0.82
 

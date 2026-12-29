@@ -47,13 +47,14 @@ class TownFacade(HouseFacade):
         if not self.shops:
             return super()._ground_floor(j, u, door, entrance and self.wall.length > 6)
         wall, width = self.wall, min(self.spacing - 0.5, 2.6)
+        foot = max(self.ground_at(u, width / 2), self.LOWEST_DOOR)
         height = min(SHOP_HEIGHT, self.storey - 0.45)
         if j == door:
-            openings.arched_door(wall, u - 0.6, 0, 1.2, height)
+            openings.arched_door(wall, u - 0.6, foot, 1.2, height)
         elif width < 1.1:
             return False
         elif self.ground_floor_draws[j] < 0.3:
-            openings.arched_door(wall, u - width / 2, 0, width, height, glazed=True)
+            openings.arched_door(wall, u - width / 2, foot, width, height, glazed=True)
         else:
             openings.shop_window(wall, u - width / 2, 0.35, width, height - 0.35)
             if self.ground_floor_draws[j] > 0.62 and wall.detailed:

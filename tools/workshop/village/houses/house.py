@@ -75,13 +75,19 @@ class Side(NamedTuple):
     end: np.ndarray
     length: float
     outward: np.ndarray
-    base: float  # altitude of the ground at its foot
+    base: float  # altitude of the ground floor: that of the highest ground along it, or of the survey
     bottom: float  # altitude of its buried part
     profile: Profile
+    soil: np.ndarray  # height of the ground above the ground floor, from the start to the end
 
     @property
     def middle(self):
         return (self.start + self.end) / 2
+
+    def ground_at(self, u, half_width):
+        """Highest ground in front of an opening, from the ground floor (m)."""
+        places = np.linspace(max(u - half_width, 0), min(u + half_width, self.length), 5)
+        return float(np.interp(places, np.linspace(0, self.length, len(self.soil)), self.soil).max())
 
 
 class HouseBuilder:
@@ -138,15 +144,15 @@ class HouseBuilder:
             length, _, outward = measure(start, end)
             if length < 0.25:
                 continue
-            foot = self.site.ground(
-                np.array([start[0], end[0]]) + outward[0] * 0.3, np.array([start[1], end[1]]) + outward[1] * 0.3
-            )
-            base = float(np.median(foot))
+            along = start + (end - start) * np.linspace(0, 1, max(2, int(np.ceil(length / 1.5)) + 1))[:, None]
+            foot = self.site.ground(*(along + outward * 0.3).T)
+            surveyed = facade_near(self.house.facades, (start + end) / 2, 0.6)
+            base = float(np.median(foot[[0, -1]]) if surveyed else foot.max())
             bottom = float(min(foot.min(), base)) - 0.9
             profile = self._under_roof(start, end, base, bottom)
             if profile is None:
                 continue
-            sides.append(Side(start, end, length, outward, base, bottom, profile))
+            sides.append(Side(start, end, length, outward, base, bottom, profile, foot - base))
             top = base + min(float(np.median(profile.heights)), 6.0)
             self._stop_cars(sides[-1], bottom, top)
         return sides
@@ -236,9 +242,13 @@ class HouseBuilder:
                 storeys = self.house.topo["nombre_d_etages"]
                 if self.site.character == Character.FORTIFIED_TOWN:
                     shops = self.site.shopping_street(side.middle + side.outward)
-                    town_facades.TownFacade(wall, profile, storeys, self.rng, open_at).draw_in_town(is_entrance, shops)
+                    facade = town_facades.TownFacade(wall, profile, storeys, self.rng, open_at)
+                    facade.ground_at = side.ground_at
+                    facade.draw_in_town(is_entrance, shops)
                 else:
-                    imagined.HouseFacade(wall, profile, storeys, self.rng, open_at).draw(is_entrance)
+                    facade = imagined.HouseFacade(wall, profile, storeys, self.rng, open_at)
+                    facade.ground_at = side.ground_at
+                    facade.draw(is_entrance)
 
     def _sacred_facade(self, wall, profile, is_entrance):
         """Church: large splayed windows; chapel: small ones, or only the door."""

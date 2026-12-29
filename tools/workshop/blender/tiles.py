@@ -39,6 +39,7 @@ COLOURED = {
     "parkings",
     "road_marking",
     "signs",
+    "structures",
     "water",
 }
 # real size of the photos (m); in the game, the material takes care of it

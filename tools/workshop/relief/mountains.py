@@ -153,6 +153,7 @@ class Mountains:
                 float(np.clip(self.backdrop.heights[n] or 5.0, LOWEST, HIGHEST)),
                 float(np.median(ground)),
                 ground.min() - 3.0,  # the ground of the mesh may be a little lower than the survey
+                relief.altitude,
                 ground.mean(),
                 tile,
                 plain=True,

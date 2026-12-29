@@ -180,7 +180,7 @@ class Area:
             house.in_old_town = bool(shapely.intersects(house.footprint, old_town))
             house.detailed |= house.in_old_town
         streets = self._streets(route) if self.character == Character.FORTIFIED_TOWN else []
-        site = Site(self.houses, self.laser, route.ground, axis, signs, self.character, streets)
+        site = Site(self.houses, self.laser, route.soil, axis, signs, self.character, streets)
         with multiprocessing.get_context("fork").Pool(PROCESSES, _share, (site,)) as pool:
             built = pool.map(_build_house, range(len(self.houses)), chunksize=6)
         pieces = [

@@ -34,6 +34,13 @@ class Footprints:
         before = (k == 0) & (((places - axis[0]) @ tangent[0]) < -margin)
         return before | ((k == len(axis) - 1) & (((places - axis[-1]) @ tangent[-1]) > margin))
 
+    def under_a_bridge(self, places, k):
+        """Past the last point k of the route that touches the ground, below the start of a bridge."""
+        route = self.route
+        ahead = ((places - route.axis[k]) * route.tangent[k]).sum(1)
+        following = np.clip(k + np.where(ahead > 0, 1, -1), 0, len(route.axis) - 1)
+        return route.on_bridge[following]
+
     def off_the_route(self, places, margin):
         """More than `margin` metres away from the edge of the route, and out of its tunnels."""
         route = self.route

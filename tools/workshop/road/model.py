@@ -111,7 +111,6 @@ class Route(Line):
     in_closed_tunnel: np.ndarray
     on_bridge: np.ndarray
     at_grade: np.ndarray  # neither on a bridge nor in a closed tunnel
-    surveyed_ground: np.ndarray  # altitude of the relief under the axis
     tunnels: list  # [Tunnel]
     speed_limit: np.ndarray  # km/h
     speed: np.ndarray  # the same, 50 in the roundabouts
@@ -134,6 +133,7 @@ class Route(Line):
     street_height: "StreetHeight | None" = None
     ground_along_road: Callable | None = None  # (x, y) -> altitude of the relief adjusted to the route only
     ground: Callable | None = None  # (x, y) -> altitude of the ground of the game
+    soil: Callable | None = None  # the same, as the triangles of its mesh make it: what is really seen
     tunnel_relief: "TunnelRelief | None" = None
     dam: "Dam | None" = None
     on_dam: np.ndarray | None = None

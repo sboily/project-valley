@@ -48,6 +48,10 @@ class Facets:
         uv = np.zeros((n * 4, 2)) if uv is None else np.asarray(uv, float).reshape(-1, 2)
         self._add(material, vertices, faces, uv, colors, None)
 
+    def tinted(self, tint):
+        """The same collection, for what will be of this colour."""
+        return _Tinted(self, tint)
+
     def triangles(self, material, vertices, faces, uv=None, colors=None, normals=None):
         vertices = np.asarray(vertices, float)
         uv = np.zeros((len(vertices), 2)) if uv is None else np.asarray(uv, float)
@@ -72,6 +76,14 @@ class Facets:
             if with_normals:
                 normals = [vertex_normals(p.vertices, p.faces) if p.normals is None else p.normals for p in patches]
                 arrays[name + "n"] = np.vstack(normals).astype("f4")
+
+
+class _Tinted(NamedTuple):
+    facets: Facets
+    tint: np.ndarray
+
+    def quads(self, material, a, b, c, d, uv=None):
+        self.facets.quads(material, a, b, c, d, uv, self.tint)
 
 
 def empty_tiles(tiles):

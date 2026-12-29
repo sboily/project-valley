@@ -6,7 +6,8 @@ The areas surveyed up close (workshop/village) bring their own buildings: those 
 import numpy as np
 import shapely
 
-from workshop.buildings.houses import HIGHEST, LOWEST, STOREY, Building, raise_building
+from workshop.buildings.houses import HIGHEST, LOWEST, Building, raise_building
+from workshop.buildings.walls import STOREY
 from workshop.frame import tile_of
 from workshop.geometry.open_street_map import lambert93
 from workshop.shapes.polygons import counterclockwise, largest, polygons_of
@@ -120,11 +121,20 @@ class Builder:
             outline,
             float(np.clip(height, LOWEST, HIGHEST)),
             float(np.median(ground)),
-            self.route.ground(*corners.T).min() - 0.6,
+            min(self.route.ground(*corners.T).min(), self.route.soil(*corners.T).min()) - 0.6,
+            self.route.soil,
             ground.mean(),
             tile_of(centre),
+            front=self._nearest_road(centre),
         )
         raise_building(self.tiles[building.tile]["buildings"], building, draws_at(centre))
+
+    def _nearest_road(self, place):
+        """Nearest point of the axis of a road or of a street."""
+        trees = self.route.axis_tree, self.route.street_height.street_tree
+        found = [tree.query(place) for tree in trees]
+        distance, nearest = min(found)
+        return trees[found.index((distance, nearest))].data[nearest]
 
     def add_backdrop(self, backdrop):
         """Buildings of BD TOPO where OpenStreetMap was not asked, or does not know them; returns their number."""
@@ -160,7 +170,8 @@ class Builder:
             outline,
             float(np.clip(height, LOWEST, HIGHEST)),
             float(np.median(ground)),
-            ground.min() - 0.8,
+            min(ground.min(), self.route.soil(*corners.T).min()) - 0.8,
+            self.route.soil,
             ground.mean(),
             tile,
             plain=True,

@@ -21,6 +21,11 @@ class Terrain:
     normals: np.ndarray
     colors: np.ndarray  # red: distance to the edge of the road; green and blue: hidden sky and shadow of the slopes
     tile_rank: np.ndarray  # of each face, see Relief.rank
+    mesh: "Triangulation"
+
+    def altitude(self, x, y):
+        """Of the mesh at these places, roads and other openings bridged over."""
+        return self.mesh.under(np.c_[x, y])[1]
 
 
 class Triangulation:
@@ -74,6 +79,7 @@ def build_terrain(relief, route, paving, water, streams, mountains, say):
         vertex_normals(points, faces),
         np.c_[_away_from_roads(mesh.places, route), shading],
         tile_rank[mesh.kept],
+        mesh,
     )
 
 
@@ -82,7 +88,8 @@ def _across_roads(mesh, route, footprints):
     distance, k = nearest(route.axis_tree, mesh.centres)
     half_width = route.half_width[k]
     altitude = mesh.points[mesh.faces, 2].mean(1)
-    on_road = route.at_grade[k] & (distance < half_width - 0.02) & ~footprints.beyond_the_ends(mesh.centres, k, 0)
+    elsewhere = footprints.beyond_the_ends(mesh.centres, k, 0) | footprints.under_a_bridge(mesh.centres, k)
+    on_road = route.at_grade[k] & (distance < half_width - 0.02) & ~elsewhere
     under_vault = altitude < route.altitude[k] + VAULT_HEIGHT + 0.4
     in_tunnel = route.in_closed_tunnel[k] & (distance < half_width + 1.6) & under_vault
     before_portal = np.zeros(len(mesh.faces), bool)

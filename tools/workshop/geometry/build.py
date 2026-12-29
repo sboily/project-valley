@@ -65,6 +65,7 @@ def main():
     paving = pave(route, buildings, villages, say)
     waters = flood(relief, route, paving, say)
     terrain = build_terrain(relief, route, paving, waters.surface, waters.streams, mountains, say)
+    route.soil = terrain.altitude
 
     tiles = empty_tiles(relief.tiles)
     lay_roadway(route, tiles)

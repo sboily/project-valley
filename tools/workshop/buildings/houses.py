@@ -3,19 +3,19 @@
 Close to the road they have chimneys, eaves and parapets; those seen from afar only (`plain`) are drawn more simply.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
 import shapely
 import shapely.ops
 
+from workshop.buildings.walls import Walls
 from workshop.frame import photo_uv, tile_corner
 from workshop.shapes.facets import box
 from workshop.shapes.polygons import counterclockwise
 
 LOWEST, HIGHEST = 2.8, 105  # plausible heights (m)
-STOREY = 3  # m
-BAY = 3.2  # width of a wall that carries one window (m)
 HIGH_GROUND = 900  # altitude from which the houses are chalets with steeper roofs (m)
 SLATE_GROUND = 950  # altitude from which the roofs are of slate (m)
 WALL_TINTS = (
@@ -37,9 +37,11 @@ class Building:
     height: float  # from the ground to the middle of the roof (m)
     ground: float  # altitude of the ground around it
     foot: float  # altitude of the foot of the walls, buried
+    soil: Callable  # (x, y) -> altitude of the ground against its walls
     altitude: float  # of the place, for the style
     tile: tuple
     plain: bool = False  # seen from afar only
+    front: np.ndarray | None = None  # nearest place of a road: the door looks at it
 
     @property
     def top(self):
@@ -83,14 +85,15 @@ def raise_building(facets, building, draws):
     """Adds a building; draws: random generator that decides on what is not known."""
     material, tint = _choose_walls(building, draws)
     corners = np.array(building.outline.exterior.coords)[:-1]
-    if PitchedRoof.suits(building):
-        roof = PitchedRoof(building)
-        _add_walls(facets, building, corners, roof.eaves, (material, tint), draws)
-        _add_gables(facets, corners, roof, material, tint)
+    roof = PitchedRoof(building) if PitchedRoof.suits(building) else None
+    walls = Walls(building, corners, roof.eaves if roof else building.top, material)
+    walls.draw(facets, tint, draws.integers(0, 4, len(corners)))
+    if roof:
+        walls.draw_gables(facets, roof, _with_ridge_ends(corners, roof), tint)
         _add_pitched_roof(facets, building, roof, draws)
     else:
-        _add_walls(facets, building, corners, building.top, (material, tint), draws)
         _add_flat_roof(facets, building, corners)
+    walls.add_door(facets, draws)
 
 
 def _choose_walls(building, draws):
@@ -103,41 +106,6 @@ def _choose_walls(building, draws):
         facade = "chalet" if high_ground and (building.plain or draws.random() < 0.6) else "house"
     tint = np.ones(3) if facade == "chalet" else np.array(WALL_TINTS[draws.integers(len(WALL_TINTS))])
     return "facade_" + facade, tint
-
-
-def _add_walls(facets, building, corners, top, look, draws):
-    """One facet per wall, up to the altitude `top`; the image shows four bays and four storeys."""
-    n = len(corners)
-    following = np.roll(corners, -1, 0)
-    length = np.hypot(*(following - corners).T)
-    storeys = max(1, round((top - building.ground) / STOREY))
-    bays = np.where(length < 1.9, 0, np.maximum(1, np.round(length / BAY)))
-    left = draws.integers(0, 4, n) / 4
-    right = left + np.where(bays > 0, bays / 4, 0.02)
-    low = np.full(n, (building.foot - building.ground) / max(top - building.ground, 0.1) * storeys / 4)
-    high = np.full(n, storeys / 4)
-    foot = np.full(n, building.foot)
-    a, b = np.c_[corners, foot], np.c_[following, foot]
-    up = [0, 0, top - building.foot]
-    uv = np.stack([np.c_[left, low], np.c_[right, low], np.c_[right, high], np.c_[left, high]], 1)
-    material, tint = look
-    facets.quads(material, a, b, b + up, a + up, uv, tint)
-
-
-def _add_gables(facets, corners, roof, material, tint):
-    """What closes the walls between the eaves and the roof."""
-    corners = _with_ridge_ends(corners, roof)
-    following = np.roll(corners, -1, 0)
-    a, b = np.maximum(roof.altitude(corners), roof.eaves), np.maximum(roof.altitude(following), roof.eaves)
-    raised = (a > roof.eaves + 0.02) | (b > roof.eaves + 0.02)
-    if not raised.any():
-        return
-    corners, following, a, b = corners[raised], following[raised], a[raised], b[raised]
-    n = len(corners)
-    eaves = np.full(n, roof.eaves)
-    uv = np.tile([[0.0, 0.0], [0.02, 0.0], [0.02, 0.02], [0.0, 0.02]], (n, 1, 1))  # a plain corner of the image
-    low = np.c_[corners, eaves], np.c_[following, eaves]
-    facets.quads(material, *low, np.c_[following, b], np.c_[corners, a], uv, tint)
 
 
 def _with_ridge_ends(corners, roof):
