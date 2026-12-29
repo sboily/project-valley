@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-29
+
 ### Added
 
 - Car radio: four stations of free music, jazz, blues, rock and techno, and your own music from a folder of your computer. T, or the d-pad held up,

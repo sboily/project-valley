@@ -8,15 +8,15 @@ Briançon et sa vieille ville dans les remparts de Vauban), prêts pour Godot 4.
 ## Jouer
 
 **Sur un Mac** (processeur Apple, M1 ou plus récent) : télécharger [Project Valley pour Mac](https://github.com/sboily/project-valley/releases/latest)
-(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il propose alors de télécharger le décor, tronçon par tronçon : 895 Mo
-pour les voitures et les montagnes lointaines, puis de 645 à 1 170 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 6,3 Go à
-télécharger, 8 Go sur le disque.
+(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il propose alors de télécharger le décor, tronçon par tronçon : 900 Mo
+pour les voitures et les montagnes lointaines, puis de 680 à 1 200 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 6,6 Go à
+télécharger, 8,3 Go sur le disque, plus 0,2 Go pour la radio.
 
 **Mises à jour** : quand une nouvelle version du jeu est sortie, l'accueil le dit en haut à droite, et le bouton ouvre la page de téléchargement.
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
 à part, depuis le jeu : « Décor : mise à jour » apparaît dans le menu, seul ce qui a changé est téléchargé, puis un
 bouton redémarre le jeu pour s'en servir.
-Le numéro de version (« Version 0.4.0, décor 5 ») est écrit en haut à droite de l'accueil et de la pause, en bas à droite des réglages et de la
+Le numéro de version (« Version 0.5.0, décor 6 ») est écrit en haut à droite de l'accueil et de la pause, en bas à droite des réglages et de la
 page du décor, et dans le titre de la fenêtre.
 
 **Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
