@@ -120,6 +120,9 @@ func _watch(situation: Dictionary) -> void:
 	var wheels := Wheels.new()
 	for i in roundi(DURATION * STEPS_PER_SECOND):
 		await physics_frame
+		if not is_instance_valid(hit):  # missed, it drove on until the traffic took it away
+			print("  --      %-14s the other car was not hit and drove away" % situation.name)
+			return
 		var brakes := i * STEP > REACTION
 		car.brake = 1.0 if brakes and car.linear_velocity.dot(car.global_basis.z) > 1.0 else 0.0
 		car.handbrake = 1.0 if brakes else 0.0
