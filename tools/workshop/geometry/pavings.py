@@ -7,6 +7,7 @@ import numpy as np
 import shapely
 
 from workshop.frame import TILE, tile_corner, tile_square
+from workshop.road.aerial_photo import LAWN, PAVED
 from workshop.shapes.polygons import SurfaceAltitude, change_within, largest, polygons_of, triangulate
 from workshop.shapes.polylines import distances_along
 
@@ -160,6 +161,8 @@ def lay_pavings(route, paving, old_town, tiles):
         Raised(small, 0.14, "pavement"),
         Raised(large, 0.14, "lawn"),
         Raised(shapely.union_all(route.splitter_islands), 0.13, "pavement"),
+        Raised(shapely.union_all([island.kinds[PAVED] for island in route.islands]), 0.14, "pavement"),
+        Raised(shapely.union_all([island.kinds[LAWN] for island in route.islands]), 0.14, "lawn"),
     ):
         paver.lay_with_kerb(raised)
     beds = [paver.lay_roundabout(island, roundabout) for island, roundabout in paving.islands if roundabout is not None]

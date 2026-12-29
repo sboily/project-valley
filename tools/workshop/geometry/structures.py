@@ -10,6 +10,7 @@ from workshop.geometry.shared_decks import SharedDecks
 from workshop.geometry.stone_bridges import ARCH_SPAN
 from workshop.geometry.under_bridges import is_a_bridge
 from workshop.road.topography import UNPAVED
+from workshop.road.twin_carriageways import BEYOND, roadway_of_bridge
 from workshop.shapes.polylines import distances_along, resample, runs, tangents, to_the_left
 
 LONGEST_STONE_BRIDGE = 34  # on the route (m)
@@ -24,7 +25,7 @@ def add_bridges(relief, route, paving, tiles):
     shapely.prepare(paving.streets_and_car_parks)
     shared = SharedDecks(route, paving)
     shared.lay(tiles)
-    _bridge_route(route, paving, shared.footprint, tiles)
+    _bridge_route(route, paving, tiles)
     others, ends = _all_roads(route, paving), StreetEnds(route.streets)
     for street in route.streets:
         if street.level > 0:
@@ -74,17 +75,21 @@ class StreetEnds:
         return self.lines[best][1:] if not self.on_bridge[best] else np.zeros((0, 3))
 
 
-def _bridge_route(route, paving, shared, tiles):
+def _bridge_route(route, paving, tiles):
     others = OtherRoads(paving.streets_and_car_parks, route.street_height)
-    n = len(route.axis)
+    n, shared = len(route.axis), {bridge.first for bridge in paving.shared_bridges}
     for a, b in runs(route.on_bridge):
         part = slice(max(a - 1, 0), min(b + 1, n))
         k = (part.start + part.stop) // 2
-        axis, half_width, more = np.c_[route.axis, route.altitude], float(route.half_width[part].max()), MOST_ADDED // 4
-        before, after = axis[max(part.start - more, 0) : part.start][::-1], axis[part.stop : part.stop + more]
+        line, half_width = roadway_of_bridge(route, paving.shared_bridges, a)
+        line, more = np.c_[line, route.altitude], (BEYOND - 1 if a in shared else MOST_ADDED // 4)
+        around = slice(max(part.start - more, 0), min(part.stop + more, n))
+        before, after = line[around.start : part.start][::-1], line[part.stop : around.stop]
         footway = float(route.footway[part].max())
-        line = _lengthened(resample(axis[part], 1.0), half_width + footway, others, before, after)
-        deck = Deck(line[:, :2], line[:, 2], half_width, route.soil, shared, footway)
+        axis = _lengthened(resample(line[part], 1.0), half_width[part].max() + footway, others, before, after)
+        along = shapely.line_locate_point(shapely.LineString(line[around, :2]), shapely.points(axis[:, :2]))
+        half_width = np.interp(along, distances_along(line[around, :2]), half_width[around])
+        deck = Deck(axis[:, :2], axis[:, 2], half_width, route.soil, footway)
         short = (part.stop - part.start) * STEP < LONGEST_STONE_BRIDGE
         segment = min(k, n - 2)
         tile = tile_of((route.axis[segment] + route.axis[segment + 1]) / 2)
@@ -135,8 +140,8 @@ def _bridge_street(street, relief, route, others, ends, shared, tiles):
         return
     _roadway(tiles[tile]["streets"], axis, street.left, street.half_width, i)
     line = resample(axis, 1.0)
-    if not is_a_bridge(line, relief):
-        return
+    if not is_a_bridge(line, relief) or shapely.contains_xy(shared, *line[:, :2].T).mean() > 0.5:
+        return  # nothing to carry, or carried by the bridge of the route
     line = _lengthened(line, street.half_width, others, ends.after(axis[::-1]), ends.after(axis))
     first, last = (np.hypot(*(line - axis[end]).T[:2]).argmin() for end in (0, -1))
     for added in (line[: first + 1], line[last:]):
@@ -146,5 +151,5 @@ def _bridge_street(street, relief, route, others, ends, shared, tiles):
     length = distances_along(line)[-1]
     old = street.nature == UNPAVED  # the high bridge of a fortified town, in a single arch
     stone = old or (length < LONGEST_STONE_STREET_BRIDGE and street.importance >= 4)
-    deck = Deck(line[:, :2], line[:, 2], street.half_width, route.soil, shared)
+    deck = Deck(line[:, :2], line[:, 2], np.full(len(line), street.half_width), route.soil)
     build_bridge(tiles[tile]["structures"], deck, stone, others, length if old else ARCH_SPAN)

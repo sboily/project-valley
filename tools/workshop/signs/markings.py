@@ -8,6 +8,7 @@ from workshop.shapes.polylines import distances_along, runs, tangents, to_the_le
 from workshop.signs.site import widened
 
 LANE_WIDTH = 3.6  # m
+FROM_KERB = 0.4  # from the middle of the line along the edge of the road (m)
 MARGIN = 0.05  # of the painted surface around the line, for soft edges (m)
 
 
@@ -96,7 +97,7 @@ def paint_route(paint, traits):
     for side in (-1, 1):
         edge = ~traits.street_beside[side] & ~widened(roundabout, 3) & ~route.built_up & (route.half_median == 0)
         open_road = two_way & traits.rural
-        offset = side * (full_width / 2 + 0.06)
+        offset = side * np.where(route.kerbs, route.half_width - FROM_KERB, full_width / 2 + 0.06)
         lines.draw(offset, edge & open_road, DASHED_EDGE)
         lines.draw(offset, edge & ~open_road, SOLID_EDGE)
     junction = widened(traits.street_beside[1] | traits.street_beside[-1], 5)

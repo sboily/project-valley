@@ -39,6 +39,8 @@ class SharedBridge(NamedTuple):
     whole: shapely.Geometry  # both of them, with what separates them
     gap: shapely.Geometry  # what separates them
     gap_on_ground: shapely.Geometry  # its part before and after the bridge
+    first: int  # point of the route where the bridge starts
+    known: slice  # points of the route between which the three polygons are drawn
 
 
 def shared_bridges(route):
@@ -61,8 +63,30 @@ def shared_bridges(route):
         gap = whole.difference(paved)
         bridge = slice(max(first - 1, 0), last + 1)
         in_the_air = _band(route.axis[bridge], route.left[bridge], FAR_ASIDE)
-        found.append(SharedBridge(whole, gap, gap.difference(in_the_air)))
+        found.append(SharedBridge(whole, gap, gap.difference(in_the_air), first, slice(a, b)))
     return found
+
+
+def roadway_of_bridge(route, bridges, first):
+    """What the bridge of the route that starts at this point carries: the axis and the half width of the roadway, one
+    value per point of the route. bridges: those that it shares with its other carriageway.
+    """
+    axis, half_width = route.axis.copy(), route.half_width.copy()
+    for bridge in bridges:
+        if bridge.first != first:
+            continue
+        ranks = np.arange(bridge.known.start, bridge.known.stop)
+        away = route.left[ranks, None] * np.array([[-FAR_ASIDE], [FAR_ASIDE]])
+        across = shapely.intersection(shapely.linestrings(route.axis[ranks, None] + away), bridge.whole)
+        ends = [
+            (shapely.get_coordinates(line) - route.axis[k]) @ route.left[k]
+            for k, line in zip(ranks, across, strict=True)
+        ]
+        both = [n for n, k in enumerate(ranks) if len(ends[n]) and np.ptp(ends[n]) > 2 * route.half_width[k] + 1]
+        low, high = (np.interp(ranks, ranks[both], [side(ends[n]) for n in both]) for side in (np.min, np.max))
+        axis[ranks] += route.left[ranks] * (low + high)[:, None] / 2
+        half_width[ranks] = (high - low) / 2
+    return axis, half_width
 
 
 def _band(axis, left, half_width):

@@ -123,8 +123,14 @@ class SignPosts:
             (q for q in candidates if not self.crowded(name, q, altitude) and not self._on_asphalt(q, right, spread)),
             None,
         )
-        if place is None:
-            return None
+        if place is not None:
+            self.stand(name, place, altitude, facing, low, forward)
+        return place
+
+    def stand(self, name, place, altitude, facing, low=2.1, forward=0.05):
+        """Stands a sign exactly there, for instance on an island in the middle of the road."""
+        facing, spread = _unit(facing), self._spread(name)
+        right = _right_of(facing)
         cell = self.plates.atlas.cells[name]
         self.planted[int(place[0] // CELL), int(place[1] // CELL)].append((*place, cell.width, altitude))
         facets = self.plates.facets_at(place)
@@ -133,7 +139,6 @@ class SignPosts:
             top = altitude + low + cell.height * (0.95 if spread else 0.55)
             for offset in (-spread, spread) if spread else (0.0,):
                 box(facets, "steel", place + right * offset, facing, 0.03, 0.03, altitude - 0.6, top)
-        return place
 
     def plant_traffic_light(self, place, altitude, facing, group, phase):
         """group: 0 for the lights of the route, 1 for those of the side streets; phase: offset of the cycle, 0 to 1."""

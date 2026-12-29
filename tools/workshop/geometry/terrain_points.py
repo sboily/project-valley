@@ -76,6 +76,7 @@ def gather_points(relief, route, footprints, streams, mountains):
     _add_water_edges(points, relief, route, footprints)
     _add_streams(points, relief, footprints, streams)
     places, altitudes = points.together()
+    altitudes = under_bridges.below_the_route(route, places, altitudes)
     of_dam = route.dam.relief_points(footprints.water)
     outside = ~shapely.contains_xy(route.dam.zone, *places.T)
     places = np.vstack([places[outside], of_dam])
@@ -169,7 +170,9 @@ def _add_street_edges(points, route, footprints):
             points.add(places, np.clip(route.ground(*places.T), road - 0.8, road + 0.05))
         else:
             # at the end of a bridge, the deck may be a little lower than the paving
-            under_edge = np.where(footprints.around(footprints.street_decks, places), 0.2, 0.06)
+            on_deck = footprints.around(footprints.street_decks, places)
+            on_deck |= footprints.around(footprints.route_decks, places)
+            under_edge = np.where(on_deck, 0.2, 0.06)
             points.add(places, road - (under_edge if spread == 0 else 0.4))
 
 

@@ -44,13 +44,12 @@ class OtherRoads:
 
 
 class Deck(NamedTuple):
-    """What a bridge carries: one value every metre along its axis, except the half width."""
+    """What a bridge carries: one value every metre along its axis."""
 
     axis: np.ndarray  # (n, 2)
     altitude: np.ndarray  # of the road (m)
-    half_width: float
+    half_width: np.ndarray  # of the road (m)
     soil: Callable  # (x, y) -> altitude of the ground
-    shared: shapely.Geometry  # with the other carriageway of the same road: no parapet inside
     footway: float = 0.0  # width of the pavement on each side of the road (m)
 
 
@@ -64,7 +63,8 @@ class BridgeFrame:
         self.left = to_the_left(self.tangent)
         self.done = distances_along(deck.axis)
         self.length = self.done[-1]
-        self.edge = deck.half_width + deck.footway  # of what people walk or drive on
+        self.half_width = float(deck.half_width.max())  # offsets are those of the bridge at its widest: see `place`
+        self.edge = self.half_width + deck.footway  # of what people walk or drive on
         self.outside = self.edge + EDGE
         across = np.linspace(-self.outside, self.outside, 7)  # a road can pass askew under one side only
         below = [others.below(deck.axis + self.left * offset, deck.altitude) for offset in across]
@@ -90,8 +90,14 @@ class BridgeFrame:
     def place(self, d, offset, height):
         """Points of the bridge, one per value of d; Lambert-93."""
         d, offset, height = np.broadcast_arrays(np.asarray(d, float), offset, height)
+        offset = self._squeezed(offset, self.along(self.deck.half_width, d))
         x, y = (self.along(self.deck.axis[:, k], d) + self.along(self.left[:, k], d) * offset for k in (0, 1))
         return np.stack([x, y, self.along(self.deck.altitude, d) + height], -1)
+
+    def _squeezed(self, offset, half_width):
+        """Real offset where the road is narrower: the bridge follows its edges, without any gap for the wheels."""
+        share = np.minimum(np.abs(offset) / self.half_width, 1)
+        return offset - np.sign(offset) * share * (self.half_width - half_width)
 
     def stations(self, start, end):
         """Every metre from one place to another, both included."""
@@ -113,9 +119,9 @@ class BridgeFrame:
 
     def _closed_parts(self, side):
         """Pairs of places between which nothing joins the bridge on that side: there, a parapet."""
-        beside = [self.deck.axis + self.left * side * (self.edge + away) for away in (0.3, 1.0)]
-        joined = [self.others.at_same_level(line, self.deck.altitude) for line in beside]
-        joined = np.any([*joined, shapely.contains_xy(self.deck.shared, *beside[0].T)], axis=0)
+        edge = self._squeezed(side * self.edge, self.deck.half_width)
+        beside = [self.deck.axis + self.left * (edge + side * away)[:, None] for away in (0.3, 1.0)]
+        joined = np.any([self.others.at_same_level(line, self.deck.altitude) for line in beside], axis=0)
         return [(self.done[a], self.done[b - 1]) for a, b in runs(~joined) if b - a > 1]
 
     # ------------------------------------------------ surfaces

@@ -5,6 +5,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Two waterfalls that one sees from the road (scenery 8): Le Voile de la Mariée, 230 m high, on the left after the lake of Chambon, and
+  Le Saut de la Pucelle at the back of its gorge, above Les Fréaux, just before La Grave. The water moves, raises mist and can be heard; in winter it
+  turns to ice.
+- Scenery 8: guardrails wherever a car that leaves the road would fall. There were 50 km of them, with many gaps; there are now 71. They go around the
+  lay-bys and leave the side streets open.
+
+### Changed
+
+- Scenery 8: the guardrails are made as on the street photos. On the climb to the Chambon dam, round logs come first, then concrete parapets, stone walls
+  and stone blocks; there are parapets along the lake and up the valley of the Romanche, and railings behind the pavements.
+
 ### Fixed
 
 - Scenery 7: around Villeneuve and up to Le Monêtier-les-Bains, the downloaded game kept showing older scenery than that of the last updates, among
@@ -12,6 +25,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Scenery 7: the way out of Villeneuve, on both sides of its bridge, is one road with three lanes, as in reality. The game had two, with grass between
   them, and a stop sign for those who drove towards Le Monêtier-les-Bains. In the middle, the lane for turning left has its arrows and its hatching; the
   bridge has its pavements, and the side streets their zebra crossings.
+- Scenery 8: twenty other places of the route, from km 16 to km 113, where the game had two roads with grass between them although there is only one. As
+  on the aerial photos, the middle of the road now has its hatching, its lanes and arrows for turning left, its small paved or planted islands.
+- Scenery 8: on nine bridges, among them the two on the way into Villeneuve, the wheels could drop between the road and the railing. These two also have
+  their pavements, and the ground no longer shows through the asphalt of the first one.
 
 ## [0.5.0] - 2026-12-29
 

@@ -157,11 +157,17 @@ To keep the game smooth:
 - **Houses on slopes.** The storeys of a building are level, the ground is not: `workshop/buildings/walls.py` chooses the floor that leaves the least blind
   wall, and only puts windows where the ground of the game, triangles included (`route.soil`), stays under them.
 - **Bridges.** `workshop/geometry/bridge_frame.py` gives the places along a bridge and the ground under it; `bridges.py` builds the concrete ones and
-  `stone_bridges.py` the arches. In town, the two carriageways of a road share one deck (`road/twin_carriageways.py`,
-  `shared_decks.py`). `under_bridges.py` keeps the terrain below the decks.
-- **Turning lanes.** BD TOPO also draws two carriageways where only paint separates the directions. The places looked at on the aerial photo are listed in
-  `road/painted_medians.py`: there, the route takes the middle of a single roadway, with a lane for those who turn left (`signs/turning_lanes.py`). One
-  more entry corrects one more place, without moving the kilometres that follow.
+  `stone_bridges.py` the arches. A deck follows the real width of its road, metre by metre: no gap between the asphalt and the railing. In town, the
+  two carriageways of a road share one deck (`road/twin_carriageways.py`, `shared_decks.py`). `under_bridges.py` keeps the terrain below the decks.
+- **What the maps do not say.** BD TOPO also draws two carriageways where only paint or a small island separates the directions. `road/aerial_photo.py`
+  describes what the photo of IGN shows there, one small drawing per place: hatching, islands, lanes and arrows for turning left. `road/medians.py` then
+  puts the route in the middle of a single roadway and raises the islands, `signs/medians.py` paints. The same file lists the pavements away from the
+  houses, and the roads that BD TOPO wrongly opens in one direction. One more entry corrects one more place, without moving the kilometres that follow.
+- **Guardrails.** `geometry/guardrails.py` puts one wherever the ground falls away behind the edge of the road, further out when a lay-by or a pavement
+  comes first, and an invisible wall over it that stops the cars. No map says what they are made of: `road/street_photos.py` lists what the street
+  photos show, stretch by stretch; everywhere else they are made of steel. `guardrail_styles.py` draws them.
+- **Waterfalls.** `geometry/waterfalls.py` lays sheets of water on the relief, along a path read on the aerial photos, and writes `waterfalls.json`;
+  `src/world/waterfalls.gd` and `shaders/waterfall.gdshader` make them move. One more entry in `WATERFALLS` adds one more.
 - **Rivers beside a road.** `Earthworks` raises the ground up to the roads, but its banks stop at the water (`_keep_rivers`).
 - **Inside view.** `workshop/blender/cockpits.py` models each interior in Blender from the measures in `workshop/cockpit/drawings/` (one file per car):
   `Blender -b --factory-startup -P tools/workshop/blender/cockpits.py -- coupe`; add `--preview FOLDER eye,top` for pictures only. The three mirrors

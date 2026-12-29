@@ -5,7 +5,8 @@ import shapely
 from scipy.spatial import cKDTree
 
 from workshop.road.tunnels.shape import VAULT_HEIGHT
-from workshop.shapes.polylines import search_threads
+from workshop.shapes.polygons import between_lines
+from workshop.shapes.polylines import runs, search_threads
 
 
 def nearest(tree, places):
@@ -32,6 +33,15 @@ class Footprints:
             )
         )
         self.around_decks = _prepared(self.street_decks.buffer(1.6, quad_segs=2))
+        carried = route.half_width + route.footway
+        self.route_decks = _prepared(
+            shapely.union_all(
+                [
+                    between_lines(*(route.axis[a:b] + route.left[a:b] * side * carried[a:b, None] for side in (1, -1)))
+                    for a, b in runs(route.on_bridge)
+                ]
+            )
+        )
         gaps = [bridge.gap for bridge in paving.shared_bridges]
         self.between_carriageways = _prepared(shapely.union_all(gaps).buffer(0.15, quad_segs=2))
         self.water = _prepared(water)

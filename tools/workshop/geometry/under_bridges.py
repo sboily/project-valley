@@ -1,13 +1,16 @@
 """Points of the terrain under the bridges: just under the road where it leaves the ground, then well below the deck."""
 
 import numpy as np
+import shapely
 
+from workshop.shapes.polygons import between_lines
 from workshop.shapes.polylines import resample, runs, tangents, to_the_left
 
 ACROSS_BRIDGE = 2.5  # between the points across the end of a bridge of the route (m)
 ALONG_BRIDGE = 3.0  # between the points under a bridge of a street (m)
 UNDER_BRIDGE = 0.7  # least height of the road above the ground from the start of a bridge (m)
 UNDER_ASPHALT = 0.15  # the same where the road is hardly above the ground: there is no bridge to be seen (m)
+JUST_AFTER = 0.15  # from the last point of the road on the ground to the first below the deck, as a share of a step
 BANK = (0.6, 3.0)  # from the end of the road on the ground (m)
 
 
@@ -31,6 +34,27 @@ def ends_on_route(relief, route):
             for away in BANK:
                 bank = line + onwards * away
                 yield bank, np.minimum(relief(*bank.T), route.altitude[last] - UNDER_BRIDGE)
+
+
+def below_the_route(route, places, altitudes):
+    """Altitudes of the points of the terrain, without what the banks of a river would push through a deck."""
+    decks, carried = [], route.half_width + route.footway
+    for a, b in runs(route.on_bridge):
+        k = np.arange(max(a - 1, 0), min(b + 1, len(route.axis)))
+        axis = route.axis[k].copy()
+        axis[0] += (axis[1] - axis[0]) * JUST_AFTER
+        axis[-1] += (axis[-2] - axis[-1]) * JUST_AFTER
+        decks.append(between_lines(*(axis + route.left[k] * side * carried[k, None] for side in (1, -1))))
+    under = np.flatnonzero(shapely.contains_xy(_prepared(shapely.union_all(decks)), *places.T))
+    k = route.axis_tree.query(places[under])[1]
+    lowered = altitudes.copy()
+    lowered[under] = np.minimum(altitudes[under], route.altitude[k] - UNDER_BRIDGE)
+    return lowered
+
+
+def _prepared(shape):
+    shapely.prepare(shape)
+    return shape
 
 
 def under_streets(relief, route, footprints):

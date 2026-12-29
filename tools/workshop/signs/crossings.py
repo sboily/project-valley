@@ -1,6 +1,7 @@
 """Zebra crossings recorded in OpenStreetMap: bands painted on the road, and their signs along the route."""
 
 import numpy as np
+import shapely
 from scipy.spatial import cKDTree
 
 from workshop.shapes.polylines import distances_along, to_the_left
@@ -26,6 +27,7 @@ def cross_route(roadside, paint, crossings):
     near_roundabout = widened(route.in_roundabout, 5)
     distance, ranks = route.axis_tree.query(np.array([crossing.place for crossing in crossings]))
     lights = ["signals" in crossing.tags.get("crossing", "") for crossing in crossings]
+    islands = shapely.union_all([island.outline for island in route.islands])
     count, last = 0, -99
     for away, k, has_lights in sorted(zip(distance, ranks, lights, strict=True), key=lambda found: found[1]):
         half_width = route.half_width[k]
@@ -40,7 +42,8 @@ def cross_route(roadside, paint, crossings):
         slope = route.altitude[k + 1] - route.altitude[k - 1]
         altitude = route.altitude[k] + np.array([-1.5, 0, 1.5]) * slope / (2 * route.step)
         offsets = np.arange(-half_width + 0.55, half_width - 0.4, BETWEEN_BANDS)
-        for points in _bands(route.axis[k], route.tangent[k], route.left[k], offsets, 1.5):
+        on_island = shapely.contains_xy(islands, *(route.axis[k] + route.left[k] * offsets[:, None]).T)
+        for points in _bands(route.axis[k], route.tangent[k], route.left[k], offsets[~on_island], 1.5):
             paint.line(points, altitude, ZEBRA)
         if not has_lights:
             for heading in traits.headings(k):

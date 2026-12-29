@@ -7,7 +7,7 @@ from workshop.shapes.facets import box
 
 ARCH_SPAN = 14  # m
 PARAPET = 0.85  # height above the road (m)
-INNER = 0.12  # from the edge of the road to the parapet (m)
+INNER = -0.02  # from the edge of the road to the parapet, which covers it: daylight would show through a gap (m)
 CROWN = 0.75  # from the road down to the top of an arch (m)
 PIER = 0.17  # width of a pier, as a share of the span
 THINNEST_PIER, THICKEST_PIER = 1.0, 3.0  # m
@@ -108,12 +108,12 @@ class StoneBridge(BridgeFrame):
 
     # ------------------------------------------------ above the road
     def _parapet(self, side):
-        inner, outer = side * (self.deck.half_width + INNER), side * self.outside
+        inner, outer = side * (self.half_width + INNER), side * self.outside
         stones = self.tinted(COPING)
         for start, end in self.parapets[side]:
             d = self.stations(start, end)
             self.wall(d, outer, 0.0, PARAPET, side)
-            self.wall(d, inner, 0.0, PARAPET, -side)
+            self.wall(d, inner, -0.05, PARAPET, -side)
             stones._moulding(d, (inner - side * 0.05, outer + side * 0.05), (PARAPET, PARAPET + 0.12), side)
             stones._moulding(d, (outer, outer + side * 0.08), CORDON, side)
             for place in (start, end):

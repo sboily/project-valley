@@ -123,6 +123,12 @@ The main road ends at the Champ de Mars, in front of the ramparts. To visit the 
 Pignerol gate and drive down the Grande Rue, with its stream in the middle, or choose a start in its streets on the map. Every street wide
 enough for a car is open: Place d'Armes, the collegiate church, Rue du Temple, the Embrun gate, and the Asfeld bridge high above the Durance.
 
+## Waterfalls
+
+Two waterfalls can be seen, and heard, from the road. Le Voile de la Mariée ("the bridal veil"), also called Cascade de la Pisse, falls 230 m from the
+cliff of Mizoën, shortly after the lake of the Chambon dam: look back to the left at km 67.8, or to the right when driving down. Le Saut de la Pucelle
+hides at the back of its gorge above Les Fréaux, on the left at km 75.6, just before La Grave. In winter both are frozen.
+
 ## Time, weather and season
 
 H and G, or Menu > Time and weather: the hour, the weather, the season, the speed at which time passes and the moon. Summer is

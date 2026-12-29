@@ -9,6 +9,7 @@ import numpy as np
 import shapely
 
 from workshop.download import corridor
+from workshop.road.aerial_photo import OPEN_BOTH_WAYS
 from workshop.road.model import Street
 
 DRIVABLE = {"Route à 1 chaussée", "Route à 2 chaussées", "Type autoroutier", "Bretelle", "Rond-point"}
@@ -76,6 +77,9 @@ def read_segments(town):
         if attributes["nature"] in DRIVABLE or attributes["nature"] == UNPAVED and in_town:
             segments.append(_segment(attributes, points))
             segments[-1].private &= not in_town
+    lines = shapely.STRtree([shapely.LineString(segment.points[:, :2]) for segment in segments])
+    for place in OPEN_BOTH_WAYS:
+        segments[lines.nearest(shapely.Point(place))].one_way = False
     nodes = {}
     for segment in segments:
         segment.start, segment.end = (

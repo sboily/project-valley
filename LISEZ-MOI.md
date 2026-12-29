@@ -185,6 +185,12 @@ La route principale se termine au Champ de Mars, devant les remparts. Pour visit
 et descendre la Grande Rue, « la Grande Gargouille », avec son ruisseau au milieu ; ou choisir un départ dans ses rues sur la carte. Toutes les rues
 où une voiture passe sont ouvertes : place d'Armes, collégiale, rue du Temple, porte d'Embrun, pont d'Asfeld au-dessus des gorges de la Durance.
 
+## Les cascades
+
+Deux cascades se voient, et s'entendent, depuis la route. Le Voile de la Mariée, ou cascade de la Pisse, tombe de 230 m de la falaise de Mizoën, peu après
+le lac du Chambon : regarder derrière soi à gauche au km 67,8, ou à droite en descendant. Le Saut de la Pucelle se cache au fond de sa gorge au-dessus
+des Fréaux, à gauche au km 75,6, juste avant La Grave. L'hiver, elles sont gelées.
+
 ## Heure, météo et saison
 
 L'heure s'affiche en haut à droite. Touches H et G en roulant (et en caméra libre), ou Menu > Heure et météo : un curseur sur les

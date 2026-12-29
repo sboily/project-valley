@@ -1,14 +1,12 @@
-"""The two carriageways of a road on the same bridge: no railing between them, and asphalt over the gap."""
+"""The two carriageways of a road on the same bridge: asphalt over the gap between them."""
 
 import numpy as np
 import shapely
 
 from workshop.frame import tile_of
-from workshop.geometry.bridge_frame import PICTURE
-from workshop.shapes.polygons import counterclockwise, polygons_of, triangulate
+from workshop.shapes.polygons import polygons_of, triangulate
 from workshop.shapes.polylines import distances_along
 
-THICKNESS = 0.4  # m
 BELOW_ROAD = 0.012  # m
 OVERLAP = 0.1  # with the carriageways (m)
 SMALLEST = 0.3  # m2
@@ -32,23 +30,12 @@ class SharedDecks:
         return bridge.gap.buffer(OVERLAP).intersection(bridge.whole).difference(shapely.union_all(on_ground))
 
     def lay(self, tiles):
-        """The asphalt over the gaps, on a slab that can be seen from the river."""
         for gap in self.gaps:
             facets = tiles[tile_of(np.array(gap.centroid.coords[0]))]
             places, faces = triangulate(gap)
-            top, bottom = (np.c_[places, self._altitude(places) - depth] for depth in (BELOW_ROAD, THICKNESS))
-            across, along = (places - places.min(0)).T
-            uv = np.c_[np.full(len(places), NO_MARKING), along]
+            top = np.c_[places, self._altitude(places) - BELOW_ROAD]
+            uv = np.c_[np.full(len(places), NO_MARKING), places[:, 1] - places[:, 1].min()]
             facets["streets"].triangles("roadway", top, faces, uv, (0.0, 0.0, 0.0))
-            facets["structures"].triangles("concrete", bottom, faces[:, ::-1], np.c_[across, along] / PICTURE)
-            self._edges(facets["structures"], gap)
-
-    def _edges(self, facets, gap):
-        gap = counterclockwise(gap)
-        for ring in (gap.exterior, *gap.interiors):
-            line = shapely.get_coordinates(ring)
-            high, low = (np.c_[line, self._altitude(line) - depth] for depth in (BELOW_ROAD, THICKNESS))
-            facets.quads("concrete", low[:-1], low[1:], high[1:], high[:-1])
 
     def _altitude(self, places):
         """That of the route, level from one side to the other."""

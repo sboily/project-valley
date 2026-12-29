@@ -6,12 +6,14 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
+from workshop.road.aerial_photo import PAVEMENTS
 from workshop.road.model import StreetSurfaces
-from workshop.road.twin_carriageways import shared_bridges
+from workshop.road.twin_carriageways import roadway_of_bridge, shared_bridges
 from workshop.shapes.polygons import change_within, polygons_of
 from workshop.shapes.polylines import runs
 
 PAVEMENT = 1.75  # width (m)
+BESIDE_ROUTE = 12.0  # farthest place of the other carriageway of the route (m)
 NARROW_FRONT = 3.2  # in an old town, the ground is paved up to the facades that are closer than this to a street (m)
 STRAIGHT_ON = -0.5  # cosine between two streets that leave a place in opposite directions
 LARGE_HOLE = 420.0  # m²: beyond that, what the streets surround is terrain and not an island
@@ -102,7 +104,8 @@ def _fill_holes(paved, roundabouts, buildings):
 
 
 def _built_up_zones(route, buildings):
-    """Surroundings of the streets and of the road lined with houses. Notes where the route is so: route.built_up."""
+    """Surroundings of the streets and of the road lined with houses. Notes where the route is so,
+    and where it has pavements all the same: route.built_up, route.kerbs."""
     houses = cKDTree(np.array([building.centroid.coords[0] for building in buildings]))
 
     def lined_with_houses(points):
@@ -120,26 +123,49 @@ def _built_up_zones(route, buildings):
         ]
     built_up = lined_with_houses(route.axis) & route.at_grade & (route.speed <= 50)
     built_up = np.convolve(built_up, np.ones(21), "same") > 8
-    built_up |= (route.half_median > 0) & (route.speed <= 50)
-    route.footway = np.where(built_up & route.on_bridge, PAVEMENT, 0.0)
+    stretches = [(stretch, *sorted(route.axis_tree.query([stretch.start, stretch.end])[1])) for stretch in PAVEMENTS]
+    for stretch, first, last in stretches:
+        route.kerbs[first : last + 1] = True
+        built_up[first : last + 1] |= stretch.lamps
+    route.footway = np.where((built_up | route.kerbs) & route.on_bridge, PAVEMENT, 0.0)
     built_up &= route.at_grade
     route.built_up = built_up
     zones += [
         shapely.LineString(route.axis[i:j]).buffer(float(route.half_width[i:j].max()) + 2.6, quad_segs=3)
-        for i, j in runs(built_up)
-        if j - i > 15
+        for beside_road, shortest in ((built_up, 16), (route.kerbs & route.at_grade, 2))
+        for i, j in runs(beside_road)
+        if j - i >= shortest
     ]
-    return shapely.union_all(zones)
+    bare = []
+    for stretch, first, last in stretches:
+        zones += _along_other_carriageway(route, first, last)
+        around = shapely.LineString(route.axis[first : last + 1])
+        bare += [around.buffer(side * 8.0, single_sided=True) for side in (1, -1) if side not in stretch.sides]
+    return shapely.union_all(zones).difference(shapely.union_all(bare))
 
 
-def _decks_with_footways(route):
+def _along_other_carriageway(route, first, last):
+    """Surroundings of the carriageway towards Grenoble, where the route follows the other one."""
+    found = []
+    for street in route.streets:
+        if street.one_way and not street.level and not street.roundabout:
+            distance, k = route.axis_tree.query(street.points[:, :2])
+            beside = (distance < BESIDE_ROUTE) & (k >= first) & (k <= last)
+            found += [
+                shapely.LineString(street.points[i:j, :2]).buffer(street.half_width + 2.6, quad_segs=3)
+                for i, j in runs(beside)
+                if j - i > 1
+            ]
+    return found
+
+
+def _decks_with_footways(route, shared):
     """The bridges of the route that carry their own pavements: those of the ground stop at their ends."""
-    decks = [
-        shapely.LineString(route.axis[i - 1 : j + 1]).buffer(
-            route.half_width[i:j].max() + 2 * PAVEMENT, cap_style="flat"
-        )
-        for i, j in runs(route.footway > 0)
-    ]
+    decks = []
+    for i, j in runs(route.footway > 0):
+        axis, half_width = roadway_of_bridge(route, shared, i)
+        line = shapely.LineString(axis[i - 1 : j + 1])
+        decks.append(line.buffer(half_width[i:j].max() + 2 * PAVEMENT, cap_style="flat"))
     return shapely.union_all(decks)
 
 
@@ -209,7 +235,7 @@ def paved_surfaces(route, buildings, car_parks, squares, old_town, town_squares)
     islands = [(island, roundabout) for island, roundabout in islands if roundabout or not island.intersects(parks)]
     everything = shapely.union_all([main_road, streets, parks])
     pavements = _pavements(everything, _built_up_zones(route, buildings), buildings)
-    pavements = pavements.difference(_decks_with_footways(route))
+    pavements = pavements.difference(_decks_with_footways(route, shared))
     if route.ramparts:
         without = old_town.union(route.ramparts.footprint)
         pavements = change_within(pavements, without, lambda shape: shape.difference(without))
