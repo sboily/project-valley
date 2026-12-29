@@ -45,7 +45,7 @@
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "052ceb132902",
+   "version": "6fb8d84a348e",
    "parts": [
     {
      "version": "a0dcb6dd7aae",
@@ -78,6 +78,14 @@
      "unpacked": 54311144,
      "sha256": "7a49603c55c387857a1c2ea8312b812b144352ead4bbef93dcdd0324f6721318",
      "release": "scenery-6"
+    },
+    {
+     "version": "6fb8d84a348e",
+     "file": "map-6fb8d84a348e.pvp",
+     "size": 9009088,
+     "unpacked": 55680644,
+     "sha256": "5ab2160671bb06dd5192beb35565eae54d74257bfd82f044249bc65261deb2f2",
+     "release": "scenery-7"
     }
    ]
   },
@@ -226,7 +234,7 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "dfdc7e653c52",
+   "version": "8a0ed17c2327",
    "parts": [
     {
      "version": "a98c2903fbf2",
@@ -267,6 +275,14 @@
      "unpacked": 41967192,
      "sha256": "fb6e6e1c392430412b2823e7ade59429f6159ece802def8b8f3cba09dffd3d51",
      "release": "scenery-6"
+    },
+    {
+     "version": "8a0ed17c2327",
+     "file": "km-079-103-8a0ed17c2327.pvp",
+     "size": 20027220,
+     "unpacked": 21525040,
+     "sha256": "4b4bd0c5212d9073345e7617075fa78ac80728a8d23285e4a9d5ceb2032d0273",
+     "release": "scenery-7"
     }
    ]
   },
@@ -275,7 +291,7 @@
    "title": "Le Monêtier-les-Bains – Briançon",
    "from": 103,
    "to": 116,
-   "version": "4cd59d81478a",
+   "version": "ce529d6a4181",
    "parts": [
     {
      "version": "babe646c31df",
@@ -308,6 +324,14 @@
      "unpacked": 108758476,
      "sha256": "54631f60348db87f8a15f6e4c3bab46b82fbc0d6a5269cef82b2f9df95306bcb",
      "release": "scenery-6"
+    },
+    {
+     "version": "ce529d6a4181",
+     "file": "km-103-116-ce529d6a4181.pvp",
+     "size": 5465023,
+     "unpacked": 5990400,
+     "sha256": "0e354f73b6c6929e497c558bc1ff57b3a79d19429a34997338a5060af7a1d089",
+     "release": "scenery-7"
     }
    ]
   }
