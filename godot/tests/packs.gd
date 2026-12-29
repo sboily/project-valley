@@ -20,6 +20,7 @@ var core: Dictionary  ## the packs on the server, as the list describes them
 var map: Dictionary
 var first_stretch: Dictionary
 var second_stretch: Dictionary
+var music: Dictionary  ## an "extra": the route does without it
 var program := "0.0.1"  ## the latest version of the program, according to the server
 
 
@@ -38,6 +39,7 @@ func run() -> void:
 	await _come_from_an_older_game()
 	await _update()
 	await _install_a_pack_in_two_parts()
+	await _install_an_extra()
 	await _do_without_network()
 	await _do_without_the_list()
 	_refuse_unsafe_addresses()
@@ -105,8 +107,9 @@ func _publish_part(key: String, version: String, content: Dictionary, descriptio
 	return {release = release, version = version, file = file, size = pack.bytes.size(), unpacked = pack.unpacked_size, sha256 = hashing.finish().hex_encode()}
 
 
-func _publish_list(lines: Array, base := "") -> void:
-	server.files["/list.json"] = JSON.stringify({format = packs.FORMAT, program = program, base = base, packs = lines}).to_utf8_buffer()
+func _publish_list(lines: Array, base := "", extras: Array = []) -> void:
+	var content := {format = packs.FORMAT, program = program, base = base, packs = lines, extras = extras}
+	server.files["/list.json"] = JSON.stringify(content).to_utf8_buffer()
 
 
 func _publish_first_version() -> void:
@@ -306,6 +309,26 @@ func _install_a_pack_in_two_parts() -> void:
 	verify("a pack in two parts joins the game", arrived and packs.missing().is_empty() and not packs.to_restart())
 	verify("the update wins, the rest stays", FileAccess.get_file_as_string(c) == "new" and FileAccess.get_file_as_string(d) == "same")
 	verify("the tiles are those of the update", packs.has_tile("3_1") and not packs.has_tile("3_2"))
+
+
+## The music of the radio: offered with the rest, but neither a stretch of the route nor an update.
+func _install_an_extra() -> void:
+	music = _publish("music", FIRST_VERSION, {"res://assets/packs_test/music.txt": "tune".to_utf8_buffer()}, {identifiers = {}})
+	var sections: int = packs.sections().size()
+	_publish_list(packs.list, "", [_with_part(music, {file = "../music.pvp"})])
+	packs.refresh()
+	await _until_list_read()
+	verify("a suspicious extra: the list is refused", packs.extras().is_empty())
+	_publish_list(packs.list, "", [music])
+	packs.refresh()
+	await _until_list_read()
+	verify("an extra is offered, apart from the stretches", packs.missing() == ["music"] and packs.outdated().is_empty()
+		and packs.sections().size() == sections and packs.extras().size() == 1 and packs.playable() and not packs.to_restart())
+	var arrived := {}
+	packs.mounted.connect(func(key: String) -> void: arrived[key] = true)
+	packs.fetch(packs.missing())
+	await _until(func() -> bool: return arrived.has("music"))
+	verify("it joins the game at once", FileAccess.get_file_as_string("res://assets/packs_test/music.txt") == "tune" and packs.missing().is_empty())
 
 
 func _version_in_use(key: String) -> String:

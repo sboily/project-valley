@@ -8,6 +8,7 @@ packs/: only what changed, or the whole pack when that has become too much (upda
     core         cars, sounds, sky, materials: changes rarely
     map          the route, the distant mountains, everything that covers the whole region
     km-xxx-yyy   the tiles around these kilometres of the route
+    music        the stations of the car radio: an "extra", which the route does without
 
 Only what Godot has imported goes in: run Godot once with --import before.
 """
@@ -20,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from workshop.packs.content import all_packs
-from workshop.packs.updates import CONTENTS, parts_of, published_contents, write_contents
+from workshop.packs.updates import CONTENTS, lines_of, parts_of, published_contents, write_contents
 from workshop.packs.writing import PackError, read_content
 from workshop.paths import ROOT
 
@@ -43,7 +44,7 @@ def _options():
 
 def _write_what_changed(packs, published, options):
     """Lines of the packs in the new list."""
-    lines, before = {pack["key"]: pack for pack in published.get("packs", [])}, published_contents(published, RELEASES)
+    lines, before = {pack["key"]: pack for pack in lines_of(published)}, published_contents(published, RELEASES)
     out = options.out.resolve()
 
     def parts(pack):
@@ -70,7 +71,14 @@ def main():
         lines = _write_what_changed(packs, published, options)
     except PackError as error:
         sys.exit(str(error))
-    manifest = {"format": FORMAT, "program": published.get("program", ""), "base": RELEASES, "packs": lines}
+    extras = {pack.key for pack in packs if pack.extra}
+    manifest = {
+        "format": FORMAT,
+        "program": published.get("program", ""),
+        "base": RELEASES,
+        "packs": [line for line in lines if line["key"] not in extras],
+        "extras": [line for line in lines if line["key"] in extras],
+    }
     (options.out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")
     every_part = [part for line in lines for part in line["parts"]]
     new = [part["file"] for part in every_part if part["release"] == options.release]

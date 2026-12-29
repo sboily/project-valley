@@ -95,7 +95,7 @@ croix vers le haut, pour éteindre. Les carrés s'en vont trois secondes après 
 | 2058 FM | techno (l'altitude du col du Lautaret) |
 
 Comme sur une vraie radio, on tombe au milieu d'un morceau, et chaque station continue pendant qu'on en écoute une autre. Loin dans un tunnel, elles grésillent. Cette musique est libre ; ses auteurs sont
-dans [docs/music.md](docs/music.md).
+dans [docs/music.md](docs/music.md). Dans le jeu installé, les stations se téléchargent à part : Menu > Décor.
 
 **Ma musique** : Menu > Réglages > Son > « Ma musique », puis choisir un dossier. Le jeu joue ses fichiers MP3, Ogg et WAV, et ceux des dossiers qu'il contient, dans le désordre ; O passe au morceau suivant. Les fichiers
 d'autres formats (M4A, FLAC) ou protégés contre la copie ne peuvent pas être lus. Les fichiers restent où ils sont, et rien n'est envoyé nulle part.

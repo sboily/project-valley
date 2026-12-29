@@ -1,4 +1,4 @@
-"""What goes into each pack: cars and materials, what the whole route needs, and one pack per stretch of route."""
+"""What goes into each pack: cars and materials, what the whole route needs, one per stretch of route, and the music."""
 
 import itertools
 import json
@@ -41,6 +41,7 @@ TILE_FILES = (
     ("objects", "objects"),
     ("snow", "snow"),
 )
+MUSIC = ("radio", "radio/jazz", "radio/blues", "radio/rock", "radio/techno")
 TILE_SIDE = 512  # m
 
 
@@ -51,6 +52,7 @@ class Pack:
     paths: list  # of the files, from the root of the game
     description: dict = field(default_factory=dict)  # more for the manifest
     tiles: list | None = None  # only for a stretch of route
+    extra: bool = False  # the route does without it: listed apart, games before version 0.5.0 do not know such packs
 
 
 def _folder(name):
@@ -94,4 +96,5 @@ def all_packs():
         Pack("core", "Cars, sounds and materials", core),
         Pack("map", "The whole route and the distant mountains", whole_route),
         *(_stretch(start, end, tiles) for (start, end), tiles in _tiles_by_stretch().items()),
+        Pack("music", "Stations of the car radio", [file for name in MUSIC for file in _folder(name)], extra=True),
     ]

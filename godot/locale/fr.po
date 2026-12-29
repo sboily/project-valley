@@ -376,6 +376,10 @@ msgstr "Moteur"
 msgid "Tyres, wind, impacts and traffic"
 msgstr "Pneus, vent, chocs et circulation"
 
+#: sound_tab.gd
+msgid "The four stations are a download of their own: Menu > Scenery."
+msgstr "Les quatre stations se téléchargent à part : Menu > Décor."
+
 #: menu.gd
 msgid "Sound is off while paused and in the free camera."
 msgstr "Le son se tait pendant la pause et en caméra libre."
@@ -1657,6 +1661,10 @@ msgid "Scenery (%d of %d installed)"
 msgstr "Décor (installé : %d sur %d)"
 
 #: main_page.gd
+msgid "Stations of the radio: download, %s"
+msgstr "Stations de la radio : télécharger, %s"
+
+#: main_page.gd
 msgid "Scenery: update, %s"
 msgstr "Décor : mise à jour, %s"
 
@@ -1707,6 +1715,10 @@ msgstr "La route est barrée là où son décor manque. Ce que vous télécharge
 #: scenery_page.gd
 msgid "Cars, sounds and distant mountains (always needed)"
 msgstr "Voitures, sons et montagnes lointaines (indispensable)"
+
+#: scenery_page.gd
+msgid "Stations of the car radio"
+msgstr "Stations de la radio"
 
 #: scenery_page.gd
 msgid "km %d to %d"
@@ -1923,6 +1935,10 @@ msgstr "arrêt"
 #: radio_strip.gd
 msgid "Radio off"
 msgstr "Radio éteinte"
+
+#: radio_strip.gd
+msgid "Four stations to download: Menu > Scenery"
+msgstr "Quatre stations à télécharger : Menu > Décor"
 
 #: radio_strip.gd
 msgid "%s: switch off"

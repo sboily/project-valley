@@ -4,6 +4,7 @@ extends MenuPage
 
 const ROUTE_SIGN: Array[Array] = [["Grenoble", ""], ["La Grave", "78"], ["Le Monêtier-les-Bains", "101"], ["Briançon", "115"]]
 const MANY := 7  ## beyond this number, the buttons are tighter, to stay above the credits
+const MOST := 9  ## beyond this number, the sign shrinks as well
 const BACK_TO_START := 0.07  ## closer than this to the start, the car stays where it is (km)
 
 var _full_screen: Button
@@ -104,6 +105,8 @@ func _scenery_text() -> String:
 	if not outdated.is_empty() and not Packs.busy():
 		return tr("Scenery: update, %s") % PackRow.bytes(Packs.remaining(outdated))
 	var there := Packs.sections().filter(func(p: Dictionary) -> bool: return Packs.state_of(p.key) == Packs.READY).size()
+	if there == Packs.sections().size() and Packs.missing() == [Radio.PACK]:
+		return tr("Stations of the radio: download, %s") % PackRow.bytes(Packs.remaining([Radio.PACK]))
 	return tr("Scenery (%d of %d installed)") % [there, Packs.sections().size()]
 
 
@@ -127,44 +130,45 @@ func _put_back() -> void:
 
 func _add_list(buttons: Array[Button]) -> void:
 	var tight := buttons.size() > MANY
-	var column := _add_column(self, 6 if tight else 8)
+	var crowded := buttons.size() > MOST
+	var column := _add_column(self, 5 if crowded else 6 if tight else 8)
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
 	column.offset_left = 72
 	column.offset_right = 72 + 400
 	column.offset_top = -20
 	column.offset_bottom = -20
-	_add_sign(column)
+	_add_sign(column, 23 if crowded else 30)
 	column.add_child(Look.space(6))
 	for b in buttons:
 		if tight:
-			Look.dress(b, 8)
+			Look.dress(b, 5 if crowded else 8)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		column.add_child(b)
 
 
 ## The title, as a green direction sign.
-func _add_sign(column: VBoxContainer) -> void:
+func _add_sign(column: VBoxContainer, font_size: int) -> void:
 	var board := PanelContainer.new()
 	board.add_theme_stylebox_override("panel", Look.plate(Look.GREEN, Look.WHITE, 18))
 	column.add_child(board)
 	var lines := _add_column(board, 0)
 	if _menu.at_home:
 		for place in ROUTE_SIGN:
-			_add_sign_line(lines, place[0], place[1])
+			_add_sign_line(lines, font_size, place[0], place[1])
 		return
-	_add_sign_line(lines, "Pause")
+	_add_sign_line(lines, font_size, "Pause")
 	var here := _world.place_name_at(_world.world_position())
 	if here != "":  # otherwise, no inhabited place nearby
-		_add_sign_line(lines, here)
+		_add_sign_line(lines, font_size, here)
 
 
-func _add_sign_line(lines: VBoxContainer, place: String, distance := "") -> void:
+func _add_sign_line(lines: VBoxContainer, font_size: int, place: String, distance := "") -> void:
 	var line := HBoxContainer.new()
-	var label := Look.label(place, 30, Look.WHITE, true)
+	var label := Look.label(place, font_size, Look.WHITE, true)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(label)
-	line.add_child(Look.label(distance, 30, Look.WHITE, true))
+	line.add_child(Look.label(distance, font_size, Look.WHITE, true))
 	lines.add_child(line)
 
 

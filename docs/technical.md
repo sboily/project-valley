@@ -80,6 +80,7 @@ The program weighs a few megabytes, the scenery several gigabytes. It is cut int
 | `core` | cars, sounds, sky, materials |
 | `map` | the route, the distant mountains, everything that covers the whole region |
 | `km-000-019`, `km-019-035`, `km-035-052`, `km-052-079`, `km-079-103`, `km-103-116` | the tiles around these kilometres |
+| `music` | the stations of the car radio: optional, and under `extras` in the list, where games before version 0.5.0 do not look |
 
 At first start a page offers the stretches. You can drive as soon as `core`, `map` and one stretch are there; the others join the game
 while it runs. An interrupted download resumes where it stopped. Where the scenery is missing, a "Road closed" barrier stops the
@@ -169,8 +170,8 @@ To keep the game smooth:
   CC BY, on their own site. `uv run workshop radio` brings them to the same loudness and writes `assets/radio/`, which Godot does not import: `music_loader.gd`
   opens the files in a thread, like the player's own. The stations are described by `stations.json`, tiles included: adding one takes no code. A station is
   only a list and a clock (`radio_station.gd`), which runs whether it is listened to or not. A button that also serves to drive
-  belongs to the radio while the tiles are shown (`radio_remote.gd`). The downloadable scenery does not contain the music yet: without `assets/radio/`, the player's
-  own music is alone.
+  belongs to the radio while the tiles are shown (`radio_remote.gd`). In the published game the music is a pack of its own, `music`: until it is there, the
+  player's own music is alone.
 - **Sky.** Sun and stars are where they belong for the valley at the chosen date and hour (`SEASONS` in `settings.gd`). The night is brighter than
   in reality, so that one can drive. The light curve is `TUNING` in `day_cycle.gd`.
 - **Weather.** `weather.gd` works out the conditions (`conditions.gd`: clouds, grey layer and its altitude, rain, storm, snow line, fog and its top, wind) from the kilometre only, so

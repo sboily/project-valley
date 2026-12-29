@@ -23,6 +23,7 @@ func run() -> void:
 	_check_the_car_is_down()
 	await _announce_a_new_version()
 	await _offer_the_updates_first()
+	await _offer_the_stations_of_the_radio()
 	await _open_the_map()
 	await _choose_a_start()
 	await _drive_with_the_keyboard()
@@ -62,12 +63,69 @@ func _version_shown() -> String:
 	return label.text if label.is_visible_in_tree() else ""
 
 
+## An empty folder for the packs, instead of the real one, which is returned.
+func _borrow_the_packs(packs: Node) -> String:
+	var usual: String = packs.folder
+	packs.folder = OS.get_cache_dir().path_join("project-valley-menus-%d/" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(packs.folder)
+	return usual
+
+
+func _give_the_packs_back(packs: Node, usual: String) -> void:
+	packs.list.clear()
+	for file in DirAccess.get_files_at(packs.folder):
+		DirAccess.remove_absolute(packs.folder + file)
+	DirAccess.remove_absolute(packs.folder)
+	packs.folder = usual
+
+
+## The whole route is there, the music is not: it is offered on the home screen, on the scenery page and with the radio.
+func _offer_the_stations_of_the_radio() -> void:
+	var packs := root.get_node("Packs")
+	var packs_folder := _borrow_the_packs(packs)
+	for key: String in ["core", "map", "km-000-019", "km-019-035", "km-035-052", "km-052-079", "km-079-103", "km-103-116", "music"]:
+		packs.list.append({key = key, title = key, version = "222222222222", parts = [{version = "222222222222", size = 200000000.0}]})
+		if key != "music":
+			FileAccess.open(packs.folder + key + "-222222222222.pck", FileAccess.WRITE).close()
+			packs._in_use[key] = packs.list[-1]
+	packs._extras = ["music"]
+	menu.show_page("scenery")
+	await frames(3)
+	var button: Button = menu.page.find_child("all", true, false)
+	verify("only the music is missing: %s" % button.text, button.text == "Download everything, 200 MB")
+	verify("the page fits in the window", menu.page.find_child("leave", true, false).get_global_rect().end.y < root.get_visible_rect().end.y)
+	await photo("scenery_music")
+	packs.local = false  # the button only exists in the published game
+	var last: Array = settings.last_position
+	settings.last_position = [Vector3.ZERO, Vector3.FORWARD, 3.0, "Le Monêtier-les-Bains"]
+	menu.show_page("pause")
+	await frames(3)
+	packs.local = true
+	var buttons: Array = menu.page.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	verify("the home screen offers it: %s" % [buttons], "Stations of the radio: download, 200 MB" in buttons)
+	var quit: Button = menu.page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Quit the game").front()
+	verify("the longest list still fits", quit == null or quit.get_global_rect().end.y < root.get_visible_rect().end.y - 42.0)
+	await photo("home_music")
+	settings.last_position = last
+	var stations: Array = world.radio.stations
+	world.radio.stations = stations.slice(-1)
+	verify("the radio says so", world.radio.lacks_stations())
+	menu.show_settings("Sound")
+	await frames(3)
+	await photo("sound_music")
+	world.radio.stations = stations
+	verify("not once they are there", not world.radio.lacks_stations() or stations.size() == 1)
+	packs._extras = []
+	packs._in_use = {}
+	_give_the_packs_back(packs, packs_folder)
+	menu.show_page("pause")
+	await frames(3)
+
+
 ## Of four packs, one is up to date, one has a newer version, two were never installed.
 func _offer_the_updates_first() -> void:
 	var packs := root.get_node("Packs")
-	var packs_folder: String = packs.folder
-	packs.folder = OS.get_cache_dir().path_join("project-valley-menus-%d/" % OS.get_process_id())
-	DirAccess.make_dir_recursive_absolute(packs.folder)
+	var packs_folder := _borrow_the_packs(packs)
 	var files: Array[String] = ["core-222222222222.pck", "map-111111111111.pck"]
 	for file in files:
 		FileAccess.open(packs.folder + file, FileAccess.WRITE).close()
@@ -95,11 +153,7 @@ func _offer_the_updates_first() -> void:
 	button = menu.page.find_child("all", true, false)
 	verify("then the rest: %s" % button.text, button.text == "Download everything, 400 MB")
 	packs._in_use = {}
-	packs.list.clear()
-	for file in DirAccess.get_files_at(packs.folder):
-		DirAccess.remove_absolute(packs.folder + file)
-	DirAccess.remove_absolute(packs.folder)
-	packs.folder = packs_folder
+	_give_the_packs_back(packs, packs_folder)
 	menu.come_back()
 	await frames(3)
 

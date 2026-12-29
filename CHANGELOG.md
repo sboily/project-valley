@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Car radio: four stations of free music, jazz, blues, rock and techno, and your own music from a folder of your computer. T, or the d-pad held up,
   shows the tiles at the top of the screen; the music changes at once, and you keep driving. The stations go on while you listen to something else and
   crackle deep in the tunnels. The navigation screen writes what is playing.
+- The stations are a download of their own, 192 MB, in Menu > Scenery: those who do not want them do without.
 - Settings > Sound: volume of the radio, how it sounds from outside the car, crackles in the tunnels, folder of your music.
 
 ### Changed
@@ -22,6 +23,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   gap nor railing between them. The same goes for the bridge just before the roundabout of Villeneuve and for one in Grenoble.
 - The ground no longer comes up through the asphalt of the side roads on their bridges, nor where they leave a bridge at an angle.
 - Rivers and lakes no longer vanish under the banks of the roads that run beside them, which hid them in some two hundred places.
+- The list of the home screen no longer runs off the screen when it is at its longest.
 
 ## [0.4.0] - 2026-12-29
 

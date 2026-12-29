@@ -32,14 +32,19 @@ func install(radio: Radio, world: World) -> void:
 	_sheet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # the tiles are drawn much smaller than their picture
 	_sheet.draw.connect(_draw_tiles)
 	add_child(_sheet)
-	_grown.resize(radio.stations.size() + 1)
+	list_tiles()
 	hide()
+
+
+func list_tiles() -> void:
+	_grown.resize(_radio.stations.size() + 1)
+	for i in _grown.size():
+		_grown[i] = float(i == _radio.tile_shown())
 
 
 func appear() -> void:
 	if not visible:
-		for i in _grown.size():
-			_grown[i] = float(i == _radio.tile_shown())
+		list_tiles()
 	_left = STAY
 	show()
 
@@ -147,8 +152,10 @@ func _draw_plain_tile(place: Rect2, tint: Color, station: RadioStation) -> void:
 func _draw_texts(y: float) -> void:
 	var middle := _sheet.size.x / 2.0
 	var edge := Color(0, 0, 0, 0.75)
+	var to_download := tr("Four stations to download: Menu > Scenery") if _radio.lacks_stations() else ""
 	if not _radio.on:
 		Lettering.write_outlined(_sheet, tr("Radio off"), Vector2(middle, y + 36.0), 26, Look.WHITE, edge, 6, 0.5, Look.bold())
+		Lettering.write_outlined(_sheet, to_download, Vector2(middle, y + 61.0), 14, Color(Look.WHITE, 0.8), edge, 4, 0.5)
 		return
 	var station := _radio.station
 	Lettering.write_outlined(_sheet, _radio.name_of(station), Vector2(middle, y + 36.0), 26, Look.WHITE, edge, 6, 0.5, Look.bold())
@@ -156,6 +163,8 @@ func _draw_texts(y: float) -> void:
 	var hints: Array[String] = [tr("%s: switch off") % _hint("radio")]
 	if not station.live and not station.now().is_empty():
 		hints.append(tr("%s: next track") % _hint("next_track"))
+	if to_download:
+		hints.append(to_download)
 	Lettering.write_outlined(_sheet, "   ".join(hints), Vector2(middle, y + 83.0), 14, Color(Look.WHITE, 0.8), edge, 4, 0.5)
 
 

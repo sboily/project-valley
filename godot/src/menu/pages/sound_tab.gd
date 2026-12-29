@@ -20,5 +20,7 @@ func _init(menu: Menu) -> void:
 		controls.label("radio", Controls.KEY_1), controls.label("previous_station", Controls.KEY_1), controls.label("next_station", Controls.KEY_1),
 		controls.label("radio", Controls.GAMEPAD)])
 	_add_help(tr("Sound is off while paused and in the free camera."))
+	if _world.radio.lacks_stations():
+		_add_help(tr("The four stations are a download of their own: Menu > Scenery."))
 	if _world.radio.credits != "":
 		_add_help(tr("Music of the stations: %s") % _world.radio.credits, 13)

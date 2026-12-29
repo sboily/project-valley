@@ -17,9 +17,14 @@ MOST_PARTS = 8
 TOO_MUCH = 0.4  # beyond this share of the whole pack, the updates are replaced by a new whole
 
 
+def lines_of(published):
+    """Every pack of the list, those that the route does without included."""
+    return [*published.get("packs", []), *published.get("extras", [])]
+
+
 def latest_release(published):
     """The scenery release with the highest number, among those that the list names; None without any."""
-    releases = {part["release"] for pack in published.get("packs", []) for part in pack["parts"]}
+    releases = {part["release"] for pack in lines_of(published) for part in pack["parts"]}
     return max(releases, key=lambda name: int(name.rpartition("-")[2]), default=None)
 
 

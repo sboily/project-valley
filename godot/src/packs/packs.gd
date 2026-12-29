@@ -4,7 +4,8 @@ extends Node
 ##
 ## A manifest on GitHub lists the packs; "workshop packs" makes both. "core" and "map" are always needed; each of the
 ## others holds the tiles around a stretch of the route, and the road is closed where they are missing (closures.gd).
-## The manifest also names the latest version of the program (program_version.gd).
+## The manifest also names the latest version of the program (program_version.gd), and "extras", which the route does
+## without: the music of the radio. Games before version 0.5.0 do not look at them.
 ##
 ## A pack is made of parts: first the whole of it, then what each update has changed since. Each part is a file, in a
 ## release of its own, whose name carries the fingerprint of its content. An update only brings the parts that are not
@@ -26,13 +27,14 @@ enum {ABSENT, OUTDATED, WAITING, BUSY, READY}
 var local := FileAccess.file_exists("res://assets/route.json") and not OS.has_environment("PACKS")
 var folder := OS.get_environment("PACKS").path_join("") if OS.has_environment("PACKS") else "user://packs/"  ## PACKS and PACKS_ADDRESS: for the tests
 var address := OS.get_environment("PACKS_ADDRESS") if OS.has_environment("PACKS_ADDRESS") else ADDRESS
-var list: Array = []  ## the packs of the latest manifest known
+var list: Array = []  ## the packs of the latest manifest known, extras last
 var program := ""  ## the latest version of the program, according to it
 var error := ""  ## why the last download, or the reading of the list, failed
 var reading := false  ## the list is on its way
 var job: PackDownload
 var _job_version := ""
 var _base_address := ""
+var _extras: Array = []  ## keys of the packs that the route does without
 var _in_use := {}  ## key -> line of the list, for the packs mounted
 var _tiles := {}  ## names of the tiles of the mounted packs
 var _queue: Array[String] = []
@@ -72,7 +74,7 @@ func _exit_tree() -> void:
 
 ## There is enough to drive.
 func playable() -> bool:
-	return local or (BASE.all(func(k: String) -> bool: return _in_use.has(k)) and _in_use.size() > BASE.size())
+	return local or (BASE.all(func(k: String) -> bool: return _in_use.has(k)) and not _tiles.is_empty())
 
 
 func has_tile(tile_name: String) -> bool:
@@ -81,7 +83,11 @@ func has_tile(tile_name: String) -> bool:
 
 ## The packs that hold stretches of the route.
 func sections() -> Array:
-	return list.filter(func(p: Dictionary) -> bool: return not p.key in BASE)
+	return list.filter(func(p: Dictionary) -> bool: return not p.key in BASE and not p.key in _extras)
+
+
+func extras() -> Array:
+	return list.filter(func(p: Dictionary) -> bool: return p.key in _extras)
 
 
 func find(key: String) -> Dictionary:
@@ -216,11 +222,13 @@ func _on_list(result: int, code: int, _headers: PackedStringArray, body: PackedB
 func _read_list(text: String) -> bool:
 	var m := _read(text)
 	var packs: Variant = m.get("packs")
-	if int(m.get("format", 0)) != FORMAT or not packs is Array or packs.is_empty():
+	var more: Variant = m.get("extras", [])
+	if int(m.get("format", 0)) != FORMAT or not packs is Array or packs.is_empty() or not more is Array:
 		return false
-	if not packs.all(_is_sound):
+	if not (packs + more).all(_is_sound):
 		return false
-	list = packs
+	list = packs + more
+	_extras = more.map(func(p: Dictionary) -> String: return p.key)
 	program = str(m.get("program", ""))
 	_base_address = str(m.get("base", ""))
 	if _base_address == "":

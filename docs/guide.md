@@ -164,7 +164,7 @@ your last gesture, and the buttons go back to driving. With a manual gearbox, LB
 | 2058 FM | techno, from the altitude of the Col du Lautaret |
 
 As on a real radio, you come in the middle of a piece, and each station goes on while you listen to another. Deep in a tunnel they crackle. The music
-is free, and its authors are thanked in [music.md](music.md).
+is free, and its authors are thanked in [music.md](music.md). In the installed game, the stations are a download of their own: Menu > Scenery.
 
 **Your own music**: Settings > Sound > My music, then choose a folder. The game plays its MP3, Ogg and WAV files, and those of the folders inside, in a
 random order; O goes to the next track. Files bought in other formats (M4A, FLAC) or protected against copying cannot be read. Your files stay

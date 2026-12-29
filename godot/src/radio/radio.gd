@@ -3,11 +3,13 @@ extends Node
 ## The car radio: stations of free music and the player's own, a single one for everybody on board. Off on the very
 ## first game, then as it was left.
 ##
-## The stations come from assets/radio/stations.json ("workshop radio"): without this folder, only the player's own
-## music is there. The buttons are read by radio_remote.gd, the tiles drawn by radio_strip.gd.
+## The stations come from assets/radio/stations.json ("workshop radio"), a pack of its own in the published game: until
+## it is there, the player's own music is alone. The buttons are read by radio_remote.gd, the tiles drawn by
+## radio_strip.gd.
 
 signal changed  ## switched on or off, another station, another track
 
+const PACK := "music"  ## see packs.gd
 const FOLDER := "res://assets/radio/"
 const BUS := "Radio"
 const READY_BEFORE := 10.0  ## the next track is opened this long before the end of the current one (s)
@@ -51,11 +53,26 @@ func install(world: World) -> void:
 	strip.install(self, world)
 	add_child(remote)
 	remote.install(self, world)
+	Packs.mounted.connect(_welcome_pack)
+
+
+## The stations have just been downloaded.
+func _welcome_pack(key: String) -> void:
+	if key == PACK:
+		_read_stations()
+		strip.list_tiles()
+		changed.emit()
+
+
+## The stations are still to be downloaded.
+func lacks_stations() -> bool:
+	return stations.size() == 1 and not Packs.find(PACK).is_empty()
 
 
 func _read_stations() -> void:
 	var list := FOLDER + "stations.json"
 	var content: Variant = JSON.parse_string(FileAccess.get_file_as_string(list)) if FileAccess.file_exists(list) else null
+	stations.clear()
 	if content is Dictionary:
 		credits = str(content.get("credits", ""))
 		for described: Dictionary in content.get("stations", []):

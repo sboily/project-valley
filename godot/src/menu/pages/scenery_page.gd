@@ -63,6 +63,8 @@ func _add_packs() -> void:
 	_rows.append(PackRow.new("base", tr("Cars, sounds and distant mountains (always needed)"), "", Packs.BASE))
 	for pack: Dictionary in Packs.sections():
 		_rows.append(PackRow.new(pack.key, pack.title, tr("km %d to %d") % [pack.get("from", 0), pack.get("to", 0)], [pack.key]))
+	for pack: Dictionary in Packs.extras():
+		_rows.append(PackRow.new(pack.key, tr("Stations of the car radio") if pack.key == Radio.PACK else str(pack.title), "", [pack.key]))
 	for row in _rows:
 		_column.add_child(row)
 
