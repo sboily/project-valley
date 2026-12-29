@@ -1,6 +1,6 @@
 {
  "format": 4,
- "program": "0.2.0",
+ "program": "0.3.0",
  "base": "https://github.com/sboily/project-valley/releases/download",
  "packs": [
   {
