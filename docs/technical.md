@@ -159,6 +159,9 @@ To keep the game smooth:
 - **Bridges.** `workshop/geometry/bridge_frame.py` gives the places along a bridge and the ground under it; `bridges.py` builds the concrete ones and
   `stone_bridges.py` the arches. In town, the two carriageways of a road share one deck (`road/twin_carriageways.py`,
   `shared_decks.py`). `under_bridges.py` keeps the terrain below the decks.
+- **Turning lanes.** BD TOPO also draws two carriageways where only paint separates the directions. The places looked at on the aerial photo are listed in
+  `road/painted_medians.py`: there, the route takes the middle of a single roadway, with a lane for those who turn left (`signs/turning_lanes.py`). One
+  more entry corrects one more place, without moving the kilometres that follow.
 - **Rivers beside a road.** `Earthworks` raises the ground up to the roads, but its banks stop at the water (`_keep_rivers`).
 - **Inside view.** `workshop/blender/cockpits.py` models each interior in Blender from the measures in `workshop/cockpit/drawings/` (one file per car):
   `Blender -b --factory-startup -P tools/workshop/blender/cockpits.py -- coupe`; add `--preview FOLDER eye,top` for pictures only. The three mirrors

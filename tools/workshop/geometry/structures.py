@@ -82,12 +82,13 @@ def _bridge_route(route, paving, shared, tiles):
         k = (part.start + part.stop) // 2
         axis, half_width, more = np.c_[route.axis, route.altitude], float(route.half_width[part].max()), MOST_ADDED // 4
         before, after = axis[max(part.start - more, 0) : part.start][::-1], axis[part.stop : part.stop + more]
-        line = _lengthened(resample(axis[part], 1.0), half_width, others, before, after)
-        deck = Deck(line[:, :2], line[:, 2], half_width, route.soil, shared)
+        footway = float(route.footway[part].max())
+        line = _lengthened(resample(axis[part], 1.0), half_width + footway, others, before, after)
+        deck = Deck(line[:, :2], line[:, 2], half_width, route.soil, shared, footway)
         short = (part.stop - part.start) * STEP < LONGEST_STONE_BRIDGE
         segment = min(k, n - 2)
         tile = tile_of((route.axis[segment] + route.axis[segment + 1]) / 2)
-        stone = short and route.speed[k] <= 80 and not route.one_way[k]
+        stone = short and route.speed[k] <= 80 and not route.one_way[k] and not footway
         build_bridge(tiles[tile]["structures"], deck, stone, others)
 
 

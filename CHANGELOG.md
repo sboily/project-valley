@@ -9,6 +9,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - Scenery 7: around Villeneuve and up to Le Monêtier-les-Bains, the downloaded game kept showing older scenery than that of the last updates, among
   others the double bridge just before the roundabout of Villeneuve.
+- Scenery 7: the way out of Villeneuve, on both sides of its bridge, is one road with three lanes, as in reality. The game had two, with grass between
+  them, and a stop sign for those who drove towards Le Monêtier-les-Bains. In the middle, the lane for turning left has its arrows and its hatching; the
+  bridge has its pavements, and the side streets their zebra crossings.
 
 ## [0.5.0] - 2026-12-29
 

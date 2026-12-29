@@ -3,11 +3,14 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
-from workshop.shapes.polylines import distances_along
+from workshop.shapes.polylines import distances_along, to_the_left
 from workshop.signs.markings import ZEBRA
 from workshop.signs.site import widened
 
 BETWEEN_BANDS = 1.0  # m
+BEHIND_STOP = 2.9  # from the end of a street to the middle of the crossing that follows its stop line (m)
+FROM_EDGE = 5.0  # from the route to a crossing recorded beside it, at most (m)
+AT_MOUTH = 9.0  # from a crossing recorded along the edge of the route to the end of its street (m)
 
 
 def _bands(place, tangent, left, offsets, half_length):
@@ -45,6 +48,30 @@ def cross_route(roadside, paint, crossings):
             if traits.rural[k]:
                 for heading in traits.headings(k):
                     roadside.plant("pedestrian", k - heading * 33, heading)
+    return count
+
+
+def cross_mouths(scenery, paint, crossings, street_ends):
+    """The crossings that carry the pavements of the route across a street, behind its stop line. Only beside painted
+    medians, where they were checked on the aerial photo. Returns their number.
+    """
+    route = scenery.route
+    distance, ranks = route.axis_tree.query(np.array([crossing.place for crossing in crossings]))
+    from_edge = distance - route.half_width[ranks]
+    beside_route = (from_edge > 0) & (from_edge < FROM_EDGE)
+    ends = [end for pair in street_ends for end in pair if end.on_route and end.leaves_junction]
+    mouths = np.array([end.at(end.setback)[0] for end in ends])
+    count = 0
+    for i in np.flatnonzero(beside_route & (route.half_median[ranks] > 0)):
+        away = np.hypot(*(mouths - crossings[i].place).T)
+        end, half_width = ends[away.argmin()], ends[away.argmin()].street.half_width
+        if away.min() > AT_MOUTH:
+            continue
+        place, tangent, altitude = end.at(end.setback + BEHIND_STOP)
+        offsets = np.arange(-half_width + 0.5, half_width - 0.35, BETWEEN_BANDS)
+        for points in _bands(place, tangent, to_the_left(tangent[None])[0], offsets, 1.2):
+            paint.line(points, scenery.street_height(points, np.full(3, altitude)), ZEBRA)
+        count += 1
     return count
 
 

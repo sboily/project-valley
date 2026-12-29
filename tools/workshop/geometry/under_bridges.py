@@ -24,8 +24,9 @@ def ends_on_route(relief, route):
                 continue
             onwards = route.axis[following] - route.axis[last]
             onwards /= np.hypot(*onwards)
-            across = np.linspace(-1, 1, 2 * int(np.ceil(route.half_width[last] / ACROSS_BRIDGE)) + 1)[1:-1]
-            line = route.axis[last] + route.left[last] * (across * route.half_width[last])[:, None]
+            half_width = route.half_width[last] + route.footway[following]
+            across = np.linspace(-1, 1, 2 * int(np.ceil(half_width / ACROSS_BRIDGE)) + 1)[1:-1]
+            line = route.axis[last] + route.left[last] * (across * half_width)[:, None]
             yield line, np.full(len(line), route.altitude[last] - 0.3)
             for away in BANK:
                 bank = line + onwards * away

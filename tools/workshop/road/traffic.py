@@ -49,12 +49,16 @@ def _pace(points, limit):
     return pace
 
 
-def _right_hand_lane(axis, full_width, one_way, in_roundabout, lanes):
-    """Middle of the lane: at a quarter of a two-way road, in the right-hand lane of a one-way road."""
+def _right_hand_lane(axis, full_width, one_way, in_roundabout, lanes, half_median):
+    """Middle of the lane: at a quarter of a two-way road, in the right-hand lane of a one-way road.
+
+    half_median: half width of what separates both directions of a two-way road (m).
+    """
     tangent = np.gradient(axis, axis=0)
     tangent /= np.maximum(np.hypot(*tangent.T), 1e-6)[:, None]
     rightmost = np.where(lanes > 1, full_width / 2 - full_width / np.maximum(lanes, 1) / 2, 0.0)
-    offset = np.where(one_way, rightmost, np.minimum(full_width / 4, 1.9))
+    beside_median = np.where(half_median > 0, half_median / 2 + full_width / 4, 0)
+    offset = np.where(one_way, rightmost, np.maximum(np.minimum(full_width / 4, 1.9), beside_median))
     offset = gaussian_filter1d(np.where(in_roundabout, 0.0, offset), 5, mode="nearest")
     return axis + np.c_[tangent[:, 1], -tangent[:, 0]] * offset[:, None]
 
@@ -138,7 +142,8 @@ def _inward_lane(route, itinerary):
     elsewhere = np.where(one_way, np.maximum(full_width, 3.8), np.maximum(full_width, 5.8))
     full_width = np.where(on_route, route.full_width[k], elsewhere)
     lanes = np.where(one_way, np.clip(np.round(full_width / 3.6), 1, 3), 2).astype(int)
-    points = _right_hand_lane(axis, full_width, one_way, in_roundabout, lanes)
+    half_median = np.where(on_route, route.half_median[k], 0)
+    points = _right_hand_lane(axis, full_width, one_way, in_roundabout, lanes, half_median)
     altitude = _inward_altitude(route, axis, points, np.array([segment.level for segment in segments]))
     limit = np.where(in_roundabout, IN_ROUNDABOUTS, np.where(distance < 80, route.speed[k], ELSEWHERE))
     return Lane(np.c_[points, altitude], _pace(points, limit)), on_route
@@ -146,7 +151,9 @@ def _inward_lane(route, itinerary):
 
 def find_lanes(route, itinerary, say):
     """The outward lane and the inward one. itinerary: points of the computed itinerary, from Grenoble."""
-    points = _right_hand_lane(route.axis, route.full_width, route.one_way, route.in_roundabout, route.lanes)
+    points = _right_hand_lane(
+        route.axis, route.full_width, route.one_way, route.in_roundabout, route.lanes, route.half_median
+    )
     outward = Lane(np.c_[points, route.altitude], _pace(points, route.speed.astype(float)))
     inward, on_route = _inward_lane(route, itinerary)
     steepest = np.abs(np.diff(inward.points[:, 2]) / STEP).max()

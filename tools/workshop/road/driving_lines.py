@@ -85,7 +85,7 @@ def main():
     right = np.c_[-tangent[:, 1], tangent[:, 0]]
     one_way = one_way_points(route)
     edge = np.maximum(minimum_filter1d(route.half_width, 3) - EDGE, 0.3)
-    middle = np.minimum(MIDDLE, edge - 0.1)
+    middle = np.minimum(MIDDLE + route.half_median, edge - 0.1)
     lines = [
         straightest_line(axis, right, -edge, edge),
         straightest_line(axis, right, np.where(one_way, -edge, middle), edge),

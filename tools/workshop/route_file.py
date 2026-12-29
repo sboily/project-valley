@@ -20,6 +20,9 @@ class RouteFile:
         self.half_width = np.array(content["width"]) / 2
         self.tunnels = [(start, end) for start, end, *_ in content["tunnels"]]  # km
         self.one_way = content["unique"]  # stretches of the route: [start, end] (km)
+        self.half_median = np.zeros(len(self.points))  # what separates both directions of the road (m)
+        for first, half in content["medians"]:
+            self.half_median[first : first + len(half)] = half
         self.detailed_mountains = [tuple(c) for c in content["massif"]]
 
     @property

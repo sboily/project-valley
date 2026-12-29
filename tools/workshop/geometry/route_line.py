@@ -62,6 +62,12 @@ def draw_line(segments, path):
     return RouteLine(axis, tangent, to_the_left(tangent), numbers[nearest], cKDTree(axis))
 
 
+def moved_to(axis, line):
+    """The same line, whose points have been moved to `axis`."""
+    tangent = tangents(axis)
+    return RouteLine(axis, tangent, to_the_left(tangent), line.segment, cKDTree(axis))
+
+
 def _end_to_end(segments, path):
     """The segments of the path, one point per metre, and the rank of the segment of each point."""
     pieces, numbers = [], []
@@ -116,8 +122,11 @@ def cross_section(segments, line):
     two_way_lanes = np.where(full_width > 9.4, 3, 2)
     one_way_lanes = np.clip(np.round(full_width / LANE), 1, 3)
     lanes = np.where(in_roundabout, 1, np.where(one_way, one_way_lanes, two_way_lanes)).astype(int)
-    half_width = gaussian_filter1d(full_width + SHOULDER, 5) / 2
-    return CrossSection(full_width, lanes, one_way, in_roundabout, half_width)
+    return CrossSection(full_width, lanes, one_way, in_roundabout, paved_half_width(full_width))
+
+
+def paved_half_width(full_width):
+    return gaussian_filter1d(full_width + SHOULDER, 5) / 2
 
 
 def cross_roundabouts(line, section, roundabouts):

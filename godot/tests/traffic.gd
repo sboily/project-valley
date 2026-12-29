@@ -9,6 +9,7 @@ const SETTLING := 3.0  ## before the first look (s)
 const RHYTHM := 12  ## physics steps between two looks
 const AXLE := 1.3  ## from the middle of a car, where its height above the ground is measured (m)
 const TOO_HIGH := 0.25  ## above or below the ground (m)
+const HALF_CAR := 0.9  ## half width of most cars (m)
 
 
 ## What has been seen at one place.
@@ -36,8 +37,25 @@ var summary: Summary
 
 func run() -> void:
 	open_world(float(arguments[0]))
+	_check_medians()
 	for place in arguments:
 		await _watch_place(float(place))
+
+
+## Where a lane for turning left, or hatching, separates both directions, the traffic must stay on its side of it.
+func _check_medians() -> void:
+	for median: Array in world.route.medians:
+		var closest := INF
+		for k in median[1].size():
+			var i: int = int(median[0]) + k
+			var here: Vector3 = world.points[i]
+			var ahead: Vector3 = ((world.points[i + 1] - world.points[i - 1]) * Vector3(1, 0, 1)).normalized()
+			var right := ahead.cross(Vector3.UP)
+			for lane in 2:
+				var points: PackedVector3Array = world.traffic.lanes.points[lane]
+				var beside := points[world.traffic.lanes.nearest(lane, 0, here, points.size())] - here
+				closest = minf(closest, beside.dot(right) * (1.0 if lane == 0 else -1.0) - float(median[1][k]))
+		verify("km %.2f: the traffic keeps %.1f m from the median" % [median[0] * 0.006, closest], closest > HALF_CAR)
 
 
 func _watch_place(km: float) -> void:

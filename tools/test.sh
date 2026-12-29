@@ -18,7 +18,7 @@ TESTS=(
 	'TRAFFIC=2 FUEL=1 PART=alone race_menu'
 	'FPS=120 measures'
 	'TRAFFIC=2 assisted_driving 57 1 120'
-	'TRAFFIC=2 traffic 12'
+	'TRAFFIC=2 traffic 12 107.6'
 	'way_back'
 	'FUEL=2 fuel'
 	'TRAFFIC=2 CAR=0 impacts 92'

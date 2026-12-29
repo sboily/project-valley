@@ -77,7 +77,8 @@ class Footprints:
         on_road = route.at_grade[k] & (distance < half_width + 2.9) & ~self.beyond_the_ends(places, k, 1.5)
         in_vault = (altitude < road + VAULT_HEIGHT + 1.0) & (altitude > road - 1.5)
         in_tunnel = route.in_closed_tunnel[k] & (distance < half_width + 2) & in_vault
-        on_bridge = route.on_bridge[k] & (distance < half_width + 1.5) & (altitude > road - 1.3)
+        beside_deck = half_width + route.footway[k] + 1.5
+        on_bridge = route.on_bridge[k] & (distance < beside_deck) & (altitude > road - 1.3)
         on_bank = self.around(self.bank, places) & ~self.around(self.water, places)
         hindering = on_road | in_tunnel | on_bridge | self.around(self.around_paved, places) | on_bank
         return ~hindering & ~self.near_stream(places, 2.2), distance

@@ -11,6 +11,8 @@ from workshop.geometry.stone_bridges import ARCH_SPAN, StoneBridge
 from workshop.shapes.facets import box
 
 KERB = 0.22  # height above the road (m)
+FOOTWAY = 0.13  # the same, of the pavement of a bridge in a town (m)
+GUTTER = 0.6  # width of the strip that goes on under the edge of the road, along that pavement (m)
 SLAB = 0.42  # thickness of the edge of the deck (m)
 BEAM = 0.72  # width of the beam under the deck, as a share of that of the road
 RAILS = ((0.42, 0.05), (0.70, 0.05), (1.0, 0.09))  # height above the road and thickness (m)
@@ -50,24 +52,35 @@ class ConcreteBridge(BridgeFrame):
             self._pier(self.start + opening * n / (piers + 1), beam)
 
     def _deck_edge(self, side):
-        half_width, everywhere = self.deck.half_width, self.stations(0, self.length)
+        edge, everywhere = self.edge, self.stations(0, self.length)
         for start, end in self.parapets[side]:
             d = self.stations(start, end)
             self.wall(d, side * self.outside, -SLAB, KERB, side)
-            self.wall(d, side * (half_width + 0.06), 0.0, KERB, -side)
-            self.flat(d, (side * (half_width + 0.06), KERB), (side * self.outside, KERB), True, "kerb")
+            self.wall(d, side * (edge + 0.06), 0.0, KERB, -side)
+            self.flat(d, (side * (edge + 0.06), KERB), (side * self.outside, KERB), True, "kerb")
             for place, forwards in ((start, False), (end, True)):
-                self.crosswise(place, side * np.array([half_width + 0.06, self.outside]), -SLAB, KERB, forwards)
-        self.flat(everywhere, (side * half_width * BEAM, -SLAB), (side * self.outside, -SLAB), False)
+                self.crosswise(place, side * np.array([edge + 0.06, self.outside]), -SLAB, KERB, forwards)
+        self.flat(everywhere, (side * edge * BEAM, -SLAB), (side * self.outside, -SLAB), False)
+        if self.deck.footway:
+            self._footway(side, everywhere)
+
+    def _footway(self, side, d):
+        """Pavement as high as those of the streets, behind its stone kerb."""
+        road, stone, edge = (side * offset for offset in (self.deck.half_width, self.deck.half_width + 0.16, self.edge))
+        # the deck is as wide as the road at its widest: elsewhere, a gutter shows between the asphalt and the kerb
+        self.flat(d, (road - side * GUTTER, -0.03), (road, -0.03), True, "kerb")
+        self.wall(d, road, -0.05, FOOTWAY, -side, "kerb")
+        self.flat(d, (road, FOOTWAY), (stone, FOOTWAY), True, "kerb")
+        self.flat(d, (stone, FOOTWAY), (edge + side * 0.06, FOOTWAY), True, "pavement")
 
     def _beam(self, beam):
-        d, half_width = self.stations(self.start - 0.3, self.end + 0.3), self.deck.half_width * BEAM
+        d, half_width = self.stations(self.start - 0.3, self.end + 0.3), self.edge * BEAM
         for side in (1, -1):
             self.wall(d, side * half_width, -SLAB - beam, -SLAB, side)
         self.flat(d, (-half_width, -SLAB - beam), (half_width, -SLAB - beam), False)
 
     def _railing(self, side):
-        offset = side * (self.deck.half_width + RAILING)
+        offset = side * (self.edge + RAILING)
         for start, end in self.parapets[side]:
             d = self.stations(start, end)
             for height, thickness in RAILS:
@@ -88,7 +101,7 @@ class ConcreteBridge(BridgeFrame):
                 break
         else:
             return
-        half_width, top = self.deck.half_width, -SLAB - beam
+        half_width, top = self.edge, -SLAB - beam
         room = min(self.along(self.room[side], d) for side in (1, 0, -1))
         if room + top < 1.2:
             return
@@ -123,7 +136,7 @@ class ConcreteBridge(BridgeFrame):
         self.sheet(self.material, *lines, uv, (middles - centre) * [1, 1, 0])
 
     def _stands_on_road(self, d):
-        half_width = self.deck.half_width
+        half_width = self.edge
         footing = [
             self.place(d + b, a * half_width, 0.0)[:2] for a in (-0.8, -0.5, 0, 0.5, 0.8) for b in (-1.6, 0, 1.6)
         ]

@@ -51,6 +51,7 @@ class Deck(NamedTuple):
     half_width: float
     soil: Callable  # (x, y) -> altitude of the ground
     shared: shapely.Geometry  # with the other carriageway of the same road: no parapet inside
+    footway: float = 0.0  # width of the pavement on each side of the road (m)
 
 
 class BridgeFrame:
@@ -63,7 +64,8 @@ class BridgeFrame:
         self.left = to_the_left(self.tangent)
         self.done = distances_along(deck.axis)
         self.length = self.done[-1]
-        self.outside = deck.half_width + EDGE
+        self.edge = deck.half_width + deck.footway  # of what people walk or drive on
+        self.outside = self.edge + EDGE
         across = np.linspace(-self.outside, self.outside, 7)  # a road can pass askew under one side only
         below = [others.below(deck.axis + self.left * offset, deck.altitude) for offset in across]
         self.over_road = np.any(below, axis=0)
@@ -111,7 +113,7 @@ class BridgeFrame:
 
     def _closed_parts(self, side):
         """Pairs of places between which nothing joins the bridge on that side: there, a parapet."""
-        beside = [self.deck.axis + self.left * side * (self.deck.half_width + away) for away in (0.3, 1.0)]
+        beside = [self.deck.axis + self.left * side * (self.edge + away) for away in (0.3, 1.0)]
         joined = [self.others.at_same_level(line, self.deck.altitude) for line in beside]
         joined = np.any([*joined, shapely.contains_xy(self.deck.shared, *beside[0].T)], axis=0)
         return [(self.done[a], self.done[b - 1]) for a, b in runs(~joined) if b - a > 1]

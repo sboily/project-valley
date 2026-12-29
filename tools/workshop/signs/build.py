@@ -6,7 +6,7 @@ recorded, the usual rules apply. The order matters: a sign gives way to those al
 
 import shapely
 
-from workshop.signs import crossings, junctions, markings, roadside, roundabouts
+from workshop.signs import crossings, junctions, markings, roadside, roundabouts, turning_lanes
 from workshop.signs.plates import Plates, SignPosts
 from workshop.signs.site import RouteTraits, find_street_ends
 from workshop.signs.towns import TownSigns
@@ -26,6 +26,7 @@ def lay_signs(scenery, atlas, mapped, places, say):
     beside = roadside.Roadside(traits, posts)
 
     markings.paint_route(paint, traits)
+    turning_lanes.paint_turning_lanes(paint, traits, mapped["crossing"])
     markings.paint_streets(paint, street_ends, scenery.street_height)
     lights = junctions.TrafficLights(traits, mapped["traffic_signals"])
     lights.place_on_route(posts, paint)
@@ -37,6 +38,7 @@ def lay_signs(scenery, atlas, mapped, places, say):
     if mapped["crossing"]:
         zebras += crossings.cross_route(beside, paint, mapped["crossing"])
         zebras += crossings.cross_streets(scenery, paint, mapped["crossing"], street_ends)
+        zebras += crossings.cross_mouths(scenery, paint, mapped["crossing"], street_ends)
     markings.paint_parking_bays(paint, route.car_parks)
     roadside.announce_car_parks(beside, route.car_parks)
     towns = TownSigns(beside, places)

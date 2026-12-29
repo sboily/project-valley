@@ -61,6 +61,13 @@ class RoadPaint:
                 (style.half_width / 0.5, style.dash / 20, style.period / 20),
             )
 
+    def shape(self, corners, altitude):
+        """Paints a convex shape. corners: counterclockwise; altitude: of each."""
+        facets = self.tile_facets.get(tuple(np.floor(np.mean(corners, axis=0) / self.tile).astype(int)))
+        if facets is not None:
+            faces = [(0, n, n + 1) for n in range(1, len(corners) - 1)]
+            facets["road_marking"].triangles("paint", np.c_[corners, altitude], faces, None, (1.0, 0.0, 0.0))
+
 
 # ---------------------------------------------------------------- the route
 class _RouteLines:
@@ -87,14 +94,14 @@ def paint_route(paint, traits):
     lines = _RouteLines(paint, route)
     roundabout, full_width = route.in_roundabout, route.full_width
     for side in (-1, 1):
-        edge = ~traits.street_beside[side] & ~widened(roundabout, 3) & ~route.built_up
+        edge = ~traits.street_beside[side] & ~widened(roundabout, 3) & ~route.built_up & (route.half_median == 0)
         open_road = two_way & traits.rural
         offset = side * (full_width / 2 + 0.06)
         lines.draw(offset, edge & open_road, DASHED_EDGE)
         lines.draw(offset, edge & ~open_road, SOLID_EDGE)
     junction = widened(traits.street_beside[1] | traits.street_beside[-1], 5)
     no_overtaking = widened(traits.radius < 130, 9) & ~junction
-    ordinary = ~roundabout & ~widened(roundabout, 5)
+    ordinary = ~roundabout & ~widened(roundabout, 5) & (route.half_median == 0)
     two_lanes = two_way & (route.lanes == 2) & ordinary
     three_lanes = two_way & (route.lanes == 3) & ordinary
     solid = no_overtaking | widened(roundabout, 27)

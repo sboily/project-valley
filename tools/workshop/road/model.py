@@ -125,6 +125,10 @@ class Route(Line):
     roundabouts: list
     splitter_islands: list  # polygons, at the entrances of the roundabouts
 
+    # stretches where only paint separates the two directions: road/painted_medians.py
+    medians: list = field(default_factory=list)
+    half_median: np.ndarray | None = None  # half width of the turning lane or of the hatching, 0 elsewhere (m)
+
     # streets and relief: geometry/route.py
     streets: list = field(default_factory=list)
     ramparts: "Ramparts | None" = None  # of the walled town
@@ -142,6 +146,7 @@ class Route(Line):
 
     # furniture of the road: geometry/build.py
     built_up: np.ndarray | None = None  # lined with houses
+    footway: np.ndarray | None = None  # width of the pavements that a bridge carries on both sides (m)
     guardrails: dict = field(default_factory=dict)  # {1 (left) or -1 (right): mask}
     car_parks: "CarParks | None" = None
     municipalities: dict = field(default_factory=dict)  # {INSEE code: name}

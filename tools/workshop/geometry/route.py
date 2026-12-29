@@ -11,7 +11,7 @@ from workshop.download import corridor
 from workshop.frame import STEP, TILE
 from workshop.geometry import route_line, route_profile, route_tags
 from workshop.geometry.earthworks import Earthworks
-from workshop.road import graph, street_heights, topography
+from workshop.road import graph, painted_medians, street_heights, topography
 from workshop.road.dam import Dam
 from workshop.road.model import Route
 from workshop.road.tunnels.relief import TunnelRelief
@@ -27,7 +27,11 @@ def build_route(relief, ways, villages, say):
     roundabouts = graph.find_roundabouts(segments)
     path = graph.find_route(segments, places, corridor.axis())
     line = route_line.draw_line(segments, path)
+    axis, medians = painted_medians.bring_together(segments, path, line)
+    line = route_line.moved_to(axis, line)
     section = route_line.cross_section(segments, line)
+    half_median = painted_medians.widen(section, medians)
+    section.half_width = route_line.paved_half_width(section.full_width)
     islands = route_line.cross_roundabouts(line, section, roundabouts)
     tags = route_tags.read_along(line, ways)
     say(
@@ -36,9 +40,11 @@ def build_route(relief, ways, villages, say):
     )
     profile = route_profile.draw_profile(relief, segments, path, line, tags, say)
     route = _assemble(line, section, tags, profile, (segments, places, roundabouts, islands))
+    route.medians, route.half_median = medians, half_median
     _describe(route, say)
     earthworks = Earthworks(relief, route, profile.in_gallery, profile.fill())
-    _add_streets(route, {n for n, _ in path}, earthworks, villages, say)
+    followed = {n for n, _ in path}.union(*(median.segments for median in medians))
+    _add_streets(route, followed, earthworks, villages, say)
     route.ground_along_road, route.ground = earthworks.along_route, earthworks.ground
     route.tunnel_relief = TunnelRelief(route)
     route.dam = Dam(route, relief, TILE)

@@ -28,6 +28,10 @@ def write_route(route, places, tiles, mountains, stations):
         places=places,
         roads=_road_names(route),
         unique=[[_kilometre(start), _kilometre(end)] for start, end in runs(route.one_way)],
+        medians=[
+            [int(start), [round(float(half), 2) for half in route.half_median[::EVERY][start:end]]]
+            for start, end in runs(route.half_median[::EVERY] > 0)
+        ],
         tiles=[list(tile) for tile in tiles],
         massif=[list(tile) for tile in mountains.tiles],
         off_corridor=[list(tile) for tile in mountains.outside],

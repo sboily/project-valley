@@ -120,6 +120,8 @@ def _built_up_zones(route, buildings):
         ]
     built_up = lined_with_houses(route.axis) & route.at_grade & (route.speed <= 50)
     built_up = np.convolve(built_up, np.ones(21), "same") > 8
+    built_up |= (route.half_median > 0) & (route.speed <= 50)
+    route.footway = np.where(built_up & route.on_bridge, PAVEMENT, 0.0)
     built_up &= route.at_grade
     route.built_up = built_up
     zones += [
@@ -128,6 +130,17 @@ def _built_up_zones(route, buildings):
         if j - i > 15
     ]
     return shapely.union_all(zones)
+
+
+def _decks_with_footways(route):
+    """The bridges of the route that carry their own pavements: those of the ground stop at their ends."""
+    decks = [
+        shapely.LineString(route.axis[i - 1 : j + 1]).buffer(
+            route.half_width[i:j].max() + 2 * PAVEMENT, cap_style="flat"
+        )
+        for i, j in runs(route.footway > 0)
+    ]
+    return shapely.union_all(decks)
 
 
 def _pavements(paved, zones, buildings):
@@ -196,6 +209,7 @@ def paved_surfaces(route, buildings, car_parks, squares, old_town, town_squares)
     islands = [(island, roundabout) for island, roundabout in islands if roundabout or not island.intersects(parks)]
     everything = shapely.union_all([main_road, streets, parks])
     pavements = _pavements(everything, _built_up_zones(route, buildings), buildings)
+    pavements = pavements.difference(_decks_with_footways(route))
     if route.ramparts:
         without = old_town.union(route.ramparts.footprint)
         pavements = change_within(pavements, without, lambda shape: shape.difference(without))
