@@ -87,7 +87,7 @@ road: no start, no race and no traffic beyond it.
 of the project and downloads nothing.
 
 **Making the packs**: `uv run workshop packs FOLDER --release NAME`, after an import by Godot. The command writes the `.pvp` files and
-their list, `manifest.json`. The files go into a GitHub release (2 GB per file at most) and the list into the repository, as `packs/4.json`:
+their list, `manifest.json`. The files go into a GitHub release (2 GB per file at most) and the list into the repository, as `packs/5.json`:
 the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
 
 **Updates**: a pack is made of parts. The first one is the whole pack; each update adds a small one, which only holds the files that changed since.
@@ -138,11 +138,21 @@ To keep the game smooth:
 - **Back on the road.** `way_back.gd` remembers the last place on a road and the direction of travel. Driving the other way for more than
   1.5 s counts as a real U-turn, a spin does not. After `OFF_ROAD` seconds without a wheel on a road or a car park, `placement.gd` brings the car back.
 - **Driving.** `running_gear.gd` computes each wheel (spring, slip, skid, anti-lock) and `drivetrain.gd` the engine and gearbox. The settings of each car are in `garage.gd`: `grip` (1.1 = dry
-  road), `torque`, `mass`, `gears`, `tint`… One more sheet adds a car.
+  road), `torque`, `mass`, `gears`, `tint`, `plates` (place of the number plates)… One more sheet adds a car.
+- **Paint and number plates.** The colours are in `paint.gd` (one more line adds one). `number_plate.gd` puts a plate together from the characters of
+  `images/number_plates.png`, drawn by `workshop number-plates`, which comes with the program; `plate_editor.gd` shows it in the garage.
 - **Races.** `workshop/road/driving_lines.py` computes the line through every bend, `road_path.gd` the possible speed, `driver.gd` drives with wheel
   and pedals. The events are in `courses.gd` (`RACES`: one more line adds a race), the opponents and their levels in `opponents.gd`, the points in `race.gd`.
   Further than 340 m from the players, an opponent moves along the road without physics.
 - **Traffic.** Cars drive on the main route in both directions; density is `TRAFFICS` in `settings.gd`. The side streets stay empty.
+- **Cars of the traffic.** A model is a few outlines in `workshop/cars/traffic_cars.py`; its shape comes from `traffic_shape.py`, its four views from
+  `traffic_drawing.py` and `traffic_ends.py`, on a sheet that also holds the relief of the joints and the lamps. The parked cars are the same, whole, with
+  the shares of each model in `road/car_parks/bays.py`. The game keeps their measures in `traffic_models.gd`: change both (`tests/looks.gd` compares
+  them). One more model changes the `.objects` files, so the geometry must be computed again, and the pack format raised.
+- **Houses on slopes.** The storeys of a building are level, the ground is not: `workshop/buildings/walls.py` chooses the floor that leaves the least blind
+  wall, and only puts windows where the ground of the game, triangles included (`route.soil`), stays under them.
+- **Bridges.** `workshop/geometry/bridge_frame.py` gives the places along a bridge and the ground under it; `bridges.py` builds the concrete ones and
+  `stone_bridges.py` the arches.
 - **Inside view.** `workshop/blender/cockpits.py` models each interior in Blender from the measures in `workshop/cockpit/drawings/` (one file per car):
   `Blender -b --factory-startup -P tools/workshop/blender/cockpits.py -- coupe`; add `--preview FOLDER eye,top` for pictures only. The three mirrors
   share one picture, refreshed every other frame.

@@ -36,6 +36,9 @@ func _replace_what_does_not() -> void:
 		and settings._sound("season", settings.SEASONS.size()) == _usual("season") and settings._sound("season", -1) == _usual("season"))
 	verify("a car that no longer exists", settings._sound("car", "tractor") == _usual("car"))
 	verify("words instead of a number", settings._sound("traffic", "many") == _usual("traffic"))
+	verify("a number plate loses what cannot be written on it", settings._sound("plate", "<zz>-007 é") == "ZZ-007 ")
+	verify("an empty one", settings._sound("plate", " é ") == _usual("plate"))
+	verify("a department that does not exist", settings._sound("department2", "99") == _usual("department2"))
 
 
 func _check_the_weather() -> void:

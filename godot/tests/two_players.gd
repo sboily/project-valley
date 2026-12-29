@@ -306,10 +306,16 @@ func _change_car_of_player_2() -> void:
 	await photo("pause_two")
 	settings.adjust("split", 1)
 	settings.adjust("car2", "truck")
+	settings.adjust("paint2", 6)
+	settings.adjust("plate2", "ZZ-222-ZZ")
 	menu.close()
 	await frames(30)
 	await photo("top_and_bottom")
 	verify("player 2 changed car, not player 1", _car(1).spec.key == "truck" and _car(0).spec.key == "concept")
+	var plates: Array = [_car(0)._body._plate_text, _car(1)._body._plate_text]
+	var expected: Array = [settings.value("plate") + settings.value("department"), "ZZ-222-ZZ" + settings.value("department2")]
+	verify("each has their own number plate %s" % [plates], plates == expected)
+	verify("and their own paint", _car(1).paint.color == load("res://src/car/paint.gd").LIST[6][1] and _car(0).paint.color == _car(0).spec.tint)
 
 
 func _go_back_to_one_player() -> void:

@@ -5,6 +5,23 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- French number plates, front and rear, on all the cars that drive. Yours is written in Settings > Car: number and department, with the
+  keyboard or the gamepad, one for each player.
+- Fourteen colours for the car, metallic, plain or matt, in Settings > Car.
+- Ten more models on the road and in the car parks: saloon, estate, small old car, old 4x4, pick-up, delivery van, minibus, motorhome, lorry and
+  bus. Some cars carry a ski box.
+
+### Changed
+
+- The cars look better from outside: paint that shines and reflects the mountains, tinted windows, darker tyres and plastics, rear lights that are
+  red and no longer pink. The other cars have real headlights, grilles, handles, joints between the doors and three kinds of wheels.
+- Bridges are built like bridges: round stone arches with cut stones, pointed piers, parapets, or concrete decks on columns with railings, and abutments
+  that reach the ground at both ends.
+- Houses no longer sink into the slopes: the windows start above the ground, over a plain wall when the ground falls away, and there is a door on the
+  side of the road.
+
 ## [0.3.0] - 2026-12-29
 
 ### Added

@@ -220,6 +220,10 @@ Menu > Changer de voiture (ou l'onglet Voiture des réglages). Le changement se 
 | Tout-terrain | 188 km/h | 9,1 s | 27 m | diesel, garde de l'adhérence dans l'herbe |
 | Vieux camion | 98 km/h | jamais | 29 m | 4,8 tonnes, benne en bois |
 
+En haut de la page : quatorze peintures (métallisées, unies ou mates), et la plaque d'immatriculation, portée à l'avant et à l'arrière. Pour l'écrire, clic dessus ou
+Entrée, puis taper au clavier : neuf lettres, chiffres, tirets ou espaces au plus, puis les deux caractères du département, sur la bande bleue de droite. À la manette, haut et bas
+changent le caractère, gauche et droite la place. À deux joueurs, chacun a la sienne.
+
 ## Si l'image ralentit
 
 Menu > Réglages > Affichage : baisser d'abord la finesse de l'image et la distance d'affichage, puis les ombres, l'herbe et les rétroviseurs.

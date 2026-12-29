@@ -95,6 +95,14 @@ Menu > Two players: side by side or one above the other. Each player has their o
 The players stay within 2 km of each other: beyond that, a countdown of ten seconds starts, then player 2 is brought back
 right behind player 1.
 
+## Your car
+
+Menu > Settings > Car: six cars, fourteen colours (metallic, plain or matt), and your number plate, worn at the front and at the rear. To
+write it, click on it or press Enter, then type: up to nine letters, figures, hyphens or spaces, then the two characters of the department, on the blue band
+on the right. With a gamepad, up and down change the character, left and right the place. With two players, each has their own.
+
+On the road you will meet fifteen models, from the small old car to the bus, with plates from around here.
+
 ## Races
 
 Menu > Race: eight events from 3 to 114 km or a custom one between two villages, 1 to 7 opponents, four levels, with or without

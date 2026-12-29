@@ -14,7 +14,7 @@ extends Node
 signal change  ## the list, the queue or the state of a pack
 signal mounted(key: String)  ## a pack has just joined the game
 
-const FORMAT := 4  ## to be raised when the game can no longer read older packs, or they can no longer read it
+const FORMAT := 5  ## to be raised when the game can no longer read older packs, or they can no longer read it
 const ADDRESS := "https://raw.githubusercontent.com/sboily/project-valley/main/packs/%d.json" % FORMAT
 const BASE: Array[String] = ["core", "map"]
 const MARGIN := 300 << 20  ## disk space left free (bytes)

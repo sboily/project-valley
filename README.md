@@ -18,9 +18,9 @@ town of Briançon inside the ramparts of Vauban.
 | ![Thunderstorm in the plain of Le Bourg-d'Oisans](docs/images/storm.jpg) | ![Rain on the windscreen, at night in Le Monêtier-les-Bains](docs/images/rain.jpg) |
 | ![Autumn](docs/images/autumn.jpg) | ![Split screen](docs/images/two_players.jpg) |
 
-- Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors
+- Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors, in the colour you like and with your own number plate
 - Any hour of the day or night, summer, autumn and winter, rain, thunderstorms, snow and fog, drops on the windscreen, a road that gets slippery, seas of clouds below; or the time and weather there really are up there
-- Traffic, filling stations, races against one to seven opponents, assisted driving for children
+- Fifteen models of cars, vans, lorries and buses on the road, filling stations, races against one to seven opponents, assisted driving for children
 - One player, or two on a split screen
 - Keyboard, gamepad, or Logitech G923 wheel with force feedback (Mac)
 - English and French

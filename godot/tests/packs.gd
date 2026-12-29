@@ -106,7 +106,7 @@ func _publish_part(key: String, version: String, content: Dictionary, descriptio
 
 
 func _publish_list(lines: Array, base := "") -> void:
-	server.files["/list.json"] = JSON.stringify({format = 4, program = program, base = base, packs = lines}).to_utf8_buffer()
+	server.files["/list.json"] = JSON.stringify({format = packs.FORMAT, program = program, base = base, packs = lines}).to_utf8_buffer()
 
 
 func _publish_first_version() -> void:
