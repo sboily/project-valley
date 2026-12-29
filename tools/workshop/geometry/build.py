@@ -29,6 +29,7 @@ from workshop.geometry.structures import add_bridges
 from workshop.geometry.terrain import build_terrain
 from workshop.geometry.tile_files import write_tiles
 from workshop.geometry.water import flood, lay_water
+from workshop.geometry.waterfalls import write_waterfalls
 from workshop.paths import ASSETS, DATA, SIGN_FONT, SIGN_PLACES, TEXTURES
 from workshop.relief.distant import build_distant
 from workshop.relief.mountains import Mountains
@@ -90,6 +91,7 @@ def main():
     build_distant(relief, mountains, route, say)
     write_route(route, places, relief.tiles, mountains, villages.stations(route, ORIGIN_EAST, ORIGIN_NORTH))
     write_road_network(route)
+    write_waterfalls(route.soil, say)
     write_traffic(route, corridor.axis(), ASSETS / "traffic.bin", (ORIGIN_EAST, ORIGIN_NORTH), say)
     say("places:", ", ".join(f"{p['name']} ({p['km']:.0f})" for p in places if p["type"] != "hamlet"))
 
