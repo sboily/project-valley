@@ -32,8 +32,8 @@ town of Briançon inside the ramparts of Vauban.
 1. Download **[Project Valley for Mac](https://github.com/sboily/project-valley/releases/latest)** (`.dmg`, 30 MB). It needs a Mac with an
    Apple processor (M1 or later). It has only been tried on an M5 Max so far: tell us how it runs on yours.
 2. Open it, drag the game into Applications, and start it.
-3. The game offers the scenery, stretch by stretch: 875 MB for the cars and the distant mountains, then 570 to 1080 MB per stretch. One
-   stretch is enough to drive, the others can follow while you play. All of it takes 5.6 GB to download and 7 GB on the disk.
+3. The game offers the scenery, stretch by stretch: 895 MB for the cars and the distant mountains, then 645 to 1170 MB per stretch. One
+   stretch is enough to drive, the others can follow while you play. All of it takes 6.3 GB to download and 8 GB on the disk.
 
 ### On Linux or Windows, or from the code
 

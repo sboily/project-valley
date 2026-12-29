@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Added
 
 - French number plates, front and rear, on all the cars that drive. Yours is written in Settings > Car: number and department, with the
