@@ -17,7 +17,7 @@ from workshop.packs.writing import PackError, write_part
 
 CONTENTS = "contents.json.gz"
 MOST_PARTS = 8
-TOO_MUCH = 0.4  # beyond this share of the whole pack, the updates are replaced by a new whole
+TOO_MUCH = 0.5  # beyond this share of the download of the whole pack, the updates are replaced by a new whole
 
 
 def lines_of(published):
@@ -74,8 +74,11 @@ def held_by(key, contents, before, parts):
 
 
 def _worth_an_update(parts, changed):
-    updates = sum(part["unpacked"] for part in parts[1:]) + sum(file.stat().st_size for file in changed.values())
-    return len(parts) < MOST_PARTS and updates < TOO_MUCH * parts[0]["unpacked"]
+    """A new whole spares the new players the replaced files, but everyone else downloads the whole pack again."""
+    whole = parts[0]
+    new = sum(file.stat().st_size for file in changed.values()) * whole["size"] / whole["unpacked"]
+    updates = sum(part["size"] for part in parts[1:]) + new
+    return len(parts) < MOST_PARTS and updates < TOO_MUCH * whole["size"]
 
 
 def parts_of(key, contents, published, before, release, write_to):

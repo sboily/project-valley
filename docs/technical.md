@@ -95,7 +95,7 @@ the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
 
 **Updates**: a pack is made of parts. The first one is the whole pack; each update adds a small one, which only holds the files that changed since.
 The game mounts them from the latest to the first, and Godot keeps the first version it meets of each file. After eight parts, or when the updates
-weigh more than 40 % of the pack, the command makes a new whole one (`packs/updates.py`). The name of each file carries the fingerprint of its
+weigh more than half of the pack, the command makes a new whole one (`packs/updates.py`). The name of each file carries the fingerprint of its
 content, and players only download those they do not have. They serve from the next start on: the scenery page offers it.
 A file that has moved from one pack to another, because the route was cut elsewhere, stays in the older parts of the first: when it changes, both packs
 receive it, since the game keeps the one it meets first.
