@@ -262,8 +262,9 @@ func show_cockpit(is_inside: bool) -> void:
 
 ## Several times per second. dark: in a tunnel or at night, the dipped headlights come on by themselves; darkness: 0 in
 ## full daylight, 1 at night.
-func adapt_to_light(dark: bool, darkness: float) -> void:
-	headlights.review(dark)
+## dark: enough for headlights; darkness: outside, then around the car, tunnels included (0 to 1).
+func adapt_to_light(dark: bool, darkness: float, around: float) -> void:
+	headlights.review(dark, around)
 	if absf(darkness - _darkness) > 0.01:
 		_darkness = darkness
 		$CeilingLight.light_energy = _ceiling_light * lerpf(1.0, 0.22, darkness)

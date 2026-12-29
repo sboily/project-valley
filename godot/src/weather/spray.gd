@@ -76,7 +76,7 @@ func _process(delta: float) -> void:
 ## The nearest cars; one that keeps its place in the list keeps its cloud.
 func _choose() -> void:
 	var near: Array[RigidBody3D] = []
-	if _world.weather.wetness() > 0.0:
+	if _world.weather.film > 0.0:
 		near.append_array(_world.cars())
 		near.append_array(_world.traffic.traffic_cars)
 		near = near.filter(func(car: RigidBody3D) -> bool: return _distance(car) < REACH)

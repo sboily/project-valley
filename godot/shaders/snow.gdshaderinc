@@ -4,6 +4,7 @@
 // grip, are in season.gd.
 // All periods divide 512 m: the recentring of the world stays invisible.
 global uniform vec4 snow_cover;  // 1 in winter, otherwise 0; altitude where snow begins (m); start and end of the climb to the pass, from west to east, in the frame of the altitude map (m)
+global uniform vec4 snowfall;  // altitude above which it snows instead of raining; how much lower the fresh snow has brought the snow line (m)
 global uniform sampler2D shelters : filter_linear, repeat_disable;  // tunnels and galleries of the route: the road stays dry there
 
 float random_n(vec2 p) {
@@ -25,13 +26,13 @@ float snow_coat(float altitude) {
 
 // Share of what falls from the sky as snow rather than rain at this altitude.
 float frozen(float altitude) {
-	return snow_cover.x * smoothstep(-0.35, 0.0, snow_coat(altitude));
+	return smoothstep(-210.0, 0.0, altitude - snowfall.x);
 }
 
 // Snow on the roads: none up to La Grave, then more and more; east of the pass, where it is colder, it holds lower
 // down.
 float road_snow(vec3 p) {
-	float low = mix(1490.0, 1110.0, smoothstep(snow_cover.z, snow_cover.w, p.x + shadow_frame.x));
+	float low = mix(1490.0, 1110.0, smoothstep(snow_cover.z, snow_cover.w, p.x + shadow_frame.x)) - snowfall.y;
 	float r = clamp((p.y - low) / 460.0, 0.0, 1.0) * smoothstep(0.0, 0.5, snow_coat(p.y));
 	return r * (1.0 - smoothstep(0.15, 0.75, textureLod(shelters, (p.xz + shadow_frame.xy) * shadow_frame.zw, 0.0).r));
 }

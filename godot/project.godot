@@ -160,3 +160,55 @@ rain_floor_centres={
 "type": "vec4",
 "value": Vector4(1e+06, 0, 1e+06, 0)
 }
+snowfall={
+"type": "vec4",
+"value": Vector4(2700, 0, 0, 0)
+}
+air_haze={
+"type": "vec4",
+"value": Vector4(0.6, 0.71, 0.84, 3.2e-05)
+}
+air_glare={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+fog_bank={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+fog_sun={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+fog_sky={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+cloud_bank={
+"type": "vec4",
+"value": Vector4(0, 9000, 1, 0)
+}
+cloud_light={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+air_drift={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+air_eyes={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+air_player_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+air_player_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+billows={
+"type": "sampler2D",
+"value": ""
+}

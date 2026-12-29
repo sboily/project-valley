@@ -16,6 +16,7 @@ var index := 0  ## point of the route's centre line nearest to their car
 var gap := 0.0  ## distance from their car to the centre line (m)
 var way_back := WayBack.new(self)  ## where they left the road
 var tunnel := 0.0  ## their camera is deep in a tunnel (0 to 1)
+var indoors := 0.0  ## how far it is from the exit (m)
 
 var _world: World
 var _held := ""  ## control being held, which will act if it stays so
@@ -111,13 +112,14 @@ func focus() -> Vector3:
 ## Ambient light, depending on whether their camera is outside or deep in a tunnel, and automatic headlights.
 func adapt_light(delta: float) -> void:
 	var depth := _world.tunnels.depth(camera.global_position + _world.offset)
+	indoors = maxf(depth, 0.0)
 	tunnel = move_toward(tunnel, smoothstep(2.0, 34.0, depth), delta * 2.5)
 	var day := _world.day_cycle
 	ambience.ambient_light_energy = lerpf(day.ambience, 0.34, tunnel)
 	ambience.ambient_light_sky_contribution = lerpf(1.0, 0.0, tunnel)
 	ambience.tonemap_exposure = lerpf(day.exposure, 1.0, tunnel)
 	ambience.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if tunnel > 0.6 else Environment.REFLECTION_SOURCE_SKY
-	car.adapt_to_light(_world.tunnels.depth(world_position()) > -25.0 or day.lamps_on > 0.3 or _world.weather.is_dim(), day.night)
+	car.adapt_to_light(_world.tunnels.depth(world_position()) > -25.0 or day.lamps_on > 0.3 or _world.weather.is_dim(), day.night, maxf(day.lamps_on, tunnel))
 
 
 func _unhandled_input(e: InputEvent) -> void:

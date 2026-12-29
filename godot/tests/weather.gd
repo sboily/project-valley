@@ -1,6 +1,6 @@
 extends "res://tests/support/game_test.gd"
-## The weather: grey sky, rain that falls outside but not in tunnels nor under canopies, wet road, headlights, longer
-## braking, and a weather that changes along the road.
+## The weather: grey sky, rain that falls outside but not in tunnels nor under canopies, wet road that dries, headlights,
+## longer braking, fog in the valleys, snow, and a weather that changes along the road.
 ## GAME_TEST=1 TRAFFIC=0 Godot --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://tests/weather.gd
 
 const VILLAGE := 100.6  ## a straight stretch in the open (km)
@@ -11,7 +11,12 @@ const FAIR := 1
 const OVERCAST := 2
 const LIGHT_RAIN := 3
 const HEAVY_RAIN := 4
-const CHANGING := 5
+const SNOW := 5
+const FOG := 6
+const CHANGING := 7
+const PLAIN := 47.0  ## at the bottom of a valley (km)
+const ABOVE := 57.2  ## the road has climbed out of it (km)
+const VALLEY := 10.0  ## where it seldom snows (km)
 
 var weather: Node
 
@@ -24,15 +29,26 @@ func run() -> void:
 	await _check_the_sky()
 	await _check_the_rain()
 	await _check_the_braking()
+	await _check_the_puddles()
+	await _check_the_fog()
 	_check_along_the_road()
 	await _check_the_shelters()
 	await _check_the_winter()
 	await _check_two_players()
 
 
+## Waits for this weather, and for what it makes of the road in the long run.
 func _choose(which: int) -> void:
 	settings.adjust("weather", which)
 	await seconds(12.0)
+	weather.settle()
+	await frames(2)
+
+
+func _go_to(km: float) -> void:
+	world.placement.go_to(km)
+	await wait_for_scenery()
+	await seconds(1.0)
 
 
 func _here() -> Vector3:
@@ -45,7 +61,7 @@ func _check_the_sky() -> void:
 	var sun: DirectionalLight3D = world.players[0].sun
 	var air: Environment = world.players[0].ambience
 	var clear_haze := air.fog_density
-	verify("clear: sun, dry road, headlights off", sun.visible and weather.wetness() == 0.0 and not world.car.headlights.lit)
+	verify("clear: sun, dry road, headlights off", sun.visible and weather.film == 0.0 and not world.car.headlights.lit)
 	settings.adjust("weather", HEAVY_RAIN)
 	var dry_under_blue_sky := true
 	while weather.now.deck < 0.6:
@@ -53,7 +69,7 @@ func _check_the_sky() -> void:
 		dry_under_blue_sky = dry_under_blue_sky and weather.now.rain == 0.0
 	verify("the sky closes before it rains", dry_under_blue_sky)
 	await _choose(OVERCAST)
-	verify("overcast: no more sun nor shadows, a dry road", not sun.visible and weather.now.deck == 1.0 and weather.wetness() == 0.0)
+	verify("overcast: no more sun nor shadows, a dry road", not sun.visible and weather.now.deck == 1.0 and weather.film == 0.0)
 	verify("the haze thickens a little", air.fog_density > clear_haze * 1.5)
 	verify("headlights stay off as long as it is dry", not world.car.headlights.lit)
 
@@ -89,6 +105,7 @@ func _check_the_braking() -> void:
 func _grip(which: int, speed: float) -> float:
 	settings.adjust("weather", which)
 	weather.now = weather.at(VILLAGE)
+	weather.settle()
 	return weather.grip(_here(), speed)
 
 
@@ -107,6 +124,36 @@ func _stopping_distance() -> float:
 	return start.distance_to(world.world_position())
 
 
+func _check_the_puddles() -> void:
+	await _choose(CLEAR)
+	settings.adjust("weather", HEAVY_RAIN)
+	await happens_within(20.0, func() -> bool: return weather.now.rain == 1.0)
+	verify("the puddles fill little by little (%.2f)" % weather.puddles, weather.puddles > 0.0 and weather.puddles < 0.4)
+	await seconds(20.0)
+	var wet: float = weather.film
+	settings.adjust("weather", CLEAR)
+	await happens_within(20.0, func() -> bool: return weather.now.rain == 0.0)
+	await seconds(10.0)
+	var road: float = weather.road_water(_here())
+	verify("after the rain, the road stays wet for a while (%.2f, then %.2f)" % [wet, road], wet == 1.0 and road < 0.95 and road > 0.5)
+
+
+# ------------------------------------------------------------------ fog and snow
+
+func _check_the_fog() -> void:
+	settings.adjust("weather", FOG)
+	await _go_to(PLAIN)
+	var sight: float = weather.air.sight(_here().y)
+	verify("fog in the valley: one sees %d m ahead" % sight, sight > 80.0 and sight < 400.0)
+	verify("headlights on, dry road, no rain", world.car.headlights.lit and weather.film == 0.0 and weather.now.rain == 0.0)
+	await _go_to(ABOVE)
+	verify("the road comes out of it higher up", weather.air.sight(_here().y) > 20000.0 and not world.car.headlights.lit)
+	verify("the fog is still there, below", weather.now.fog > 0.5 and weather.now.fog_top < _here().y)
+	settings.adjust("weather", HEAVY_RAIN)
+	await _go_to(VILLAGE - 14.0)
+	verify("in a downpour, the pass is in the clouds", weather.air.sight(_here().y) < 400.0)
+
+
 # ------------------------------------------------------------------ from place to place
 
 func _check_along_the_road() -> void:
@@ -117,6 +164,7 @@ func _check_along_the_road() -> void:
 	verify("changing: a downpour somewhere, fine at both ends", wettest == 1.0 and places[0].deck == 0.0 and places[-1].deck == 0.0)
 	verify("no sudden change on the way", range(1, places.size()).all(func(i: int) -> bool: return places[i].gap(places[i - 1]) < 0.05))
 	verify("it never rains under a blue sky", places.all(func(c: RefCounted) -> bool: return c.rain == 0.0 or c.deck == 1.0))
+	verify("a bank of fog somewhere", places.any(func(c: RefCounted) -> bool: return c.fog > 0.5))
 
 
 func _check_the_shelters() -> void:
@@ -140,13 +188,24 @@ func _check_the_shelters() -> void:
 
 func _check_the_winter() -> void:
 	settings.adjust("season", 2)
-	world.placement.go_to(10.0)
-	await wait_for_scenery()
-	verify("in winter, rain in the valley", weather.road_water(_here()) > 0.95)
-	world.placement.go_to(VILLAGE)
-	await wait_for_scenery()
+	await _go_to(VALLEY)
+	verify("in winter, rain in the valley", weather.road_water(_here()) > 0.95 and world.season.snow_coat(_here().y) < 0.0)
+	await _go_to(VILLAGE)
 	verify("snow higher up: no water on the road, no drumming", weather.road_water(_here()) == 0.0 and weather.rain_at(world.players[0]) == 0.0)
+	settings.adjust("weather", CLEAR)
+	await _go_to(VALLEY)
+	settings.adjust("weather", SNOW)
+	await happens_within(20.0, func() -> bool: return weather.now.rain > 0.7)
+	var first: float = world.season.snow_coat(_here().y)
+	await seconds(30.0)
+	verify("a snowfall whitens the valley little by little", world.season.snow_coat(_here().y) > first + 0.3)
+	verify("and hides the distance", weather.air.sight(_here().y) < 2000.0)
 	settings.adjust("season", 0)
+	await seconds(1.0)
+	verify("in summer, flakes still fall", weather.rain_at(world.players[0]) == 0.0 and weather.now.rain > 0.7)
+	verify("but they melt on the ground", world.season.snow_coat(_here().y) == 0.0 and weather.road_water(_here()) > 0.5)
+	settings.adjust("weather", HEAVY_RAIN)
+	await _go_to(VILLAGE)
 
 
 func _check_two_players() -> void:

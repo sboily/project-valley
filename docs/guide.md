@@ -116,10 +116,14 @@ H and G, or Menu > Time and weather: the hour, the weather, the season, the spee
 10 August, autumn 18 October, winter 26 January. In winter the snow starts at an altitude that you choose; the road itself is
 snowy around the Col du Lautaret, where it takes about twice the distance to stop.
 
-The weather is clear, with a few clouds, overcast, rainy, very rainy, or varies on the way: fine in Grenoble, rain in the Romanche valley and again
-before La Grave, blue sky towards Briançon. On a wet road it takes about a third more distance to stop (24 m instead of 18 from 70 km/h), and in
+The weather is clear, with a few clouds, overcast, rainy, very rainy, snowy, foggy, or varies on the way: fine in Grenoble, rain in
+the Romanche valley, fog in the plain of Le Bourg-d'Oisans, a pass in the clouds, blue sky towards Briançon. On a wet road it takes about a third more distance to stop (24 m instead of 18 from 70 km/h), and in
 heavy rain the tyres begin to float above 70 km/h: slow down. Headlights come on by themselves. It stays dry in the tunnels and under the
-canopies of the filling stations. In winter the rain turns to snow higher up.
+canopies of the filling stations. Once the rain is over, the road takes about two minutes to dry, the puddles more. In winter the rain turns to snow
+higher up; with "Snowfall", it falls everywhere, and the landscape whitens little by little. In the other seasons the snow melts as it lands.
+
+In the fog one sees 130 to 350 m ahead. It lies below 860 m on the Grenoble side: the road comes out of it just after the Tunnel des Commères, and
+one then looks down on it. On the Briançon side it lies below 1,530 m, from Le Monêtier-les-Bains on.
 
 ## Fuel
 

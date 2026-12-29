@@ -1,9 +1,9 @@
 // Light shared by all materials: the same as Godot's, plus the shadow of the mountains, even distant ones, over the
-// sun and Moon.
+// sun and Moon, and minus what the air hides.
 // In fragment(), call LIGHT_BY_SUN(position in the game, SPECULAR).
+#include "res://shaders/air.gdshaderinc"
 global uniform sampler2D terrain_shadow : filter_linear, repeat_disable;
 global uniform sampler2D altitudes : filter_linear, repeat_disable;
-global uniform vec4 shadow_frame;  // from x, z in the game to the pictures: offset, then scale
 
 varying float sunny;
 varying float reflection;
@@ -28,7 +28,7 @@ float sunlit(vec3 p) {
 	return smoothstep(-o.y, o.y, p.y - textureLod(altitudes, u, 0.0).r * 6553.5 - o.x + 5.0);
 }
 
-#define LIGHT_BY_SUN(P, S) sunny = sunlit(P); reflection = S
+#define LIGHT_BY_SUN(P, S) sunny = sunlit(P) * air_sunlight(P); reflection = S; FOG = air_between(CAMERA_POSITION_WORLD, P)
 
 #ifndef OWN_LIGHT
 void light() {

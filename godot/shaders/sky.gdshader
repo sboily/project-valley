@@ -1,5 +1,6 @@
 shader_type sky;
 render_mode use_quarter_res_pass;
+#include "res://shaders/air.gdshaderinc"
 // Sky at any hour: scattering of light in the air (tables of "workshop sky"), photographed clouds relit by the sun
 // or Moon of the moment, the Moon and its phases, the Milky Way. The stars are drawn separately, one by one
 // (stars.gdshader).
@@ -27,10 +28,6 @@ uniform vec3 ground = vec3(0.1);  // light reflected by the ground
 uniform float milky_way_strength = 0.0;
 uniform mat3 to_stars;  // game axes -> star axes
 uniform float deck = 0.0;  // grey layer that closes the sky: 0 none, 1 no gap left
-uniform vec3 deck_light = vec3(0.3);  // seen from below
-uniform vec2 deck_drift = vec2(0.0);  // how far the wind has carried it, in heights of the layer
-uniform vec3 mist = vec3(0.3);  // colour of the haze, which hides the foot of the layer
-uniform float mist_height = 0.1;  // sine of the angle where it ends
 uniform vec4 shooting_star = vec4(0.0);  // shooting star: head, progress (0: none)
 uniform vec3 shooting_star_heading = vec3(1.0, 0.0, 0.0);
 
@@ -91,44 +88,30 @@ float opacity(vec3 d, float level) {
 }
 
 // Cloud lit by the sun or Moon: darker behind other clouds, with a bright rim against the light.
-vec3 light_up(vec3 d, vec3 sun_direction, vec3 light_amount, float o, float brightness, float level) {
+vec3 light_up(vec3 d, vec3 source, vec3 light_amount, float o, float brightness, float level) {
 	if (max(light_amount.r, light_amount.b) < 1e-4) {
 		return vec3(0.0);
 	}
-	vec3 t = normalize(sun_direction - d * dot(sun_direction, d) + vec3(1e-4));
+	vec3 t = normalize(source - d * dot(source, d) + vec3(1e-4));
 	float ahead = opacity(d + t * 0.02, level) * 0.4 + opacity(d + t * 0.05, level + 1.0) * 0.35 + opacity(d + t * 0.10, level + 2.0) * 0.25;
-	float c = dot(d, sun_direction);
-	float low = smoothstep(0.35, 0.0, sun_direction.y);  // low sun: it lights the side and the underside
+	float c = dot(d, source);
+	float low = smoothstep(0.35, 0.0, source.y);  // low sun: it lights the side and the underside
 	float shadow = exp(-ahead * mix(0.9, 1.7, low)) ;
 	float seam = pow(max(c, 0.0), 10.0) * (1.0 - o * 0.75) * 2.2;
 	return light_amount * ((0.12 + 0.88 * brightness) * mix(0.42, 1.0, shadow) * (0.62 + 0.18 * c) + seam * shadow);
 }
 
-float random_c(vec2 p) {
-	vec3 q = fract(vec3(p.xyx) * 0.1031);
-	q += dot(q, q.yzx + 33.33);
-	return fract((q.x + q.y) * q.z);
-}
-
-float puff(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(random_c(i), random_c(i + vec2(1, 0)), f.x), mix(random_c(i + vec2(0, 1)), random_c(i + vec2(1, 1)), f.x), f.y);
-}
-
-// Thickness of the grey layer in this direction, from 0 to 1: long rolls, ragged underneath.
-float folds(vec3 d) {
-	vec2 p = d.xz / (max(d.y, 0.0) + 0.10) * 1.1 + deck_drift;
-	p += 0.9 * vec2(puff(p * 0.7 + 3.1), puff(p * 0.7 + 17.7));
-	float sum = 0.0;
-	float weight = 0.5;
-	for (int i = 0; i < 5; i++) {
-		sum += weight * puff(p);
-		p = mat2(vec2(1.6, 1.2), vec2(-1.2, 1.6)) * p + 11.3;
-		weight *= 0.52;
+// The fog around the viewer or below, and the cloud that they are in. The grey layer itself is drawn above: only the
+// first metres of it count here.
+vec4 near_air(vec3 eye, vec3 d) {
+	if (fog_bank.x + cloud_bank.x <= 0.0) {
+		return vec4(0.0);
 	}
-	return clamp(sum, 0.0, 1.0);
+	float reach = min((fog_bank.x > 0.0 ? max(abs(fog_bank.y - eye.y) + 40.0, 150.0) : 150.0) / max(abs(d.y), 0.008), 30000.0);
+	float front;
+	vec4 thick = air_layers(eye, eye + d * reach, front);
+	float before = exp(-front * air_haze.a);
+	return vec4(mix(air_haze.rgb, thick.rgb, before), thick.a);
 }
 
 void sky() {
@@ -137,7 +120,7 @@ void sky() {
 		vec3 v = d;
 		v.y = max(v.y, 0.0005);
 		COLOR = deck < 1.0 ? air(normalize(v), sun, altitude) * glare : vec3(0.0);
-		ALPHA = deck > 0.0 ? folds(d) : 0.0;
+		ALPHA = deck > 0.0 ? cloud_folds(d) : 0.0;
 	} else {
 		vec3 c = QUARTER_RES_COLOR.rgb;
 		if (AT_CUBEMAP_PASS) {
@@ -191,9 +174,7 @@ void sky() {
 		}
 		if (deck > 0.0) {
 			float thick = AT_CUBEMAP_PASS ? 0.5 : QUARTER_RES_COLOR.a;
-			// brighter overhead, as under any overcast sky, and where the layer is thin
-			vec3 grey = deck_light * (0.70 + 0.45 * high) * mix(1.32, 0.68, smoothstep(0.22, 0.74, thick));
-			grey = mix(mist, grey, smoothstep(0.0, mist_height, high));
+			vec3 grey = mix(air_haze.rgb, cloud_seen(high, thick), exp(-max(cloud_bank.y - POSITION.y, 0.0) / max(high, 0.004) * air_haze.a));
 			// it comes and goes by its thickest parts first
 			c = mix(c, grey, smoothstep(1.0 - deck, 1.35 - deck, thick * 0.35 + deck));
 		}
@@ -204,6 +185,7 @@ void sky() {
 		} else {
 			c = mix(c, ground * 0.5, smoothstep(-0.01, -0.05, d.y));  // through the gaps between two meshes, the ground and not a bright sky
 		}
-		COLOR = c;
+		vec4 thick = near_air(POSITION, d);
+		COLOR = mix(c, thick.rgb, thick.a);
 	}
 }

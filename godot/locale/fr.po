@@ -297,6 +297,14 @@ msgid "Heavy rain"
 msgstr "Forte pluie"
 
 #: settings.gd
+msgid "Snowfall"
+msgstr "Chute de neige"
+
+#: settings.gd
+msgid "Fog"
+msgstr "Brouillard"
+
+#: settings.gd
 msgid "Varies on the way"
 msgstr "Selon les lieux"
 

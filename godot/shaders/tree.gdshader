@@ -8,7 +8,6 @@ render_mode skip_vertex_transform, cull_disabled, diffuse_burley;
 #include "res://shaders/under_car.gdshaderinc"
 uniform sampler2D foliage : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normals : filter_linear_mipmap_anisotropic, repeat_disable;
-global uniform vec3 sun_direction;  // towards the sun, or the Moon at night
 global uniform float tree_range;
 global uniform float shadow_range;  // shadows stop at this distance from the camera (m)
 uniform float proportions[10];  // cell width / tree height

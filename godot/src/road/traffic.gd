@@ -30,7 +30,7 @@ var traffic_cars: Array[TrafficCar] = []
 var clock := 0.0  ## of the traffic lights (s)
 var lanes := TrafficLanes.new()
 var _world: World
-var _dark := false
+var _darkness: Array[bool] = [false, false]  ## enough for headlights; enough for them to light up the road
 var _cars: Array[Car] = []  ## the players', then those of the opponents in a race
 var _players := 1  ## how many belong to players
 var _here: Array[PackedInt32Array] = []  ## for each of them, the nearest point of each lane
@@ -111,10 +111,12 @@ func _physics_process(delta: float) -> void:
 
 
 func _review_night() -> void:
-	if _dark != (_world.day_cycle.lamps_on > 0.15 or _world.weather.is_dim()):
-		_dark = not _dark
+	var night := _world.day_cycle.lamps_on > 0.15
+	var darkness: Array[bool] = [night or _world.weather.is_dim(), night]
+	if darkness != _darkness:
+		_darkness = darkness
 		for car in traffic_cars:
-			car.set_night(_dark)
+			car.set_night(darkness[0], darkness[1])
 
 
 func _wanted_cars() -> int:
@@ -188,7 +190,7 @@ func _create(lane: int, s: float) -> void:
 		var ahead := here[lane] * TrafficLanes.SPACING - s
 		if ahead > 0.0:  # behind a player, who may be stopped: enough room to brake easily
 			car.v = minf(car.v, sqrt(2.0 * 1.6 * maxf(ahead - 25.0, 0.0)))
-	car.set_night(_dark)
+	car.set_night(_darkness[0], _darkness[1])
 	add_child(car)
 	traffic_cars.append(car)
 	car.set_down(lanes, _world.offset)
@@ -243,9 +245,10 @@ func _drive_lane(lane: int, obstacles: Array[Obstacle], delta: float) -> void:
 		_advance(line[i], line[i + 1] if i + 1 < line.size() else null, obstacles, delta)
 
 
-## Share of their usual pace that the drivers keep on snow or in the rain.
+## Share of their usual pace that the drivers keep on snow, in the rain or in the fog.
 func _caution(p: Vector3) -> float:
-	return (1.0 - 0.32 * _world.season.road_snow(p)) * (1.0 - 0.14 * _world.weather.road_water(p))
+	var clear := lerpf(0.75, 1.0, smoothstep(100.0, 600.0, _world.weather.air.sight(p.y)))
+	return (1.0 - 0.32 * _world.season.road_snow(p)) * (1.0 - 0.14 * _world.weather.road_water(p)) * clear
 
 
 ## Driving of a car: pace of the road, distance to the one in front or to the player ("intelligent driver" model).

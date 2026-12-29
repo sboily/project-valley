@@ -137,7 +137,8 @@ func choose_physics(racer: Racer) -> void:
 		car.freeze = true
 		car.set_physics_process(false)
 	var in_tunnel := distance < 400.0 and _world.tunnels.depth(car.global_position + _world.offset) > -25.0
-	car.adapt_to_light(_world.day_cycle.lamps_on > 0.3 or _world.weather.is_dim() or in_tunnel, _world.day_cycle.night)
+	var day := _world.day_cycle
+	car.adapt_to_light(day.lamps_on > 0.3 or _world.weather.is_dim() or in_tunnel, day.night, maxf(day.lamps_on, float(in_tunnel)))
 
 
 ## "The opponents wait for me": the pace of one of them, relative to their own. Slower when ahead of the players, a

@@ -15,6 +15,7 @@ uniform float fallen = 0.0;  // by the drops, since the start (m)
 uniform vec3 drift = vec3(0.0);  // how far the wind has carried them (m)
 
 const vec3 BOX = vec3(44.0, 24.0, 44.0);
+const float CLOSER = 0.62;  // size of the box of the flakes: slower, there are more of them in the same space
 const float BLENDING = 0.026;  // time during which the eye blends the movement of a drop (s)
 
 varying flat float strength;
@@ -31,19 +32,20 @@ void vertex() {
 	vec4 h = hash(uint(INSTANCE_ID) + 1u);
 	vec4 g = hash(uint(INSTANCE_ID) + 0x9e3779b9u);
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
-	vec3 middle = eye - INV_VIEW_MATRIX[2].xyz * vec3(1.0, 0.0, 1.0) * 13.0;  // more of them ahead than behind
 	float big = g.x * g.x * g.x;  // most drops are fine, a few are big, faster and brighter
 	float pace = mix(0.85, 1.25, big);
 	// where it would be as a drop tells whether it is cold enough there for a flake
 	flake = step(g.w, frozen(eye.y));
 	vec3 fall = velocity * mix(vec3(1.0, pace, 1.0), vec3(0.8, 0.13 * pace, 0.8), flake);
-	vec3 p = h.xyz * BOX + drift * mix(1.0, 0.8, flake) - vec3(0.0, fallen * pace * mix(1.0, 0.13, flake), 0.0);
+	vec3 box = BOX * mix(1.0, CLOSER, flake);
+	vec3 middle = eye - INV_VIEW_MATRIX[2].xyz * vec3(1.0, 0.0, 1.0) * box.x * 0.3;  // more of them ahead than behind
+	vec3 p = h.xyz * box + drift * mix(1.0, 0.8, flake) - vec3(0.0, fallen * pace * mix(1.0, 0.13, flake), 0.0);
 	p += flake * vec3(sin(TIME * mix(0.6, 1.4, g.y) + g.z * TAU), 0.0, cos(TIME * mix(0.5, 1.3, g.z) + g.y * TAU)) * 0.35;
-	p = middle + mod(p - middle + BOX * 0.5, BOX) - BOX * 0.5;
+	p = middle + mod(p - middle + box * 0.5, box) - box * 0.5;
 	vec3 to = p - eye;
 	float d = length(to);
 	vec3 rel = abs(p - middle);
-	strength = smoothstep(BOX.x * 0.5, BOX.x * 0.36, max(rel.x, rel.z)) * smoothstep(BOX.y * 0.5, BOX.y * 0.36, rel.y) * smoothstep(0.4, 1.4, d);
+	strength = smoothstep(box.x * 0.5, box.x * 0.36, max(rel.x, rel.z)) * smoothstep(box.y * 0.5, box.y * 0.36, rel.y) * smoothstep(0.4, 1.4, d);
 	if (strength > 0.0 && (p.y < rain_floor(p.xz) || in_car(p))) {
 		strength = 0.0;
 	}
@@ -52,7 +54,7 @@ void vertex() {
 	} else {
 		vec3 speed = distance(eye, eyes[0]) <= distance(eye, eyes[1]) ? speeds[0] : speeds[1];
 		vec3 seen = (fall - speed) * BLENDING;  // the way it crosses the picture
-		float wide = mix(mix(0.006, 0.013, big), mix(0.018, 0.034, g.x), flake);
+		float wide = mix(mix(0.006, 0.013, big), mix(0.024, 0.052, g.x), flake);
 		float pixel = d * 2.0 / (abs(PROJECTION_MATRIX[1][1]) * VIEWPORT_SIZE.y);  // size of a pixel at that distance (m)
 		strength *= min(wide / pixel, 1.0) * mix(mix(0.55, 1.0, big), 1.0, flake);
 		strength *= mix(1.0, 0.45, smoothstep(0.0, 0.5, to.y / d) * (1.0 - flake));  // against the sky, a drop hardly shows

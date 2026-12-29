@@ -14,7 +14,9 @@ var _clouds := {}  ## player -> [falling leaves, leaves and snow stirred up by t
 var _shelters: Image  ## tunnels and galleries, where the road stays dry
 var _autumn := false
 var winter := false
-var _limit := 700.0
+var _limit := 700.0  ## altitude where the snow begins (m)
+var _fresh := 0.0  ## how much lower the snow that has just fallen has brought it (m)
+var _falling := 2700.0  ## altitude above which it snows instead of raining (m)
 var _wait := 0.0
 
 
@@ -135,9 +137,8 @@ func _apply() -> void:
 	var before := winter
 	winter = int(Settings.value("season")) == WINTER
 	_limit = Settings.SNOWS[Settings.value("snow")][1]
-	var x0 := _world.day_cycle.frame().position.x
 	RenderingServer.global_shader_parameter_set("autumn", 1.0 if _autumn else 0.0)
-	RenderingServer.global_shader_parameter_set("snow_cover", Vector4(1.0 if winter else 0.0, _limit, RISE.x - x0, RISE.y - x0))
+	_cover()
 	Plants.drop_leaves(winter)
 	for l: Array in _clouds.values():
 		l[0].visible = _autumn
@@ -148,17 +149,36 @@ func _apply() -> void:
 	_world.day_cycle.update_state(true)
 
 
+## Altitude chosen for the first patches of snow (m).
+func snow_line() -> float:
+	return _limit
+
+
+## Fresh snow on the ground (see weather.gd) and altitude above which it snows instead of raining (m).
+func lay(fresh: float, falling: float) -> void:
+	_falling = falling
+	RenderingServer.global_shader_parameter_set("snowfall", Vector4(falling, fresh, 0.0, 0.0))
+	if fresh != _fresh:
+		_fresh = fresh
+		_cover()
+
+
+func _cover() -> void:
+	var x0 := _world.day_cycle.frame().position.x
+	RenderingServer.global_shader_parameter_set("snow_cover", Vector4(1.0 if winter else 0.0, _limit - _fresh, RISE.x - x0, RISE.y - x0))
+
+
 ## Thickness of the snow cover at this altitude: 0 at the snow line, 1 when everything is covered. Same formula as in
 ## snow.gdshaderinc.
 func snow_coat(altitude: float) -> float:
-	return clampf((altitude - _limit) / 600.0, -1.0, 1.6) if winter else 0.0
+	return clampf((altitude - _limit + _fresh) / 600.0, -1.0, 1.6) if winter else 0.0
 
 
 ## Snow on the roads at this place in the game, from 0 to 1. Same formula as in snow.gdshaderinc.
 func road_snow(p: Vector3) -> float:
 	if not winter:
 		return 0.0
-	var low := lerpf(1490.0, 1110.0, smoothstep(RISE.x, RISE.y, p.x + _world.offset.x))
+	var low := lerpf(1490.0, 1110.0, smoothstep(RISE.x, RISE.y, p.x + _world.offset.x)) - _fresh
 	var r := clampf((p.y - low) / 460.0, 0.0, 1.0) * smoothstep(0.0, 0.5, snow_coat(p.y))
 	if r <= 0.0:
 		return 0.0
@@ -173,7 +193,7 @@ func shelter(p: Vector3) -> float:
 
 ## Share of what falls from the sky as snow rather than rain at this altitude. Same formula as in snow.gdshaderinc.
 func frozen(altitude: float) -> float:
-	return smoothstep(-0.35, 0.0, snow_coat(altitude)) if winter else 0.0
+	return smoothstep(-210.0, 0.0, altitude - _falling)
 
 
 ## Snow under a wheel: x, what makes it slide; y, what slows it down. loose: 0 on a road, 1 in a meadow.

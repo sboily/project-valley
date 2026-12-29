@@ -4,6 +4,7 @@ extends Node3D
 
 const DIPPED := Vector2(70.0, 110.0)  ## strength, range (m)
 const FULL := Vector2(105.0, 230.0)
+const BY_DAY := 0.2  ## share of the strength that shows in daylight
 const TINT := Color(1.0, 0.95, 0.86)
 ## What the headlights of the other cars reach: without shadows, they would light up the cockpits from the front.
 const OUTSIDE_MASK := 0xFFFFF & ~(Car.CARS_VISUAL_LAYER | Car.PLAYER_LAYERS[0] | Car.PLAYER_LAYERS[1] | Car.INSIDE_LAYERS[0] | Car.INSIDE_LAYERS[1])
@@ -15,7 +16,8 @@ var lit := false:  ## on, whether by the player or by themselves
 			_adjust_beam()
 var full_beam := false
 var wanted := false  ## switched on in daylight by the player
-var _automatic := false  ## tunnel or night: they come on by themselves
+var _automatic := false  ## tunnel, night, rain or fog: they come on by themselves
+var _share := 1.0  ## of their light that shows: hardly any in daylight
 var _rival: bool
 var _lamps: Array[SpotLight3D] = []
 var _halos := MeshInstance3D.new()
@@ -50,9 +52,12 @@ func _init(place: Vector3, rival: bool) -> void:
 	Settings.change.connect(_adjust_beam)  # shadows, or no shadows
 
 
-## automatic: the place is dark enough for them to come on by themselves.
-func review(automatic: bool) -> void:
+## automatic: the place is dark enough for them to come on by themselves; darkness: from 0 in daylight to 1.
+func review(automatic: bool, darkness: float) -> void:
 	_automatic = automatic
+	if absf(darkness - _share) > 0.02:
+		_share = darkness
+		_adjust_beam()
 	if not (automatic or wanted):
 		full_beam = false
 	lit = automatic or wanted
@@ -72,7 +77,7 @@ func _adjust_beam() -> void:
 	for lamp in _lamps:
 		lamp.visible = lit
 		lamp.light_projector = LampGlow.beam(full_beam)
-		lamp.light_energy = beam.x * (0.6 if _rival else 1.0)
+		lamp.light_energy = beam.x * (0.6 if _rival else 1.0) * lerpf(BY_DAY, 1.0, _share)
 		lamp.spot_range = 60.0 if _rival else beam.y
 		lamp.shadow_enabled = int(Settings.value("shadows")) > 0 and not _rival
 	_halos.set_instance_shader_parameter("lit", 0.0 if not lit else 1.6 if full_beam else 1.0)

@@ -11,11 +11,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   splashes, puddles and reflections, spray behind the cars, the sound of the rain on the roof and of the tyres on the wet road.
 - The wet road is slippery: about a third more distance to stop, and tyres that float at high speed in heavy rain. Opponents and traffic
   slow down, headlights come on. Tunnels and the ground under the canopies of the filling stations stay dry.
-- In winter it snows instead of raining higher up.
+- Snowfall: big flakes, a landscape that turns white little by little in winter, down to Grenoble. In winter it also snows instead of
+  raining higher up.
+- Fog at the bottom of the valleys: the road leaves it above Le Bourg-d'Oisans, looks down on a sea of clouds, and dives into it again near
+  Le Monêtier-les-Bains. At night the headlights light it up, and the street lamps glow.
+- Low clouds: when it rains, the summits disappear into them, and the Col du Lautaret with them in a downpour.
+- Puddles fill little by little, and the road takes a while to dry, bumps first.
 
 ### Changed
 
 - "Daytime sky" is now the first two choices of the weather; what was chosen is kept.
+- By day, headlights show without lighting up the road any more.
 - The application contains the licences and credits.
 
 ## Scenery 4 - 2026-12-28

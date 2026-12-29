@@ -7,35 +7,58 @@ extends Node
 ## at the same place, whatever they did before.
 
 ## The weathers one can choose, in the order of Settings.WEATHERS.
-enum {CLEAR, FAIR, OVERCAST, LIGHT_RAIN, HEAVY_RAIN, CHANGING}
-## Clouds of a fine day, grey layer, rain, then wind (m/s).
-const KINDS: Array[Array] = [
-	[0.0, 0.0, 0.0, Vector2.ZERO], [1.0, 0.0, 0.0, Vector2.ZERO], [1.0, 1.0, 0.0, Vector2(1.0, 0.4)],
-	[1.0, 1.0, 0.35, Vector2(1.2, 0.5)], [1.0, 1.0, 1.0, Vector2(2.6, 1.0)],
-]
+enum {CLEAR, FAIR, OVERCAST, LIGHT_RAIN, HEAVY_RAIN, SNOW, FOG, CHANGING, GREY_FOG}
+## What each one is made of, see conditions.gd; what is not said is that of a clear day.
+const KINDS: Dictionary[int, Dictionary] = {
+	CLEAR: {},
+	FAIR: {fair = 1.0},
+	OVERCAST: {fair = 1.0, deck = 1.0, ceiling = 2500.0, wind = Vector2(1.0, 0.4)},
+	LIGHT_RAIN: {fair = 1.0, deck = 1.0, rain = 0.35, ceiling = 2150.0, wind = Vector2(1.2, 0.5)},
+	HEAVY_RAIN: {fair = 1.0, deck = 1.0, rain = 1.0, ceiling = 1750.0, wind = Vector2(2.6, 1.0)},
+	SNOW: {fair = 1.0, deck = 1.0, rain = 0.8, ceiling = 1900.0, snow_line = -1000.0, wind = Vector2(1.4, 0.6)},
+	FOG: {fog = 1.0},
+	GREY_FOG: {fair = 1.0, deck = 1.0, fog = 0.9, ceiling = 2300.0},  # only on the way, between two showers
+}
 ## "Varies on the way": the weather at these kilometres, and in between a bit of both. The rain comes from the west and
 ## stays on the Grenoble side of the passes; the sky clears towards Briançon, as it often does.
 const ALONG_THE_ROAD: Array[Vector2i] = [
-	Vector2i(0, FAIR), Vector2i(12, OVERCAST), Vector2i(20, LIGHT_RAIN), Vector2i(30, HEAVY_RAIN), Vector2i(42, HEAVY_RAIN), Vector2i(50, OVERCAST),
-	Vector2i(62, LIGHT_RAIN), Vector2i(74, HEAVY_RAIN), Vector2i(84, LIGHT_RAIN), Vector2i(90, OVERCAST), Vector2i(97, FAIR), Vector2i(106, CLEAR),
+	Vector2i(0, FAIR), Vector2i(12, OVERCAST), Vector2i(20, LIGHT_RAIN), Vector2i(30, HEAVY_RAIN), Vector2i(38, HEAVY_RAIN), Vector2i(45, GREY_FOG),
+	Vector2i(52, GREY_FOG), Vector2i(62, LIGHT_RAIN), Vector2i(74, HEAVY_RAIN), Vector2i(82, HEAVY_RAIN), Vector2i(89, OVERCAST), Vector2i(97, FAIR),
+	Vector2i(106, CLEAR),
 ]
+## Altitude of the top of the fog, by kilometre: the road comes out of it above Le Bourg-d'Oisans, and dives into it again
+## when it reaches Le Monêtier-les-Bains.
+const FOG_TOPS: Array[Vector2] = [Vector2(0.0, 860.0), Vector2(78.0, 860.0), Vector2(90.0, 1530.0)]
+const SNOWLESS := 2700.0  ## out of winter, it only snows higher than the road goes (m)
 const TURN := 5.0  ## time taken to go from one weather to its opposite (s)
 const SOAKED := 0.22  ## from this much rain on, the road is fully wet
 const GRIP := 0.74  ## what is left of the grip on a wet road
 const AQUAPLANING := Vector2(20.0, 42.0)  ## in a downpour the tyres begin to float at the first speed, and float at the second (m/s)
 const FLOATING := 0.72  ## what is then left of the grip of the wet road
 const DIM := 0.6  ## in the rain, under a layer of clouds this thick, headlights are on by day
-const CLOUD_HEIGHT := 1500.0  ## (m)
+const SHORT_SIGHT := 900.0  ## so are they when one sees no further (m)
+const SOAKING := 15.0  ## time for the rain to wet a dry road (s)
+const DRYING := 100.0  ## for the road to dry (s)
+const FILLING := 60.0  ## for the puddles to fill in a downpour (s)
+const EMPTYING := 260.0  ## for the puddles to dry (s)
+const SNOW_DROP := 900.0  ## a long snowfall brings the snow line down by so much (m)
+const SNOWING := 90.0  ## the time that it takes (s)
+const MELTING := 900.0  ## the time for this snow to melt (s)
 const VISIBLE_STEP := 0.004  ## a smaller change of weather does not show
 
 var now := Conditions.new()  ## where the players are
+var film := 0.0  ## water on the road in the open (0 to 1)
+var puddles := 0.0  ## how full they are (0 to 1)
+var fresh_snow := 0.0  ## how much lower the snow that has just fallen has brought the snow line (m)
+var air := Air.new()
 
 var _world: World
 var _rainfall := Rainfall.new()
 var _spray := Spray.new()
-var _shown := Conditions.new(-1.0)  ## what the light was last worked out for
+var _shown := Conditions.from({fair = -1.0})  ## what the light was last worked out for
+var _shown_snow := -1.0
 var _last_km := 0.0
-var _drift := Vector2.ZERO  ## of the clouds, in heights of the layer
+var _drift := Vector2.ZERO  ## how far the wind has carried the fog (m)
 
 
 func install(world: World) -> void:
@@ -47,6 +70,7 @@ func install(world: World) -> void:
 	for player in world.players:
 		player.car.weather = self
 	now = at(_here())
+	settle()
 	_show()
 
 
@@ -54,20 +78,31 @@ func install(world: World) -> void:
 func at(km: float) -> Conditions:
 	var chosen := int(Settings.value("weather"))
 	if chosen != CHANGING:
-		return _kind(chosen)
+		return _kind(chosen, km)
 	var next := ALONG_THE_ROAD.find_custom(func(p: Vector2i) -> bool: return p.x > km)
 	if next < 0:
-		return _kind(ALONG_THE_ROAD[-1].y)
+		return _kind(ALONG_THE_ROAD[-1].y, km)
 	if next == 0:
-		return _kind(ALONG_THE_ROAD[0].y)
+		return _kind(ALONG_THE_ROAD[0].y, km)
 	var before := ALONG_THE_ROAD[next - 1]
 	var after := ALONG_THE_ROAD[next]
-	return _kind(before.y).blend(_kind(after.y), smoothstep(before.x, after.x, km))
+	return _kind(before.y, km).blend(_kind(after.y, km), smoothstep(before.x, after.x, km))
 
 
-static func _kind(index: int) -> Conditions:
-	var k: Array = KINDS[index]
-	return Conditions.new(k[0], k[1], k[2], k[3])
+func _kind(index: int, km: float) -> Conditions:
+	var made := Conditions.from(KINDS[index])
+	if not KINDS[index].has("snow_line"):
+		made.snow_line = _world.season.snow_line() if _world.season.winter else SNOWLESS
+	made.fog *= 0.80 + 0.20 * sin(km * 1.9) * sin(km * 0.8 + 1.0)  # thicker in places
+	made.fog_top = _fog_top(km)
+	return made
+
+
+static func _fog_top(km: float) -> float:
+	for i in range(1, FOG_TOPS.size()):
+		if km < FOG_TOPS[i].x:
+			return lerpf(FOG_TOPS[i - 1].y, FOG_TOPS[i].y, inverse_lerp(FOG_TOPS[i - 1].x, FOG_TOPS[i].x, km))
+	return FOG_TOPS[-1].y
 
 
 ## With two players, never far apart: halfway between them.
@@ -80,29 +115,67 @@ func _process(delta: float) -> void:
 	var jumped := absf(here - _last_km) > 1.0  # to another village: its weather is already there
 	_last_km = here
 	var wanted := at(here)
-	now = wanted if jumped else now.toward(wanted, delta / TURN)
-	_drift += (now.wind + Vector2(1.0, 0.4)) * delta / CLOUD_HEIGHT * 4.0
-	_world.day_cycle.move_clouds(_drift)
+	if jumped:
+		now = wanted
+		settle()
+	else:
+		now = now.toward(wanted, delta / TURN)
+		_change_ground(delta)
+	_drift += (now.wind + Vector2(1.0, 0.4)) * delta
+	air.follow(_drift, _world.players, _world.day_cycle.lamps_on)
 	if now.gap(_shown) > VISIBLE_STEP or now.gap(wanted) == 0.0 and now.gap(_shown) > 0.0:
 		_show()
+	_show_ground()
 
 
 func _show() -> void:
 	_shown = now
-	RenderingServer.global_shader_parameter_set("wetness", Vector4(wetness(), now.rain, 0.0, 0.0))
-	for player in _world.players:
-		player.ambience.ssr_enabled = wetness() > 0.05  # the wet road reflects what stands beside it
 	_world.day_cycle.update_state(true)
 
 
-## How wet the ground is around the players, in the open.
-func wetness() -> float:
+# ------------------------------------------------------------- the ground
+
+## Brings the ground at once to what this weather makes of it in the long run.
+func settle() -> void:
+	film = _wetting()
+	puddles = _filling()
+	fresh_snow = SNOW_DROP if _is_snowing() else 0.0
+
+
+## Water and snow take their time to come, and still more to go.
+func _change_ground(delta: float) -> void:
+	film = move_toward(film, _wetting(), delta / (SOAKING if film < _wetting() else DRYING))
+	puddles = move_toward(puddles, _filling(), delta / FILLING * now.rain if puddles < _filling() else delta / EMPTYING)
+	fresh_snow = move_toward(fresh_snow, SNOW_DROP, delta * SNOW_DROP / SNOWING) if _is_snowing() else move_toward(fresh_snow, 0.0, delta * SNOW_DROP / MELTING)
+
+
+func _wetting() -> float:
 	return smoothstep(0.0, SOAKED, now.rain)
+
+
+func _filling() -> float:
+	return smoothstep(0.0, 1.0, now.rain * 1.3)
+
+
+## Snow only stays on the ground in winter.
+func _is_snowing() -> bool:
+	return _world.season.winter and now.rain > 0.1 and _world.world_position().y > now.snow_line
+
+
+func _show_ground() -> void:
+	RenderingServer.global_shader_parameter_set("wetness", Vector4(film, now.rain, puddles, 0.0))
+	for player in _world.players:
+		player.ambience.ssr_enabled = film > 0.05  # the wet road reflects what stands beside it
+	var laid := snappedf(fresh_snow, 10.0)
+	_world.season.lay(laid, now.snow_line)
+	if laid != _shown_snow:
+		_shown_snow = laid
+		_world.day_cycle.update_state(true)
 
 
 ## The sky is dark enough for headlights, even by day.
 func is_dim() -> bool:
-	return now.rain > 0.02 and now.deck > DIM
+	return now.rain > 0.02 and now.deck > DIM or air.sight(_world.world_position().y) < SHORT_SIGHT
 
 
 ## How hard it rains around a player's camera (0 to 1): not at all in a tunnel, nor where it snows.
@@ -115,11 +188,10 @@ func is_covered(player: Player) -> bool:
 	return _rainfall.is_covering(player)
 
 
-## Water on the road at this place of the game (0 to 1): none in a tunnel, and none where it falls as snow. Same formula as
-## in wet.gdshaderinc.
+## Water on the road at this place of the game (0 to 1): none in a tunnel, and none under the snow. Same formula as in
+## wet.gdshaderinc.
 func road_water(p: Vector3) -> float:
-	var water := wetness()
-	return water * (1.0 - _world.season.frozen(p.y)) * (1.0 - _world.season.shelter(p)) if water > 0.0 else 0.0
+	return film * (1.0 - smoothstep(0.0, 0.5, _world.season.road_snow(p))) * (1.0 - _world.season.shelter(p)) if film > 0.0 else 0.0
 
 
 ## Share of the grip that is left there, wet or snowy, at this speed (m/s).
@@ -130,5 +202,5 @@ func grip(p: Vector3, speed: float) -> float:
 
 ## Share of the grip left by so much water (0 to 1) at this speed (m/s).
 func on_water(water: float, speed: float) -> float:
-	var afloat := water * now.rain * smoothstep(AQUAPLANING.x, AQUAPLANING.y, speed)
+	var afloat := water * minf(now.rain, puddles) * smoothstep(AQUAPLANING.x, AQUAPLANING.y, speed)
 	return lerpf(1.0, GRIP, water) * lerpf(1.0, FLOATING, afloat)

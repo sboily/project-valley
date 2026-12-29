@@ -130,7 +130,7 @@ func _build_lights() -> void:
 	_headlight.distance_fade_begin = 260.0
 	_headlight.distance_fade_length = 80.0
 	add_child(_headlight)
-	set_night(false)
+	set_night(false, false)
 
 
 func _halo_mesh() -> Mesh:
@@ -142,9 +142,10 @@ func _halo_mesh() -> Mesh:
 	return LampGlow.halos(lights)
 
 
-func set_night(dark: bool) -> void:
+## dark: enough for headlights; night: enough for them to light up the road.
+func set_night(dark: bool, night: bool) -> void:
 	_dark = dark
-	_headlight.visible = dark
+	_headlight.visible = night
 	_halo.set_instance_shader_parameter("lit", 1.0 if dark else 0.0)
 	_halo.visible = dark or _alarm > 0.0
 

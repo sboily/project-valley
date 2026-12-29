@@ -89,10 +89,10 @@ void fragment() {
 		rug = mix(rug, gloss, b);
 		slope = mix(slope, vec3(hollow.x, 0.0, hollow.y), b);
 	}
-	float water = water_at(pos);
+	float water = water_on_road(pos);
 	if (water > 0.0) {
 		water *= 1.0 - 0.85 * sheltered(pos);
-		flood(pos.xz, water, 0.42 * mean + 0.30 * wide_scale + 0.28 * small - 0.03 * w, length(VERTEX), c, rug, slope);
+		flood(pos, water, 0.42 * mean + 0.30 * wide_scale + 0.28 * small - 0.03 * w, length(VERTEX), c, rug, slope);
 	}
 	ALBEDO = c;
 	ROUGHNESS = rug;

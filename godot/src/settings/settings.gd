@@ -32,7 +32,9 @@ const SEASONS: Array[Array] = [["Summer", 222, 2.0], ["Autumn", 291, 2.0], ["Win
 const SNOWS: Array[Array] = [
 	["From Grenoble up", -300.0], ["Above 500 m", 500.0], ["Above 700 m", 700.0], ["Above 1000 m", 1000.0], ["Above 1300 m", 1300.0],
 ]
-const WEATHERS: Array[String] = ["Clear", "A few clouds", "Overcast", "Rain", "Heavy rain", "Varies on the way"]  ## in the order of weather.gd
+const WEATHERS: Array[String] = [  ## in the order of weather.gd
+	"Clear", "A few clouds", "Overcast", "Rain", "Heavy rain", "Snowfall", "Fog", "Varies on the way",
+]
 const FUEL_RATES: Array[Array] = [["Never", 0.0], ["As in real life", 1.0], ["4 times faster", 4.0], ["8 times faster", 8.0]]  ## fuel use: name, multiplier
 const SHADOWS: Array[Array] = [["Low", 2048, 220.0], ["Medium", 4096, 380.0], ["Fine", 8192, 600.0]]
 
