@@ -5,6 +5,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Fixed
+
+- Scenery 7: around Villeneuve and up to Le Monêtier-les-Bains, the downloaded game kept showing older scenery than that of the last updates, among
+  others the double bridge just before the roundabout of Villeneuve.
+
 ## [0.5.0] - 2026-12-29
 
 ### Added

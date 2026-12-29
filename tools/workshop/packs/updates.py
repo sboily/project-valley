@@ -1,8 +1,11 @@
 """What to publish for each pack, given what the players already have: nothing, the files that changed, or all of it.
 
 A pack is a list of parts: the whole of it, then one more part per update. The game mounts them all, and the file of the
-latest part wins. contents.json.gz, in each release of the scenery, holds the fingerprint of every file of every pack as
-of that release: it tells what has changed since.
+latest part wins. contents.json.gz, in each release of the scenery, holds the fingerprint of every file that the parts
+of every pack hold as of that release: it tells what has changed since.
+
+A file that has moved to another pack stays in the older parts of the one it has left. The game keeps the first one it
+meets, which can be that one: each time the file changes, both packs receive it.
 """
 
 import gzip
@@ -47,17 +50,27 @@ def write_contents(contents, target):
 
 
 def changed_files(key, contents, before):
-    """The files of a pack that differ from those published, {path in the game: file}.
-
-    A file that has moved to another pack is in both: the game keeps the first one it meets, which would be the old one.
-    """
+    """The files of a pack that differ from those published, those that it has left behind included."""
     now = contents[key]
     changed = {name: file for name, file in now.files.items() if before.get(name) != now.fingerprints[name]}
-    for name in before.keys() - now.files.keys():
-        for other in contents.values():
-            if other.fingerprints.get(name, before[name]) != before[name]:
-                changed[name] = other.files[name]
+    for name, other in _left_behind(key, contents, before):
+        if other.fingerprints[name] != before[name]:
+            changed[name] = other.files[name]
     return dict(sorted(changed.items()))
+
+
+def _left_behind(key, contents, before):
+    """Pairs (path in the game, content of the pack where it now is) of the files that have moved to another pack."""
+    gone = before.keys() - contents[key].files.keys()
+    return [(name, other) for other in contents.values() for name in gone & other.files.keys()]
+
+
+def held_by(key, contents, before, parts):
+    """{path in the game: fingerprint} of all that the parts of a pack hold, once these are published."""
+    now = contents[key].fingerprints
+    if len(parts) == 1:
+        return now
+    return before | {name: other.fingerprints[name] for name, other in _left_behind(key, contents, before)} | now
 
 
 def _worth_an_update(parts, changed):
@@ -71,12 +84,19 @@ def parts_of(key, contents, published, before, release, write_to):
     published: line of the pack in the list; before: fingerprints of its files; write_to: folder and program of Godot.
     """
     now = contents[key]
-    if published and published["version"] == now.version:
-        return published["parts"]
     if published and before:
         changed = changed_files(key, contents, before)
+        if not changed:
+            return published["parts"]
         if _worth_an_update(published["parts"], changed):
             identity = hashlib.sha256(published["parts"][-1]["version"].encode() + now.version.encode())
             part = write_part(key, identity.hexdigest()[:12], changed, now.listing, *write_to)
             return [*published["parts"], part | {"release": release}]
     return [write_part(key, now.version, now.files, now.listing, *write_to) | {"release": release}]
+
+
+def version_of(parts, published):
+    """Version of a pack in the list. The game offers to start again when it is not the one in use: it changes with the
+    parts, even if they only bring files that the pack has left behind.
+    """
+    return published["version"] if published and parts == published["parts"] else parts[-1]["version"]

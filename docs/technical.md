@@ -97,6 +97,8 @@ the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
 The game mounts them from the latest to the first, and Godot keeps the first version it meets of each file. After eight parts, or when the updates
 weigh more than 40 % of the pack, the command makes a new whole one (`packs/updates.py`). The name of each file carries the fingerprint of its
 content, and players only download those they do not have. They serve from the next start on: the scenery page offers it.
+A file that has moved from one pack to another, because the route was cut elsewhere, stays in the older parts of the first: when it changes, both packs
+receive it, since the game keeps the one it meets first.
 
 The list also names the latest version of the program (`packs/program_version.gd`): the home screen then offers its download page, and installs
 nothing by itself.

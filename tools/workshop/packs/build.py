@@ -21,7 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from workshop.packs.content import all_packs
-from workshop.packs.updates import CONTENTS, lines_of, parts_of, published_contents, write_contents
+from workshop.packs.updates import CONTENTS, held_by, lines_of, parts_of, published_contents, version_of, write_contents
 from workshop.packs.writing import PackError, read_content
 from workshop.paths import ROOT
 
@@ -55,9 +55,19 @@ def _write_what_changed(packs, published, options):
         read = pool.map(lambda pack: read_content(pack, out / "work" / pack.key), packs)
         contents = dict(zip([pack.key for pack in packs], read, strict=True))
         parts_of_packs = list(pool.map(parts, packs))
-    write_contents({key: content.fingerprints for key, content in contents.items()}, out / CONTENTS)
+    held = {
+        pack.key: held_by(pack.key, contents, before.get(pack.key, {}), made)
+        for pack, made in zip(packs, parts_of_packs, strict=True)
+    }
+    write_contents(held, out / CONTENTS)
     return [
-        {"key": pack.key, "title": pack.title, **pack.description, "version": contents[pack.key].version, "parts": made}
+        {
+            "key": pack.key,
+            "title": pack.title,
+            **pack.description,
+            "version": version_of(made, lines.get(pack.key)),
+            "parts": made,
+        }
         for pack, made in zip(packs, parts_of_packs, strict=True)
     ]
 
