@@ -7,6 +7,8 @@ import numpy as np
 import shapely
 from scipy.ndimage import map_coordinates
 
+from workshop.cars.traffic_cars import MODELS
+
 
 class CarModel(NamedTuple):
     name: str  # of the model exported by Blender
@@ -14,15 +16,9 @@ class CarModel(NamedTuple):
     width: float  # m
 
 
-CAR_MODELS = [
-    CarModel("city_car", 4.05, 1.75),
-    CarModel("compact", 4.45, 1.82),
-    CarModel("suv", 4.55, 1.88),
-    CarModel("panel_van", 4.45, 1.86),
-    CarModel("van", 5.95, 2.05),
-]
-SUV, VAN = 2, 4  # ranks in CAR_MODELS
+CAR_MODELS = [CarModel(name, car.length, 2 * car.widest) for name, car in MODELS.items()]
 PICNIC_TABLE = len(CAR_MODELS)  # comes after the cars in the .objects files
+COUNTS = 16  # at the start of these files: one per model, then the tables
 
 
 class ParkedCar(NamedTuple):

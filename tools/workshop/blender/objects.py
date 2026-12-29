@@ -28,11 +28,11 @@ def _add(name, shape, sharp, collection, material):
 
 
 def build_objects(collection, materials):
-    """object_0 to object_4: parked cars; object_5: picnic table; body_0 to body_4 and wheel: cars of the traffic."""
+    """object_0…: parked cars, then the picnic table; body_…, wheel_… and ski_box: cars of the traffic."""
     material = materials.get("car", colour=(0.5, 0.5, 0.5, 1))
     whole_cars, parts = car_shapes(collection)
     for name, shape in whole_cars.items():
         _add(name, shape, SHARP_CAR, collection, material)
-    _add("object_5", table_shape(), SHARP_TABLE, collection, material)
+    _add(f"object_{len(whole_cars)}", table_shape(), SHARP_TABLE, collection, material)
     for name, shape in parts.items():
         _add(name, shape, SHARP_CAR, collection, material)

@@ -5,7 +5,7 @@ from collections import defaultdict
 import numpy as np
 import shapely
 
-from workshop.road.car_parks.model import PICNIC_TABLE
+from workshop.road.car_parks.model import COUNTS, PICNIC_TABLE
 
 MOST_TABLES = 60
 STEEPEST = 8  # tilt beyond which a car is not placed (degrees)
@@ -53,7 +53,7 @@ class ObjectTiles:
         """One .objects file per tile: count of each model, then 16 floats per object."""
         for (i, j), objects in self.objects.items():
             objects.sort(key=lambda item: item[0])
-            counts = np.bincount([model for model, _ in objects], minlength=8).astype("<u4")
+            counts = np.bincount([model for model, _ in objects], minlength=COUNTS).astype("<u4")
             matrices = np.array([matrix for _, matrix in objects], "<f4")
             (folder / f"{i}_{j}.objects").write_bytes(counts.tobytes() + matrices.tobytes())
 

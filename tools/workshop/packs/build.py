@@ -24,7 +24,7 @@ from workshop.packs.updates import CONTENTS, parts_of, published_contents, write
 from workshop.packs.writing import PackError, read_content
 from workshop.paths import ROOT
 
-FORMAT = 4  # as in godot/src/packs/packs.gd: a game reads only the packs of its own format
+FORMAT = 5  # as in godot/src/packs/packs.gd: a game reads only the packs of its own format
 PUBLISHED = ROOT / "packs" / f"{FORMAT}.json"  # the list that the games read
 RELEASES = "https://github.com/sboily/project-valley/releases/download"
 AT_ONCE = 4  # packs read or written at the same time

@@ -175,7 +175,7 @@ static func _add_boulder_shapes(body: StaticBody3D, box: AABB, t: PackedFloat32A
 		body.add_child(shape)
 
 
-## .objects file: 8 models (parked cars, tables). All of them stop the car.
+## .objects file: 16 models (parked cars, tables). All of them stop the car.
 func _park(layer: Node3D, tile_name: String) -> void:
 	var file := "res://assets/objects/%s.objects" % tile_name
 	if not FileAccess.file_exists(file):

@@ -2,7 +2,7 @@ class_name Props
 ## Objects repeated along the road: rocks, parked cars, snow poles, and the shadow under a car.
 
 const ROCKS := 12  ## six detailed shapes, then the same ones simplified for the small boulders
-const OBJECTS := 8  ## parked cars (five models) and picnic table, in the order of the counts in the .objects files
+const OBJECTS := 16  ## parked cars (fifteen models) and picnic table, in the order of the counts in the .objects files
 const POLE: Array[Array] = [["red", 0.0, 1.62, 0.024], ["delineator", 1.62, 1.80, 0.025], ["red", 1.80, 2.05, 0.024]]  ## material, bottom, top, radius (m)
 
 static var _objects: Dictionary[String, Mesh] = {}
@@ -23,7 +23,8 @@ static func objects() -> Array[Mesh]:
 	return _numbered("object_", OBJECTS, _objects_file())
 
 
-## For the cars on the road: "body_0" to "body_4", and "wheel" with radius 1, whose outer side faces +x.
+## For the cars on the road: "body_0" to "body_14", "ski_box", and "wheel_0" to "wheel_2" with radius 1, whose outer side
+## faces +x.
 static func car_part(part: String) -> Mesh:
 	return _objects_file()[part]
 

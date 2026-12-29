@@ -7,7 +7,6 @@ signal accident(car: TrafficCar)  ## a car has just been hit
 
 const FAR := 900.0  ## beyond this, a car leaves the road and starts again further on (m)
 const APPEAR := 480.0  ## minimum distance for a car to appear while driving (m)
-const DRAW_LOT: Array[int] = [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 4]  ## the models, as often as you come across them
 const ROOM := 40.0  ## no car appears closer than this to another one that drives freely (m)
 const BETWEEN_REVIEWS := 0.25  ## of who comes and goes (s)
 const CYCLE := 32.0  ## traffic lights: 17 s of green, 3 s of amber, then red, as in traffic_light.gdshader (s)
@@ -182,7 +181,7 @@ func _may_appear(lane: int, s: float) -> bool:
 
 
 func _create(lane: int, s: float) -> void:
-	var car := TrafficCar.new(DRAW_LOT[_random.randi_range(0, DRAW_LOT.size() - 1)], _random)
+	var car := TrafficCar.new(TrafficModels.pick(_random), _random)
 	car.lane = lane
 	car.s = s
 	car.v = lanes.pace_at(lane, s) * car.temper

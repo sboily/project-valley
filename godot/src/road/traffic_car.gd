@@ -3,20 +3,8 @@ extends RigidBody3D
 ## A car of the traffic: what it is made of, its lights, its place on the lane, and its physics once hit. traffic.gd
 ## drives it.
 
-## Lengths in metres, masses in kg; the axles are measured from the front. Same figures as in the workshop (cars/).
-const MODELS: Array[Dictionary] = [
-	{length = 4.05, half_width = 0.875, height = 1.5, front_axle = 0.80, rear_axle = 3.35, wheel = 0.315, mass = 1050.0, front_lamp = 0.43, rear_lamp = 0.55},
-	{length = 4.45, half_width = 0.91, height = 1.5, front_axle = 0.88, rear_axle = 3.55, wheel = 0.325, mass = 1300.0, front_lamp = 0.43, rear_lamp = 0.55},
-	{length = 4.55, half_width = 0.94, height = 1.7, front_axle = 0.88, rear_axle = 3.58, wheel = 0.36, mass = 1550.0, front_lamp = 0.46, rear_lamp = 0.56},
-	{length = 4.45, half_width = 0.93, height = 1.88, front_axle = 0.84, rear_axle = 3.55, wheel = 0.325, mass = 1450.0, front_lamp = 0.42, rear_lamp = 0.52},
-	{length = 5.95, half_width = 1.02, height = 2.6, front_axle = 0.95, rear_axle = 4.95, wheel = 0.345, mass = 2600.0, front_lamp = 0.33, rear_lamp = 0.40},
-]
-const VAN := 4  ## index of the van in MODELS: always white, with a deeper voice
-const TINTS: Array[Color] = [
-	Color(0.86, 0.86, 0.85), Color(0.86, 0.86, 0.85), Color(0.33, 0.34, 0.36), Color(0.33, 0.34, 0.36), Color(0.62, 0.64, 0.66), Color(0.05, 0.05, 0.06),
-	Color(0.05, 0.05, 0.06), Color(0.10, 0.17, 0.35), Color(0.45, 0.05, 0.05), Color(0.16, 0.30, 0.45), Color(0.20, 0.27, 0.22), Color(0.72, 0.68, 0.58),
-]
-const WHITE := Color(0.88, 0.88, 0.86)
+const LEGIBLE := 60.0  ## its number plate can be read closer than this (m)
+const SKI_BOXES := 0.2  ## share of the cars that carry one, among those that may
 const HEADLIGHT := 42.0  ## strength of the dipped headlights, at night
 const SUSPENSION := Vector2(0.10, 0.14)  ## after a crash: wheel travel downwards and upwards (m)
 const SAG := 0.07  ## how far its own weight compresses a spring (m)
@@ -28,7 +16,7 @@ var lane := 0  ## 0 = outbound, 1 = return
 var s := 0.0  ## distance covered along the lane (m)
 var v := 0.0  ## (m/s)
 var model := 0
-var spec: Dictionary  ## its entry of MODELS
+var spec: Dictionary  ## its entry of TrafficModels.LIST
 var half_size: Vector2  ## half width and half length (m)
 var temper := 1.0  ## driver in more or less of a hurry
 var horn := false  ## read by road_sounds.gd
@@ -51,9 +39,9 @@ var _headlight := SpotLight3D.new()
 
 func _init(which: int, random: RandomNumberGenerator) -> void:
 	model = which
-	spec = MODELS[which]
+	spec = TrafficModels.LIST[which]
 	half_size = Vector2(spec.half_width, spec.length / 2.0)
-	temper = random.randf_range(0.86, 1.04)
+	temper = random.randf_range(0.86, 1.04) * (0.9 if spec.mass > 5000.0 else 1.0)
 	mass = spec.mass
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	freeze = true
@@ -65,7 +53,10 @@ func _init(which: int, random: RandomNumberGenerator) -> void:
 	physics_material_override = PhysicsMaterial.new()
 	physics_material_override.friction = 0.6
 	_build_collision()
-	_build_body(WHITE if which == VAN else TINTS[random.randi_range(0, TINTS.size() - 1)])
+	_build_body(spec.paint[random.randi() % spec.paint.size()])
+	_add_plates(random)
+	if spec.has("carries") and random.randf() < SKI_BOXES:
+		_add_ski_box(random)
 	_build_lights()
 
 
@@ -83,12 +74,28 @@ func _build_body(tint: Color) -> void:
 	_body.set_instance_shader_parameter("tint", tint)
 	_body.set_instance_shader_parameter("lights", 1.0)
 	for i in 4:
-		var wheel := _part("wheel")
+		var wheel := _part("wheel_%d" % spec.wheel_design)
 		var side := 1.0 if i % 2 == 0 else -1.0
-		wheel.position = Vector3(side * (spec.half_width - 0.03), spec.wheel, _axle_z(i < 2))
+		wheel.position = Vector3(side * spec.track, spec.wheel, _axle_z(i < 2))
 		wheel.set_instance_shader_parameter("height", spec.wheel)
 		_wheels.append(wheel)
-	add_child(Props.contact_shadow(Vector4(spec.half_width, half_size.y, _axle_z(true), _axle_z(false)), spec.half_width - 0.13))
+	add_child(Props.contact_shadow(Vector4(spec.half_width, half_size.y, _axle_z(true), _axle_z(false)), spec.track - 0.10))
+
+
+func _add_plates(random: RandomNumberGenerator) -> void:
+	var plates := MeshInstance3D.new()
+	plates.mesh = NumberPlate.mesh(NumberPlate.random(random), NumberPlate.random_department(random), NumberPlate.on_car(spec.plates))
+	plates.layers = Car.CARS_VISUAL_LAYER
+	plates.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	plates.visibility_range_end = LEGIBLE
+	_body.add_child(plates)
+
+
+func _add_ski_box(random: RandomNumberGenerator) -> void:
+	var box := _part("ski_box")
+	box.reparent(_body, false)
+	box.position = Vector3(0, spec.height + 0.02, -0.09 * spec.length)
+	box.set_instance_shader_parameter("tint", [Color(0.05, 0.05, 0.055), Color(0.30, 0.31, 0.33), Color(0.8, 0.8, 0.79)][random.randi() % 3])
 
 
 func _part(part_name: String) -> MeshInstance3D:
@@ -102,7 +109,7 @@ func _part(part_name: String) -> MeshInstance3D:
 
 
 func _axle_z(front: bool) -> float:
-	return half_size.y - float(spec.front_axle if front else spec.rear_axle)
+	return half_size.y - float(spec.axles.x if front else spec.axles.y)
 
 
 # ------------------------------------------------------------------ lights
@@ -116,7 +123,7 @@ func _build_lights() -> void:
 	_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halo.extra_cull_margin = 3.0
 	add_child(_halo)
-	_headlight.transform = Transform3D(Basis.looking_at(Vector3(0, -0.02, 1.0)), Vector3(0, spec.height * 0.43, half_size.y + 0.05))
+	_headlight.transform = Transform3D(Basis.looking_at(Vector3(0, -0.02, 1.0)), Vector3(0, spec.lamps.x, half_size.y + 0.05))
 	_headlight.light_projector = LampGlow.beam(false)
 	_headlight.light_energy = HEADLIGHT
 	_headlight.light_color = Headlights.TINT
@@ -136,9 +143,9 @@ func _build_lights() -> void:
 func _halo_mesh() -> Mesh:
 	var lights: Array[Array] = []
 	for side: float in [1.0, -1.0]:
-		var x: float = spec.half_width * 0.74 * side
-		lights.append([Vector3(x, spec.height * spec.front_lamp, half_size.y - 0.10), Vector3(0, 0, 1), Color(1.0, 0.95, 0.84, 0.0) * 1.9, 0.60, 4.0])
-		lights.append([Vector3(x * 1.06, spec.height * spec.rear_lamp, -half_size.y + 0.04), Vector3(0, 0, -1), Color(0.75, 0.02, 0.012, 1.0), 0.34, 2.0])
+		var x: float = spec.track * 0.78 * side
+		lights.append([Vector3(x, spec.lamps.x, half_size.y - 0.10), Vector3(0, 0, 1), Color(1.0, 0.95, 0.84, 0.0) * 1.9, 0.60, 4.0])
+		lights.append([Vector3(x * 1.12, spec.lamps.y, -half_size.y + 0.04), Vector3(0, 0, -1), Color(0.75, 0.02, 0.012, 1.0), 0.34, 2.0])
 	return LampGlow.halos(lights)
 
 
@@ -260,7 +267,7 @@ func _hold_wheel(i: int, delta: float, grip: float) -> float:
 	var rear := _axle_z(false)
 	var share := (-rear if i < 2 else front) / (front - rear) * 0.5  # of the weight, on this wheel
 	var up := global_basis.y
-	var anchor := global_transform * Vector3((1.0 if i % 2 == 0 else -1.0) * (float(spec.half_width) - 0.12), 0.5, front if i < 2 else rear)
+	var anchor := global_transform * Vector3((1.0 if i % 2 == 0 else -1.0) * (float(spec.track) - 0.09), 0.5, front if i < 2 else rear)
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(anchor, anchor - up * (0.5 + SUSPENSION.x), Car.GROUND_LAYER))
 	if hit.is_empty() or hit.normal.dot(up) <= 0.35:
 		return -SUSPENSION.x

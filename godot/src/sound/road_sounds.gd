@@ -129,7 +129,7 @@ func _play_traffic() -> void:
 		var velocity := car.current_velocity()
 		var v := velocity.length()
 		player.global_position = car.global_position + Vector3.UP * 0.5
-		var pitch := (0.62 + v / 50.0) * (0.86 if car.model == TrafficCar.VAN else 1.0)
+		var pitch := (0.62 + v / 50.0) * float(car.spec.voice)
 		Voice.hold(player, clampf(v / 18.0, 0.0 if car.has_crashed() else 0.07, 1.3), pitch * _doppler(car, velocity))
 
 
@@ -173,7 +173,7 @@ func _play_horns(delta: float) -> void:
 			continue
 		var car := player.followed as TrafficCar
 		player.global_position = car.global_position + Vector3.UP * 0.6
-		var pitch := 0.82 if car.model == TrafficCar.VAN else 0.94 + 0.05 * car.model
+		var pitch: float = car.spec.horn
 		Voice.honk(player, car.horn, 1.0, pitch * _doppler(car, car.global_basis.z * car.v), delta)
 		if not car.horn and not player.playing:
 			player.followed = null

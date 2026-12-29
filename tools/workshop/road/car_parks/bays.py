@@ -8,7 +8,7 @@ import multiprocessing
 import numpy as np
 import shapely
 
-from workshop.road.car_parks.model import CAR_MODELS, SUV, VAN, Bay, BayShape, ParkedCar
+from workshop.road.car_parks.model import CAR_MODELS, Bay, BayShape, ParkedCar
 from workshop.shapes.polylines import to_the_left
 
 PROCESSES = 10
@@ -32,9 +32,26 @@ COLOURS = np.array(
     ]
 )
 COLOUR_SHARES = np.array([0.29, 0.13, 0.15, 0.12, 0.12, 0.06, 0.03, 0.05, 0.02, 0.02, 0.01])
-# shares of the CAR_MODELS
-MODELS_IN_TOWN = np.array([0.34, 0.25, 0.25, 0.12, 0.04])
-MODELS_IN_THE_WILD = np.array([0.16, 0.22, 0.30, 0.10, 0.22])
+# How often each model is met: in town, then in the wild. The lorries and the buses do not park there.
+SHARES = {
+    "city_car": (0.20, 0.10),
+    "compact": (0.16, 0.12),
+    "suv": (0.17, 0.18),
+    "panel_van": (0.09, 0.07),
+    "van": (0.03, 0.10),
+    "saloon": (0.07, 0.04),
+    "estate": (0.09, 0.11),
+    "runabout": (0.02, 0.02),
+    "old_4x4": (0.03, 0.06),
+    "pickup": (0.03, 0.05),
+    "delivery_van": (0.05, 0.02),
+    "minibus": (0.04, 0.04),
+    "motorhome": (0.02, 0.09),
+}
+MODELS_IN_TOWN, MODELS_IN_THE_WILD = np.array([SHARES.get(model.name, (0, 0)) for model in CAR_MODELS]).T
+RANK = {model.name: rank for rank, model in enumerate(CAR_MODELS)}
+MOSTLY_WHITE = [RANK[name] for name in ("van", "delivery_van", "motorhome")]
+OVERHANG = 1.1  # how far a car may stick out of a bay in town (m)
 
 
 # ---------------------------------------------------------------- rows
@@ -232,10 +249,11 @@ def _park_cars(car_park, bays, rng):
         if rng.random() > (occupancy if end_on else occupancy * 0.8):
             continue
         model = int(rng.choice(len(CAR_MODELS), p=shares))
-        if model == VAN and not end_on and CAR_MODELS[VAN].length > bay.shape.width - 0.4:
-            model = SUV
+        length = CAR_MODELS[model].length
+        if length > bay.shape.depth + OVERHANG and not wild if end_on else length > bay.shape.width - 0.4:
+            model = RANK["suv"]
         place, heading = _place_car(bay, model, wild, rng)
-        painted = model != VAN or rng.random() < 0.25
+        painted = model not in MOSTLY_WHITE or rng.random() < 0.25
         colour = COLOURS[rng.choice(len(COLOURS), p=COLOUR_SHARES)] if painted else COLOURS[0]
         cars.append(ParkedCar(place, heading, model, colour))
     return cars

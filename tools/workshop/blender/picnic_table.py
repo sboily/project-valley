@@ -5,7 +5,7 @@ import math
 import numpy as np
 
 from workshop.blender.shapes import Shape, joined
-from workshop.cars.traffic_cars import WHEEL_CELL, on_sheet
+from workshop.cars.sheet import WHEEL_CELL, on_sheet
 
 CORNERS = np.array([(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)])
 FACES = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
