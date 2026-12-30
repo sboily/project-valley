@@ -28,6 +28,7 @@ class Obstacle:
 var traffic_cars: Array[TrafficCar] = []
 var clock := 0.0  ## of the traffic lights (s)
 var lanes := TrafficLanes.new()
+var _zebras := ZebraStops.new()
 var _world: World
 var _darkness: Array[bool] = [false, false]  ## enough for headlights; enough for them to light up the road
 var _cars: Array[Car] = []  ## the players', then those of the opponents in a race
@@ -101,6 +102,7 @@ func _physics_process(delta: float) -> void:
 		_wait = BETWEEN_REVIEWS
 		_remove_lost_cars(wanted)
 		_add_cars(wanted)
+		_zebras.review(lanes, _world.passers_by.crossings_in_use())
 	var obstacles := [_obstacles(0), _obstacles(1)]
 	for lane in 2:
 		_drive_lane(lane, obstacles[lane], delta)
@@ -260,6 +262,9 @@ func _advance(car: TrafficCar, ahead: TrafficCar, obstacles: Array[Obstacle], de
 	for o in obstacles:
 		if o.on_lane and o.s > car.s and o.s - car.s < 160.0:
 			acceleration = minf(acceleration, _follow(car.v, free_speed, o.s - o.half_length - nose, o.speed))
+	var free_road := _zebras.headway(car.lane, nose, car.v)
+	if is_finite(free_road):
+		acceleration = minf(acceleration, _follow(car.v, free_speed, free_road + 1.8, 0.0))
 	acceleration = maxf(minf(acceleration, _at_light(car, free_speed)), -8.0)
 	if _sees_crash_coming(car, ahead, obstacles.slice(0, _players)):
 		car.frighten()

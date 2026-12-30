@@ -13,7 +13,7 @@ licences. Anyone who distributes the game or its packs has to keep these mention
 | Itinerary | computed by OSRM from OpenStreetMap | ODbL 1.0 |
 
 The files that hold positions drawn from OpenStreetMap (`route.json`, `road_network.bin`, `traffic.bin`, `driving_lines.bin`,
-`street_lamps.bin`) are themselves offered under the ODbL 1.0; the way they are made is in `tools/`.
+`street_lamps.bin`, `walkways.bin`) are themselves offered under the ODbL 1.0; the way they are made is in `tools/`.
 
 Street photos of Panoramax (authors "Eric S", "Matthieu F4FNE", "Lejun", "benoitdd" and IGN, CC BY-SA 4.0) were looked at to
 describe façades in Le Monêtier-les-Bains and Le Bourg-d'Oisans. No photo, nor any part of one, is in the project.
@@ -65,6 +65,40 @@ read when the player asks for it.
 MIT License
 
 Copyright (c) 2026 Alan Fischer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+</details>
+
+## Passers-by
+
+| What | From | Licence |
+| --- | --- | --- |
+| The people in the streets and their motions (`people/` in the scenery, simplified and cut into one sheet each) | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft | MIT, below |
+
+<details><summary>Licence of Microsoft Rocketbox</summary>
+
+```
+MIT License
+
+Copyright (c) 2020 Microsoft
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

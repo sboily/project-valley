@@ -2,7 +2,8 @@
 
 - materials, trees, rocks, sky: Poly Haven (CC0);
 - stars (Yale), Milky Way and Moon (NASA);
-- cars: "Car Concept" of Khronos (CC BY 4.0) and those of Stunt Rally 3 (licences in their about.txt files).
+- cars: "Car Concept" of Khronos (CC BY 4.0) and those of Stunt Rally 3 (licences in their about.txt files);
+- passers-by and their motions: Microsoft Rocketbox (MIT).
 
 What is already there and intact is not downloaded again. The list of the files of Poly Haven, with their fingerprints,
 is asked at each run: one small request per model.
@@ -77,6 +78,10 @@ SMALL_MODELS = [  # their pictures are only needed at 1024 pixels
 SKIES = ["kloofendal_48d_partly_cloudy_puresky"]
 CAR = "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb"
 GARAGE = "https://raw.githubusercontent.com/stuntrally/stuntrally3/d1e5d522e8f89199e9d10a6b83e8704864000701/data/cars/"
+# The files of the figures weigh 0.8 GB, and give 11 MB of shapes and motions.
+PEOPLE = (
+    "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/0943055db6ec570bcef9f2c8b41c9e5467c808f9/Assets/"
+)
 # Milky Way of the "Deep Star Maps 2020" and Moon of the "CGI Moon Kit" (NASA/Goddard, Scientific Visualization Studio),
 # stars of the Bright Star Catalogue (Yale)
 NASA = "https://svs.gsfc.nasa.gov/vis/a000000/"
@@ -135,14 +140,19 @@ def _sky(name):
     return [Wanted(picture["url"], FREE_ASSETS / "sky" / f"{name}.hdr", picture["md5"])]
 
 
-def _garage():
-    """Files of Stunt Rally 3, at a fixed version whose fingerprints are in garage.sha256."""
-    lines = Path(__file__).with_name("garage.sha256").read_text().splitlines()
-    return [Wanted(GARAGE + path, FREE_ASSETS / "garage" / path, digest) for digest, path in map(str.split, lines)]
+def _listed(source, folder):
+    """Files at a fixed version, whose fingerprints are in <folder>.sha256."""
+    lines = Path(__file__).with_name(f"{folder}.sha256").read_text().splitlines()
+    return [Wanted(source + path, FREE_ASSETS / folder / path, digest) for digest, path in map(str.split, lines)]
 
 
 def main():
-    wanted = [Wanted(CAR, FREE_ASSETS / "car" / "CarConcept.glb"), *NIGHT, *_garage()]
+    wanted = [
+        Wanted(CAR, FREE_ASSETS / "car" / "CarConcept.glb"),
+        *NIGHT,
+        *_listed(GARAGE, "garage"),
+        *_listed(PEOPLE, "people"),
+    ]
     for find, names in ((_material, SURFACES), (_model, TREES + SMALL_MODELS), (_sky, SKIES)):
         for files in client.in_parallel(find, names, client.FILE_THREADS):
             wanted += files

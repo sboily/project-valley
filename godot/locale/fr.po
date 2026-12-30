@@ -113,8 +113,8 @@ msgid "Quit the game"
 msgstr "Quitter le jeu"
 
 #: menu.gd
-msgid "Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Rain: Overcast, Alan Fischer (MIT). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."
-msgstr "Routes et bâtiments © les contributeurs d'OpenStreetMap (ODbL) et IGN. Relief et photos © IGN (Licence Ouverte 2.0). Pluie : Overcast, Alan Fischer (MIT). Voitures (modifiées) : Car Concept, Eric Chadwick / DGG (CC BY 4.0) ;\nCiel nocturne : NASA/Goddard SVS, ESA/Gaia/DPAC et Yale Bright Star Catalogue ; nuages : Poly Haven (CC0). Via Stunt Rally 3 : ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox et irokrhus (CC0)."
+msgid "Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Rain: Overcast, Alan Fischer (MIT). Passers-by: Microsoft Rocketbox (MIT). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."
+msgstr "Routes et bâtiments © les contributeurs d'OpenStreetMap (ODbL) et IGN. Relief et photos © IGN (Licence Ouverte 2.0). Pluie : Overcast, Alan Fischer (MIT). Passants : Microsoft Rocketbox (MIT). Voitures (modifiées) : Car Concept, Eric Chadwick / DGG (CC BY 4.0) ;\nCiel nocturne : NASA/Goddard SVS, ESA/Gaia/DPAC et Yale Bright Star Catalogue ; nuages : Poly Haven (CC0). Via Stunt Rally 3 : ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox et irokrhus (CC0)."
 
 #: menu.gd
 msgid "Exit full screen"
@@ -493,6 +493,10 @@ msgid "Traffic on the road"
 msgstr "Circulation sur la route"
 
 #: menu.gd
+msgid "People in the streets"
+msgstr "Passants dans les rues"
+
+#: menu.gd
 msgid "Fuel consumption"
 msgstr "Le réservoir se vide"
 
@@ -735,6 +739,14 @@ msgstr "Léger"
 #: settings.gd
 msgid "Heavy"
 msgstr "Dense"
+
+#: settings.gd
+msgid "Few"
+msgstr "Peu"
+
+#: settings.gd
+msgid "Many"
+msgstr "Beaucoup"
 
 #: settings.gd
 msgid "Stopped"

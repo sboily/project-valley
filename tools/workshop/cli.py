@@ -2,7 +2,7 @@
 
     uv run workshop STEP [options of the step]
 
-The steps "export", "renders" and "cockpits" run inside Blender: see tools/build.sh.
+The steps "export", "renders", "cockpits" and the first half of "people" run inside Blender: see tools/build.sh.
 """
 
 import importlib
@@ -19,6 +19,8 @@ STEPS = {
     "radio": ("workshop.radio.build", "music of the car radio"),
     "sky": ("workshop.sky.build", "atmosphere, clouds, stars, Moon, shadows of the mountains"),
     "street-lamps": ("workshop.road.street_lamps", "places of the lamps"),
+    "walkways": ("workshop.walkways.build", "where people walk in the towns and villages"),
+    "people": ("workshop.people.build", "passers-by and their motions"),
     "ski-lifts": ("workshop.ski_lifts.build", "pylons, cables and stations of the ski lifts"),
     "ski-runs": ("workshop.ski_runs.build", "ski runs, routes of the skiers and snow guns"),
     "seasons": ("workshop.vegetation.seasons", "where leaves fall and where snow cannot reach"),

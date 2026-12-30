@@ -21,6 +21,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `sky/` | time of day, sun, Moon and stars, shadow of the mountains, street lamps | `day_cycle.gd` |
 | `weather/` | overcast sky, rain, snowfall, fog and low clouds, thunderstorms, the real weather of the moment, wet road, what keeps the rain off, spray behind the cars | `weather.gd` |
 | `road/` | the road network, the line followed by automatic drivers, traffic | `road_path.gd`, `traffic.gd` |
+| `people/` | the passers-by of the towns and villages: how many, where, what they do, what they see of the cars | `passers_by.gd` |
 | `car/` | driving: engine and gearbox, wheels, controls, lights, bodywork; the data sheets of the six cars | `car.gd`, `garage.gd` |
 | `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors, rain on the windscreen and wipers | `cockpit.gd` |
 | `fuel/` | tank, filling stations, pump | `fuel.gd` |
@@ -45,6 +46,7 @@ The workshop, `tools/workshop/`: a Python package with one folder per subject. `
 | `geometry/` | the step that builds the landscape: the route, the ground, bridges, pavements, water, then the files of the game | `build.py` |
 | `relief/` | altitudes surveyed by laser, mountains in detail, simplified relief far away | `survey.py` |
 | `road/` | network, route and streets, their altitudes and surfaces, tunnels, dam, car parks, traffic, driving lines, snowbanks | `model.py`, `graph.py` |
+| `walkways/`, `people/` | where one can walk in the towns and villages; the passers-by and their motions | `build.py` in each, `cast.py` |
 | `signs/` | the sheet of the signs (`atlas.py`, `panels.py`) and the rules that place them, one file per kind of place | `build.py` |
 | `buildings/`, `vegetation/` | houses, trees, bushes, grass and rocks | `along_route.py`, `planting.py` |
 | `village/` | the places described wall by wall: `tables/` holds the descriptions, `houses/` and `furniture/` turn them into meshes | `villages.py`, `table_reader.py` |
@@ -180,6 +182,14 @@ To keep the game smooth:
   far each place is from the edge of a run, which `snow.gdshaderinc` turns into groomed snow). In the game, `src/world/ski_runs/` draws the skiers of each
   route in two calls, and the graphics card moves them: `skier.gdshader` reads the borders of the route and weaves between them. The game only tells it how
   long they have been skiing and how much of a crowd there is. The skiers on the chairs hang from the cable like the chairs (`lift_rider.gdshader`).
+- **People in the streets.** The step `walkways` (`workshop/walkways/`) draws the pavements, the paved streets and the squares of each tile on a grid of 25 cm,
+  takes away what is less than 32 cm from a wall, a pole or a trunk, and keeps the middle line of what is left (`skeleton.py`). `links.py` joins these lines
+  at the zebra crossings, across the side streets and where a pavement stops and goes on. `walkways.bin` holds the ways, the room on each side, and how
+  lively each one is. The step `people` turns figures and motions of Microsoft Rocketbox into three levels of detail (5000, 2000 and 600 triangles) on one
+  sheet per figure, and works out where each bone goes in each picture of each motion. In the game, `src/people/` has `passers_by.gd` decide how many people
+  there are and where, `passer_by.gd` what each one does, and `street_watch.gd` what they see of the cars. `person.gdshader` bends the figures on the graphics
+  card, from a picture with one row per moment of a motion: no skeleton, no animation player, and 70 people cost 0.2 ms of processor. To add a figure or a
+  motion: `cast.py`, then the enumeration at the top of `figures.gd` for a motion.
 - **Rivers beside a road.** `Earthworks` raises the ground up to the roads, but its banks stop at the water (`_keep_rivers`).
 - **Inside view.** `workshop/blender/cockpits.py` models each interior in Blender from the measures in `workshop/cockpit/drawings/` (one file per car):
   `Blender -b --factory-startup -P tools/workshop/blender/cockpits.py -- coupe`; add `--preview FOLDER eye,top` for pictures only. The three mirrors

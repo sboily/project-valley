@@ -12,10 +12,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Skiers and snowboarders go down in turns from 9:00 to 17:00, more of them in the middle of the day, fewer when it snows, none in a storm. Others sit on
   the chairlifts, or glide along the trails at the bottom of the valley.
 - In the evening and before dawn, snow groomers go up and down the runs with all their lamps on.
+- People in the streets of the towns and villages (scenery 11), on 124 km of pavements, squares and lanes: they stroll alone or with a friend, stop to
+  talk, look around or make a call. The streets are full late in the morning and at the end of the afternoon, nearly empty at night; in the rain fewer
+  people go out, with an umbrella, and in winter everyone is dressed warmly.
+- They wait at the zebra crossings until the road is clear, and the traffic stops for them. They run out of the way of a car that comes at them: nobody can
+  be hurt. Settings > Driving > People in the streets: none, few, normal or many.
 
 ### Changed
 
 - Scenery 11: some 700 trees and bushes that stood in the middle of a ski run are gone.
+- The vibration and the dead zone of the gamepad are now set in Settings > Controls.
 
 ## [0.7.0] - 2026-12-30
 

@@ -88,6 +88,7 @@ func set_around(p: Vector3, place_at: Callable) -> void:
 	_world.recenter_on(p)
 	place_at.call()
 	_world.traffic.restart()
+	_world.passers_by.restart()
 	_world.leash.forget()
 	_world.review_soon()
 

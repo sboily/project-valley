@@ -79,7 +79,7 @@ En caméra libre, le jeu est en pause et on vole où l'on veut, le paysage se ch
 
 Les commandes du premier tableau se changent dans Menu > Réglages, où se trouvent aussi la distance d'affichage, les ombres, l'herbe, la
 finesse de l'image, le plein écran, la sensibilité de la direction, les vibrations, l'aide à la trajectoire,
-la circulation (aucune, légère, normale, dense), la vitesse à laquelle le réservoir se vide et le volume du moteur, de la radio et des autres sons.
+la circulation (aucune, légère, normale, dense), les passants, la vitesse à laquelle le réservoir se vide et le volume du moteur, de la radio et des autres sons.
 
 ## Radio
 
@@ -190,6 +190,16 @@ où une voiture passe sont ouvertes : place d'Armes, collégiale, rue du Temple,
 Deux cascades se voient, et s'entendent, depuis la route. Le Voile de la Mariée, ou cascade de la Pisse, tombe de 230 m de la falaise de Mizoën, peu après
 le lac du Chambon : regarder derrière soi à gauche au km 67,8, ou à droite en descendant. Le Saut de la Pucelle se cache au fond de sa gorge au-dessus
 des Fréaux, à gauche au km 75,6, juste avant La Grave. L'hiver, elles sont gelées.
+
+## Les passants
+
+Dans les villes et les villages, des gens marchent sur les trottoirs, s'arrêtent pour discuter, regardent la montagne ou téléphonent. Les endroits les plus animés
+sont la rue principale du Monêtier-les-Bains (km 101,3), Chantemerle (km 109,7) et la vieille ville de Briançon. Les rues se remplissent le matin, sont pleines vers
+11 h et 17 h, et presque vides la nuit. Sous la pluie, ceux qui sortent quand même ont un parapluie ; l'hiver, tout le monde est habillé chaudement.
+
+Au passage piéton, ils regardent et attendent que la route soit libre. La circulation s'arrête pour eux, et si vous vous arrêtez, ils traversent devant vous. Si une
+voiture monte sur le trottoir, ils s'écartent en courant : on ne peut blesser personne. Pendant une course sur route fermée, personne ne traverse. Menu > Réglages >
+Conduite > « Passants dans les rues » règle leur nombre : aucun, peu, normal, beaucoup.
 
 ## Les remontées mécaniques
 

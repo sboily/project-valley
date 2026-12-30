@@ -8,7 +8,7 @@ const FILE_PATH := "user://settings.cfg"
 const VALUES := {
 	language = "",  # the system's; see l10n.gd
 	full_screen = false, vsync = true, distance = 1, shadows = 1, grass = 2, sharpness = 1.0, frame_counter = false,
-	steering_sensitivity = 1.0, vibrations = 0.7, stability = true, dead_zone = 0.12, traffic = 2, car = "concept", engine_volume = 0.8, ambience_volume = 0.8,
+	steering_sensitivity = 1.0, vibrations = 0.7, stability = true, dead_zone = 0.12, traffic = 2, passers_by = 2, car = "concept", engine_volume = 0.8, ambience_volume = 0.8,
 	radio = false, station = "", radio_volume = 0.8, radio_muffled = false, radio_tunnels = true, music_folder = "",  # see radio.gd
 	hour = 15.5, time_rate = 2, moon = 2, weather = 1, season = 1, snow = 2, view = 0, fuel_use = 2,
 	car2 = "concept", view2 = 0, split = 0, swapped = false,  # with two players: player 2, layout of the pictures, swapped controls
@@ -24,6 +24,7 @@ const SPLITS: Array[String] = ["Side by side", "Top and bottom"]  ## layout of t
 const DISTANCES: Array[Array] = [["Near", 1500.0, 1100.0], ["Standard", 2300.0, 1900.0], ["Far", 3200.0, 2800.0]]  ## name, terrain and villages (m), trees (m)
 const GRASSES: Array[Array] = [["Off", 0.0], ["Near", 70.0], ["Standard", 130.0], ["Far", 200.0]]
 const TRAFFICS: Array[Array] = [["None", 0], ["Light", 9], ["Normal", 18], ["Heavy", 32]]  ## cars driving within 900 m
+const PASSERS_BY: Array[Array] = [["None", 0.0], ["Few", 0.45], ["Normal", 1.0], ["Many", 1.8]]  ## share of the usual number of people in the streets
 const TIME_RATES: Array[Array] = [
 	["Stopped", 0.0], ["Real time (one hour per hour)", 1.0], ["One hour in 6 minutes", 10.0], ["One hour in 2 minutes", 30.0], ["One hour in 30 seconds", 120.0], ["The time it is now", 1.0],
 ]
@@ -42,7 +43,7 @@ const SHADOWS: Array[Array] = [["Low", 2048, 220.0], ["Medium", 4096, 380.0], ["
 
 ## Settings kept as an index in a table.
 const CHOICES := {
-	distance = DISTANCES, shadows = SHADOWS, grass = GRASSES, traffic = TRAFFICS, time_rate = TIME_RATES, moon = MOONS, season = SEASONS, snow = SNOWS,
+	distance = DISTANCES, shadows = SHADOWS, grass = GRASSES, traffic = TRAFFICS, passers_by = PASSERS_BY, time_rate = TIME_RATES, moon = MOONS, season = SEASONS, snow = SNOWS,
 	fuel_use = FUEL_RATES, split = SPLITS, weather = WEATHERS, paint = Paint.LIST, paint2 = Paint.LIST,
 }
 
@@ -129,6 +130,7 @@ static func _dictionary(file: ConfigFile, section: String, key: String) -> Dicti
 ## Tests always start from the same settings, except those given by environment variables: see docs/tests.md.
 func _prepare_test() -> void:
 	_values.traffic = int(OS.get_environment("TRAFFIC"))
+	_values.passers_by = int(OS.get_environment("PASSERS_BY"))
 	_values.hour = float(OS.get_environment("HOUR")) if OS.has_environment("HOUR") else 15.5
 	_values.time_rate = 0
 	_values.season = int(OS.get_environment("SEASON"))

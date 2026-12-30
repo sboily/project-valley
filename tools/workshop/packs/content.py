@@ -18,7 +18,7 @@ CUTS = {
     103: "Le Monêtier-les-Bains",
     116: "Briançon",
 }
-CORE = ("garage", "car", "cockpit", "sounds", "sky", "textures/materials", "textures/surfaces")
+CORE = ("garage", "car", "cockpit", "people", "sounds", "sky", "textures/materials", "textures/surfaces")
 MAP = ("scenery", "seasons", "textures/far", "textures/far_relief")
 MAP_FILES = (
     "route.json",
@@ -26,6 +26,7 @@ MAP_FILES = (
     "traffic.bin",
     "driving_lines.bin",
     "street_lamps.bin",
+    "walkways.bin",
     "waterfalls.json",
     "ski_lifts.json",
     "ski_runs.json",

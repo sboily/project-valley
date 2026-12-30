@@ -1,13 +1,15 @@
 class_name ControlsTab
 extends SettingsTab
-## The keys and gamepad buttons of each action. The list is longer than the page: it follows the row being chosen.
+## What the gamepad does, and the keys and gamepad buttons of each action. The list is longer than the page: it follows the row being chosen.
 
 const NAME_WIDTH := 270.0
 const BUTTON_WIDTH := 176.0
-const LIST_HEIGHT := 470.0
+const LIST_HEIGHT := 370.0
 
 func _init(menu: Menu) -> void:
 	super(menu)
+	_choice(tr("Gamepad vibration"), "vibrations", [0.0, 0.35, 0.7, 1.0], [tr("Off"), tr("Mild"), tr("Medium"), tr("Intense")])
+	_choice(tr("Stick dead zone"), "dead_zone", [0.05, 0.12, 0.2, 0.3], [tr("Very low"), tr("Normal"), tr("Wide"), tr("Very wide")])
 	var titles := _add_row(8)
 	for title: String in ["", tr("Keyboard"), tr("Keyboard (2nd choice)"), tr("Gamepad")]:
 		var label := Look.label(title, 14, Look.GREY)

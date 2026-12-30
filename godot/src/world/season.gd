@@ -13,7 +13,7 @@ var _world: World
 var _map: Image  ## red: share of the ground covered by broadleaved trees; green: by larches
 var _clouds := {}  ## player -> [falling leaves, leaves and snow stirred up by their car]
 var _shelters: Image  ## tunnels and galleries, where the road stays dry
-var _autumn := false
+var autumn := false
 var winter := false
 var _limit := 700.0  ## altitude where the snow begins (m)
 var _measured := INF  ## where it really begins today; INF: as the player has chosen (m)
@@ -135,16 +135,16 @@ func _powder(number: int, duration: float) -> GPUParticles3D:
 
 
 func _apply() -> void:
-	_autumn = int(Settings.value("season")) == AUTUMN
+	autumn = int(Settings.value("season")) == AUTUMN
 	var before := winter
 	winter = int(Settings.value("season")) == WINTER
 	_limit = _measured if is_finite(_measured) else float(Settings.SNOWS[Settings.value("snow")][1])
-	RenderingServer.global_shader_parameter_set("autumn", 1.0 if _autumn else 0.0)
+	RenderingServer.global_shader_parameter_set("autumn", 1.0 if autumn else 0.0)
 	_cover()
 	Plants.drop_leaves(winter)
 	for l: Array in _clouds.values():
-		l[0].visible = _autumn
-		l[1].visible = _autumn
+		l[0].visible = autumn
+		l[1].visible = autumn
 		l[2].visible = winter
 	if winter != before:
 		_world.scenery.cover_with_snow()
@@ -248,7 +248,7 @@ func _process(delta: float) -> void:
 func _drop_leaves(j: Player, review: bool) -> void:
 	var fall: GPUParticles3D = _clouds[j][0]
 	var wake: GPUParticles3D = _clouds[j][1]
-	if not _autumn:
+	if not autumn:
 		fall.emitting = false
 		wake.emitting = false
 		return

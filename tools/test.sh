@@ -24,6 +24,8 @@ TESTS=(
 	'TRAFFIC=0 waterfalls'
 	'TRAFFIC=0 ski_lifts'
 	'TRAFFIC=0 ski_runs'
+	'TRAFFIC=0 PASSERS_BY=2 HOUR=11 passers_by'
+	'TRAFFIC=2 PASSERS_BY=2 HOUR=11 people_and_cars'
 	'way_back'
 	'FUEL=2 fuel'
 	'TRAFFIC=2 CAR=0 impacts 92'

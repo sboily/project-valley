@@ -138,6 +138,16 @@ From Le Monêtier-les-Bains to Briançon, the slopes on the right carry the fift
 see them are the way out of Le Monêtier (km 102), the way into Villeneuve (km 105.4 to 107) and Chantemerle (km 109.7). In winter they all run from 9
 to 16:45; in summer a few gondolas and chairlifts do. At night, in autumn and in a storm, nothing moves.
 
+## People in the streets
+
+In the towns and villages, people walk along the pavements, stop to talk, look at the mountains or make a call. The liveliest places are the main street of
+Le Monêtier-les-Bains (km 101.3), Chantemerle (km 109.7) and the old town of Briançon. The streets fill up in the morning, are full around 11:00 and 17:00,
+and nearly empty at night. In the rain, those who still go out have an umbrella.
+
+At a zebra crossing they look, and wait until the road is clear. The traffic stops for them; if you stop, they cross in front of you. Drive onto the
+pavement, and they run out of the way: nobody can be hurt. During a race on a closed road, nobody crosses. Settings > Driving > People in the streets chooses
+how many there are: none, few, normal, many.
+
 ## Ski runs
 
 In winter, the slopes of Serre Chevalier have their 240 km of ski runs, with their groomed snow, their poles and their snow guns. Skiers and snowboarders go
