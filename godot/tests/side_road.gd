@@ -134,6 +134,12 @@ func _close_for_the_winter() -> void:
 	await _at(3.0)
 	await steps(80)
 	verify("but someone who starts up there finds it open", _gate().collision_layer == 0 and not _gate().visible)
+	await _at(0.04)
+	await steps(80)
+	verify("it does not come down on a car that leaves the pass", _gate().collision_layer == 0 and world.snow_gates.is_shut(road))
+	await _at(0.015)
+	await steps(80)
+	verify("but closes behind it", _gate().collision_layer != 0)
 	settings.adjust("season", SUMMER)
 	await steps(80)
 

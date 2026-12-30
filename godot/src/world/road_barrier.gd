@@ -29,6 +29,10 @@ func open(yes: bool) -> void:
 	collision_layer = 0 if yes else Car.GROUND_LAYER
 
 
+func is_open() -> bool:
+	return collision_layer == 0
+
+
 func _add_boards(width: float) -> void:
 	var striped := StandardMaterial3D.new()
 	striped.albedo_texture = _striped_picture()

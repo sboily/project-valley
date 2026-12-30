@@ -6,6 +6,7 @@ extends Node3D
 
 const FROM_ROUTE := 40.0  ## from the start of the side road to its winter barrier (m)
 const FROM_END := 12.0  ## from the other barrier to the last point (m)
+const CLEAR := 12.0  ## a barrier does not come down closer than this to a car (m)
 const BETWEEN_REVIEWS := 0.5  ## s
 
 var _world: World
@@ -44,7 +45,12 @@ func _physics_process(delta: float) -> void:
 		return
 	_wait = BETWEEN_REVIEWS
 	for stretch in _gates:
-		_gates[stretch].open(not is_shut(stretch))
+		var gate := _gates[stretch]
+		gate.open(not is_shut(stretch) or gate.is_open() and _someone_near(gate))
+
+
+func _someone_near(gate: RoadBarrier) -> bool:
+	return _world.players.any(func(player: Player) -> bool: return player.car.global_position.distance_to(gate.global_position) < CLEAR)
 
 
 ## Nobody may go up: it is winter, and no player is there already.
