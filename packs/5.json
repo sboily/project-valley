@@ -1,6 +1,6 @@
 {
  "format": 5,
- "program": "0.6.0",
+ "program": "0.7.0",
  "base": "https://github.com/sboily/project-valley/releases/download",
  "packs": [
   {
@@ -53,7 +53,7 @@
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "1357fc624198",
+   "version": "6f5c16e8c483",
    "parts": [
     {
      "version": "a0dcb6dd7aae",
@@ -110,6 +110,14 @@
      "unpacked": 53051532,
      "sha256": "f3d445611d973f9646b32766276dd47b35e0ba663aac4c6cb767ed5ad5177f9b",
      "release": "scenery-9"
+    },
+    {
+     "version": "6f5c16e8c483",
+     "file": "map-6f5c16e8c483.pvp",
+     "size": 253316,
+     "unpacked": 638952,
+     "sha256": "c18aaefd6bafc9326eecdc40e8ddbe8d3f6bf093909c4461217343efedcf44f7",
+     "release": "scenery-10"
     }
    ]
   },
@@ -290,7 +298,7 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "359af570119e",
+   "version": "8da33c209215",
    "parts": [
     {
      "version": "a98c2903fbf2",
@@ -355,6 +363,14 @@
      "unpacked": 46464568,
      "sha256": "eb1b77dc0c71471b1bb1fb135577413128e51bcba566d45e10c2ea551625eea1",
      "release": "scenery-9"
+    },
+    {
+     "version": "8da33c209215",
+     "file": "km-079-103-8da33c209215.pvp",
+     "size": 920007,
+     "unpacked": 1505324,
+     "sha256": "f13ea4aa13c775b8b0d6640c87248c72aecd1e83254658073e02249a670246d2",
+     "release": "scenery-10"
     }
    ]
   },
@@ -363,7 +379,7 @@
    "title": "Le Monêtier-les-Bains – Briançon",
    "from": 103,
    "to": 116,
-   "version": "8a1851c453d1",
+   "version": "8fc68311068b",
    "parts": [
     {
      "version": "8a1851c453d1",
@@ -372,6 +388,14 @@
      "unpacked": 974347256,
      "sha256": "e60def3a096682039d4aa96b8f477db865d5a93b4d50f1c3b557c0f7055cb533",
      "release": "scenery-9"
+    },
+    {
+     "version": "8fc68311068b",
+     "file": "km-103-116-8fc68311068b.pvp",
+     "size": 2995327,
+     "unpacked": 4679692,
+     "sha256": "abc326f5b54f9c0f8b499fcdaa0f615ae09c10b8e6a87ff7ffa89266fc8eb65e",
+     "release": "scenery-10"
     }
    ]
   }
