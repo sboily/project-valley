@@ -20,7 +20,7 @@ from workshop.village.drawing.outlines import arch, rectangle
 FRAME = 0.065  # width of the window frames (m)
 
 
-def _joinery(wall, opening, d, leaves=2, transom=True, glass=GLASS):
+def joinery(wall, opening, d, leaves=2, transom=True, glass=GLASS):
     """Frame and pane at the back of a rectangular opening (u, v, width, height)."""
     u, v, width, height = opening
     e, right, top = FRAME, u + width, v + height
@@ -40,12 +40,12 @@ def _joinery(wall, opening, d, leaves=2, transom=True, glass=GLASS):
         wall.face("v_wood", across, upwards, d + 0.03, wall.woodwork, upwards[1] - upwards[0] > across[1] - across[0])
 
 
-def _curtains(wall, opening, d):
-    """Behind three windows out of five."""
+def curtains(wall, opening, d, share=0.16):
+    """Behind three windows out of five; share: of the width that each side hides, at least."""
     u, v, width, height = opening
     k = int(abs(u * 37 + v * 91 + wall.seed * 13)) % 5
     if wall.detailed and k < 3:
-        w = width * (0.16 + 0.05 * k)
+        w = width * (share + 0.05 * k)
         for x in (u + 0.07, u + width - 0.07 - w):
             wall.face("v_plaster", (x, x + w), (v + 0.08, v + height - 0.08), d + 0.012, CURTAIN * 0.55)
 
@@ -72,9 +72,9 @@ def window(wall, u, v, width, height, shutters=False, framed=False, rise=0.0):
         return
     outline = arch(u, v, width, height, rise) if rise else rectangle(u, v, width, height)
     wall.reveal(outline, 0.2, np.minimum(wall.colour * 1.06, 0.9))
-    _joinery(wall, (u, v, width, height), -0.19, 1 if width < 0.62 else 2 if width < 1.7 else round(width / 0.9))
-    _curtains(wall, (u, v, width, height), -0.19)
-    wall.box("v_plaster", (u - 0.08, right + 0.08), (v - 0.09, v), (-0.2, 0.07), STONE * 0.9)
+    joinery(wall, (u, v, width, height), -0.19, 1 if width < 0.62 else 2 if width < 1.7 else round(width / 0.9))
+    curtains(wall, (u, v, width, height), -0.19)
+    wall.box("v_plaster", (u - 0.08, right + 0.08), (v - 0.09, v), (-0.2, 0.07), wall.sill * 0.9)
     if framed:
         wall.surround(outline, 0.16, 0.02, LIGHT_STONE)
     if shutters:
@@ -99,9 +99,9 @@ def door(wall, u, v, width, height, glazed=False):
     wall.reveal(rectangle(u, v, width, height), 0.16, wall.colour)
     if glazed:
         glass = (u, v + 0.45, width, height - 0.45)
-        _joinery(wall, glass, -0.15, 1 if width < 1.15 else 2, False)
+        joinery(wall, glass, -0.15, 1 if width < 1.15 else 2, False)
         wall.face("v_wood", (u, right), (v, v + 0.5), -0.115, wood, True)
-        _curtains(wall, glass, -0.15)
+        curtains(wall, glass, -0.15)
     else:
         wall.face("v_wood", (u, right), (v, top), -0.15, wood, True)
         for across, upwards in (
@@ -178,7 +178,7 @@ def shop_window(wall, u, v, width, height):
         wall.face("v_glass", (u, right), (v, v + height), 0.03, GLASS)
         return
     wall.reveal(rectangle(u, v, width, height), 0.22, wall.colour)
-    _joinery(wall, (u, v, width, height), -0.2, max(1, round(width / 1.25)), False, SHOP_GLASS)
+    joinery(wall, (u, v, width, height), -0.2, max(1, round(width / 1.25)), False, SHOP_GLASS)
     if v > 0.3:
         wall.box("v_plaster", (u - 0.06, right + 0.06), (v - 0.08, v), (-0.2, 0.06), STONE * 0.9)
     if v < 1.2 and height > 1.2:  # a few objects behind the glass
@@ -191,10 +191,19 @@ def shop_window(wall, u, v, width, height):
             x += w + rng.uniform(0.05, 0.5)
 
 
-def garage(wall, u, v, width, height):
-    """Sectional door."""
+def garage(wall, u, v, width, height, glazed=False):
+    """Sectional door; glazed: light frames around large panes."""
     across, upwards = (u, u + width), (v, v + height)
     colour = wall.woodwork * (1 if wall.woodwork.max() < 0.3 else 0.6)
+    if glazed:
+        depth = -0.2 if wall.detailed else 0.03
+        if wall.detailed:
+            wall.reveal(rectangle(u, v, width, height), 0.25, wall.colour)
+        wall.face("v_plaster", across, upwards, depth, CURTAIN)
+        for i, j in np.ndindex(4, 5):
+            place = (u + width * (i + 0.06) / 4, u + width * (i + 0.94) / 4)
+            wall.face("v_glass", place, (v + height * (j + 0.08) / 5, v + height * (j + 0.92) / 5), depth + 0.02, GLASS)
+        return
     if not wall.detailed:
         wall.face("v_wood", across, upwards, 0.03, colour)
         return
@@ -203,6 +212,46 @@ def garage(wall, u, v, width, height):
     for k in (1, 2, 3):
         joint = (v + height * k / 4 - 0.02, v + height * k / 4 + 0.02)
         wall.face("v_wood", across, joint, -0.23, colour * 0.5)
+
+
+def french_window(wall, u, v, width, height):
+    """Glazed from top to bottom, onto a balcony or a terrace."""
+    right, top = u + width, v + height
+    if not wall.detailed:
+        wall.face("v_wood", (u, right), (v, top), 0.015, wall.woodwork)
+        wall.face("v_glass", (u + 0.07, right - 0.07), (v + 0.07, top - 0.07), 0.03, GLASS)
+        return
+    wall.reveal(rectangle(u, v, width, height), 0.2, wall.colour)
+    opening = (u, v, width, height)
+    joinery(wall, opening, -0.19, 1 if width < 0.95 else max(2, round(width / 1.0)), False)
+    curtains(wall, opening, -0.19, 0.04)
+
+
+def recess(wall, opening, depth, colour, glazed):
+    """Balcony set into the wall: light inner walls, and a window at the back; glazed: width of this window."""
+    u, v, width, height = opening
+    if not wall.detailed:
+        wall.face("v_plaster", (u, u + width), (v, v + height), 0.02, colour * 0.3)
+        wall.face("v_glass", (u + 0.2, u + 0.2 + glazed), (v + 0.05, v + 2.05), 0.035, GLASS)
+        return
+    wall.reveal(rectangle(u, v, width, height), depth, colour)
+    wall.face("v_plaster", (u, u + width), (v, v + height), -depth, colour)
+    joinery(wall, (u + 0.2, v + 0.05, glazed, min(2.1, height - 0.15)), -depth + 0.03, max(2, round(glazed)), False)
+
+
+def glazing(wall, outline, glass=GLASS):
+    """Panes in an opening of any shape, with upright bars every metre."""
+    shape = shapely.Polygon(outline)
+    x0, y0, x1, y1 = shape.bounds
+    if not wall.detailed:
+        wall.polygon("v_glass", shape, 0.03, glass)
+        return
+    wall.reveal(np.asarray(outline), 0.2, wall.colour)
+    wall.polygon("v_glass", shape, -0.19, glass)
+    wall.polygon("v_wood", shape.difference(shape.buffer(-FRAME, join_style="mitre")), -0.16, wall.woodwork)
+    for x in np.linspace(x0, x1, max(2, round(x1 - x0)) + 1)[1:-1]:
+        bar = shapely.box(x - FRAME / 2, y0, x + FRAME / 2, y1).intersection(shape)
+        wall.polygon("v_wood", bar, -0.155, wall.woodwork, True)
 
 
 def loggia(wall, u, v, width, height):
@@ -214,4 +263,4 @@ def loggia(wall, u, v, width, height):
     wall.reveal(rectangle(u, v, width, height), depth, wall.colour * 0.55)
     wall.face("v_plaster", across, upwards, -depth, wall.colour * 0.4)
     w = min(1.6, width * 0.6)
-    _joinery(wall, (u + (width - w) / 2, v + 0.05, w, min(2.05, height - 0.15)), -depth + 0.03, 2, False)
+    joinery(wall, (u + (width - w) / 2, v + 0.05, w, min(2.05, height - 0.15)), -depth + 0.03, 2, False)

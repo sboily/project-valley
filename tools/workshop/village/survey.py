@@ -12,7 +12,7 @@ from workshop.shapes.polygons import largest, polygons_of
 from workshop.village.drawing.colours import linear
 from workshop.village.drawing.wall import Finish, Plinth
 
-MATERIALS = {"stone": "v_stone", "wood": "v_wood", "ribbed": "v_metal"}  # of the tables
+MATERIALS = {"stone": "v_stone", "wood": "v_wood", "ribbed": "v_metal", "metal": "v_metal"}  # of the tables
 WOODWORK = "5a3a28"  # when the table does not tell
 SMALLEST = 8  # footprint of a building (m²)
 UNKNOWN_TINT = np.array([0.25, 0.25, 0.25])
@@ -82,6 +82,9 @@ class House:
     recess: np.ndarray = field(default_factory=lambda: np.zeros(2))  # moved by this much, away from the road
     detailed: bool = False  # close to the road, or in an old town
     in_old_town: bool = False
+    year: int = 0  # when it was built, see houses/alpine/scheme.py
+    galleries: list = field(default_factory=list)  # (footprint, height) of its roofed balconies, in the valley
+    written: dict = field(default_factory=dict)  # its line of tables/valley_styles.txt
 
     @property
     def moved_footprint(self):

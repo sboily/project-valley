@@ -13,19 +13,22 @@ from workshop.village.drawing.panel import measure
 from workshop.village.drawing.sign_sheet import SignSheet
 from workshop.village.drawing.wall import Plinth, Profile, RoadClearance, Wall
 from workshop.village.houses import church, imagined, openings, projections, town_facades
+from workshop.village.houses.alpine.dressing import Dressing
 from workshop.village.houses.chimneys import draw_chimneys, draw_roof_windows
 from workshop.village.houses.facades import dress
-from workshop.village.houses.looks import Nature, choose_looks
+from workshop.village.houses.looks import Nature, choose_looks, valley_looks
 from workshop.village.houses.passage import MARGIN, cut, draw_vault, dress_gate, find_passages
 from workshop.village.houses.roof import read_roof
-from workshop.village.houses.roof_cover import THICKNESS, RoofCover
-from workshop.village.houses.roof_planes import altitude, main_axis
+from workshop.village.houses.roof_cover import RoofCover
+from workshop.village.houses.roof_planes import THICKNESS, altitude, main_axis
 from workshop.village.houses.shelter import draw_frame
+from workshop.village.houses.steeples import draw_steeple, steeple_of
 from workshop.village.landmarks.catalogue import LANDMARKS
 from workshop.village.survey import Laser, facade_near
 
 SHOPPING_STREETS = ("Grande Rue", "Rue Mercerie", "Place d'Armes", "Rue Porte Méane")  # of the fortified town
 SHOPS_WITHIN = 7.0  # of their axis (m)
+LARGE_CHURCH = 100  # m²: with tall windows
 LARGEST_GATE_HOUSE = 160  # m²: a small building with a street under it
 
 
@@ -99,42 +102,78 @@ class HouseBuilder:
         self.gate = bool(self.passages) and self.footprint.area < LARGEST_GATE_HOUSE  # of the ramparts
         self.neighbours = site.around(index)
         self.rng = np.random.default_rng(index * 7919 + 13)
+        self.dressing = None  # of the houses and blocks of flats of the valley
+        if site.character == Character.VALLEY:
+            self.rng = np.random.default_rng(int(self.house.key[-10:]))  # does not depend on the other buildings
+            if not (self.nature.annex or self.nature.workshop or self.nature.sacred):
+                self.dressing = Dressing(self.house, self.house.written, site.road, self.rng)
         self.mesh = MeshBuilder(site.signs, in_church=self.nature.sacred)
         self.clearance = RoadClearance(site.road, site.ground, self.house.recess)
         self.roof = self.looks = None
 
     def build(self):
         """The mesh builder, or None when there is nothing to draw."""
-        site, house, nature = self.site, self.house, self.nature
+        site, house = self.site, self.house
         if landmark := LANDMARKS.get(house.key):
             landmark(self.mesh, site.ground)
             return self.mesh
-        self.roof = read_roof(site, house, self.neighbours, nature.church, self.rng)
+        if self._is_steeple():
+            return self.mesh
+        dressing = self.dressing
+        overhang = dressing.scheme.overhang if dressing else None
+        self.roof = read_roof(site, house, self.neighbours, self.nature.church, self.rng, overhang)
         if self.roof is None:
             return None
-        self.looks = choose_looks(house, nature, self.rng)
+        if dressing:
+            self.looks = valley_looks(house, dressing, self.rng)
+        else:
+            self.looks = choose_looks(house, self.nature, self.rng)
         if self.gate:
             self.looks = self.looks.in_stone()
-        cover = RoofCover(self.mesh, house, self.roof, self.looks, self.clearance)
-        cover.draw(with_setbacks=not (nature.annex or nature.sacred))
-        if nature.shelter:
+        sides = self._cover()
+        if self.nature.shelter:
             draw_frame(self.mesh, self.footprint, self.roof.slopes, site.ground, self.looks.walls.woodwork)
-            return self.mesh
-        sides = self._sides()
-        if not sides:
-            return self.mesh
-        entrance = self._entrance(sides)
-        for side in sides:
-            self._draw_side(side, side is entrance)
-        draw_chimneys(self.mesh, house, self.roof, self.looks.walls.colour, nature.annex)
-        if house.detailed and not nature.annex:
+        elif sides:
+            entrance = self._entrance(sides)
+            for side in sides:
+                self._draw_side(side, side is entrance)
+            self._finish()
+        return self.mesh
+
+    def _is_steeple(self):
+        """Draws the bell tower of a church; True when the building is this tower and nothing else."""
+        steeple = steeple_of(self.house)
+        if not steeple:
+            return False
+        draw_steeple(self.mesh, steeple, self.site.ground, main_axis(self.footprint))
+        return self.footprint.area < 2 * steeple.width**2
+
+    def _cover(self):
+        """The roof. Returns the walls under it, none for a shelter."""
+        nature, dressing = self.nature, self.dressing
+        cover = RoofCover(self.mesh, self.house, self.roof, self.looks, self.clearance, dressing)
+        with_setbacks = not (nature.annex or nature.sacred)
+        if dressing:  # the facades set back above a roof have their floors at the same level as the others
+            sides = self._sides()
+            dressing.measure(sides, self._entrance(sides))
+            cover.draw(with_setbacks)
+            return sides
+        cover.draw(with_setbacks)
+        return [] if nature.shelter else self._sides()
+
+    def _finish(self):
+        """What goes on the roof and through the building."""
+        nature = self.nature
+        bare = nature.sacred and self.site.character == Character.VALLEY
+        if not bare:
+            draw_chimneys(self.mesh, self.house, self.roof, self.looks.walls.colour, nature.annex)
+        if self.house.detailed and not nature.annex and not bare:
             draw_roof_windows(self.mesh, self.roof.slopes, self.rng)
         for passage in self.passages:
             if self.footprint.contains(passage.middle):
                 draw_vault(self.mesh, passage, self.looks.walls.colour)
         if nature.church:
-            church.bell_tower(self.mesh, site.ground, site.church_axis)
-        return self.mesh
+            church.bell_tower(self.mesh, self.site.ground, self.site.church_axis)
 
     # ------------------------------------------------ walls
     def _sides(self):
@@ -207,10 +246,17 @@ class HouseBuilder:
         passages = self._openings(side)
         surveyed = facade_near(self.house.facades, side.middle, 0.6)
         finish = surveyed.finish(walls.colour, walls.material) if surveyed else walls
-        wall = Wall(self.mesh, side.start, side.end, side.base, finish, self.house.detailed, self.clearance)
+        detailed = self.house.detailed and (not self.dressing or self.dressing.shows(side))
+        wall = Wall(self.mesh, side.start, side.end, side.base, finish, detailed, self.clearance)
         if surveyed:
             plinth = surveyed.style.plinth or Plinth(plinth.height, finish.colour * 0.75)
             dress(wall, surveyed, profile, side.bottom - side.base)
+        elif self.dressing:
+            if side.length > 1.6 and self._is_open(side):
+                self.dressing.dress(wall, side, is_entrance, self._is_open, self.neighbours, self.roof)
+                self.dressing.under_eaves(wall, side, self.roof.slopes)
+            else:
+                self.dressing.cover(wall, profile)
         elif self._is_open(side) and not self.gate:
             self._imagine(wall, side, is_entrance, passages)
         for opening in passages:
@@ -233,7 +279,9 @@ class HouseBuilder:
             if side.length > 4.5:
                 self._sacred_facade(wall, profile, is_entrance)
         elif nature.workshop:
-            if side.length > 4:
+            if side.length > 12 and self.house.written.get("doors") == "glazed":
+                imagined.glazed_doors(wall, profile, open_at)
+            elif side.length > 4:
                 imagined.workshop(wall, profile, self.rng, open_at)
         elif side.length > 1.6:
             if nature.annex:
@@ -261,6 +309,10 @@ class HouseBuilder:
                     church.splayed_window(wall, u, 4.6, 1.5, 3.2)
         elif is_entrance:
             openings.arched_door(wall, length / 2 - 0.7, 0, 1.4, 2.6)
+        elif self.site.character == Character.VALLEY and self.footprint.area > LARGE_CHURCH:
+            for u in middles:
+                if profile.height(u) > 5.6:
+                    openings.window(wall, u - 0.45, 2.9, 0.9, 2.1, framed=True, rise=0.45)
         else:
             for u in middles:
                 if profile.height(u) > 3.6:

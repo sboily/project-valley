@@ -54,6 +54,11 @@ class Zone(NamedTuple):
 ZONES = [
     Zone("monetier", Area(975392, 6435840, 977952, 6437888), 1500.0),
     Zone("bourg", Area(937280, 6444928, 938304, 6445952), 700.0),
+    # from Le Monêtier to Briançon: each one shares a strip of 24 m with the next one, see EDGE in village/area.py
+    Zone("guibertes", Area(977928, 6434500, 979464, 6436548), 1500.0),
+    Zone("villeneuve", Area(979440, 6432700, 982000, 6434748), 1500.0),
+    Zone("chantemerle", Area(981976, 6431700, 983512, 6433748), 1500.0),
+    Zone("saint_chaffrey", Area(983488, 6429672, 986560, 6432744), 1500.0),
     Zone("briancon", Area(986112, 6428160, 988160, 6429696), 1300.0, fortified=True),
 ]
 WALLS = client.Overpass((client.MAIN, client.KUMI, client.PRIVATE_COFFEE), attempts=8, timeout=60, pause=3)

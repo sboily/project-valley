@@ -5,6 +5,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- Scenery 9: the valley of Serre Chevalier, from Le Freyssinet to Briançon, has its own buildings. They were flat walls with painted windows; they now
+  have balconies with their posts and railings, set-in windows, boarded gables, stone bases, timbers under deep roofs, dormers, chimneys, garages and
+  shops. Blocks of flats, farms, chalets, villas and hotels each have their way of being built, their colours and their time. The roofs, the dormers
+  and the six bell towers come from the laser survey of IGN, the balconies from its map, and about a hundred buildings along the road were checked
+  on street photos.
+
 ## [0.6.0] - 2026-12-29
 
 ### Added

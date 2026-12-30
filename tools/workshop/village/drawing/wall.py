@@ -7,6 +7,7 @@ from typing import NamedTuple
 import numpy as np
 import shapely
 
+from workshop.village.drawing.colours import STONE
 from workshop.village.drawing.panel import Panel
 
 ROAD_HALF_WIDTH = 3.45  # m
@@ -46,6 +47,7 @@ class Cladding(NamedTuple):
     outline: shapely.Polygon
     thickness: float
     colour: np.ndarray
+    joined: bool = False  # boards stand up, and the inner faces of the openings start from its face
 
 
 @dataclass
@@ -81,6 +83,7 @@ class Wall(Panel):
         self.clearance = clearance
         self.holes = []
         self.claddings = []
+        self.sill = STONE  # colour of the window sills
         self.seed = float(start[0] * 7.3 % 50)
 
     @property
@@ -95,23 +98,25 @@ class Wall(Panel):
         """How far something may stick out without overhanging the road."""
         return self.clearance.reach(self, (u0, u1), wanted, v, margin) if self.clearance else wanted
 
-    def clad(self, u, v, width, height, material, colour, outline):
-        """outline: of the whole wall."""
+    def clad(self, u, v, width, height, material, colour, outline, joined=False):
+        """outline: of the whole wall; joined: see Cladding."""
         part = shapely.box(max(u, 0), v, min(u + width, self.length), v + height).intersection(outline)
         if not part.is_empty:
-            self.claddings.append(Cladding(material, part, 0.05 if material == "v_wood" else 0.06, colour))
+            thickness = 0.05 if material == "v_wood" else 0.06
+            self.claddings.append(Cladding(material, part, thickness, colour, joined))
 
     def reveal(self, outline, depth, colour, material=None):
         """Hole in the wall, outline counterclockwise: the inner faces, down to a depth."""
         self.holes.append(shapely.Polygon(outline))
         material = material or self.finish.material
-        middle = shapely.Point(outline.mean(0))
+        middle, front = shapely.Point(outline.mean(0)), 0
         for cladding in self.claddings:
             if cladding.outline.contains(middle):
                 material, colour = cladding.material, cladding.colour * 0.9
+                front = cladding.thickness if cladding.joined else 0
         for p, q in zip(outline, np.roll(outline, -1, 0), strict=True):
             length = np.hypot(*(q - p))
-            corners = [(p[0], p[1], 0), (q[0], q[1], 0), (q[0], q[1], -depth), (p[0], p[1], -depth)]
+            corners = [(p[0], p[1], front), (q[0], q[1], front), (q[0], q[1], -depth), (p[0], p[1], -depth)]
             self.quad(material, corners, colour, [(0, 0), (length, 0), (length, depth), (0, depth)])
 
     def surround(self, outline, width, thickness, colour, material="v_plaster"):
@@ -132,7 +137,8 @@ class Wall(Panel):
         left = outline.difference(holes) if holes else outline
         for cladding in self.claddings:
             part = cladding.outline.difference(holes) if holes else cladding.outline
-            self.polygon(cladding.material, part, cladding.thickness, cladding.colour)
+            upright = cladding.joined and cladding.material == "v_wood"
+            self.polygon(cladding.material, part, cladding.thickness, cladding.colour, upright)
             if self.detailed:
                 x0, y0, x1, _ = cladding.outline.bounds
                 d = cladding.thickness

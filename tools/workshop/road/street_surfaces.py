@@ -103,13 +103,13 @@ def _fill_holes(paved, roundabouts, buildings):
     return paving, islands
 
 
-def _built_up_zones(route, buildings):
+def _built_up_zones(route, houses):
     """Surroundings of the streets and of the road lined with houses. Notes where the route is so,
     and where it has pavements all the same: route.built_up, route.kerbs."""
-    houses = cKDTree(np.array([building.centroid.coords[0] for building in buildings]))
+    middles = cKDTree(np.array([house.centroid.coords[0] for house in houses]))
 
     def lined_with_houses(points):
-        return np.array([len(near) for near in houses.query_ball_point(points, 34)]) >= 4
+        return np.array([len(near) for near in middles.query_ball_point(points, 34)]) >= 4
 
     zones = []
     for street in route.streets:
@@ -208,9 +208,10 @@ def _without_slivers(pavements):
     return shapely.MultiPolygon([q for q in polygons_of(opened) if q.area > 11])
 
 
-def paved_surfaces(route, buildings, car_parks, squares, old_town, town_squares):
+def paved_surfaces(route, buildings, houses, car_parks, squares, old_town, town_squares):
     """Footprints of the route, of its streets, of their car parks and of their pavements.
 
+    buildings: their outlines; houses: those that show, one by one, which streets are lined with houses;
     squares: cobbled squares, to be added to the pavements; old_town: where the streets have no pavements and are paved
     from one facade to the other; town_squares: paved in the same way.
     """
@@ -234,7 +235,7 @@ def paved_surfaces(route, buildings, car_parks, squares, old_town, town_squares)
     shapely.prepare(parks)
     islands = [(island, roundabout) for island, roundabout in islands if roundabout or not island.intersects(parks)]
     everything = shapely.union_all([main_road, streets, parks])
-    pavements = _pavements(everything, _built_up_zones(route, buildings), buildings)
+    pavements = _pavements(everything, _built_up_zones(route, houses), buildings)
     pavements = pavements.difference(_decks_with_footways(route, shared))
     if route.ramparts:
         without = old_town.union(route.ramparts.footprint)

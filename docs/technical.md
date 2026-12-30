@@ -225,13 +225,17 @@ To keep the game smooth:
   OpenStreetMap. Where nothing is recorded at a junction, a plausible sign is set.
 - **Tunnels**: place, length and width are real; the lining is chosen from the age and kind of the tunnel (`look_of()` in `workshop/road/tunnels/shape.py`).
 - **Chambon dam** (`workshop/road/dam.py`): size, profile and line from IGN and the French committee on dams; the shades of concrete are plausible.
-- **Buildings**: place, outline and height are real; façades and roofs are plausible (`workshop/buildings/houses.py`). Three places are closer to reality. Two are
+- **Buildings**: place, outline and height are real; façades and roofs are plausible (`workshop/buildings/houses.py`). Four places are closer to reality. Two are
   described wall by wall from street photos of Panoramax: Le Monêtier-les-Bains (`monetier_*.txt` in `workshop/village/tables/`) and the way
   into Le Bourg-d'Oisans (`bourg_*.txt`). No photo is in the game, and shops carry generic names.
 - **Old town of Briançon**: the third one. The line of the ramparts comes from OpenStreetMap, their height and the ditches from the LiDAR at 50 cm
   (`workshop/village/ramparts/`); streets, gates, outline and height of the houses are real. The collegiate church and the statue of the fort are
   drawn one by one (`workshop/village/landmarks/`), the squares, the stream and the lanterns placed by hand (`briancon_furniture.txt`). The façades
   are made up, in the colours and with the arches, shutters and shops of the town.
+- **Valley of Serre Chevalier**: the fourth one, from Le Freyssinet to Briançon. Outlines, heights and years come from BD TOPO, which also has the
+  balconies of many buildings as light constructions; roofs, dormers and bell towers are read from the LiDAR at 50 cm. The kind, the colours, the
+  boards and the railings of about a hundred buildings along the road were noted from street photos (`tables/valley_styles.txt`); the others get those of
+  their time and size (`workshop/village/houses/alpine/scheme.py`). No photo is in the game.
 - **Car parks**: outlines from OpenStreetMap and BD TOPO, surface deduced from the aerial photo; markings, parked cars and picnic tables are
   plausible (`workshop/road/car_parks/`).
 - **Bushes and rocks**: placed where the LiDAR shows low vegetation or rough ground; their shape is made up.

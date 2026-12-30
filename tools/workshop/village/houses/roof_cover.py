@@ -16,10 +16,9 @@ from workshop.village.drawing.wall import Finish, Plinth, Profile, Wall
 from workshop.village.houses.facades import dress
 from workshop.village.houses.imagined import HouseFacade
 from workshop.village.houses.openings import window
-from workshop.village.houses.roof_planes import altitude
+from workshop.village.houses.roof_planes import THICKNESS, altitude
 from workshop.village.survey import facade_near
 
-THICKNESS = 0.18  # of the roofs (m)
 ALMOST_FLAT = 0.07  # slope under which a roof is a slab
 TERRACE = linear("8f8b84")
 UNDERSIDE = linear("6f5036")
@@ -54,9 +53,11 @@ def _step(start, end, slope, other):
 
 
 class RoofCover:
-    def __init__(self, mesh, house, roof, looks, clearance):
+    """dressing: that of a building of the valley, which also draws the facades set back."""
+
+    def __init__(self, mesh, house, roof, looks, clearance, dressing=None):
         self.mesh, self.house, self.roof, self.looks = mesh, house, roof, looks
-        self.clearance = clearance
+        self.clearance, self.dressing = clearance, dressing
 
     def draw(self, with_setbacks):
         """with_setbacks: the high steps are facades, with windows."""
@@ -75,6 +76,24 @@ class RoofCover:
                     for start, end in zip(points[:-1], points[1:], strict=True):
                         if step := _step(start, end, slope, other):
                             self._step(step, with_setbacks)
+
+        for dormer in self.roof.dormers:
+            if not dormer.on_wall:
+                self._dormer_window(dormer)
+
+    def _dormer_window(self, dormer):
+        """On the front of a dormer that stands on the roof."""
+        across = np.array([-dormer.outward[1], dormer.outward[0]])
+        start, end = (dormer.foot + side * across * dormer.width / 2 for side in (-1, 1))
+        x, y = dormer.foot + dormer.outward * 0.05
+        below = [
+            altitude(slope.plane, x, y) for slope in self.roof.slopes if slope.outline.contains(shapely.Point(x, y))
+        ]
+        opening = dormer.opening(below[0]) if below else None
+        if opening:
+            width, bottom, height = opening
+            front = Wall(self.mesh, start, end, bottom, self.looks.walls, detailed=False)
+            window(front, (front.length - width) / 2, 0.0, width, height)
 
     def _slope(self, slope):
         w = triangulate(slope.outline)
@@ -116,11 +135,12 @@ class RoofCover:
         corners = [[*start, bottom[0]], [*end, bottom[1]], [*end, top[1]], [*start, top[0]]]
         uv = [(0, 0), (length, 0), (length, top[1] - bottom[1]), (0, top[0] - bottom[0])]
         if high:
-            self.mesh.quad("v_plaster", corners, uv, walls.colour)
+            finish = self.looks.steps or Finish(walls.colour, walls.woodwork)
+            self.mesh.quad(finish.material, corners, uv, finish.colour)
             self._edge(start, end, top, step.upper, self.looks.roof_edge)
         else:
             self.mesh.quad("v_wood", corners, uv, self.looks.roof_edge)
-        if self.house.detailed and height > 1.25 and length > 1.1:
+        if self.house.detailed and not self.dressing and height > 1.25 and length > 1.1:
             dormer = Wall(self.mesh, start, end, max(bottom), Finish(walls.colour, WOODS[1]), detailed=False)
             window(dormer, length / 2 - 0.4, 0.25, 0.8, min(1.0, height - THICKNESS - 0.4))
 
@@ -142,6 +162,8 @@ class RoofCover:
         wall = Wall(self.mesh, step.start, step.end, base, finish, house.detailed, self.clearance)
         if surveyed:
             dress(wall, surveyed, profile, -9)
+        elif self.dressing:
+            self.dressing.dress_setback(wall, profile)
         else:
             rng = np.random.default_rng(int(abs(step.start[0] * 10)) % 99991)
             storeys = house.topo["nombre_d_etages"]

@@ -63,7 +63,7 @@ def main():
     backdrop = Backdrop()
     mountains = Mountains(relief.distance_to_route, route.axis, backdrop)
     buildings = outside_villages(osm.buildings, villages)
-    paving = pave(route, buildings, villages, say)
+    paving = pave(route, osm.buildings, villages, say)
     waters = flood(relief, route, paving, say)
     terrain = build_terrain(relief, route, paving, waters.surface, waters.streams, mountains, say)
     route.soil = terrain.altitude
@@ -96,13 +96,19 @@ def main():
     say("places:", ", ".join(f"{p['name']} ({p['km']:.0f})" for p in places if p["type"] != "hamlet"))
 
 
-def pave(route, buildings, villages, say):
-    """Car parks, streets, islands and pavements: their footprints, and the altitude of the streets in the route."""
-    outlines = villages.footprints + footprints(buildings)
+def pave(route, mapped, villages, say):
+    """Car parks, streets, islands and pavements: their footprints, and the altitude of the streets in the route.
+
+    mapped: all the buildings of OpenStreetMap. In the valley, where BD TOPO joins the houses of a street into large
+    blocks, they still tell which streets are lined with houses, and so have pavements.
+    """
+    outlines = villages.footprints + footprints(outside_villages(mapped, villages))
+    others = villages.outside_valley
+    houses = others.footprints + footprints(outside_villages(mapped, others))
     parks = route.car_parks = CarParks(TEXTURES, route, lambert93, TILE)
     parks.surveyed = villages.forecourts
     cobbled, old_town, squares = villages.paved_grounds(route), villages.old_town, villages.town_squares
-    paving = paved_surfaces(route, outlines, parks, cobbled, old_town, squares)
+    paving = paved_surfaces(route, outlines, houses, parks, cobbled, old_town, squares)
     paving.buildings = outlines
     route.street_height.add_car_parks(parks)
     paving.kerbs = parks.kerbs(shapely.union_all([paving.main_road, paving.streets, paving.pavements]))

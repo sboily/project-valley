@@ -3,10 +3,14 @@
 import numpy as np
 from scipy.ndimage import binary_dilation, label
 
+THICKNESS = 0.18  # of the roofs drawn there (m)
 MOST_PLANES = 10
 SAMPLES = 50  # cells tried for each plane
 FLAT = 0.1  # slope under which a roof is drawn flat
 STEEPEST = 2.5  # above this slope, it is a wall or a tree
+SAME_WING = np.radians(7)
+MOST_WINGS = 3
+LEAST_OF_WING = 0.2  # part of the walls
 ALL_AROUND = np.ones((3, 3))  # neighbours of a cell, diagonals included
 
 
@@ -23,14 +27,28 @@ def main_axis(footprint):
     return np.arctan2((length**2 * np.sin(a)).sum(), (length**2 * np.cos(a)).sum()) / 4
 
 
+def wall_axes(footprint):
+    """Directions of the wings of a building, modulo a quarter turn, that of the longest walls first."""
+    d = np.diff(np.array(footprint.exterior.coords), axis=0)
+    length, angles = np.hypot(*d.T), np.arctan2(d[:, 1], d[:, 0]) % (np.pi / 2)
+    left, axes = np.ones(len(d), bool), []
+    while len(axes) < MOST_WINGS and (length * left).sum() > LEAST_OF_WING * length.sum():
+        longest = angles[(length * left).argmax()]
+        gap = (angles - longest + np.pi / 4) % (np.pi / 2) - np.pi / 4
+        same = left & (np.abs(gap) < SAME_WING)
+        axes.append(longest + np.average(gap[same], weights=length[same] ** 2))
+        left &= np.abs(gap) >= SAME_WING
+    return axes
+
+
 class _Search:
     """Places are counted from the middle of the scan, for the accuracy of the fits."""
 
-    def __init__(self, scan, inside, axis, rng):
+    def __init__(self, scan, inside, axes, rng, fewest):
         z = self.z = scan.surface
         self.origin = scan.x.mean(), scan.y.mean()
         self.x, self.y = scan.x - self.origin[0], scan.y - self.origin[1]
-        self.axis, self.rng = axis, rng
+        self.axes, self.rng = axes, rng
         self.slope_x, self.slope_y = np.zeros_like(z), np.zeros_like(z)  # over 1 m: two cells
         self.slope_x[:, 1:-1] = z[:, 2:] - z[:, :-2]
         self.slope_y[1:-1] = z[:-2] - z[2:]
@@ -41,7 +59,7 @@ class _Search:
         )
         self.smooth = inside & (bend < 0.12) & (np.hypot(self.slope_x, self.slope_y) < 2.2)
         self.left = inside.copy()  # cells without a plane yet
-        self.fewest = max(12, 0.012 * inside.sum())
+        self.fewest = fewest or max(12, 0.012 * inside.sum())
 
     def _close(self, plane, tolerance):
         """Cells left that lie on a plane."""
@@ -86,7 +104,7 @@ class _Search:
         if slope < FLAT:
             return np.array([0, 0, np.median(self.z[cells])]), 0.0
         downhill = np.arctan2(plane[1], plane[0])
-        askew = (downhill - self.axis + np.pi / 4) % (np.pi / 2) - np.pi / 4
+        askew = min(((downhill - axis + np.pi / 4) % (np.pi / 2) - np.pi / 4 for axis in self.axes), key=abs)
         if abs(askew) < np.radians(16):
             downhill -= askew
             u = self.x[cells] * np.cos(downhill) + self.y[cells] * np.sin(downhill)
@@ -114,14 +132,15 @@ class _Search:
         return np.r_[plane[:2], plane[2] - plane[0] * x0 - plane[1] * y0]
 
 
-def fit_planes(scan, inside, axis, rng):
+def fit_planes(scan, inside, axes, rng, most=MOST_PLANES, fewest=None):
     """The planes (a, b, c) of a roof, and the cells of the scan that each one explains.
 
-    inside: cells of the roof; axis: direction of the walls.
+    inside: cells of the roof; axes: directions of the walls; most: number of planes; fewest: cells of a plane, None for
+    the usual part of the roof.
     """
-    search = _Search(scan, inside, axis, rng)
+    search = _Search(scan, inside, axes, rng, fewest)
     planes, masks = [], []
-    for _ in range(MOST_PLANES):
+    for _ in range(most):
         cells = search.largest_consensus()
         if cells is None:
             break

@@ -1,17 +1,20 @@
 """The areas of the route that were surveyed up close, seen as a single one by the "geometry" command.
 
 What each part of this folder does:
-  tables/          made by hand from street and aerial photos: facades, street furniture, forecourts
+  tables/          made by hand from street and aerial photos: facades, street furniture, forecourts, building styles
   table_reader.py  reads them, and explains how they are written
   survey.py        buildings of BD TOPO and laser model
   area.py          one area, from its files to its meshes
-  houses/          a building: roof, walls, openings, church
+  houses/          a building: roof, dormers, walls, openings, church
+  houses/alpine/   chalets, farms and blocks of flats of the valley of Serre Chevalier: balconies, boards, timbers
   furniture/       everything that stands beside the road: benches, fences, petrol stations, signs, yards
   ramparts/        walls of a fortified town, and the ground they hold
   grounds.py       forecourts and squares
   plants.py        trees and hedges
   drawing/         tools shared by all the drawings: facets, walls, colours, sheet of the shop signs
 """
+
+from copy import copy
 
 import numpy as np
 import shapely
@@ -25,12 +28,25 @@ AREAS = (
     ("bourg", "Entrance of Le Bourg-d'Oisans", Character.BUSINESS),
     ("stations", "Petrol stations", Character.BUSINESS),
     ("briancon", "Briançon", Character.FORTIFIED_TOWN),
+    ("guibertes", "Les Guibertes", Character.VALLEY),
+    ("villeneuve", "Villeneuve", Character.VALLEY),
+    ("chantemerle", "Chantemerle", Character.VALLEY),
+    ("saint_chaffrey", "Saint-Chaffrey", Character.VALLEY),
 )
 
 
 class Villages:
     def __init__(self, data):
-        self.areas = [Area(data, *area) for area in AREAS]
+        self.areas = []
+        for area in AREAS:
+            self.areas.append(Area(data, *area, self.areas))
+
+    @property
+    def outside_valley(self):
+        """The same areas without those of the valley of Serre Chevalier."""
+        others = copy(self)
+        others.areas = [area for area in self.areas if area.character != Character.VALLEY]
+        return others
 
     @property
     def zone(self):

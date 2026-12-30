@@ -13,15 +13,18 @@ from workshop.village.character import Character
 from workshop.village.drawing.mesh import Piece
 from workshop.village.furniture import banners, street
 from workshop.village.furniture.furnisher import Furnisher
+from workshop.village.houses.alpine.galleries import attach_galleries
+from workshop.village.houses.alpine.scheme import FLATS_AREA, date_houses
 from workshop.village.houses.house import HouseBuilder, Site
 from workshop.village.plants import read_plants
 from workshop.village.ramparts import masonry
 from workshop.village.ramparts.ground import raise_ramparts
 from workshop.village.survey import Laser, read_houses
-from workshop.village.table_reader import points, read_facades, read_furniture
+from workshop.village.table_reader import points, read_facades, read_furniture, read_styles
 
 EDGE = 12  # of the laser survey, left out (m)
 DETAILED_WITHIN = 130  # of the road (m)
+FLATS_DETAILED_WITHIN = 220  # the blocks of flats of the valley, which show from further away (m)
 PROCESSES = 10
 AROUND_RAMPARTS = 60  # the streets are all built up to this distance from them (m)
 AWAY_FROM_ROUTE = 2.5  # no rampart is closer to the edge of the main road (m)
@@ -42,9 +45,12 @@ def _build_house(index):
 
 
 class Area:
-    """name: of its folder in data/ and of its tables; without this folder, it has furniture only."""
+    """name: of its folder in data/ and of its tables; without this folder, it has furniture only.
 
-    def __init__(self, data, name, title, character):
+    neighbours: areas already read, which may touch this one.
+    """
+
+    def __init__(self, data, name, title, character, neighbours=()):
         self.name, self.title, self.character = name, title, character
         self.folder = data / name
         self.ramparts = None
@@ -59,6 +65,28 @@ class Area:
             self.facades, removed, cuts = read_facades(name)
             houses, self.left_out = read_houses(self.folder, self.facades, removed, cuts)
             self.houses = [house for house in houses if self.zone.contains(house.footprint)]
+            if character == Character.VALLEY:
+                self._adopt([house for house in houses if not self.zone.contains(house.footprint)], neighbours)
+
+    def _adopt(self, across, neighbours):
+        """Adds the houses that stand across the edge, unless they belong to another area; leaves out the canopies."""
+        surveyed = self.laser.zone(1)
+        taken = shapely.union_all([house.footprint.buffer(-0.5) for area in neighbours for house in area.houses])
+        shapely.prepare(taken)
+        self.houses += [
+            house
+            for house in across
+            if house.footprint.intersects(self.zone)
+            and surveyed.contains(house.footprint)
+            and not taken.intersects(house.footprint)
+        ]
+        forecourts = shapely.union_all([yard.outline for area in neighbours for yard in area.forecourts])
+        self.houses = [house for house in self.houses if not house.footprint.buffer(-1.0).intersects(forecourts)]
+        self.houses = attach_galleries(self.houses)
+        styles = read_styles()
+        for house in self.houses:
+            house.written = styles.get(house.key[-10:], {})
+        date_houses(self.houses)
 
     @property
     def footprints(self):
@@ -179,6 +207,8 @@ class Area:
             house.detailed = bool(shapely.distance(house.moved_footprint, axis) < DETAILED_WITHIN)
             house.in_old_town = bool(shapely.intersects(house.footprint, old_town))
             house.detailed |= house.in_old_town
+            if self.character == Character.VALLEY and house.footprint.area > FLATS_AREA:
+                house.detailed = bool(shapely.distance(house.moved_footprint, axis) < FLATS_DETAILED_WITHIN)
         streets = self._streets(route) if self.character == Character.FORTIFIED_TOWN else []
         site = Site(self.houses, self.laser, route.soil, axis, signs, self.character, streets)
         with multiprocessing.get_context("fork").Pool(PROCESSES, _share, (site,)) as pool:

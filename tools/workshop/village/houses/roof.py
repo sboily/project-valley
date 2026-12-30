@@ -9,10 +9,15 @@ from shapely.affinity import translate
 from workshop.village.character import Character
 from workshop.village.drawing.wall import ROAD_HALF_WIDTH
 from workshop.village.houses.church import BELL_TOWER
-from workshop.village.houses.roof_planes import altitude, fit_planes, main_axis
+from workshop.village.houses.dormers import add_dormers, find_dormers
+from workshop.village.houses.roof_planes import MOST_PLANES, altitude, fit_planes, main_axis, wall_axes
 from workshop.village.houses.roof_slopes import cut_into_slopes
+from workshop.village.houses.steeples import steeples_over
 from workshop.village.survey import Scan
 
+AREA_PER_PLANE = 35  # m² of the large residences, whose roofs are cut into many slopes
+PART_OF_ROOF = 0.06  # that a slope covers at least: the dormers are read afterwards
+SMALLEST_PLANE = 48  # large enough on any roof (cells of the laser model)
 LOW_ROOF = 4.8  # under this height, a roof does not overhang the road (m)
 
 
@@ -22,6 +27,7 @@ class Roof(NamedTuple):
     flat: bool
     scan: Scan  # its surface is that of the roof drawn
     cells: np.ndarray  # those of the scan that show the roof
+    dormers: list
 
 
 def _slope(plane):
@@ -82,36 +88,57 @@ def _off_the_road(outline, house, road, scan, inside):
     return outline
 
 
-def read_roof(site, house, neighbours, is_church, rng):
-    """None when there is nothing to draw: terrace, slab, cellar. neighbours: footprint of the buildings around."""
+def read_roof(site, house, neighbours, is_church, rng, overhang=None):
+    """None when there is nothing to draw: terrace, slab, cellar.
+
+    neighbours: footprint of the buildings around; overhang: None for the usual one (m).
+    """
     footprint = house.footprint
     scan = site.laser.around(footprint.bounds)
     x, y = scan.x, scan.y
     inside = shapely.contains_xy(footprint.buffer(-0.15) if footprint.area > 25 else footprint, x, y)
     if inside.sum() < 4:
         return None
+    for steeple in steeples_over(footprint):
+        half = steeple.width / 2 + 1.2
+        inside &= np.maximum(np.abs(x - steeple.centre[0]), np.abs(y - steeple.centre[1])) > half
     if is_church:
         inside &= np.maximum(np.abs(x - BELL_TOWER[0]), np.abs(y - BELL_TOWER[1])) > 4.6
     height = scan.surface - scan.ground
     usual = np.median(height[inside])
     cells = inside & (height > 1.7)
-    axis = main_axis(footprint)
+    in_valley = site.character == Character.VALLEY
+    axes = wall_axes(footprint) if in_valley else [main_axis(footprint)]
     planes, masks = [], []
+    if in_valley and usual > 1.5 * (house.topo["hauteur"] or usual) + 2:
+        cells = np.zeros_like(cells)  # the laser saw a tree above it
     if cells.sum() > 0.55 * inside.sum() and usual > 1.9:
-        planes, masks = fit_planes(scan, cells, axis, rng)
+        if in_valley:
+            most = int(np.clip(footprint.area / AREA_PER_PLANE, MOST_PLANES, 40))
+            fewest = np.clip(PART_OF_ROOF * cells.sum(), 12, SMALLEST_PLANE)
+            planes, masks = fit_planes(scan, cells, axes, rng, most, fewest)
+        else:
+            planes, masks = fit_planes(scan, cells, axes, rng)
     if usual < 1.0 and (house.topo["hauteur"] or 9) < 4.5 and not house.facades:
         return None
     drawn = Scan(x, y, scan.surface, scan.ground)
-    if not planes or sum(m.sum() for m in masks) < 0.5 * inside.sum():
+    least_read = 0.3 if in_valley else 0.5
+    if not planes or sum(m.sum() for m in masks) < least_read * inside.sum():
         corners = np.array(footprint.exterior.coords)[:-1]
         planes, masks = _gable(house, drawn, inside, np.median(site.ground(corners[:, 0], corners[:, 1])))
         cells = inside
     if house.facades and house.facades[0].style.terrace:
         planes = _flatten_terraces(planes, masks, drawn, inside)
     flat = all(_slope(plane) < 0.07 for plane in planes)
-    wide = footprint.buffer(_overhang(house, flat, is_church), join_style="mitre", mitre_limit=2)
+    if flat or overhang is None:
+        overhang = _overhang(house, flat, is_church)
+    wide = footprint.buffer(overhang, join_style="mitre", mitre_limit=2)
+    covered = [shape.buffer(0.25, join_style="mitre") for shape, top in house.galleries if top > usual - 0.8]
+    wide = shapely.union_all([wide, *covered]) if covered and not flat else wide
     outline = _off_the_road(wide.difference(neighbours.buffer(0.02)), house, site.road, scan, inside)
     largest = max(getattr(outline, "geoms", [outline]), key=lambda g: g.intersection(footprint).area)
     outline = shapely.Polygon(largest.exterior).simplify(0.03)
-    slopes = cut_into_slopes(outline, drawn, cells, (planes, masks), axis, site.character == Character.BUSINESS)
-    return Roof(outline, slopes, flat, drawn, cells)
+    extend_edges = site.character in (Character.BUSINESS, Character.VALLEY)
+    slopes = cut_into_slopes(outline, drawn, cells, (planes, masks), axes, extend_edges)
+    dormers = find_dormers(slopes, drawn, cells, footprint) if in_valley and cells is not inside else []
+    return Roof(outline, add_dormers(slopes, dormers), flat, drawn, cells, dormers)

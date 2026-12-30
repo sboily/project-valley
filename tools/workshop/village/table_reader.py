@@ -103,6 +103,16 @@ def read_facades(area):
     return facades, removed, cuts
 
 
+def read_styles():
+    """{last ten digits of a building of the valley: {name: value}}; see valley_styles.txt."""
+    styles = {}
+    for line in _lines(TABLES / "valley_styles.txt"):
+        if line.strip() and not line.startswith("#"):
+            building, *words = line.split("#")[0].split()
+            styles[building] = dict(word.split("=", 1) for word in words)
+    return styles
+
+
 # ---------------------------------------------------------------- furniture
 class Entry(NamedTuple):
     """One line of a table of furniture."""

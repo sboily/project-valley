@@ -16,10 +16,13 @@ from workshop.village.drawing.colours import (
     linear,
 )
 from workshop.village.drawing.wall import Finish, Plinth
+from workshop.village.houses.alpine.scheme import NEVER, Kind
 from workshop.village.houses.church import CHURCH
+from workshop.village.survey import MATERIALS
 
 SHELTERS = ("BATIMENT0000002494003732",)  # open on all sides
 BUSINESS = ("Commercial et services", "Industriel")
+LOW = 4.6  # height under which an outbuilding is a shed or a garage (m)
 
 
 class Nature(NamedTuple):
@@ -39,6 +42,11 @@ class Nature(NamedTuple):
         annex = bool(usage == "Annexe" or area < 32 or topo["construction_legere"])
         if character == Character.FORTIFIED_TOWN:  # large buildings are flats or barracks there
             workshop = topo["nature"].startswith("Industriel") and usage in BUSINESS and area > 250
+        elif character == Character.VALLEY:  # hotels, shops and flats are business premises as well there
+            low = (topo["hauteur"] or 9) < LOW and area < 90
+            annex = bool(area < 32 or topo["construction_legere"] or (usage == "Annexe" and low)) and not house.written
+            hall = topo["nature"].startswith("Industriel") and area > 150
+            workshop = house.written["kind"] == "hall" if house.written else hall and not annex
         else:
             workshop = character == Character.BUSINESS and not annex and (area > 170 or usage in BUSINESS)
         chapel = topo["nature"] in ("Eglise", "Chapelle") and not church
@@ -55,6 +63,7 @@ class Looks(NamedTuple):
     roof_material: str
     roof_colour: np.ndarray
     roof_edge: np.ndarray
+    steps: Finish | None = None  # small walls between two roofs, when they are not like the others
 
     def in_stone(self):
         """The same with bare stone walls."""
@@ -89,6 +98,8 @@ def _walls(house, nature, rng):
         material, colour = "v_stone", STONE
     if nature.workshop:
         material, colour, woodwork = "v_metal", _pick(rng, METAL_SHEETS), linear("3c4044")
+        if "wall" in house.written:
+            material, colour = MATERIALS[house.written["mat"]], linear(house.written["wall"])
     return colour, woodwork, material
 
 
@@ -106,6 +117,22 @@ def _roofing(house, annex, rng):
     if light < 0.06 or slate:
         return "v_slate", np.array([0.088, 0.096, 0.108]) * np.clip(light * 20, 0.75, 1.6)
     return "v_ribbed", np.clip(c * [0.88, 0.83, 0.75], 0.08, 0.30)
+
+
+def valley_looks(house, dressing, rng):
+    """Of a house, a chalet or a block of flats of the valley: its scheme decides."""
+    scheme = dressing.scheme
+    material, colour = _roofing(house, False, rng)
+    edge = scheme.wood * 0.7 if scheme.kind != Kind.DARK else scheme.wood
+    boarded = Finish(scheme.wood, scheme.walls.woodwork, "v_wood")
+    return Looks(
+        scheme.walls,
+        dressing.plinth,
+        scheme.roof or material,
+        colour,
+        edge,
+        boarded if scheme.clad < NEVER else scheme.walls,
+    )
 
 
 def choose_looks(house, nature, rng):

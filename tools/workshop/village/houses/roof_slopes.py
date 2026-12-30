@@ -81,7 +81,7 @@ def _steps(places, axis):
     return lines
 
 
-def _pieces(outline, borders, planes, axis):
+def _pieces(outline, borders, planes, axes):
     lines = []
     for (a, b), places in borders.items():
         if len(places) < 3:
@@ -90,7 +90,7 @@ def _pieces(outline, borders, planes, axis):
         if ridge is not None:
             lines.append(ridge)
         if len(places) >= 3:
-            lines += _steps(places, axis)
+            lines += min((_steps(places, axis) for axis in axes), key=len) if len(axes) > 1 else _steps(places, axes[0])
     near = outline.buffer(0.01)
     network = shapely.unary_union([outline.boundary] + [line.intersection(near) for line in lines])
     return [p for p in polygonize(network) if outline.contains(p.representative_point())]
@@ -151,13 +151,13 @@ def _absorb_crumbs(pieces, choice, merged):
     return bool(crumbs)
 
 
-def cut_into_slopes(outline, scan, inside, fitted, axis, extend_edges):
-    """fitted: planes and masks, see roof_planes.fit_planes; axis: direction of the walls. Returns a list of Slope."""
+def cut_into_slopes(outline, scan, inside, fitted, axes, extend_edges):
+    """fitted: planes and masks, see roof_planes.fit_planes; axes: directions of the walls. Returns a list of Slope."""
     planes, masks = fitted
     if len(planes) == 1:
         return [Slope(outline, planes[0])]
     owners = _owners(scan.surface.shape, masks)
-    pieces = _pieces(outline, _borders(owners, scan, inside), planes, axis)
+    pieces = _pieces(outline, _borders(owners, scan, inside), planes, axes)
     if not pieces:
         return [Slope(outline, planes[0])]
     choose = _Choice(scan, inside, np.array(planes), owners)

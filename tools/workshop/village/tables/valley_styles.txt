@@ -1,0 +1,108 @@
+# Buildings of the valley between Le Monêtier and Briançon that were looked at on street photos.
+# Lines: last ten digits of the number of BD TOPO, then name=value, all of them optional, the others are made up:
+#   kind      farm, villa, chalet, plain, decks, loggias, plastered, timbered, striped, dark: see houses/alpine/scheme.py
+#             hall: a large hall, then mat=wood or metal, and doors=glazed for those of a fire station
+#   wall wood shutters beams   colours: plaster, boards and balconies, shutters and doors, timbers under the roof
+#   clad      storey from which the walls are boarded, 99 for none; stone: height of the stone base (m)
+#   railing   bars, planks, panel, slits, masonry, diagonal; posts=0 or 1: what carries the balconies; balconies=0: a house without any
+#   motif     columns of a facade of flats, see houses/alpine/flats.py
+#   roof      material; shops=0 or 1: on the ground floor; sign: words of the shop sign, joined by "_"
+
+# ---------------------------------------------------------------- Les Guibertes, Villeneuve
+0314508766 kind=hall mat=wood wall=8a4f2c doors=glazed
+2000459120 kind=hall mat=metal wall=2f4038
+2000460956 kind=plain wall=ece3d0 wood=3a2a20 clad=99 stone=0
+2000460955 kind=plain wall=ece3d0 wood=3a2a20 clad=99 stone=0
+2207038049 kind=timbered wall=b9b4ad wood=9b5f3c shutters=6b3524 clad=2 railing=planks stone=0 posts=0 motif=WBW
+2000460954 kind=timbered wall=d9d2c2 wood=4a2c1e clad=2 stone=0 roof=v_ribbed posts=0
+0314506367 kind=villa wall=c2aa84 roof=v_shingle clad=99
+0314506454 kind=villa wall=c2aa84 roof=v_shingle clad=99
+0314506390 kind=villa wall=d0c2a4 roof=v_shingle clad=99
+0314506345 kind=plastered wall=c89a74 wood=4a2c1e roof=v_shingle
+0314506339 kind=plastered wall=c89a74 wood=4a2c1e roof=v_shingle
+0314506513 kind=timbered wall=ecd9a8 wood=7d4327 clad=1 railing=panel beams=dfe0de roof=v_shingle stone=0 motif=BBW
+0314506517 kind=timbered wall=ecd9a8 wood=7d4327 clad=1 railing=panel beams=dfe0de roof=v_shingle stone=0 motif=BBW
+0332441536 kind=chalet wood=8a4a2c roof=v_shingle clad=1
+0314506404 kind=plastered wall=d9a878 wood=2e1e17 clad=2 roof=v_ribbed
+0314506538 kind=timbered wood=8a4a2c roof=v_shingle
+0314506653 kind=timbered wall=f0ece2 wood=8a4a2c clad=2 railing=planks stone=1 roof=v_shingle motif=BBW
+0314505331 kind=farm balconies=0 wall=d6c49c wood=4a2c1e shutters=5a3422 clad=99 roof=v_ribbed
+0314505224 kind=plastered wall=ddd0b4 wood=4a2c1e clad=1
+0314505262 kind=plastered wall=e6ddca wood=9a5a30 clad=1 shops=1 sign=ALIMENTATION roof=v_ribbed
+0314505551 kind=plastered wall=d2b795 wood=7a3f24 clad=1 shops=1 sign=SPORTS roof=v_shingle motif=WWB
+0314505559 kind=dark wood=3a302a shops=1 sign=OFFICE_DE_TOURISME roof=v_shingle
+0314505510 kind=plain wall=e0d3b6 wood=3c2a20
+0314505426 kind=plain wall=e0d3b6 wood=3c2a20
+0314505451 kind=plastered wall=d8caa8 wood=4f2d20 shops=1 sign=SPORTS_-_LOCATION railing=bars clad=99
+0314505461 kind=plastered wall=d8caa8 wood=4f2d20 shops=1 sign=LOCATION_-_SPORTS railing=bars clad=3
+0314505577 kind=plastered wall=b5553f wood=a5683a clad=1 shops=0
+0314505578 kind=plastered wall=b5553f wood=5a3422 clad=2 shops=0
+0314505422 kind=farm balconies=0 wall=ece5d6 wood=6b4028 shutters=6b4028 clad=99 roof=v_ribbed
+0314505420 kind=farm balconies=0 wall=efe9da wood=6b4028 shutters=9a6a38 clad=99 roof=v_ribbed
+0314505429 kind=farm wall=e2d8c0 wood=4a2c1e shutters=9a5028 clad=1 roof=v_ribbed
+0314505523 kind=farm balconies=0 wall=ede3cc wood=6b4028 clad=99 roof=v_ribbed
+0314505524 kind=villa wall=e6dac0 wood=3a2418 shutters=8a4a2c clad=99 railing=bars roof=v_ribbed
+0314507201 kind=decks wall=e0d2b4 wood=5a3a2a
+0314507202 kind=decks wall=e0d2b4 wood=5a3a2a
+0314507203 kind=decks wall=e0d2b4 wood=5a3a2a
+0314507204 kind=decks wall=e0d2b4 wood=5a3a2a
+0332441746 kind=decks wall=f1ede3 wood=9a5a38 railing=slits stone=1.2
+0332441743 kind=decks wall=f1ede3 wood=9a5a38 railing=slits stone=1.2
+2336782781 kind=decks wall=f1ede3 wood=9a5a38 railing=slits stone=1.2
+0314507016 kind=villa wall=eee6d4 wood=5a3226 clad=2 railing=bars
+2000461068 kind=chalet wall=e2d8c4 wood=a5622c clad=1 roof=v_ribbed
+
+# ---------------------------------------------------------------- Chantemerle
+0314507380 kind=plastered wall=dccfae wood=6b3a26 clad=2 shops=0
+0332441817 kind=plastered wall=dccfae wood=6b3a26 clad=99 shops=0
+0332441825 kind=farm wall=d8cdb4 wood=6b5138 clad=99
+0314507371 kind=chalet wall=e0d4b8 wood=a06a3c clad=1 railing=bars posts=1
+0314501320 kind=plastered wall=ded6c6 wood=4a3222 motif=BB clad=99 roof=v_ribbed shops=0
+0314507351 kind=timbered wall=e8cf96 wood=8a5230 clad=2 railing=panel stone=2.4 roof=v_ribbed
+0332441930 kind=villa wall=ead9b8 wood=8a5230 clad=99
+0315092368 kind=timbered wall=d9cdb8 wood=6e4a35 clad=2 roof=v_shingle
+2207038039 kind=timbered wall=d9cdb8 wood=6e4a35 clad=1 roof=v_shingle
+0315092375 kind=timbered wall=ead9b0 wood=8a4f2c clad=1 roof=v_shingle railing=bars motif=BB
+0315092366 kind=timbered wall=e9ddc3 wood=8b6a4c stone=1.2 clad=1 railing=planks roof=v_shingle
+0315092369 kind=timbered wall=e9ddc3 wood=8b6a4c stone=1.2 clad=1 railing=planks roof=v_shingle shops=0
+2336782821 kind=striped wall=f7f4ec wood=b5652c shutters=c08048 stone=1.1 railing=bars roof=v_shingle
+0315092205 kind=timbered wall=f5efe0 wood=b5652c railing=masonry clad=1 stone=0 shops=1 sign=RESTAURANT motif=BBB posts=0
+2336782777 kind=striped wall=f7f4ec wood=a85a2a shutters=3a2a22 motif=WBBW railing=bars stone=0 roof=v_shingle
+0315092143 kind=plain wall=d9c7a2 wood=2b2826 shutters=2b2826 clad=99 shops=0
+0332441943 kind=timbered wood=5e3a28 clad=1 roof=v_shingle
+2327164921 kind=timbered wood=5a3626 clad=1 roof=v_shingle
+2336782811 kind=dark wood=3a322c
+0315092152 kind=dark wood=3a322c shops=1 sign=HÔTEL
+0315092178 kind=loggias wall=e0a070 wood=4a2c1e railing=diagonal motif=LLL shops=1 sign=RESTAURANT
+0315092179 kind=loggias wall=e0a070 wood=4a2c1e railing=diagonal motif=LLL shops=1 sign=RESTAURANT
+0315089057 kind=plain wall=e0d5ba wood=7a4a2e motif=WNW clad=99
+0315089016 kind=plastered wall=e6ddca wood=7d4a2a shops=1 sign=BOULANGERIE
+0315089018 kind=plastered wall=e6ddca wood=7d4a2a shops=1 sign=PRODUITS_RÉGIONAUX
+0315089017 kind=plastered wall=e6ddca wood=7d4a2a shops=1 sign=CRÊPERIE
+0315089019 kind=plastered wall=e6ddca wood=7d4a2a shops=1 sign=SUPERMARCHÉ
+0315089022 kind=plastered wall=e6ddca wood=7d4a2a shops=1 sign=SPORTS
+2336782820 kind=plastered wall=e6ddca wood=7d4a2a clad=1
+0315088729 kind=chalet wall=ecdfc0 wood=8a4426 clad=1 railing=bars stone=0 posts=0
+0315088676 kind=farm wall=e0d4c0 wood=a5683a clad=99 roof=v_ribbed
+0315088675 kind=farm wall=d9d2c0 wood=6b4028 clad=99 roof=v_ribbed
+0315088674 kind=farm wall=d9d2c0 wood=6b4028 clad=99 roof=v_ribbed
+0315088782 kind=villa wall=d8cdb5 wood=4a2c1e clad=2 railing=bars
+
+# ---------------------------------------------------------------- Saint-Chaffrey, down to Briançon
+0315092426 kind=chalet wood=7a3a24 clad=0 stone=0 roof=v_ribbed
+0315092466 kind=farm wall=cdb98f wood=b5793f clad=99 roof=v_ribbed
+0315091433 kind=plastered wall=ddd0b8 wood=2e1e18 clad=1 shops=1 sign=CADEAUX
+0332442104 kind=plain wall=f2efe8 wood=c07a3c clad=99
+0332442168 kind=plain wall=ede8dc wood=8a6a4a shutters=ede8dc clad=99 stone=0
+0315089976 kind=timbered wall=d8c8a8 wood=7a4028 clad=1 roof=v_ribbed
+0315089972 kind=timbered wall=d8c8a8 wood=7a4028 clad=1 roof=v_ribbed
+0314794176 kind=plastered wall=efe9dc wood=4a2c1e clad=1 shops=0
+0314793919 kind=plain wall=dfd8b8 wood=8a4f2c clad=99 motif=WNW
+0332442105 kind=timbered wall=ebe2cc wood=7d4327 clad=1 shops=0
+0314793964 kind=chalet wall=ecdab0 wood=6b3a24 clad=1 stone=0
+0314793848 kind=timbered wall=6b5a4c wood=4a342a clad=1 railing=planks motif=BBB stone=0
+0314793720 kind=chalet wall=ead9b0 wood=c07a35 clad=1
+0314793851 kind=villa wall=e8dcc0 clad=99
+0314793624 kind=villa wall=f2ece0 shutters=a05a30 clad=99
+2207038075 kind=villa wall=f2ece0 shutters=a05a30 clad=99
+0314793768 kind=villa wall=f2efe8 wood=6b4a34 clad=99
