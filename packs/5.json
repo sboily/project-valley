@@ -1,12 +1,12 @@
 {
  "format": 5,
- "program": "0.7.0",
+ "program": "0.8.0",
  "base": "https://github.com/sboily/project-valley/releases/download",
  "packs": [
   {
    "key": "core",
    "title": "Cars, sounds and materials",
-   "version": "a86b624bdaab",
+   "version": "c67f8f3cf52a",
    "parts": [
     {
      "version": "9c47e8ac5269",
@@ -47,13 +47,21 @@
      "unpacked": 22389172,
      "sha256": "5fb7c4fd441edc6982aa49efe46a4a08d115e130b2731635f01a95c82ed5bcc1",
      "release": "scenery-8"
+    },
+    {
+     "version": "c67f8f3cf52a",
+     "file": "core-c67f8f3cf52a.pvp",
+     "size": 27486516,
+     "unpacked": 45036756,
+     "sha256": "421a9009c11204ec3b7392376b466069b9d14ca53b9feacbb8f216cc681a6c71",
+     "release": "scenery-11"
     }
    ]
   },
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "6f5c16e8c483",
+   "version": "00c563e9390a",
    "parts": [
     {
      "version": "a0dcb6dd7aae",
@@ -118,6 +126,14 @@
      "unpacked": 638952,
      "sha256": "c18aaefd6bafc9326eecdc40e8ddbe8d3f6bf093909c4461217343efedcf44f7",
      "release": "scenery-10"
+    },
+    {
+     "version": "00c563e9390a",
+     "file": "map-00c563e9390a.pvp",
+     "size": 2223941,
+     "unpacked": 3401388,
+     "sha256": "45b39b1593eb8c19d2de31cb79c6c6a501fbb665846a4b083865337ddc93f35d",
+     "release": "scenery-11"
     }
    ]
   },
@@ -298,7 +314,7 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "8da33c209215",
+   "version": "64c2b9911290",
    "parts": [
     {
      "version": "a98c2903fbf2",
@@ -371,6 +387,14 @@
      "unpacked": 1505324,
      "sha256": "f13ea4aa13c775b8b0d6640c87248c72aecd1e83254658073e02249a670246d2",
      "release": "scenery-10"
+    },
+    {
+     "version": "64c2b9911290",
+     "file": "km-079-103-64c2b9911290.pvp",
+     "size": 1562262,
+     "unpacked": 2601368,
+     "sha256": "fdfe2a1d0a8f8822b68d58d4af3ac007fd840c019033dfe3c8845fcb85a9a82c",
+     "release": "scenery-11"
     }
    ]
   },
@@ -379,7 +403,7 @@
    "title": "Le Monêtier-les-Bains – Briançon",
    "from": 103,
    "to": 116,
-   "version": "8fc68311068b",
+   "version": "0cdcbcc2f255",
    "parts": [
     {
      "version": "8a1851c453d1",
@@ -396,6 +420,14 @@
      "unpacked": 4679692,
      "sha256": "abc326f5b54f9c0f8b499fcdaa0f615ae09c10b8e6a87ff7ffa89266fc8eb65e",
      "release": "scenery-10"
+    },
+    {
+     "version": "0cdcbcc2f255",
+     "file": "km-103-116-0cdcbcc2f255.pvp",
+     "size": 3934291,
+     "unpacked": 6541712,
+     "sha256": "89c8bd7c68c711a0d1e479017e850585c4b53eec8c6c6a77de4de37ee073bbe5",
+     "release": "scenery-11"
     }
    ]
   }
