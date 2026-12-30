@@ -53,7 +53,7 @@
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "aba9f13f71f7",
+   "version": "1357fc624198",
    "parts": [
     {
      "version": "a0dcb6dd7aae",
@@ -102,6 +102,14 @@
      "unpacked": 55773380,
      "sha256": "bf4930105332545ee62d2c3266bb9f6a1ae5e3848923cb559f12d48be4ae3553",
      "release": "scenery-8"
+    },
+    {
+     "version": "1357fc624198",
+     "file": "map-1357fc624198.pvp",
+     "size": 7522498,
+     "unpacked": 53051532,
+     "sha256": "f3d445611d973f9646b32766276dd47b35e0ba663aac4c6cb767ed5ad5177f9b",
+     "release": "scenery-9"
     }
    ]
   },
@@ -282,7 +290,7 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "c24ba1f7001e",
+   "version": "359af570119e",
    "parts": [
     {
      "version": "a98c2903fbf2",
@@ -339,6 +347,14 @@
      "unpacked": 76905500,
      "sha256": "69ca5fee55dcf6b6edfe69038e2279b244012fcedb885de8257a4d33583c127a",
      "release": "scenery-8"
+    },
+    {
+     "version": "359af570119e",
+     "file": "km-079-103-359af570119e.pvp",
+     "size": 38984831,
+     "unpacked": 46464568,
+     "sha256": "eb1b77dc0c71471b1bb1fb135577413128e51bcba566d45e10c2ea551625eea1",
+     "release": "scenery-9"
     }
    ]
   },
@@ -347,55 +363,15 @@
    "title": "Le Monêtier-les-Bains – Briançon",
    "from": 103,
    "to": 116,
-   "version": "f2ca9a0e647c",
+   "version": "8a1851c453d1",
    "parts": [
     {
-     "version": "babe646c31df",
-     "file": "km-103-116-babe646c31df.pvp",
-     "size": 743724047,
-     "unpacked": 875711352,
-     "sha256": "6b693df065d40169a0b1bfabcba012d3f89024667702109d5b33283576d027a9",
-     "release": "scenery-3"
-    },
-    {
-     "version": "0a4df5e2a013",
-     "file": "km-103-116-0a4df5e2a013.pvp",
-     "size": 28454104,
-     "unpacked": 31060636,
-     "sha256": "624a2d2e511d151d9eca36003560e7ffec9ff7ca50b0c012cf7b5fd2e8e76c9e",
-     "release": "scenery-4"
-    },
-    {
-     "version": "c752deaf384f",
-     "file": "km-103-116-c752deaf384f.pvp",
-     "size": 134658832,
-     "unpacked": 149779976,
-     "sha256": "2e2ebca687646084cd47b723e09c1750fe7b84b86bcfae9e43179d8297997bfd",
-     "release": "scenery-5"
-    },
-    {
-     "version": "ce1a18521f4a",
-     "file": "km-103-116-ce1a18521f4a.pvp",
-     "size": 96903551,
-     "unpacked": 108758476,
-     "sha256": "54631f60348db87f8a15f6e4c3bab46b82fbc0d6a5269cef82b2f9df95306bcb",
-     "release": "scenery-6"
-    },
-    {
-     "version": "ce529d6a4181",
-     "file": "km-103-116-ce529d6a4181.pvp",
-     "size": 5465023,
-     "unpacked": 5990400,
-     "sha256": "0e354f73b6c6929e497c558bc1ff57b3a79d19429a34997338a5060af7a1d089",
-     "release": "scenery-7"
-    },
-    {
-     "version": "f2ca9a0e647c",
-     "file": "km-103-116-f2ca9a0e647c.pvp",
-     "size": 95077060,
-     "unpacked": 106994156,
-     "sha256": "677b7c7b2e484ec3a9ddc737c45bf605a8cbd1cd026113ae0591bbab13678337",
-     "release": "scenery-8"
+     "version": "8a1851c453d1",
+     "file": "km-103-116-8a1851c453d1.pvp",
+     "size": 825209449,
+     "unpacked": 974347256,
+     "sha256": "e60def3a096682039d4aa96b8f477db865d5a93b4d50f1c3b557c0f7055cb533",
+     "release": "scenery-9"
     }
    ]
   }
