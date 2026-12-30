@@ -4,9 +4,13 @@ Outline, surface and orientation of the bays come from OpenStreetMap; when the s
 the colour of the aerial photo. The number and the exact place of the parked cars are made up.
 """
 
+import copy
+from dataclasses import replace
+
 import numpy as np
 import shapely
 
+from workshop.road.car_parks.banks import steep_area
 from workshop.road.car_parks.bays import arrange_all
 from workshop.road.car_parks.ground import GroundPhotos, find_surface, level
 from workshop.road.car_parks.model import PICNIC_TABLE
@@ -22,7 +26,29 @@ from workshop.shapes.polygons import (
 from workshop.shapes.transitions import soft_step
 
 REACH = 28.0  # beyond the edge of a car park, its altitude no longer counts (m)
+TOUCHING = 1.0  # a road is joined to the car park when its edge is closer than this (m)
+SAME_LEVEL = 1.2  # a road that differs more than this from a car park, without touching it, is above or below it (m)
+WITHOUT_ACCESS = 120.0  # part of a car park, cut from its road by a bank, that is large enough to stay (m²)
+MOST_STEEP = 8.0  # surface of a car park that may be steeper than the others are (m²)
+STEEP_SHARE = 0.25  # the same, where no flat part would be left of it (share of its surface)
+FAR = 99.0  # stands for "no road nearby" (m)
 WITHOUT_EDGE = 9.0  # distance to the edge written in the texture when it is further, or when there is none (m)
+
+
+class RoadsApart:
+    """The points of a road that are apart from a car park, pair by pair."""
+
+    def __init__(self, points, car_parks, apart, count):
+        self.count = count
+        self.pairs = np.sort((points * count + car_parks)[apart])
+
+    def __call__(self, points, car_parks):
+        """For each point of the road and each rank of car park, -1 being none of them."""
+        pairs = points * self.count + car_parks
+        if not len(self.pairs):
+            return np.zeros(pairs.shape, bool)
+        found = self.pairs[np.minimum(np.searchsorted(self.pairs, pairs), len(self.pairs) - 1)]
+        return (found == pairs) & (car_parks >= 0)
 
 
 class CarParks:
@@ -53,28 +79,72 @@ class CarParks:
         self.processed = finder.processed
         for car_park in self.car_parks:
             car_park.level = level(car_park.outline, self._ground_along_road)
+        self._leave_banks(finder)
+        for car_park in self.car_parks:
             find_surface(car_park, self.photos)
-        outlines = [car_park.outline for car_park in self.car_parks]
-        self.outline = shapely.union_all(outlines)
-        self.outlines_tree = shapely.STRtree(outlines)
+        self.outlines_tree = shapely.STRtree([car_park.outline for car_park in self.car_parks])
+        self.outline = shapely.union_all([car_park.outline for car_park in self.car_parks])
         return self.outline
+
+    def _leave_banks(self, finder):
+        """Cuts the car parks that would be too steep: a bank or a wall crosses them, or parts them from a road."""
+        self.outlines_tree = shapely.STRtree([car_park.outline for car_park in self.car_parks])
+        altitude = copy.copy(self.route.street_height)
+        altitude.add_car_parks(self)
+        kept = []
+        for car_park in self.car_parks:
+            steep = 0.0 if car_park.surveyed else steep_area(car_park.outline, altitude)
+            parts = self._flat_parts(car_park, finder) if steep > MOST_STEEP else []
+            if not parts and steep < max(MOST_STEEP, STEEP_SHARE * car_park.outline.area):
+                parts = [car_park]
+            kept += parts
+        self.car_parks = kept
+
+    def _flat_parts(self, car_park, finder):
+        """One car park per flat part, without those that the bank leaves too small, or steep all the same."""
+        found = []
+        for part, way_in in finder.between_banks(car_park):
+            touches = not car_park.roads.is_empty and shapely.distance(part, car_park.roads) < 0.3
+            if car_park.touches_road and not touches and part.area < WITHOUT_ACCESS:
+                continue
+            at = level(part, self._ground_along_road)
+            if steep_area(part, lambda x, y, at=at: at(np.c_[x, y])) <= MOST_STEEP:
+                its_own = dict(
+                    outline=part, touches_road=touches, roadside=car_park.roadside and touches, way_in=way_in
+                )
+                found.append(replace(car_park, level=at, **its_own))
+        return found
 
     def _ground_along_road(self, points):
         return self.route.ground_along_road(points[:, 0].copy(), points[:, 1].copy())
 
     # ------------------------------------------------------------ altitude
-    def height(self, points, road_altitude, from_road):
+    def nearest(self, points):
+        """Rank of the car park nearest to each point; -1 beyond their reach."""
+        rank = np.full(len(points), -1)
+        i, j = self.outlines_tree.query_nearest(shapely.points(points), max_distance=REACH, all_matches=False)
+        rank[i] = j
+        return rank
+
+    def roads_apart(self, places, altitude, half_width):
+        """Which points of a road pass above or below which car parks, without touching them: a bank parts them."""
+        i, j = self.outlines_tree.query(shapely.points(places), "dwithin", distance=2 * REACH)
+        distance = shapely.distance(self.outlines_tree.geometries[j], shapely.points(places[i]))
+        step = np.abs(self._levels(places, i, j) - altitude[i])
+        return RoadsApart(i, j, (distance > half_width[i] + TOUCHING) & (step > SAME_LEVEL), len(self.car_parks))
+
+    def height(self, points, roads, others):
         """Altitude around the car parks, without a step where they meet the roads.
 
-        road_altitude: that of the roads at each point; from_road: distance to their edge (m).
+        roads: those that are at the level of the car parks; others: all of them, and the distance to those that pass
+        above or below.
         """
         if not self.car_parks:
-            return road_altitude
+            return others.altitude
         i, j = self.outlines_tree.query(shapely.points(points), "dwithin", distance=REACH)
         if not len(i):
-            return road_altitude
-        outlines = np.array([car_park.outline for car_park in self.car_parks], object)
-        distance = shapely.distance(outlines[j], shapely.points(points[i]))
+            return others.altitude
+        distance = shapely.distance(self.outlines_tree.geometries[j], shapely.points(points[i]))
         count = len(points)
         weight = 1 / (distance + 0.05) ** 2
         total = np.bincount(i, weight, count)
@@ -84,12 +154,14 @@ class CarParks:
         touching = np.bincount(i, weight * touches_road, count)[near] / total[near]
         nearest = np.full(count, 99.0)
         np.minimum.at(nearest, i, distance)
-        from_park, from_road = nearest[near], np.maximum(from_road[near], 0)
-        step = np.abs(altitude - road_altitude[near])
-        share = soft_step(from_road / (4.0 + 4.0 * step + 3 * from_park)) * touching
+        from_park, from_road = nearest[near], np.clip(roads.distance[near], 0, FAR)
+        road = roads.altitude[near]
+        share = soft_step(from_road / (4.0 + 4.0 * np.abs(altitude - road) + 3 * from_park)) * touching
         share = share + soft_step(from_road / np.maximum(from_road + from_park, 0.01)) * (1 - touching)
-        result = road_altitude.copy()
-        result[near] = road_altitude[near] + (altitude - road_altitude[near]) * share
+        joined = road + (altitude - road) * share
+        from_other = np.maximum(others.distance[near], 0.01)
+        result = others.altitude.copy()
+        result[near] += (joined - result[near]) * soft_step(1 - from_park / (from_other + from_park))
         return result
 
     def _levels(self, points, i, j):

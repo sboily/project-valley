@@ -181,6 +181,9 @@ To keep the game smooth:
   describes what the photo of IGN shows there, one small drawing per place: hatching, islands, lanes and arrows for turning left. `road/medians.py` then
   puts the route in the middle of a single roadway and raises the islands, `signs/medians.py` paints. The same file lists the pavements away from the
   houses, and the roads that BD TOPO wrongly opens in one direction. One more entry corrects one more place, without moving the kilometres that follow.
+- **Car parks.** Their outlines come from OpenStreetMap, whose edges often run a few metres into a bank or over a retaining wall. `road/car_parks/banks.py`
+  finds those that would be too steep, and keeps only their flat parts. A road that passes above or below a car park, without touching it, does not
+  pull it to its own altitude (`CarParks.roads_apart`): the ground between them is a bank.
 - **Guardrails.** `geometry/guardrails.py` puts one wherever the ground falls away behind the edge of the road, further out when a lay-by or a pavement
   comes first, and an invisible wall over it that stops the cars. No map says what they are made of: `road/street_photos.py` lists what the street
   photos show, stretch by stretch; everywhere else they are made of steel. `guardrail_styles.py` draws them.

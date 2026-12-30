@@ -70,7 +70,7 @@ class _Rows:
         for surface in (self.passing, self.inside, self.near_road):
             shapely.prepare(surface)
         self.taken = []
-        self.aisles = []
+        self.aisles = [car_park.way_in] if car_park.way_in else []
 
     def _fit(self, back, along, inwards, shape):
         """Rectangle of the bay, its aisle and its direction, if there is room for them."""
@@ -82,7 +82,7 @@ class _Rows:
         aisle = shapely.Polygon([back - half + front, back + half + front, back + half + beyond, back - half + beyond])
         if not (self.inside.contains(bay) and self.passing.contains(aisle)):
             return None
-        if self.taken:
+        if self.taken or self.aisles:
             taken, smaller = np.array(self.taken, object), bay.buffer(-0.12)
             if (
                 shapely.intersects(taken, smaller).any()

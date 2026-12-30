@@ -2,6 +2,7 @@
 
 import copy
 from dataclasses import dataclass
+from typing import NamedTuple
 
 import numpy as np
 import shapely
@@ -194,6 +195,13 @@ def square_points(squares, ground):
     return np.c_[places, ground(*around.T).reshape(len(places), 8).mean(1)]
 
 
+class RoadsAround(NamedTuple):
+    """What a car park has to join, or to stay apart from, at some places."""
+
+    altitude: np.ndarray
+    distance: np.ndarray  # to the edge of the nearest one (m), infinite if there is none
+
+
 class StreetHeight:
     """Altitude of the road at any point of the junctions, joined to the exact edge of the main road."""
 
@@ -211,6 +219,7 @@ class StreetHeight:
         self.streets_only_half_width = np.concatenate([*half_widths, np.full(len(squares), SQUARE_STEP / 2)])
         self.car_parks = None
         self.car_park_tree = None
+        self.apart = self.route_apart = None  # points of `tree`, and of the main road, above or below the car parks
         self.street_tree = self.streets_only  # streets, then car parks too: see add_car_parks
         self.street_half_width = self.streets_only_half_width
 
@@ -234,10 +243,13 @@ class StreetHeight:
             weight = np.where(seen | ~seen.any(1)[:, None], weight, 0)
         return (self.altitude[k] * weight).sum(1) / weight.sum(1)
 
-    def _join_main_road(self, points, altitude):
+    def _join_main_road(self, points, altitude, car_park=None):
+        """car_park: that of each point, if the main road does not count where it passes above or below it."""
         route = self.route
         distance, k = route.axis_tree.query(points, workers=search_threads(points))
         near = route.at_grade[k] & (distance < route.half_width[k] + 5)
+        if car_park is not None:
+            near &= ~self.route_apart(k, car_park)
         if not near.any():
             return
         k = k[near]
@@ -256,10 +268,35 @@ class StreetHeight:
         around, route = points[near], self.route
         threads = search_threads(around)
         distance, k = route.axis_tree.query(around, workers=threads)
-        from_route = np.where(route.at_grade[k], distance - route.half_width[k], 99.0)
-        distance, k = self.streets_only.query(around, 4, workers=threads)
-        from_streets = (distance - self.streets_only_half_width[k]).min(1)
-        altitude[near] = self.car_parks.height(around, altitude[near], np.minimum(from_route, from_streets))
+        from_route = np.where(route.at_grade[k], distance - route.half_width[k], np.inf)
+        distance, streets = self.streets_only.query(around, 4, workers=threads)
+        from_edges = np.c_[from_route, distance - self.streets_only_half_width[streets]]
+        car_park = self.car_parks.nearest(around)
+        apart = np.c_[self.route_apart(k, car_park), self.apart(streets, car_park[:, None])]
+        level, known = self._at_the_level_of_car_parks(around, altitude[near], car_park)
+        altitude[near] = self.car_parks.height(
+            around,
+            RoadsAround(level, np.where(apart | ~known[:, None], np.inf, from_edges).min(1)),
+            RoadsAround(altitude[near], np.where(apart, from_edges, np.inf).min(1)),
+        )
+
+    def _at_the_level_of_car_parks(self, points, altitude, car_park):
+        """The same altitude of the roads, without those that pass above or below the car park of each point, and
+        whether there is any left.
+        """
+        known = np.ones(len(points), bool)
+        distance, k = self.tree.query(points, AROUND, workers=search_threads(points))
+        mixed = np.flatnonzero(self.apart(k, car_park[:, None]).any(1))
+        if not len(mixed):
+            return altitude, known
+        altitude, points, car_park = altitude.copy(), points[mixed], car_park[mixed]
+        distance, k = self.tree.query(points, 2 * AROUND, workers=search_threads(points))
+        weight = np.where(self.apart(k, car_park[:, None]), 0, 1 / (distance * distance + 0.4) ** 2)
+        total = weight.sum(1)
+        level = np.where(total > 0, (self.altitude[k] * weight).sum(1) / np.maximum(total, 1e-12), altitude[mixed])
+        self._join_main_road(points, level, car_park)
+        altitude[mixed], known[mixed] = level, total > 0
+        return altitude, known
 
     def add_car_parks(self, car_parks):
         """Car parks count as streets for the terrain, the grass and the trees, with their own altitude."""
@@ -269,3 +306,7 @@ class StreetHeight:
             self.street_tree = cKDTree(np.vstack([self.streets_only.data, points]))
             self.street_half_width = np.r_[self.streets_only_half_width, half_width]
             self.car_parks = car_parks
+            route = self.route
+            half_width = np.r_[self.streets_only_half_width, route.half_width[route.at_grade]]
+            self.apart = car_parks.roads_apart(self.tree.data, self.altitude, half_width)
+            self.route_apart = car_parks.roads_apart(route.axis, route.altitude, route.half_width)

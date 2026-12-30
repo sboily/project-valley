@@ -3,6 +3,7 @@
 from typing import NamedTuple
 
 import numpy as np
+import shapely
 
 from workshop.road.street_photos import painted
 from workshop.shapes.polylines import distances_along, tangents, to_the_left
@@ -154,7 +155,10 @@ def paint_streets(paint, street_ends, street_height):
 
 def paint_parking_bays(paint, car_parks):
     for car_park in car_parks.car_parks:
+        sheet = car_park.outline.buffer(-0.02)
         for a, b in car_park.stripes:
             points = np.linspace(a, b, max(2, int(np.hypot(*(b - a)) / 1.7) + 1))
-            altitude = car_parks.surface_altitude(points, np.full(len(points), car_park.road_altitude))
+            # a line may go a little beyond the sheet: there, it stays at the height of its edge
+            nearest = shapely.get_coordinates(shapely.shortest_line(sheet, shapely.points(points)))[::2]
+            altitude = car_parks.surface_altitude(nearest, car_park.level(nearest))
             paint.line(points, altitude, PARKING_BAY)

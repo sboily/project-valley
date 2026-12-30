@@ -15,6 +15,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   tabs and draggable volume sliders. The new About tab lists the credits, licences and installed version.
 - The version number appears at the bottom right of the home screen. A new release is still announced at the top right.
 
+### Fixed
+
+- The car parks that a bank or a wall crosses, such as the one of the hospital of Briançon, no longer climb it like a ramp: about 80 of them, from Grenoble to
+  Briançon, are now flat, and stop at the foot or at the top of the slope.
+- The lines of the parking bays no longer shoot up into the air at the edge of some car parks.
+
 ## [0.11.0] - 2026-12-30
 
 ### Added

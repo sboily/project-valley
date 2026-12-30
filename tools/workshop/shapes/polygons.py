@@ -146,7 +146,8 @@ class SurfaceAltitude:
         ab, ac, ap = b - a, c - a, np.c_[points[point], np.zeros(len(point))] - a
         area = ab[:, 0] * ac[:, 1] - ac[:, 0] * ab[:, 1]
         area = np.where(np.abs(area) < 1e-9, 1e-9, area)
-        u = (ap[:, 0] * ac[:, 1] - ac[:, 0] * ap[:, 1]) / area
-        v = (ab[:, 0] * ap[:, 1] - ap[:, 0] * ab[:, 1]) / area
+        # the limits only matter in the slivers, where the division is worth nothing
+        u = np.clip((ap[:, 0] * ac[:, 1] - ac[:, 0] * ap[:, 1]) / area, 0, 1)
+        v = np.clip((ab[:, 0] * ap[:, 1] - ap[:, 0] * ab[:, 1]) / area, 0, 1 - u)
         altitude[point] = a[:, 2] + u * ab[:, 2] + v * ac[:, 2]
         return altitude

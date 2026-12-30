@@ -84,6 +84,7 @@ class CarPark:
     rank: int  # nearest point of the route
     road_altitude: float  # there
     surveyed: SurveyedGround | None = None
+    way_in: shapely.Geometry | None = None  # between the road and a car park cut by a bank: nobody parks there
     level: AltitudeGrid | None = None
     gravel: float = 0.0  # share of gravel: 0 = asphalt, 1 = gravel
     tint: np.ndarray | None = None  # of the gravel

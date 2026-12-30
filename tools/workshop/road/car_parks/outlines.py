@@ -10,14 +10,17 @@ import shapely
 from scipy.spatial import cKDTree
 
 from workshop.download import corridor
+from workshop.road.car_parks.banks import find_banks, flat_parts
 from workshop.road.car_parks.model import CarPark
-from workshop.shapes.polygons import cut_into_squares, polygons_of
+from workshop.shapes.polygons import cut_into_squares, largest, polygons_of
 from workshop.shapes.polylines import runs
 
 WITHOUT = {"underground", "multi-storey", "rooftop", "garage_boxes", "sheds", "carports"}  # kinds that are not drawn
+NOTHING = shapely.MultiPolygon()
 SMALLEST = 22.0  # m²
 FARTHEST = 250.0  # from the route (m)
 NEXT_TO_ROAD = 4.6  # closer than this, the car park goes up to the asphalt (m)
+SET_BACK = 2.0  # from this distance to the road, one comes in through a passage (m)
 WITH_ACCESS = 15.0  # closer than this, an access is drawn (m)
 
 
@@ -76,20 +79,20 @@ def _reach_road(outline, roads, obstacles):
     return obstacles.cut(shapely.union_all([outline, joined.intersection(outline.buffer(5.5))]))
 
 
-def _with_access(outline, roads, obstacles, houses, ground):
-    """A car park set back from the road: a 6 m access, where it is short and not steep."""
-    largest = outline if outline.geom_type == "Polygon" else max(polygons_of(outline), key=lambda q: q.area)
-    starts = shapely.get_coordinates(shapely.segmentize(largest.exterior, 3.0))
+def _with_access(outline, roads, obstacles, houses, banks, ground):
+    """A car park set back from the road: a 6 m access, where it is short and not steep, and crosses no bank."""
+    starts = shapely.get_coordinates(shapely.segmentize(largest(polygons_of(outline)).exterior, 3.0))
     lines = shapely.shortest_line(shapely.points(starts), roads)
     ends = shapely.get_coordinates(lines).reshape(-1, 2, 2)[:, 1]
     length = np.hypot(*(ends - starts).T)
     climb = np.abs(ground(ends) - ground(starts))
     cost = length + 60 * np.maximum(climb / np.maximum(length, 0.1) - 0.1, 0)
+    cost[shapely.intersects(lines, banks.buffer(-0.3))] = np.inf
     best = cost.argmin()
     start, end = starts[best], ends[best]
     direction = (end - start) / max(length[best], 0.1)
     axis = shapely.LineString([start - direction * 2.5, end + direction * 1.0])
-    if climb[best] / max(length[best], 0.1) >= 0.2 or houses.intersects(axis):
+    if np.isinf(cost[best]) or climb[best] / max(length[best], 0.1) >= 0.2 or houses.intersects(axis):
         return outline
     access = axis.buffer(3.0, cap_style="flat")
     corners = shapely.union_all([outline, access, roads.intersection(access.buffer(6))])
@@ -170,20 +173,36 @@ class OutlineFinder:
             return True
         return self.closed.intersects(outline) and shapely.intersection(self.closed, outline).area > 0.25 * outline.area
 
-    def _join_roads(self, mapped, roads, frame, zone):
+    def _join_roads(self, mapped, roads, frame, zone, banks=NOTHING):
         """The outline of the map, cut by what surrounds it, then joined to the roads: its polygons."""
         houses = shapely.union_all([b.buffer(0.7, join_style="mitre") for b in self._buildings_near(zone)])
         neighbours = shapely.union_all([q for q in self.taken if q.intersects(frame)])
-        obstacles = _Obstacles(roads, houses, shapely.intersection(self.closed, frame), neighbours)
+        obstacles = _Obstacles(roads, houses, shapely.intersection(self.closed, frame), neighbours, *polygons_of(banks))
         outline = obstacles.cut(mapped)
         if outline.is_empty:
             return []
         gap = 99.0 if roads.is_empty else shapely.distance(outline, roads)
-        if gap < NEXT_TO_ROAD:
-            outline = _reach_road(outline, roads, obstacles)
-        elif gap < WITH_ACCESS:
-            outline = _with_access(outline, roads, obstacles, houses, self.ground)
-        return [q for q in polygons_of(_opened(outline, 0.7).simplify(0.12)) if q.area > 20]
+        joined = _reach_road(outline, roads, obstacles) if gap < NEXT_TO_ROAD else outline
+        parted = banks and shapely.distance(largest(polygons_of(_opened(joined, 0.7))) or outline, roads) > 0.3
+        if gap < WITH_ACCESS and (gap >= NEXT_TO_ROAD or parted):
+            joined = _with_access(outline, roads, obstacles, houses, banks, self.ground)
+        return [q for q in polygons_of(_opened(joined, 0.7).simplify(0.12)) if q.area > 20]
+
+    def between_banks(self, car_park):
+        """The flat parts of a car park, joined to the roads where no bank parts them: [(polygon, way in or None)]."""
+        zone = car_park.outline.buffer(20)
+        frame = zone.envelope.buffer(5)
+        banks, found = find_banks(frame.bounds, self.ground), []
+        if not banks.intersects(car_park.outline):
+            return [(car_park.outline, None)]
+        self.taken = [q for q in self.taken if not q.covers(car_park.outline)]
+        for part in flat_parts(car_park.outline, banks):
+            joined = largest(self._join_roads(part, car_park.roads, frame, zone, banks))
+            if joined:
+                set_back = shapely.distance(part, car_park.roads) > SET_BACK
+                found.append((joined, joined.difference(part.buffer(0.3)) if set_back else None))
+                self.taken.append(joined.buffer(0.3))
+        return found
 
     def mapped(self, identifier, mapped, tags, surveyed):
         """Car parks of an outline of OpenStreetMap. surveyed: surface of the grounds drawn by hand, that replace it."""
