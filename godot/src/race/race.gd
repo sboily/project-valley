@@ -128,6 +128,7 @@ func _fill_grid() -> void:
 		one.car = player.car
 		one.driver = Driver.new(world, player.car, direction)
 		one.driver.share = 0.4
+		one.car.damage.repair()
 		racers.append(one)
 	for one in racers:
 		one.driver.line = _own_lane() if with_traffic else RoadPath.CLOSED

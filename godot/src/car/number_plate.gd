@@ -128,6 +128,18 @@ static func on_car(places: Array) -> Array[Transform3D]:
 	return found
 
 
+## The place of a plate on bodywork that has been pushed in: as deep as the corner that moved the least, and askew.
+static func on_dented(place: Transform3D, dents: Dents) -> Transform3D:
+	var least := INF
+	var corners: Array[Vector3] = []
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		var at := place * Vector3(corner.x * SIZE.x * 0.5, corner.y * SIZE.y * 0.5, 0.0)
+		corners.append(dents.moved(at) - at)
+		least = minf(least, corners[-1].dot(-place.basis.z))
+	var tilt := clampf((corners[1].y - corners[0].y + corners[3].y - corners[2].y) * 2.0, -0.12, 0.12) + 0.12 * minf(least * 3.0, 1.0)
+	return Transform3D(place.basis * Basis(Vector3.BACK, tilt), place.origin - place.basis.z * maxf(least - 0.012, 0.0))
+
+
 # ------------------------------------------------------------------ texts
 
 static func random(numbers: RandomNumberGenerator) -> String:

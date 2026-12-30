@@ -1,6 +1,6 @@
 class_name DrivingTab
 extends SettingsTab
-## How the car drives, the view, the traffic, the passers-by and fuel.
+## How the car drives, the view, the traffic, the passers-by, fuel and damage.
 
 
 func _init(menu: Menu) -> void:
@@ -15,5 +15,6 @@ func _init(menu: Menu) -> void:
 	_choice_from(tr("Traffic on the road"), "traffic", Settings.TRAFFICS)
 	_choice_from(tr("People in the streets"), "passers_by", Settings.PASSERS_BY)
 	_choice_from(tr("Fuel consumption"), "fuel_use", Settings.FUEL_RATES)
+	_choice_from(tr("Damage to the car"), "damage", Settings.DAMAGES)
 	_choice(tr("Gearbox"), "gearbox", [0, 1], ChoiceRow.GEARBOXES)
 	_add_help(tr("Stability control corrects skids. Without it, the car slides more easily.\nAssisted driving keeps the car on the road and brakes by itself before bends: you only have to accelerate."))

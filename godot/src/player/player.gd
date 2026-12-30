@@ -9,6 +9,7 @@ var car: Car
 var camera: Camera
 var hud: Hud
 var fuel: Fuel
+var repairs: Repairs
 var sounds: CarSounds
 var sun: DirectionalLight3D  ## the sun as they see it: its shadows are tuned to their view
 var ambience: Environment  ## ambient light and exposure, which change in a tunnel
@@ -142,7 +143,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif _is_pressed(e, "hazard"):
 		car.signals.hazard = not car.signals.hazard
 	elif _is_pressed(e, "refuel"):
-		fuel.act()
+		if not repairs.act():
+			fuel.act()
 	elif seat == 0 and e.is_action_pressed("mini_map"):
 		Settings.adjust("mini_map", not Settings.value("mini_map"))
 	elif _is_pressed(e, "recenter"):

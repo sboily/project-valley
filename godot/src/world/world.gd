@@ -124,6 +124,8 @@ func _apply_settings() -> void:
 		if not race.active():  # otherwise, at the end of the race
 			var same: bool = Settings.value("car") == Settings.value("car2") and Settings.value("paint") == Settings.value("paint2")
 			j.car.change_to(Garage.index_of(Settings.of_player("car", j.seat)), j.seat > 0 and same)
+		if j.car.assisted or Damage.harshness() == 0.0:
+			j.car.damage.repair()
 		j.camera.review()
 
 
@@ -184,6 +186,9 @@ func _add_fuel(j: Player) -> void:
 	add_child(j.fuel)
 	j.fuel.install(self, j)
 	j.sounds.connect_to(j.fuel)
+	j.repairs = Repairs.new()
+	add_child(j.repairs)
+	j.repairs.install(self, j)
 
 
 ## Switches to split screen, or back. Player 1's car does not move; player 2's lines up behind it.
@@ -244,7 +249,7 @@ func _dismiss_second_player() -> void:
 	split_screen = null
 	season.forget(j)
 	_sun.layers = 1
-	for part: Node in [j.sounds, j.fuel, j.car, j.camera, j.sun, j.hud, j]:
+	for part: Node in [j.sounds, j.fuel, j.repairs, j.car, j.camera, j.sun, j.hud, j]:
 		part.process_mode = Node.PROCESS_MODE_DISABLED  # they only disappear at the end of the frame
 		part.queue_free()
 	Settings.share_out(false)

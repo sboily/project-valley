@@ -14,6 +14,7 @@ uniform vec4 lens = vec4(0.0);  // headlight without a lamp sheet (old truck): p
 
 #include "res://shaders/cabin.gdshaderinc"
 #include "res://shaders/turn_signal.gdshaderinc"
+#include "res://shaders/dents.gdshaderinc"
 
 varying vec3 local_pos;
 varying float high;
@@ -23,6 +24,7 @@ void vertex() {
 	local_pos = VERTEX;
 	high = VERTEX.y;
 	underneath = NORMAL.y;
+	DENT(VERTEX, NORMAL);
 }
 
 void fragment() {
@@ -38,6 +40,9 @@ void fragment() {
 	ROUGHNESS = clamp(p.r, 0.06, 1.0);
 	METALLIC = p.g;
 	SPECULAR = 0.45;
+	float left = lamp_left(local_pos);
+	ALBEDO *= (1.0 - 0.75 * l.b * (1.0 - left)) * (1.0 - 0.45 * battered * dent_noise(local_pos * 22.0));
+	l.b *= left;
 	float lit = max(max(l.r, l.b), orange);
 	l *= 1.0 - orange;
 	ROUGHNESS = mix(ROUGHNESS, 0.15, lit);

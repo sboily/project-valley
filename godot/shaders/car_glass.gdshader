@@ -5,10 +5,12 @@ uniform vec4 tint = vec4(0.012, 0.016, 0.017, 0.62);
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/mirrored.gdshaderinc"
 #include "res://shaders/cabin.gdshaderinc"
+#include "res://shaders/dents.gdshaderinc"
 varying vec3 local_pos;
 
 void vertex() {
 	local_pos = VERTEX;
+	DENT(VERTEX, NORMAL);
 }
 
 void fragment() {

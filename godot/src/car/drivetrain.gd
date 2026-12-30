@@ -43,6 +43,11 @@ func stop() -> void:
 	rpm = _idle
 
 
+## The engine turns: it has fuel, and collisions have not finished it off.
+func is_turning() -> bool:
+	return running and not _car.damage.broken_down()
+
+
 func is_shifting() -> bool:
 	return _shifting > 0.0
 
@@ -77,7 +82,7 @@ func match_speed(v: float) -> void:
 func update(delta: float, v: float, wheel_speed: float) -> void:
 	_shifting = maxf(0.0, _shifting - delta)
 	_wheel_speed = wheel_speed
-	if not running:
+	if not is_turning():
 		gear = 1
 		requested = 0
 		rpm = move_toward(rpm, 0.0, delta * 2200.0)
@@ -145,7 +150,7 @@ func _curve(x: float) -> float:
 ## Total torque at the driven wheels (N·m), positive forwards, engine braking included. Also computes the power.
 func torque(v: float) -> float:
 	power = 0.0
-	if not running or _car.retained:
+	if not is_turning() or _car.retained:
 		return 0.0
 	var gas := _car.gas
 	if gear == REVERSE:
@@ -156,7 +161,7 @@ func torque(v: float) -> float:
 	var spec := _car.spec
 	var x := clampf(rpm / max_rpm, 0.0, 1.05)
 	var limiter := clampf((1.0214 - x) / 0.0214, 0.0, 1.0)
-	var full: float = spec.torque * (_curve(x) * limiter) * 0.9 * (0.15 if _shifting > minf(0.06, _shift_time * 0.3) else 1.0)
+	var full: float = spec.torque * (_curve(x) * limiter) * 0.9 * _car.damage.engine_share() * (0.15 if _shifting > minf(0.06, _shift_time * 0.3) else 1.0)
 	power = gas * full / 0.9 * rpm * TAU / 60.0
 	var engine_braking: float = (1.0 - gas) * (12.0 + 38.0 * x) * spec.torque / 370.0 * clampf(v * 0.5, 0.0, 1.0)
 	return (1.0 - declutched) * _ratios[gear - 1] * (gas * full - engine_braking)

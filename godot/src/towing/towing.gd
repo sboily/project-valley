@@ -21,6 +21,7 @@ var _player: Player
 var _scene: TowingScene  ## the one being played, or nothing
 var _shop: RepairShop
 var _town := ""
+var _bill := 0.0  ## of the last repair (€)
 var _heading := Vector3.FORWARD  ## the way the player was going
 var _keyboard := true  ## whether the car obeyed the player before
 var _veil := ColorRect.new()
@@ -176,6 +177,8 @@ func _leave_garage() -> void:
 	_world.traffic.clear_way(_shop.position, 160.0)
 	_scene = GarageExit.new(_world, _player, _shop, _heading)
 	_player.fuel.top_up(FUEL)
+	_bill = 0.0 if _player.car.damage.is_new() else _player.car.damage.bill()
+	_player.car.damage.repair()
 	repaired.emit(_player)
 
 
@@ -191,7 +194,10 @@ func _hand_over() -> void:
 	_player.way_back.reset()
 	_player.find_axis()
 	_player.hud.visible = not _world.menu.is_open
-	_player.camera.caption.announce(tr("Garage of %s: the car is as good as new") % _town)
+	var news := tr("Garage of %s: the car is as good as new") % _town
+	if _bill > 0.0:
+		news += " " + tr("(repairs: €%s)") % L10n.number(roundf(_bill / 5.0) * 5.0, 0)
+	_player.camera.caption.announce(news)
 
 
 func _drop_scene() -> void:

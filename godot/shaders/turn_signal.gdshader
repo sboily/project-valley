@@ -3,6 +3,7 @@ shader_type spatial;
 // bar), or a small separate lamp (old truck).
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/turn_signal.gdshaderinc"
+#include "res://shaders/dents.gdshaderinc"
 uniform float side = 0.0;  // separate lamp: 1 left, -1 right
 uniform mat4 part = mat4(1.0);  // from the part to the car
 uniform float whole = 0.0;  // 1: the whole part is a turn signal
@@ -13,6 +14,7 @@ varying vec3 local_pos;
 
 void vertex() {
 	local_pos = (part * vec4(VERTEX, 1.0)).xyz;
+	DENT(VERTEX, NORMAL);
 	VERTEX += NORMAL * (side == 0.0 ? 0.002 : 0.0);
 }
 

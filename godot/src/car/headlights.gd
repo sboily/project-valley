@@ -21,12 +21,14 @@ var _share := 1.0  ## of their light that shows: hardly any in daylight
 var _rival: bool
 var _lamps: Array[SpotLight3D] = []
 var _halos := MeshInstance3D.new()
+var _place: Vector3  ## of the left one
+var _broken := Vector2.ZERO  ## 1 for the left one, the right one
 
 
 ## place: of the left one, in the axes of the car. rival: a race opponent's, simpler to compute.
 func _init(place: Vector3, rival: bool) -> void:
 	_rival = rival
-	var lights: Array[Array] = []
+	_place = place
 	for side: float in [1.0, -1.0]:
 		var lamp := SpotLight3D.new()
 		lamp.transform = Transform3D(Basis.looking_at(Vector3(0, -0.012, 1.0)), Vector3(place.x * side, place.y, place.z + 0.2))
@@ -42,14 +44,30 @@ func _init(place: Vector3, rival: bool) -> void:
 			lamp.light_cull_mask = OUTSIDE_MASK
 		_lamps.append(lamp)
 		add_child(lamp)
-		lights.append([Vector3(place.x * side, place.y, place.z + 0.02), Vector3(0, 0, 1), Color(1.0, 0.95, 0.84, 0.0) * 1.7, 0.55, 5.0])
-	_halos.mesh = LampGlow.halos(lights)
+	_make_halos()
 	_halos.material_override = LampGlow.halo()
 	_halos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_halos.extra_cull_margin = 2.0
 	add_child(_halos)
 	_adjust_beam()
 	Settings.change.connect(_adjust_beam)  # shadows, or no shadows
+
+
+func _make_halos() -> void:
+	var lights: Array[Array] = []
+	for side in 2:
+		if _broken[side] == 0.0:
+			var place := _place * Vector3(1.0 - 2.0 * side, 1.0, 1.0) + Vector3(0, 0, 0.02)
+			lights.append([place, Vector3(0, 0, 1), Color(1.0, 0.95, 0.84, 0.0) * 1.7, 0.55, 5.0])
+	_halos.mesh = LampGlow.halos(lights) if not lights.is_empty() else null
+
+
+## broken: 1 for a headlight that no longer shines: left, right.
+func break_lamps(broken: Vector2) -> void:
+	if broken != _broken:
+		_broken = broken
+		_make_halos()
+		_adjust_beam()
 
 
 ## automatic: the place is dark enough for them to come on by themselves; darkness: from 0 in daylight to 1.
@@ -74,8 +92,9 @@ func toggle() -> void:
 
 func _adjust_beam() -> void:
 	var beam := FULL if full_beam else DIPPED
-	for lamp in _lamps:
-		lamp.visible = lit
+	for i in 2:
+		var lamp := _lamps[i]
+		lamp.visible = lit and _broken[i] == 0.0
 		lamp.light_projector = LampGlow.beam(full_beam)
 		lamp.light_energy = beam.x * (0.6 if _rival else 1.0) * lerpf(BY_DAY, 1.0, _share)
 		lamp.spot_range = 60.0 if _rival else beam.y

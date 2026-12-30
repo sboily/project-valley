@@ -1995,3 +1995,31 @@ msgstr "En route vers le garage : %s"
 #: towing.gd
 msgid "Garage of %s: the car is as good as new"
 msgstr "Garage : %s. La voiture est comme neuve"
+
+#: towing.gd
+msgid "(repairs: €%s)"
+msgstr "(réparations : %s €)"
+
+#: driving_tab.gd
+msgid "Damage to the car"
+msgstr "Dégâts sur la voiture"
+
+#: settings.gd
+msgid "Light damage"
+msgstr "Légers"
+
+#: main_page.gd
+msgid "Repair the cars"
+msgstr "Réparer les voitures"
+
+#: repairs.gd
+msgid "Breakdown: coast to a safe place"
+msgstr "Panne : laissez rouler jusqu'à un endroit sûr"
+
+#: repairs.gd
+msgid "Breakdown: call the breakdown lorry"
+msgstr "Panne : appeler la dépanneuse"
+
+#: repairs.gd
+msgid "Repair on the spot: %d s"
+msgstr "Réparation sur place : %d s"

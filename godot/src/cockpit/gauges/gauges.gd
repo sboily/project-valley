@@ -157,17 +157,18 @@ func _draw_arrow_socket(_place: Vector2, _size: float) -> void:
 	pass
 
 
-## Warning lamps: lights, full beam, handbrake, reserve.
+## Warning lamps: lights, full beam, handbrake, reserve, engine.
 func _draw_lamps(center: Vector2, spacing: float, lamp_size: float) -> void:
 	var places: Array[Vector2] = []
-	for i in 4:
-		places.append(center + Vector2((i - 1.5) * spacing * _unit, 0.0))
+	for i in 5:
+		places.append(center + Vector2((i - 2) * spacing * _unit, 0.0))
 	var height := lamp_size * _unit
 	var lights := car.headlights
 	Pictograms.headlight(self, places[0], height, false, GREEN if lights.lit else OFF)
 	Pictograms.headlight(self, places[1], height, true, BLUE if lights.full_beam and lights.lit else OFF)
 	Pictograms.handbrake(self, places[2], height, RED if car.handbrake > 0.5 else OFF)
 	Pictograms.fuel(self, places[3], height * 0.85, ORANGE if _is_low_on_fuel() else OFF)
+	Pictograms.engine(self, places[4], height * 0.9, RED if car.damage.broken_down() else ORANGE if car.damage.wear > Damage.WEAKENING else OFF)
 
 
 ## Fuel and temperature at the edge of a dial, with a red part at the risky end.

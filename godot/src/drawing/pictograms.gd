@@ -12,6 +12,15 @@ const ARROW: Array[Vector2] = [
 	Vector2(0.02, 0.22), Vector2(0.02, 0.52),
 ]
 
+## An engine seen from the side: its block, then what sticks out at the front, on top and at the back.
+const ENGINE: Array[Vector2] = [
+	Vector2(-0.30, -0.18), Vector2(-0.08, -0.18), Vector2(-0.08, -0.28), Vector2(-0.22, -0.28), Vector2(-0.22, -0.38), Vector2(0.20, -0.38), Vector2(0.20, -0.28),
+	Vector2(0.06, -0.28), Vector2(0.06, -0.18), Vector2(0.24, -0.18), Vector2(0.34, -0.06), Vector2(0.42, -0.06), Vector2(0.42, -0.14), Vector2(0.54, -0.14),
+	Vector2(0.54, 0.30), Vector2(0.42, 0.30), Vector2(0.42, 0.20), Vector2(0.34, 0.20), Vector2(0.22, 0.34), Vector2(-0.14, 0.34), Vector2(-0.26, 0.20),
+	Vector2(-0.38, 0.20), Vector2(-0.38, 0.06), Vector2(-0.46, 0.06), Vector2(-0.46, 0.20), Vector2(-0.56, 0.20), Vector2(-0.56, -0.18), Vector2(-0.46, -0.18),
+	Vector2(-0.46, -0.04), Vector2(-0.38, -0.04), Vector2(-0.38, -0.18),
+]
+
 
 ## Fuel pump of the French highway code.
 static func fuel(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
@@ -48,6 +57,13 @@ static func headlight(on: CanvasItem, center: Vector2, size: float, full_beam: b
 	for k in 4:
 		var y := (k - 1.5) * size * 0.19
 		on.draw_line(center + Vector2(-size * 0.06, y), center + Vector2(-size * 0.50, y + (0.0 if full_beam else size * 0.13)), color, size * 0.08, true)
+
+
+## The engine, which needs a garage.
+static func engine(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
+	var outline := _placed(ENGINE, center, Vector2(size, size))
+	outline.append(outline[0])
+	on.draw_polyline(outline, color, size * 0.085, true)
 
 
 ## Switched off: a circle open at the top, with a stroke in the opening.

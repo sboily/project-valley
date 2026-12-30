@@ -17,6 +17,7 @@ const INSIDE_LAYERS: Array[int] = [1 << 16, 1 << 17]  ## each player's detailed 
 const CARS_VISUAL_LAYER := 4  ## render layer of the cars: contact shadows do not fall on it
 const REFERENCE_MASS := 1300.0  ## of the first car, on which the others are scaled (kg)
 const SQUASH := 0.008  ## the tyre flattens slightly on the road (m)
+const LEANING := 0.12  ## of a front wheel that has been badly knocked (rad)
 const STEERING_RATIO := 3.2  ## turns of the steering wheel for one of the front wheels
 
 @export var keyboard := true  ## false: throttle, brake and steering come from a script
@@ -45,11 +46,16 @@ var drivetrain: Drivetrain
 var running_gear: RunningGear
 var headlights: Headlights
 var signals: TurnSignals  ## players only
+var damage := Damage.new()  ## what collisions have done to this model; an opponent never suffers
 var _controls := CarControls.new(self)
 var _feedback := ForceFeedback.new(self)
 var _body: CarBody
 var _cockpit: Cockpit  ## the detailed interior, for players only
 var _darkness := 0.0
+var _damages: Dictionary[String, Damage] = {}  ## of each model that the player has driven
+var _sensor := CrashSensor.new(self)
+var _smoke: EngineSmoke  ## players only, like the next one
+var _cracks: CrackedGlass
 
 @onready var _ceiling_light: float = $CeilingLight.light_energy
 
@@ -83,6 +89,7 @@ func change_to(n: int, other_tint := false) -> void:
 	center_of_mass = spec.center
 	half_size = spec.half_size
 	middle = spec.middle
+	_take_out_damage()
 	_build_collisions()
 	$Head.position = spec.head
 	$CeilingLight.position = spec.head + Vector3(0, 0.035, 0.12)
@@ -92,6 +99,7 @@ func change_to(n: int, other_tint := false) -> void:
 	drivetrain = Drivetrain.new(self)
 	drivetrain.running = not engine_off
 	running_gear = RunningGear.new(self, _body)
+	_show_damage()
 	hold_still()
 
 
@@ -114,6 +122,21 @@ func _build_body() -> void:
 	_body.assemble(spec, null if rival else $Screen.get_texture(), CARS_VISUAL_LAYER if rival else PLAYER_LAYERS[seat], paint)
 	_show_plates()
 	_build_cockpit()
+	if not rival:
+		_body.let_bend()
+		_prepare_traces()
+
+
+## What a collision adds to the car: cracks on its windscreen, smoke from its engine.
+func _prepare_traces() -> void:
+	if _smoke:
+		_smoke.free()
+	_cracks = CrackedGlass.new(spec.key, PLAYER_LAYERS[seat] | INSIDE_LAYERS[seat])
+	_body.add_child(_cracks)
+	var lamp: Vector3 = spec.headlights
+	_smoke = EngineSmoke.new(spec.get("engine", Vector3(0.0, lamp.y + 0.25, lamp.z - 0.55)))
+	_smoke.follow(damage)
+	add_child(_smoke)
 
 
 func _build_cockpit() -> void:
@@ -124,6 +147,25 @@ func _build_cockpit() -> void:
 		_cockpit = Cockpit.new()
 		add_child(_cockpit)
 		_cockpit.assemble(self, INSIDE_LAYERS[seat], paint)
+
+
+## Each model of a player keeps what it has suffered.
+func _take_out_damage() -> void:
+	if rival:
+		return
+	if not _damages.has(spec.key):
+		_damages[spec.key] = Damage.new()
+		_damages[spec.key].changed.connect(_show_damage)
+	damage = _damages[spec.key]
+
+
+func _show_damage() -> void:
+	if rival:
+		return
+	_body.show_damage(damage)
+	headlights.break_lamps(damage.broken_lamps)
+	_cracks.show_blows(damage.blows)
+	_smoke.follow(damage)
 
 
 func _show_plates() -> void:
@@ -156,6 +198,8 @@ func _build_lights() -> void:
 
 func _physics_process(delta: float) -> void:
 	var v := linear_velocity.dot(global_basis.z)
+	if not rival:
+		_feel_blows(delta)
 	drivetrain.manual = keyboard and assisted == null and int(Settings.of_player("gearbox", seat)) == 1
 	drivetrain.declutched = 0.0
 	if keyboard:
@@ -177,6 +221,19 @@ func _physics_process(delta: float) -> void:
 			if device:
 				_feedback.turn_wheel(delta, v, device)
 	_animate(delta)
+
+
+## Whoever is assisted is forgiven everything.
+func _feel_blows(delta: float) -> void:
+	var blow := _sensor.feel(delta)
+	if blow and assisted == null:
+		damage.take(blow, spec)
+	damage.run(delta)
+
+
+## Angle of the front wheels, those of a damaged car included (rad).
+func wheel_angle() -> float:
+	return steering + damage.pull
 
 
 ## Brakes held; the opponents blip the throttle.
@@ -212,7 +269,9 @@ func _animate(delta: float) -> void:
 		var pivot := _body.pivots[i]
 		var y: float = wheel.rest.y - running_gear.droop + wheel.compression
 		pivot.position.y = lerpf(pivot.position.y, minf(y, wheel.rest.y + running_gear.bump_stop + 0.02) - SQUASH, 1.0 - exp(-90.0 * delta))
-		pivot.rotation.y = steering if wheel.front else 0.0
+		pivot.rotation = Vector3(0.0, wheel_angle(), 0.0) if wheel.front else Vector3.ZERO
+		if wheel.front and damage.pull * wheel.side > 0.0:
+			pivot.rotation.z = -wheel.side * LEANING * absf(damage.pull) / Damage.MOST_PULL
 		wheel.turned = fposmod(wheel.turned + wheel.omega * delta, TAU)
 		_body.wheels[i].rotation.x = wheel.turned
 	var device := _held_wheel()

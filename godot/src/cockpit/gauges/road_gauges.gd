@@ -57,5 +57,5 @@ func _draw() -> void:
 	_write(_speed(), _at(0.0, 0.49), 0.17, WHITE)
 	_write("km/h", _at(0.0, 0.60), 0.045, GREY)
 	_write(_distance(), _at(0.0, 0.71), 0.055, Color(0.75, 0.78, 0.82))
-	_draw_lamps(_at(0.0, 0.83), 0.115, 0.075)
+	_draw_lamps(_at(0.0, 0.83), 0.094, 0.068)
 	_draw_arrows(_at(0.0, 0.165), 0.195, 0.085)

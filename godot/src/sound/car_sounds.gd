@@ -23,6 +23,8 @@ var _mixer: Mixer
 var _engine: EngineSound
 var _rolling := {}  ## name -> loop whose volume follows the driving
 var _impacts: Array[AudioStreamPlayer] = []
+var _glass: AudioStreamPlayer  ## a headlight, or the windscreen
+var _broken := 0  ## how much glass was broken at the previous step
 var _horn: AudioStreamPlayer
 var _horn_name := ""  ## the sound it plays: that of the chosen car
 var _tick: AudioStreamPlayer  ## turn signal relay: tick, then tock
@@ -52,6 +54,7 @@ func install(world: World, player: Player) -> void:
 	_rolling.rain_on_roof = _add("rain_on_roof", _mixer.car)  # heard from under it
 	for k in IMPACTS.size():
 		_impacts.append(_add("impact_%d" % (k + 1), _mixer.ambience))
+	_glass = _add("glass_break", _mixer.ambience)
 	_horn = _add("horn_car", _mixer.ambience)
 	_tick = _add("tick", _mixer.car)  # under the dashboard: nothing muffles it
 	_tock = _add("tock", _mixer.car)
@@ -167,9 +170,19 @@ func _play_relay() -> void:
 	relay.play()
 
 
+## When a headlight or the windscreen breaks.
+func _play_glass() -> void:
+	var broken := _car.damage.broken_glass()
+	if broken > _broken:
+		_glass.pitch_scale = randf_range(0.9, 1.12)
+		_glass.play()
+	_broken = broken
+
+
 ## A crash is a change of speed that neither tyres nor brakes can cause in a single physics step.
 func _physics_process(delta: float) -> void:
 	_quiet_time -= delta
+	_play_glass()
 	var strike := (_car.linear_velocity - _last_velocity).length()
 	_last_velocity = _car.linear_velocity
 	if _car.freeze or _placed:

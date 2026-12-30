@@ -5,18 +5,14 @@ extends Control
 const AMBER := Color("ffb020")
 const RED := Color("ff6a55")
 const WHITE := Color("f3f3ee")
-const BLACK := Color("15171a")
 const SHADOW := Color(0, 0, 0, 0.75)
 const RHYTHM := 0.1  ## between two drawings, except while refuelling, when the figures of the pump roll (s)
 const SEGMENTS := 10  ## of the gauge
-const TEXT_SIZE := 19
 
 var _fuel: Fuel
 var _wait := 0.0
 var _last_state := -1  ## the situation at the last drawing
 var _font := Look.bold(700)
-var _white_plate := Look.plate(WHITE, BLACK, 0)
-var _key_plate := Look.plate(Color("ffc800"), BLACK, 0)
 var _pump_plate := Look.plate(Color("232427"), Color("c8201c"), 0)
 
 
@@ -44,7 +40,7 @@ func _draw() -> void:
 		_draw_pump()
 	var instruction := _fuel.instruction()
 	if not instruction.is_empty():
-		_draw_instruction(instruction[0], instruction[1])
+		KeyPlate.draw(self, instruction[0], instruction[1])
 
 
 func _draw_gauge() -> void:
@@ -76,20 +72,6 @@ func _draw_station(y: float) -> void:
 	_write_left_of(Vector2(size.x - 28.0, y), tr("Fuel station: %s, %s") % [station.name, distance], RED if _fuel.share() < Fuel.RESERVE else AMBER)
 
 
-## White plate with a black border, key on a yellow background.
-func _draw_instruction(key: String, text: String) -> void:
-	var key_width := _width(key, TEXT_SIZE) + 18.0 if key != "" else 0.0
-	var text_x := 14.0 + (key_width + 8.0 if key != "" else 0.0)
-	var width := _width(text, TEXT_SIZE) + 14.0 + text_x
-	var frame := Rect2((size.x - width) / 2.0, size.y - 176.0, width, 44.0)
-	draw_style_box(_white_plate, frame)
-	if key != "":
-		var badge := Rect2(frame.position + Vector2(8, 8), Vector2(key_width, 28))
-		draw_style_box(_key_plate, badge)
-		_write(badge.position + Vector2(9, 21), key, TEXT_SIZE, BLACK)
-	_write(frame.position + Vector2(text_x, 29), text, TEXT_SIZE, BLACK)
-
-
 ## The figures of the pump. On the right: the car and the pump stay visible.
 func _draw_pump() -> void:
 	var frame := Rect2(size.x - 368.0, size.y / 2.0 - 120.0, 340.0, 184.0)
@@ -108,10 +90,6 @@ func _draw_pump() -> void:
 	var level := Rect2(frame.position.x + 16.0, frame.end.y - 24.0, frame.size.x - 32.0, 10.0)
 	draw_rect(level, Color("0d1a14"))
 	draw_rect(Rect2(level.position, Vector2(level.size.x * _fuel.share(), level.size.y)), PumpHose.COLORS[_fuel.fuel_type()])
-
-
-func _width(text: String, font_size: int) -> float:
-	return Lettering.width(text, font_size, _font)
 
 
 func _write(p: Vector2, text: String, font_size: int, color: Color, alignment := 0.0) -> void:

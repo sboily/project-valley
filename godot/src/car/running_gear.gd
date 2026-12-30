@@ -183,7 +183,7 @@ func _meet_road(wheel: Wheel) -> void:
 		wheel.leave_ground()
 		return
 	var spec := _car.spec
-	var ahead := _car.global_basis.z.rotated(_car.global_basis.y, _car.steering if wheel.front else 0.0)
+	var ahead := _car.global_basis.z.rotated(_car.global_basis.y, _car.wheel_angle() if wheel.front else 0.0)
 	wheel.forwards = (ahead - wheel.normal * ahead.dot(wheel.normal)).normalized()
 	wheel.sideways = wheel.normal.cross(wheel.forwards)
 	var speed := _speed_at(wheel.point)
@@ -301,7 +301,7 @@ func _stability_control(v: float) -> float:
 		return 0.0
 	var yaw := _car.angular_velocity.dot(_car.global_basis.y)
 	var fastest := grip() * GRAVITY / v
-	var wanted := clampf(v * tan(_car.steering) / (wheelbase * (1.0 + v * v * UNDERSTEER)), -fastest, fastest)
+	var wanted := clampf(v * tan(_car.wheel_angle()) / (wheelbase * (1.0 + v * v * UNDERSTEER)), -fastest, fastest)
 	var too_much := yaw - wanted
 	var drift := atan2(_car.linear_velocity.dot(_car.global_basis.x), v)  # negative when the nose tucks into a left-hand bend
 	var torque := 0.0

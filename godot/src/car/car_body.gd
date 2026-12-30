@@ -20,8 +20,11 @@ var _paint: Paint
 var _varnished_parts: Array[ShaderMaterial] = []
 var _plates := MeshInstance3D.new()
 var _plate_text := ""  ## and its department
+var _plate: Array[String] = ["", ""]  ## text, department
+var _dents: Dents  ## of a player's car
 var _signal_lamps: Array[ShaderMaterial] = []  ## materials that carry a turn signal
 var _inside_out: Array[ShaderMaterial] = []  ## materials that give way to the detailed cockpit, see cabin.gdshaderinc
+var _bending: Array[ShaderMaterial] = []  ## materials that collisions deform, see dents.gd
 var _replaced: Dictionary[MeshInstance3D, int] = {}  ## whole parts that give way to it as well -> their original shadow
 
 
@@ -111,7 +114,31 @@ func show_plates(text: String, department: String) -> void:
 	if text + department == _plate_text:
 		return
 	_plate_text = text + department
-	_plates.mesh = NumberPlate.mesh(text, department, NumberPlate.on_car(_spec.plates))
+	_plate = [text, department]
+	_fix_plates()
+
+
+## At their place on the bodywork, wherever it is now.
+func _fix_plates() -> void:
+	var places := NumberPlate.on_car(_spec.plates)
+	if _dents and not _dents.list.is_empty():
+		places.assign(places.map(func(place: Transform3D) -> Transform3D: return NumberPlate.on_dented(place, _dents)))
+	_plates.mesh = NumberPlate.mesh(_plate[0], _plate[1], places)
+
+
+## From now on, collisions can deform the car: everything but its wheels.
+func let_bend() -> void:
+	var spared: Array[Node3D] = pivots.duplicate()
+	spared.append(steering_column)
+	spared.append(_plates)
+	_bending = Dents.materials_of(self, spared)
+
+
+func show_damage(damage: Damage) -> void:
+	damage.dents.show_on(_bending, damage.broken_lamps)
+	_dents = damage.dents
+	if _plate_text != "":
+		_fix_plates()
 
 
 static func _window_pane() -> ShaderMaterial:

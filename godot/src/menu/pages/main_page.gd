@@ -63,6 +63,8 @@ func _driving_buttons() -> Array[Button]:
 		if not two:
 			buttons.append(Look.button(tr("Enjoy the view (free camera)"), _menu.launch_drone))
 		buttons.append(Look.button(tr("Put the cars back on the road") if two else tr("Put the car back on the road"), _put_back))
+		if two and _world.players.any(func(player: Player) -> bool: return not player.car.damage.is_new()):
+			buttons.append(Look.button(tr("Repair the cars"), _repair_all))
 		if _world.towing.possible():
 			buttons.append(Look.button(tr("Call the breakdown lorry"), _call_lorry))
 	buttons.append(Look.button(tr("Split screen: cars, views, gamepads") if two else tr("Two players (split screen)"), _menu.show_page.bind("two_players")))
@@ -126,6 +128,13 @@ func _put_back() -> void:
 	_menu.close()
 	for player in _world.players:
 		_world.placement.put_back(player)
+
+
+## With two players nobody can be towed away: the cars are repaired where they are.
+func _repair_all() -> void:
+	_menu.close()
+	for player in _world.players:
+		player.car.damage.repair()
 
 
 func _call_lorry() -> void:

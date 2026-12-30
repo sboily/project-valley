@@ -9,7 +9,7 @@ const SHIPPED: Dictionary[String, String] = {  ## these come with the game itsel
 	"wiper": "res://sounds/wiper.wav", "radio_static": "res://sounds/radio_static.wav", "radio_tuning": "res://sounds/radio_tuning.wav",
 	"thunder_near_1": "res://sounds/thunder_near_1.wav", "thunder_near_2": "res://sounds/thunder_near_2.wav",
 	"thunder_far_1": "res://sounds/thunder_far_1.wav", "thunder_far_2": "res://sounds/thunder_far_2.wav", "thunder_far_3": "res://sounds/thunder_far_3.wav",
-	"waterfall": "res://sounds/waterfall.wav",
+	"waterfall": "res://sounds/waterfall.wav", "glass_break": "res://sounds/glass_break.wav",
 }
 
 

@@ -234,6 +234,8 @@ func _put_away() -> void:
 
 ## What the driver must read: [key, text], or nothing.
 func instruction() -> Array:
+	if _car.damage.broken_down():  # that comes first, see repairs.gd
+		return []
 	var key := Settings.controls.hint("refuel", player.seat)
 	match state:
 		REFUELLING:

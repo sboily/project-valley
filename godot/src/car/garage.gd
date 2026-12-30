@@ -15,6 +15,7 @@ extends RefCounted
 ## - tint, tint_2: colour of the paint, and player 2's when both picked the same car;
 ## - head: eye of the driver; style, cluster: drawing of the gauges (gauges.gd) and size of their picture; cabin, body:
 ## what the cockpit replaces (cabin.gdshaderinc);
+## - engine: where it smokes from, when it is not under the bonnet;
 ## - turn_signals: place of the left lamp, front and rear; lenses: half dimensions of those missing from the lamp
 ## picture (zero: it is there, or it is a separate part);
 ## - reversing: place of the left reversing light, its half dimensions, how much the bodywork faces outwards and upwards
@@ -38,7 +39,7 @@ const MODELS: Array[Dictionary] = [
 		head = Vector3(0, 0.965, 0.33), headlights = Vector3(0.64, 0.66, 2.25), setback = 6.4, look_height = 1.05, sound = "six",
 		style = "horizon", cluster = Vector2i(1920, 320),
 	}, {
-		key = "v12", name = "V12 supercar", kind = "All-wheel drive · V12", tint = Color(0.80, 0.33, 0.01), tint_2 = Color(0.05, 0.36, 0.08), measures = [351, 3.3],
+		key = "v12", engine = Vector3(0, 0.95, -1.3), name = "V12 supercar", kind = "All-wheel drive · V12", tint = Color(0.80, 0.33, 0.01), tint_2 = Color(0.05, 0.36, 0.08), measures = [351, 3.3],
 		mass = 1450.0, inertia = Vector3(1900, 2250, 620), center = Vector3(0, 0.42, -0.13),
 		torque = 690.0, curve = Vector3(0.52, 1.20, -0.76), max_rpm = 8500.0, idle = 950.0, gears = [3.4, 2.35, 1.78, 1.42, 1.17, 0.98, 0.83], final_drive = 3.4, shift_time = 0.08, traction = 0.3,
 		grip = 1.24, terrain = 0.58, spring = 1.25, droop = 0.11, bump_stop = 0.08, downforce = 2.3, air = 0.50, steer_angle = 0.58,

@@ -14,6 +14,7 @@ const VALUES := {
 	car2 = "concept", view2 = 0, split = 0, swapped = false,  # with two players: player 2, layout of the pictures, swapped controls
 	gearbox = 0, gearbox2 = 0, wheel_range = 720, wheel_force = 0.7,  # each player's gearbox, automatic (0) or manual (1); steering_wheel.gd
 	mirrors = true, field_of_view = 62, on_screen_texts = false,  # inside view: mirrors that reflect the road, vertical field of view (degrees)
+	damage = 1,  # to the car, in collisions: see DAMAGES
 	mini_map = true, self_return = true,  # small round map on the screen; back on the road by itself, see Placement.OFF_ROAD
 	assisted = false, assisted2 = false,  # each player's assisted driving
 	paint = 0, paint2 = 0, plate = "GR-091-LM", plate2 = "BR-094-MB", department = "38", department2 = "05",  # each player's paint and number plate, see paint.gd and number_plate.gd
@@ -39,12 +40,13 @@ const WEATHERS: Array[String] = [  ## in the order of weather.gd
 	"Clear", "A few clouds", "Overcast", "Rain", "Heavy rain", "Thunderstorm", "Snowfall", "Fog", "Varies on the way", "Real weather",
 ]
 const FUEL_RATES: Array[Array] = [["Never", 0.0], ["As in real life", 1.0], ["4 times faster", 4.0], ["8 times faster", 8.0]]  ## fuel use: name, multiplier
+const DAMAGES: Array[Array] = [["None", 0.0], ["Light damage", 0.35], ["As in real life", 1.0]]  ## to the car, in collisions: share of what they really do
 const SHADOWS: Array[Array] = [["Low", 2048, 220.0], ["Medium", 4096, 380.0], ["Fine", 8192, 600.0]]
 
 ## Settings kept as an index in a table.
 const CHOICES := {
 	distance = DISTANCES, shadows = SHADOWS, grass = GRASSES, traffic = TRAFFICS, passers_by = PASSERS_BY, time_rate = TIME_RATES, moon = MOONS, season = SEASONS, snow = SNOWS,
-	fuel_use = FUEL_RATES, split = SPLITS, weather = WEATHERS, paint = Paint.LIST, paint2 = Paint.LIST,
+	fuel_use = FUEL_RATES, damage = DAMAGES, split = SPLITS, weather = WEATHERS, paint = Paint.LIST, paint2 = Paint.LIST,
 }
 
 var testing := OS.has_environment("GAME_TEST")
@@ -137,6 +139,7 @@ func _prepare_test() -> void:
 	_values.snow = int(OS.get_environment("SNOW")) if OS.has_environment("SNOW") else VALUES.snow
 	_values.weather = int(OS.get_environment("WEATHER")) if OS.has_environment("WEATHER") else VALUES.weather
 	_values.fuel_use = int(OS.get_environment("FUEL"))
+	_values.damage = int(OS.get_environment("DAMAGE"))
 	_values.moon = int(OS.get_environment("MOON")) if OS.has_environment("MOON") else VALUES.moon
 	_values.car = Garage.MODELS[int(OS.get_environment("CAR"))].key
 
