@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
 ### Added
 
 - Collisions damage your car: dented bodywork, scraped paint, broken headlights, a cracked windscreen, a car that pulls to one side, an engine that
