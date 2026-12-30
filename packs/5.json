@@ -451,6 +451,25 @@
      "release": "scenery-12"
     }
    ]
+  },
+  {
+   "key": "granon",
+   "title": "Climb of the Col du Granon",
+   "length": 12,
+   "needs": [
+    "km-103-116"
+   ],
+   "version": "081e9255623a",
+   "parts": [
+    {
+     "version": "081e9255623a",
+     "file": "granon-081e9255623a.pvp",
+     "size": 204783554,
+     "unpacked": 262956372,
+     "sha256": "4145f6ba7a551cbd5c5ebad4e472baf21315fb1e510933da526b7531bc3b33fa",
+     "release": "scenery-13"
+    }
+   ]
   }
  ],
  "extras": [

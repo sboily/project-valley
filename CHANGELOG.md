@@ -5,12 +5,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-30
+
 ### Added
 
-- The climb of the Col du Granon: 11.7 km at 9 % on average, from the roundabout of Chantemerle through Villard-Laté to the barracks of the pass, at 2413 m. A
+- The climb of the Col du Granon (scenery 13): 11.7 km at 9 % on average, from the roundabout of Chantemerle through Villard-Laté to the barracks of the pass, at 2413 m. A
   narrow road without a painted line, as it is. It is a scenery of its own (205 MB to download, 265 MB on the disk), which nobody has to download: Menu > Scenery. It
   needs the stretch from Le Monêtier to Briançon.
-- A race up there, "Climb of the Col du Granon": 11.1 km and 1025 m of climb, the hardest of all.
+- A race up there, "Climb of the Col du Granon": 11.1 km and 1025 m of climb.
 - In winter its road is closed after the last houses, at km 5.7. It opens for a race, or if you start higher up from the map.
 - Part of the traffic turns off towards the Granon at the roundabout.
 
