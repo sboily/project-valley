@@ -30,7 +30,7 @@ func read(delta: float, v: float) -> void:
 			and _car.assisted.assist(delta, _pressed("accelerate"), _pressed("brake"), _pressed("steer_left") - _pressed("steer_right")):
 		_car.handbrake = 0.0
 		steer_gently(delta, v)
-		_allow_reverse(v)
+		_allow_reverse(v, active)
 		return
 	if drivetrain.manual:
 		drivetrain.ask(_just_pressed("gear_up") - _just_pressed("gear_down"))
@@ -38,9 +38,9 @@ func read(delta: float, v: float) -> void:
 	var device := Settings.devices.wheel_of(_car.seat)
 	if device:
 		_drive_with_wheel(delta, device, active)
-		_allow_reverse(v)
+		_allow_reverse(v, active)
 		return
-	_allow_reverse(v)
+	_allow_reverse(v, active)
 	var foot := _pressed("brake")
 	_car.gas = move_toward(_car.gas, _pressed("accelerate") if active else 0.0, delta * 4.0)
 	_car.brake = move_toward(_car.brake, foot if active else 1.0, delta * (4.5 if foot > _car.brake else 9.0))
@@ -48,12 +48,14 @@ func read(delta: float, v: float) -> void:
 	_steer(delta, v)
 
 
-## Automatic gearbox: at a standstill, the brake engages reverse. With the pedals of a steering wheel, only once it has
-## been released: braking hard is not asking to go backwards.
-func _allow_reverse(v: float) -> void:
+## Automatic gearbox: at a standstill, the brake engages reverse, but not the brake that held a car waiting for its
+## ground. With the pedals of a steering wheel, only once it has been released: braking hard is not asking to go backwards.
+func _allow_reverse(v: float, active: bool) -> void:
 	var drivetrain := _car.drivetrain
-	if Settings.devices.wheel_of(_car.seat) == null:
-		drivetrain.may_reverse = true
+	if not active:
+		drivetrain.may_reverse = false
+	elif Settings.devices.wheel_of(_car.seat) == null:
+		drivetrain.may_reverse = drivetrain.may_reverse or _pressed("brake") > 0.0
 	else:
 		drivetrain.may_reverse = v < 1.0 and (drivetrain.may_reverse or _car.brake < 0.03)
 

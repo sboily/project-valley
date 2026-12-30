@@ -23,6 +23,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Scenery 11: some 700 trees and bushes that stood in the middle of a ski run are gone.
 - The vibration and the dead zone of the gamepad are now set in Settings > Controls.
 
+### Fixed
+
+- The white reversing lights were on at the start of the game, until the car drove off.
+
 ## [0.7.0] - 2026-12-30
 
 ### Added

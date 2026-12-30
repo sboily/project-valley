@@ -50,6 +50,7 @@ func run() -> void:
 			road.snow = ground[2]
 			await _turn_round(ground[0])
 	await _reverse_without_aids()
+	await _set_off_after_a_wait()
 	car.free()
 	road.free()
 	sky.free()
@@ -123,6 +124,19 @@ func _reverse_without_aids() -> void:
 	var done := await _hold(4.0, ["brake", "steer_left"])
 	verify("without the aids, on snow: the wheels do not race (%s)" % done, done.spin < FASTEST_SPIN)
 	car.stability = true
+
+
+## The brake that holds a car while its ground loads must not engage reverse when the car is let go.
+func _set_off_after_a_wait() -> void:
+	await _start_afresh()
+	car.drivetrain.gear = 1
+	car.freeze = true
+	await seconds(1.0)
+	car.freeze = false
+	await seconds(1.0)
+	verify("let go after a wait: in first gear, white lamps off", car.drivetrain.gear == 1 and not car._body.reversing_lights.lit)
+	await _hold(1.0, ["brake"])
+	verify("then the brake engages reverse", car.drivetrain.gear < 0 and _speed() < -0.3)
 
 
 # ------------------------------------------------------------------ lamps
