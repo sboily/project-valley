@@ -77,7 +77,7 @@ class HouseFront(Front):
     def _under_gable(self, u0, u1, v):
         """Part of the balcony where one can stand."""
         places = np.linspace(u0, u1, 25)
-        high = [u for u in places if self.profile.height(u) > v + HEADROOM - 0.3 and self.place.is_open(u)]
+        high = [u for u in places if self.profile.height(u) > v + HEADROOM - 0.3 and self.place.is_open(u, v)]
         return (high[0], high[-1]) if high else (0, 0)
 
     def _balcony(self, level):

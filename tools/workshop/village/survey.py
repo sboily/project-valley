@@ -83,8 +83,10 @@ class House:
     detailed: bool = False  # close to the road, or in an old town
     in_old_town: bool = False
     year: int = 0  # when it was built, see houses/alpine/scheme.py
-    galleries: list = field(default_factory=list)  # (footprint, height) of its roofed balconies, in the valley
-    written: dict = field(default_factory=dict)  # its line of tables/valley_styles.txt
+    galleries: list = field(default_factory=list)  # (footprint, height) of its roofed balconies, see galleries.py
+    written: dict = field(default_factory=dict)  # its line of tables/building_styles.txt
+    block: bool = False  # modern block around an old village or town, drawn like those of the valley
+    rank: int = 0  # in its area: the random draws of the old houses start from it
 
     @property
     def moved_footprint(self):
@@ -138,6 +140,12 @@ class Laser:
         rows, columns = self.ground.shape
         east, south = self.west + columns / 2, self.north - rows / 2
         return shapely.box(self.west + margin, south + margin, east - margin, self.north - margin)
+
+    def surface_at(self, x, y):
+        """Altitude of what the laser saw there: roofs, trees or ground."""
+        row, column = int((self.north - y) * 2), int((x - self.west) * 2)
+        rows, columns = self.surface.shape
+        return float(self.surface[min(max(row, 0), rows - 1), min(max(column, 0), columns - 1)])
 
     def around(self, bounds, margin=1.0):
         x0, y0, x1, y1 = bounds

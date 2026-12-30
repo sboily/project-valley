@@ -35,7 +35,7 @@ class Floors(NamedTuple):
 class Place(NamedTuple):
     """What surrounds a wall."""
 
-    is_open: Callable  # (u) no neighbour against the wall there
+    is_open: Callable  # (u, height) no neighbour against the wall there, above this height
     is_free: Callable  # (u, distance) nor in front of it at this distance
     ground_at: Callable  # (u, half width) highest ground in front of an opening, in the frame of the wall
     sunny: bool
@@ -77,7 +77,9 @@ class Front:
         if u0 < 0.05 or u1 > self.wall.length - 0.05 or self.under_roof(u0, u1) < high + 0.12:
             return False
         middle, half = (u0 + u1) / 2, (u1 - u0) / 2
-        return self.place.ground_at(middle, half) < low + step and all(map(self.place.is_open, (u0, middle, u1)))
+        return self.place.ground_at(middle, half) < low + step and all(
+            self.place.is_open(u, low) for u in (u0, middle, u1)
+        )
 
     # ------------------------------------------------ covering
     def cover(self):
@@ -145,7 +147,7 @@ class Front:
     def door(self, middle, width=1.0):
         """On the ground, wherever it is in front of the wall."""
         v = max(self.place.ground_at(middle, width / 2 + 0.1), self.first)
-        if self.under_roof(middle - width / 2, middle + width / 2) < v + 2.3 or not self.place.is_open(middle):
+        if self.under_roof(middle - width / 2, middle + width / 2) < v + 2.3 or not self.place.is_open(middle, v):
             return False
         openings.door(self.wall, middle - width / 2, v, width, 2.1, glazed=self.rng.random() < 0.4)
         return True

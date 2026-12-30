@@ -1,4 +1,4 @@
-"""Light constructions that BD TOPO has against the buildings of the valley: they are their balconies."""
+"""Light constructions that BD TOPO has against the chalets and the blocks of flats: they are their balconies."""
 
 from typing import NamedTuple
 
@@ -21,16 +21,22 @@ class Span(NamedTuple):
     height: float  # of its top above the ground (m)
 
 
-def attach_galleries(houses):
+def attach_galleries(houses, only_to_blocks=False):
     """Takes the light constructions that touch a larger building out of the list, and gives them to this building."""
-    light = [house for house in houses if house.topo["construction_legere"] and house.footprint.area < LARGEST]
-    others = [house for house in houses if not house.topo["construction_legere"]]
+    light = [
+        house
+        for house in houses
+        if house.topo["construction_legere"] and house.footprint.area < LARGEST and not house.facades
+    ]
+    others = [house for house in houses if not house.topo["construction_legere"] or house.facades]
     tree = shapely.STRtree([house.footprint for house in others])
     left = []
     for gallery in light:
         shape = gallery.footprint
         near = [others[k] for k in tree.query(shape, "dwithin", TOUCHING)]
         near = [house for house in near if house.footprint.area > SMALLEST_HOUSE * shape.area]
+        if only_to_blocks:
+            near = [house for house in near if house.block]
         if near:
             owner = max(near, key=lambda house: house.footprint.buffer(TOUCHING).intersection(shape).area)
             owner.galleries.append((shape, gallery.topo["hauteur"] or 0.0))

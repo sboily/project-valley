@@ -104,9 +104,9 @@ def read_facades(area):
 
 
 def read_styles():
-    """{last ten digits of a building of the valley: {name: value}}; see valley_styles.txt."""
+    """{last ten digits of a building: {name: value}}; see building_styles.txt."""
     styles = {}
-    for line in _lines(TABLES / "valley_styles.txt"):
+    for line in _lines(TABLES / "building_styles.txt"):
         if line.strip() and not line.startswith("#"):
             building, *words = line.split("#")[0].split()
             styles[building] = dict(word.split("=", 1) for word in words)

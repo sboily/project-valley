@@ -9,12 +9,12 @@ from scipy.spatial import cKDTree
 
 from workshop.village import grounds
 from workshop.village.along_road import SIDES, RoadLine
-from workshop.village.character import Character
+from workshop.village.character import WITH_BLOCKS, Character
 from workshop.village.drawing.mesh import Piece
 from workshop.village.furniture import banners, street
 from workshop.village.furniture.furnisher import Furnisher
 from workshop.village.houses.alpine.galleries import attach_galleries
-from workshop.village.houses.alpine.scheme import FLATS_AREA, date_houses
+from workshop.village.houses.alpine.scheme import FLATS_AREA, date_houses, is_block
 from workshop.village.houses.house import HouseBuilder, Site
 from workshop.village.plants import read_plants
 from workshop.village.ramparts import masonry
@@ -24,7 +24,7 @@ from workshop.village.table_reader import points, read_facades, read_furniture, 
 
 EDGE = 12  # of the laser survey, left out (m)
 DETAILED_WITHIN = 130  # of the road (m)
-FLATS_DETAILED_WITHIN = 220  # the blocks of flats of the valley, which show from further away (m)
+FLATS_DETAILED_WITHIN = 220  # the modern blocks of flats, which show from further away (m)
 PROCESSES = 10
 AROUND_RAMPARTS = 60  # the streets are all built up to this distance from them (m)
 AWAY_FROM_ROUTE = 2.5  # no rampart is closer to the edge of the main road (m)
@@ -58,6 +58,7 @@ class Area:
         self.forecourts = grounds.read_forecourts(self.entries)
         self.stations = []
         self.facades, self.houses, self.left_out = {}, [], []
+        self.balconies = []  # light constructions drawn with the block that they touch
         self.laser, self.zone = None, shapely.Polygon()
         if self.folder.exists():
             self.laser = Laser(self.folder / "laser.npz")
@@ -67,11 +68,17 @@ class Area:
             self.houses = [house for house in houses if self.zone.contains(house.footprint)]
             if character == Character.VALLEY:
                 self._adopt([house for house in houses if not self.zone.contains(house.footprint)], neighbours)
+                self.houses = attach_galleries(self.houses)
+                self._describe()
+            else:
+                self._describe()
+            if character in WITH_BLOCKS:
+                self._find_blocks()
 
     def _adopt(self, across, neighbours):
         """Adds the houses that stand across the edge, unless they belong to another area; leaves out the canopies."""
         surveyed = self.laser.zone(1)
-        taken = shapely.union_all([house.footprint.buffer(-0.5) for area in neighbours for house in area.houses])
+        taken = shapely.union_all([house.footprint.buffer(-0.5) for area in neighbours for house in area.buildings])
         shapely.prepare(taken)
         self.houses += [
             house
@@ -82,11 +89,22 @@ class Area:
         ]
         forecourts = shapely.union_all([yard.outline for area in neighbours for yard in area.forecourts])
         self.houses = [house for house in self.houses if not house.footprint.buffer(-1.0).intersects(forecourts)]
-        self.houses = attach_galleries(self.houses)
+
+    def _describe(self):
+        """Year of all the houses, and what is written about them."""
         styles = read_styles()
-        for house in self.houses:
-            house.written = styles.get(house.key[-10:], {})
+        for rank, house in enumerate(self.houses):
+            house.rank, house.written = rank, styles.get(house.key[-10:], {})
         date_houses(self.houses)
+
+    def _find_blocks(self):
+        """Modern blocks around the old streets: they take the light constructions that touch them as balconies."""
+        old_town = self.old_town
+        for house in self.houses:
+            house.block = is_block(house) and not old_town.intersects(house.footprint)
+        every, self.houses = self.houses, attach_galleries(self.houses, only_to_blocks=True)
+        kept = {house.rank for house in self.houses}
+        self.balconies = [house for house in every if house.rank not in kept]
 
     @property
     def extent(self):
@@ -94,8 +112,13 @@ class Area:
         return shapely.union_all([self.zone, *(forecourt.outline for forecourt in self.forecourts)])
 
     @property
+    def buildings(self):
+        """All that BD TOPO has there: the houses, and the balconies of the blocks."""
+        return sorted([*self.houses, *self.balconies], key=lambda house: house.rank)
+
+    @property
     def footprints(self):
-        return [house.moved_footprint for house in self.houses]
+        return [building.moved_footprint for building in self.buildings]
 
     @property
     def texts(self):
@@ -212,7 +235,7 @@ class Area:
             house.detailed = bool(shapely.distance(house.moved_footprint, axis) < DETAILED_WITHIN)
             house.in_old_town = bool(shapely.intersects(house.footprint, old_town))
             house.detailed |= house.in_old_town
-            if self.character == Character.VALLEY and house.footprint.area > FLATS_AREA:
+            if (house.block or self.character == Character.VALLEY) and house.footprint.area > FLATS_AREA:
                 house.detailed = bool(shapely.distance(house.moved_footprint, axis) < FLATS_DETAILED_WITHIN)
         streets = self._streets(route) if self.character == Character.FORTIFIED_TOWN else []
         site = Site(self.houses, self.laser, route.soil, axis, signs, self.character, streets)

@@ -1,8 +1,11 @@
-# Buildings of the valley between Le Monêtier and Briançon that were looked at on street photos.
+# Buildings that were looked at on street photos, in the valley between Le Monêtier and Briançon, and the modern blocks of
+# these two places: a line is enough to have one of their buildings drawn like those of the valley.
 # Lines: last ten digits of the number of BD TOPO, then name=value, all of them optional, the others are made up:
-#   kind      farm, villa, chalet, plain, decks, loggias, plastered, timbered, striped, dark: see houses/alpine/scheme.py
+#   kind      farm, villa, chalet, plain, decks, loggias, plastered, timbered, striped, dark,
+#             painted: see houses/alpine/scheme.py
 #             hall: a large hall, then mat=wood or metal, and doors=glazed for those of a fire station
 #   wall wood shutters beams   colours: plaster, boards and balconies, shutters and doors, timbers under the roof
+#   accent    second colour of a painted block: ground floor, around the balconies and the stairs
 #   clad      storey from which the walls are boarded, 99 for none; stone: height of the stone base (m)
 #   railing   bars, planks, panel, slits, masonry, diagonal; posts=0 or 1: what carries the balconies; balconies=0: a house without any
 #   motif     columns of a facade of flats, see houses/alpine/flats.py
@@ -106,3 +109,56 @@
 0314793624 kind=villa wall=f2ece0 shutters=a05a30 clad=99
 2207038075 kind=villa wall=f2ece0 shutters=a05a30 clad=99
 0314793768 kind=villa wall=f2efe8 wood=6b4a34 clad=99
+
+# ---------------------------------------------------------------- Le Monêtier
+0314504007 kind=timbered wall=efe8da wood=a9652f clad=1 stone=0.8 railing=planks motif=BBW
+0314504063 kind=plastered wall=dccba8 wood=4a3222 clad=99 railing=bars
+0314504379 kind=timbered wall=d8cdb8 wood=7a4a2a clad=1 stone=2.4 shops=1 sign=SPORTS_-_LOCATION
+0314503915 kind=plastered wall=ead2a0 wood=6b4326 clad=99 motif=WWB shops=1 sign=RESTAURANT
+0314504128 kind=plastered wall=ecdcb8 wood=b07a45 clad=99 railing=planks shops=0
+0314503741 kind=plain wall=e6dcc4 wood=8a7a64 clad=99 stone=0 motif=WNW
+2336781556 kind=timbered wall=efe6d4 wood=b5743a clad=1 stone=1 railing=planks posts=1
+0314503667 kind=timbered wall=efe6d4 wood=b5743a clad=1 stone=1 railing=planks
+0314503673 kind=plastered wall=c4b9a2 wood=6b4326 clad=99 railing=planks shops=0
+0314508678 kind=loggias wall=efe9dc wood=4a2c1e railing=planks motif=LL
+0314508594 kind=loggias wall=efe9dc wood=4a2c1e railing=planks motif=LL
+0314508679 kind=loggias wall=efe9dc wood=4a2c1e railing=planks motif=LL
+2327164913 kind=farm wall=cdc6b6 wood=5a4634 balconies=0
+2207035945 kind=farm wall=cdc6b6 wood=5a4634 balconies=0
+
+# ---------------------------------------------------------------- Briançon
+0314795269 kind=painted wall=f3ecdc accent=e3b068 wood=9fb8a8 railing=panel motif=WB
+0314795780 kind=painted wall=e8b8a0 accent=d98a68 wood=a84a34 railing=bars
+0314795561 kind=farm wall=f2efe8 wood=4a2c1e shutters=6b3326 balconies=0 clad=99
+0291929326 kind=timbered wall=dfa68c wood=a5602e clad=1 stone=0 railing=planks
+0314796013 kind=timbered wall=dfa68c wood=a5602e clad=1 stone=0 railing=planks
+0314795913 kind=timbered wall=dfa68c wood=a5602e clad=1 stone=0 railing=planks
+0314795763 kind=plastered wall=f2eee4 wood=4f2f20 clad=2 railing=bars
+2000460827 kind=dark wall=ebe9e4 wood=7c4833 clad=2 stone=0
+0314795902 kind=painted wall=c9b79c accent=9a5a44 motif=WWW
+0314795900 kind=painted wall=c9b79c accent=9a5a44 motif=WWW
+0314795906 kind=painted wall=c9b79c accent=9a5a44 motif=WWW
+0314795907 kind=painted wall=c9b79c accent=9a5a44 motif=WWW
+0314795280 kind=plastered wall=c2935c wood=5a3a28 clad=99
+0314796928 kind=plastered wall=e6d6b6 wood=5a4030 clad=99 railing=bars
+2336784896 kind=striped wall=f0e6d2 wood=c07a3c railing=planks motif=BBW clad=99
+2336784885 kind=striped wall=f0e6d2 wood=c07a3c railing=planks motif=BBW clad=99
+2336784882 kind=striped wall=e0b070 wood=c07a3c railing=planks motif=BBW clad=99
+2336784877 kind=striped wall=f0e6d2 wood=c07a3c railing=planks motif=BBW clad=99
+2336784881 kind=striped wall=f0e6d2 wood=c07a3c railing=planks motif=BBW clad=99
+2207036594 kind=striped wall=f0e6d2 wood=c07a3c railing=planks motif=BBW clad=99
+0314796887 kind=plastered wall=b9a284 wood=4c453e clad=99 railing=bars motif=BWB
+0332442265 kind=painted wall=dcc4b2 accent=ece8e0 motif=WWW
+0314796228 kind=painted wall=d9ab9c accent=a8a39a motif=WWW
+0314797065 kind=plastered wall=dcb9ad wood=6b3a26 shutters=7a3f24 clad=99 motif=WWW
+0314796941 kind=plastered wall=dcb9ad wood=6b3a26 shutters=7a3f24 clad=99 motif=WBW
+0314797062 kind=plastered wall=dcb9ad wood=6b3a26 shutters=7a3f24 clad=99 motif=WWW
+0332442264 kind=painted wall=d0a688 accent=c09070 motif=WWB
+0314796942 kind=painted wall=c8a790 accent=b89684 motif=WWW shops=1
+0314796998 kind=plastered wall=d8b27c wood=5a2f22 clad=99
+0314796991 kind=plastered wall=e2c4b2 wood=5a3626 clad=99 motif=WNW
+0314796989 kind=painted wall=cbbcaa accent=bfae9c motif=WWW
+0314797006 kind=painted wall=efe9dd accent=e2dccf wood=8a8a88 motif=WWW shops=1
+0314797001 kind=plastered wall=d9bfae wood=7a766e shutters=8a8680 clad=99 motif=WWW
+0314797159 kind=painted wall=d8c9a2 accent=8f8d80 motif=WWB
+0314797047 kind=painted wall=efece4 accent=e2ddd0 motif=WWW

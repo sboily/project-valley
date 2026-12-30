@@ -1,4 +1,4 @@
-"""Facades of the blocks of flats and hotels of the valley, cut into columns from one end to the other.
+"""Facades of the blocks of flats and hotels, cut into columns from one end to the other.
 
 Letters of the columns: W window, N small windows, B balcony, L balcony set into the wall, S staircase, "." nothing.
 """
@@ -12,7 +12,10 @@ from workshop.village.houses.alpine.scheme import NEVER, Kind
 LOGGIA_DEPTH = 1.35  # m
 HIGH = 1.3  # above the ground: a floor from which one would fall (m)
 STAIRS_EVERY = 5  # columns
+WIDE = 7  # columns: the facade of a stepped building rather than a gable
+PAINT_BELOW = 0.25  # the first floor (m)
 FRAME = 0.3  # of a loggia, on each side (m)
+ALMOST_BLIND = (Kind.DECKS, Kind.LOGGIAS, Kind.PAINTED)  # their gables
 SET_IN = (Kind.DECKS, Kind.LOGGIAS)  # their balconies go from one end to the other
 SHOP_SIGN = 0.55  # height (m)
 
@@ -30,6 +33,8 @@ class FlatsFront(Front):
         self.cover()
         if scheme.kind == Kind.STRIPED:
             self._stripes()
+        elif scheme.kind == Kind.PAINTED:
+            self._paint()
         entrance = self._entrance_column() if self.place.entrance else -1
         for level in self.levels():
             if level == 0 and scheme.shops and self.place.front:
@@ -50,12 +55,14 @@ class FlatsFront(Front):
         draws = rng.random(count)
         if self.place.spans is not None and kind not in SET_IN:
             return self._surveyed_columns(count, draws)
-        if self.is_gable and count < 7:
+        if self.is_gable and count < WIDE:
             return self._gable_columns(count, draws)
         if self.place.sunny or (self.place.front and draws[0] < 0.6):
             return _mirrored(motif, count)
         if kind == Kind.DARK:
             return "W" * count
+        if kind == Kind.PAINTED and count > 3:
+            return "".join("S" if k % STAIRS_EVERY == 2 else "W" for k in range(count))
         return "".join(
             "S" if count > 3 and k % STAIRS_EVERY == 2 else "N" if draws[k] < 0.3 else "W" for k in range(count)
         )
@@ -72,9 +79,12 @@ class FlatsFront(Front):
         return "".join(letters)
 
     def _gable_columns(self, count, draws):
-        if self.scheme.kind in (Kind.DECKS, Kind.LOGGIAS) and not self.place.sunny:  # almost blind
+        if self.scheme.kind in ALMOST_BLIND and not self.place.sunny:
             return "".join("N" if k == count // 2 else "." for k in range(count))
-        if self.scheme.kind in (Kind.DARK, Kind.PLAIN) or count < 3:
+        bare = self.scheme.kind in (Kind.DARK, Kind.PLAIN)
+        if not bare and not set("BL") & set(self.scheme.motif):
+            return "W" * count
+        if bare or count < 3:
             return "W" * count if count < 3 and draws[0] < 0.5 or count > 2 else "B" * count
         middle = {(count - 1) // 2, count // 2}
         return "".join("B" if k in middle else "W" for k in range(count))
@@ -215,6 +225,20 @@ class FlatsFront(Front):
                 u0, _ = self._ends(column)
                 outline = self.profile.outline
                 wall.clad(u0, low, self.width, 60, "v_wood", scheme.wood, outline, joined=True)
+
+    def _paint(self):
+        """Second colour: on the ground floor, and around the balconies and the stairs up to the roof."""
+        wall, outline, colour = self.wall, self.profile.outline, self.scheme.accent
+        first_floor = self.floor(1) - PAINT_BELOW
+        if first_floor > self.top - self.storey:
+            return
+        base = self.scheme.stone + min(self.first, 0) if self.scheme.stone else -60
+        wall.clad(0, base, wall.length, first_floor - base, "v_plaster", colour, outline, joined=True)
+        if not self.is_gable or len(self.columns) >= WIDE:
+            for column, letter in enumerate(self.columns):
+                if letter in "BS":
+                    u0, _ = self._ends(column)
+                    wall.clad(u0, first_floor, self.width, 60, "v_plaster", colour, outline, joined=True)
 
     # ------------------------------------------------ ground floor
     def _way_in(self, column):

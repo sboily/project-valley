@@ -18,6 +18,7 @@ from workshop.village.survey import Scan
 AREA_PER_PLANE = 35  # m² of the large residences, whose roofs are cut into many slopes
 PART_OF_ROOF = 0.06  # that a slope covers at least: the dormers are read afterwards
 SMALLEST_PLANE = 48  # large enough on any roof (cells of the laser model)
+BEFORE_IT = 0.6  # share of the height of a block under which the laser model is older than it
 LOW_ROOF = 4.8  # under this height, a roof does not overhang the road (m)
 
 
@@ -107,13 +108,15 @@ def read_roof(site, house, neighbours, is_church, rng, overhang=None):
     height = scan.surface - scan.ground
     usual = np.median(height[inside])
     cells = inside & (height > 1.7)
-    in_valley = site.character == Character.VALLEY
-    axes = wall_axes(footprint) if in_valley else [main_axis(footprint)]
+    modern = house.block or site.character == Character.VALLEY
+    axes = wall_axes(footprint) if modern else [main_axis(footprint)]
     planes, masks = [], []
-    if in_valley and usual > 1.5 * (house.topo["hauteur"] or usual) + 2:
+    if modern and usual > 1.5 * (house.topo["hauteur"] or usual) + 2:
         cells = np.zeros_like(cells)  # the laser saw a tree above it
+    if house.block and usual < BEFORE_IT * (house.topo["hauteur"] or 0):
+        cells = np.zeros_like(cells)  # the laser saw what stood there before it was built
     if cells.sum() > 0.55 * inside.sum() and usual > 1.9:
-        if in_valley:
+        if modern:
             most = int(np.clip(footprint.area / AREA_PER_PLANE, MOST_PLANES, 40))
             fewest = np.clip(PART_OF_ROOF * cells.sum(), 12, SMALLEST_PLANE)
             planes, masks = fit_planes(scan, cells, axes, rng, most, fewest)
@@ -122,7 +125,7 @@ def read_roof(site, house, neighbours, is_church, rng, overhang=None):
     if usual < 1.0 and (house.topo["hauteur"] or 9) < 4.5 and not house.facades:
         return None
     drawn = Scan(x, y, scan.surface, scan.ground)
-    least_read = 0.3 if in_valley else 0.5
+    least_read = 0.3 if modern else 0.5
     if not planes or sum(m.sum() for m in masks) < least_read * inside.sum():
         corners = np.array(footprint.exterior.coords)[:-1]
         planes, masks = _gable(house, drawn, inside, np.median(site.ground(corners[:, 0], corners[:, 1])))
@@ -138,7 +141,7 @@ def read_roof(site, house, neighbours, is_church, rng, overhang=None):
     outline = _off_the_road(wide.difference(neighbours.buffer(0.02)), house, site.road, scan, inside)
     largest = max(getattr(outline, "geoms", [outline]), key=lambda g: g.intersection(footprint).area)
     outline = shapely.Polygon(largest.exterior).simplify(0.03)
-    extend_edges = site.character in (Character.BUSINESS, Character.VALLEY)
+    extend_edges = modern or site.character == Character.BUSINESS
     slopes = cut_into_slopes(outline, drawn, cells, (planes, masks), axes, extend_edges)
-    dormers = find_dormers(slopes, drawn, cells, footprint) if in_valley and cells is not inside else []
+    dormers = find_dormers(slopes, drawn, cells, footprint) if modern and cells is not inside else []
     return Roof(outline, add_dormers(slopes, dormers), flat, drawn, cells, dormers)

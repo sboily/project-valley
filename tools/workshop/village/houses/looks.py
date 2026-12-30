@@ -4,7 +4,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from workshop.village.character import Character
+from workshop.village.character import WITH_BLOCKS, Character
 from workshop.village.drawing.colours import (
     LIGHT_STONE,
     METAL_SHEETS,
@@ -16,13 +16,14 @@ from workshop.village.drawing.colours import (
     linear,
 )
 from workshop.village.drawing.wall import Finish, Plinth
-from workshop.village.houses.alpine.scheme import NEVER, Kind
+from workshop.village.houses.alpine.scheme import HALL, NEVER, Kind
 from workshop.village.houses.church import CHURCH
 from workshop.village.survey import MATERIALS
 
 SHELTERS = ("BATIMENT0000002494003732",)  # open on all sides
 BUSINESS = ("Commercial et services", "Industriel")
 LOW = 4.6  # height under which an outbuilding is a shed or a garage (m)
+GARAGES_AREA, GARAGES_HEIGHT = 150, 5.5  # of the rows of garages beside the modern blocks: more than, less than (m², m)
 
 
 class Nature(NamedTuple):
@@ -33,6 +34,7 @@ class Nature(NamedTuple):
     annex: bool  # shed, garage
     workshop: bool  # business premises: cladding, sectional doors
     shelter: bool
+    garages: bool  # annex with a row of doors
 
     @classmethod
     def of(cls, house, character):
@@ -40,17 +42,23 @@ class Nature(NamedTuple):
         usage = topo["usage_1"] or ""
         church = house.key == CHURCH
         annex = bool(usage == "Annexe" or area < 32 or topo["construction_legere"])
-        if character == Character.FORTIFIED_TOWN:  # large buildings are flats or barracks there
+        if house.block:
+            annex = workshop = False
+        elif character == Character.OLD_VILLAGE:
+            workshop = house.written.get("kind") == HALL
+        elif character == Character.FORTIFIED_TOWN:  # large buildings are flats or barracks there
             workshop = topo["nature"].startswith("Industriel") and usage in BUSINESS and area > 250
         elif character == Character.VALLEY:  # hotels, shops and flats are business premises as well there
             low = (topo["hauteur"] or 9) < LOW and area < 90
             annex = bool(area < 32 or topo["construction_legere"] or (usage == "Annexe" and low)) and not house.written
             hall = topo["nature"].startswith("Industriel") and area > 150
-            workshop = house.written["kind"] == "hall" if house.written else hall and not annex
+            workshop = house.written["kind"] == HALL if house.written else hall and not annex
         else:
             workshop = character == Character.BUSINESS and not annex and (area > 170 or usage in BUSINESS)
         chapel = topo["nature"] in ("Eglise", "Chapelle") and not church
-        return cls(church, chapel, annex, workshop, house.key in SHELTERS)
+        large = area > GARAGES_AREA and (topo["hauteur"] or GARAGES_HEIGHT) < GARAGES_HEIGHT
+        garages = annex and large and character in WITH_BLOCKS and not (house.facades or topo["construction_legere"])
+        return cls(church, chapel, annex, workshop, house.key in SHELTERS, garages)
 
     @property
     def sacred(self):
@@ -87,7 +95,7 @@ def _walls(house, nature, rng):
     style = house.facades[0].style if house.facades else None
     colour = style.wall if style else None
     if colour is None:
-        colour = _pick(rng, WOODS if nature.annex and rng.random() < 0.55 else PLASTERS)
+        colour = _pick(rng, WOODS if nature.annex and not nature.garages and rng.random() < 0.55 else PLASTERS)
     woodwork = _pick(rng, WOODS if style is None or style.shutters is None else [style.shutters])
     if style:
         return colour, woodwork, style.material or "v_plaster"

@@ -14,6 +14,7 @@ from workshop.village.drawing.sign_sheet import SignSheet
 from workshop.village.drawing.wall import Plinth, Profile, RoadClearance, Wall
 from workshop.village.houses import church, imagined, openings, projections, town_facades
 from workshop.village.houses.alpine.dressing import Dressing
+from workshop.village.houses.alpine.front import HEADROOM
 from workshop.village.houses.chimneys import draw_chimneys, draw_roof_windows
 from workshop.village.houses.facades import dress
 from workshop.village.houses.looks import Nature, choose_looks, valley_looks
@@ -29,6 +30,10 @@ from workshop.village.survey import Laser, facade_near
 SHOPPING_STREETS = ("Grande Rue", "Rue Mercerie", "Place d'Armes", "Rue Porte Méane")  # of the fortified town
 SHOPS_WITHIN = 7.0  # of their axis (m)
 LARGE_CHURCH = 100  # m²: with tall windows
+BESIDE = (1.4, 2.0, 2.6)  # places where the roof of a neighbour is read, out of the reach of ours (m)
+ABOVE_ROOF = 0.1  # room between the roof of a neighbour and an opening of a block (m)
+THIN = 0.2  # relief of the claddings of a wall seen from far away
+SHORTEST_ROW = 8  # of garages (m)
 LARGEST_GATE_HOUSE = 160  # m²: a small building with a street under it
 
 
@@ -93,6 +98,13 @@ class Side(NamedTuple):
         return float(np.interp(places, np.linspace(0, self.length, len(self.soil)), self.soil).max())
 
 
+def _downhill(sides):
+    """Outward direction of the longest of the lowest walls."""
+    long = [side for side in sides if side.length > SHORTEST_ROW] or sides
+    lowest = min(side.base for side in long)
+    return max((side for side in long if side.base < lowest + 0.5), key=lambda side: side.length).outward
+
+
 class HouseBuilder:
     def __init__(self, site, index):
         self.site, self.house = site, site.houses[index]
@@ -101,15 +113,17 @@ class HouseBuilder:
         self.passages = site.passages_under(index)
         self.gate = bool(self.passages) and self.footprint.area < LARGEST_GATE_HOUSE  # of the ramparts
         self.neighbours = site.around(index)
-        self.rng = np.random.default_rng(index * 7919 + 13)
-        self.dressing = None  # of the houses and blocks of flats of the valley
-        if site.character == Character.VALLEY:
+        self.rng = np.random.default_rng(self.house.rank * 7919 + 13)
+        self.dressing = None  # of the houses of the valley, and of the modern blocks
+        if self.house.block or site.character == Character.VALLEY:
             self.rng = np.random.default_rng(int(self.house.key[-10:]))  # does not depend on the other buildings
             if not (self.nature.annex or self.nature.workshop or self.nature.sacred):
-                self.dressing = Dressing(self.house, self.house.written, site.road, self.rng)
+                in_town = site.character == Character.FORTIFIED_TOWN
+                self.dressing = Dressing(self.house, self.house.written, site.road, in_town, self.rng)
         self.mesh = MeshBuilder(site.signs, in_church=self.nature.sacred)
         self.clearance = RoadClearance(site.road, site.ground, self.house.recess)
         self.roof = self.looks = None
+        self.garages_to = None  # direction in which the doors of a row of garages look
 
     def build(self):
         """The mesh builder, or None when there is nothing to draw."""
@@ -135,6 +149,8 @@ class HouseBuilder:
             draw_frame(self.mesh, self.footprint, self.roof.slopes, site.ground, self.looks.walls.woodwork)
         elif sides:
             entrance = self._entrance(sides)
+            if self.nature.garages:
+                self.garages_to = _downhill(sides)
             for side in sides:
                 self._draw_side(side, side is entrance)
             self._finish()
@@ -233,6 +249,14 @@ class HouseBuilder:
         place = side.middle if u is None else side.start + (side.end - side.start) / side.length * u
         return not self.neighbours.contains(shapely.Point(place + side.outward * 0.7))
 
+    def _rises_above(self, side, u, height):
+        """Whether this height of the wall of a block is above the roof of the neighbour that touches it, at u."""
+        if not self.house.block:
+            return False
+        place = side.start + (side.end - side.start) / side.length * u
+        roof = max(self.site.laser.surface_at(*(place + side.outward * distance)) for distance in BESIDE)
+        return side.base + height > roof + ABOVE_ROOF
+
     def _entrance(self, sides):
         """Side of the main door: near the road and long."""
         possible = [side for side in sides if side.length > 2 and self._is_open(side)]
@@ -244,21 +268,28 @@ class HouseBuilder:
     def _draw_side(self, side, is_entrance):
         walls, plinth, profile = self.looks.walls, self.looks.plinth, side.profile
         passages = self._openings(side)
+
+        def open_at(u, height=0.0):
+            clear = self._is_open(side, u) or self._rises_above(side, u, height)
+            return clear and all(abs(u - p.middle) > p.half + MARGIN for p in passages)
+
         surveyed = facade_near(self.house.facades, side.middle, 0.6)
         finish = surveyed.finish(walls.colour, walls.material) if surveyed else walls
         detailed = self.house.detailed and (not self.dressing or self.dressing.shows(side))
         wall = Wall(self.mesh, side.start, side.end, side.base, finish, detailed, self.clearance)
+        if self.house.block and not detailed:
+            wall.relief = THIN
         if surveyed:
             plinth = surveyed.style.plinth or Plinth(plinth.height, finish.colour * 0.75)
             dress(wall, surveyed, profile, side.bottom - side.base)
         elif self.dressing:
-            if side.length > 1.6 and self._is_open(side):
-                self.dressing.dress(wall, side, is_entrance, self._is_open, self.neighbours, self.roof)
+            if side.length > 1.6 and open_at(side.length / 2, float(profile.heights.max()) - HEADROOM):
+                self.dressing.dress(wall, side, is_entrance, open_at, self.neighbours, self.roof)
                 self.dressing.under_eaves(wall, side, self.roof.slopes)
             else:
                 self.dressing.cover(wall, profile)
         elif self._is_open(side) and not self.gate:
-            self._imagine(wall, side, is_entrance, passages)
+            self._imagine(wall, side, is_entrance, open_at)
         for opening in passages:
             cut(wall, opening)
             if self.gate:
@@ -269,12 +300,8 @@ class HouseBuilder:
             u = 0.25 if self.rng.random() < 0.5 else side.length - 0.25
             projections.downpipe(wall, u, float(profile.heights[0]))
 
-    def _imagine(self, wall, side, is_entrance, passages):
+    def _imagine(self, wall, side, is_entrance, open_at):
         nature, profile = self.nature, side.profile
-
-        def open_at(u):
-            return self._is_open(side, u) and all(abs(u - p.middle) > p.half + MARGIN for p in passages)
-
         if nature.sacred:
             if side.length > 4.5:
                 self._sacred_facade(wall, profile, is_entrance)
@@ -284,7 +311,9 @@ class HouseBuilder:
             elif side.length > 4:
                 imagined.workshop(wall, profile, self.rng, open_at)
         elif side.length > 1.6:
-            if nature.annex:
+            if nature.garages and side.length > SHORTEST_ROW and side.outward @ self.garages_to > 0.5:
+                imagined.garages(wall, profile, open_at)
+            elif nature.annex:
                 imagined.annex(wall, profile, self.rng, is_entrance)
             else:
                 storeys = self.house.topo["nombre_d_etages"]

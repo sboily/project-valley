@@ -1,4 +1,4 @@
-"""Dresses the walls of a building of the valley, once its roof is known."""
+"""Dresses the walls of a chalet or of a modern block, once its roof is known."""
 
 import numpy as np
 import shapely
@@ -18,9 +18,9 @@ SEEN_FROM = 220  # m
 GRAZING = 0.12  # sine of the angle under which nobody sees the relief of a wall
 NORTH = 0.35  # part of the outward direction from which a wall has no sun
 USUAL_STOREY = 2.75  # m
-BARE_KINDS = (Kind.DARK, Kind.DECKS)  # nothing shows under their roofs
+BARE_KINDS = (Kind.DARK, Kind.DECKS, Kind.PAINTED)  # nothing shows under their roofs
 HIDDEN = Place(  # a wall that nobody comes near
-    is_open=lambda u: True,
+    is_open=lambda u, height: True,
     is_free=lambda u, distance: True,
     ground_at=lambda u, half_width: 0.0,
     sunny=False,
@@ -31,13 +31,14 @@ HIDDEN = Place(  # a wall that nobody comes near
 
 
 class Dressing:
-    """house: see survey.House; written: its line of valley_styles.txt."""
+    """house: see survey.House; written: its line of building_styles.txt."""
 
-    def __init__(self, house, written, road, rng):
+    def __init__(self, house, written, road, in_town, rng):
         height = house.topo["hauteur"] or 6
         self.house, self.road, self.rng = house, road, rng
-        self.scheme = choose_scheme(house, max(1, round(height / USUAL_STOREY)), written, rng)
+        self.scheme = choose_scheme(house, max(1, round(height / USUAL_STOREY)), written, in_town, rng)
         self.floors = None
+        self.seen = self.scheme.kind == Kind.PAINTED and "motif" in written  # its balconies are those of the photo
 
     @property
     def plinth(self):
@@ -66,21 +67,21 @@ class Dressing:
         return front(wall, profile, scheme, floors, place, rng or self.rng)
 
     def dress(self, wall, side, is_entrance, is_open, neighbours, roof):
-        """is_open: (side, u) nothing against the wall there."""
+        """is_open: (u, height) nothing against the wall there, above this height."""
 
         def is_free(u, distance):
             place = side.start + (side.end - side.start) / side.length * u + side.outward * distance
             return not neighbours.contains(shapely.Point(place))
 
         place = Place(
-            is_open=lambda u: is_open(side, min(max(u, 0.05), side.length - 0.05)),
+            is_open=lambda u, height: is_open(min(max(u, 0.05), side.length - 0.05), height),
             is_free=is_free,
             ground_at=side.ground_at,
             sunny=bool(side.outward[1] < NORTH),
             front=self._looks_at_road(side),
             entrance=is_entrance,
             roof_at=roof_over(wall, roof.slopes),
-            spans=tuple(spans_along(side, self.house.galleries)) if self.house.galleries else None,
+            spans=tuple(spans_along(side, self.house.galleries)) if self.house.galleries and not self.seen else None,
         )
         front = self._front(wall, side.profile, self.scheme, place)
         front.draw()

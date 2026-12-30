@@ -1,7 +1,7 @@
 """How a building of the valley of Serre Chevalier was built: its age, its kind, its colours, its fittings.
 
-The kinds and the colours come from street photos; the table tables/valley_styles.txt gives those of the buildings that
-were looked at one by one.
+The modern blocks of Le Monêtier and of Briançon as well. The kinds and the colours come from street photos; the table
+tables/building_styles.txt gives those of the buildings that were looked at one by one.
 """
 
 from enum import Enum, auto
@@ -33,7 +33,12 @@ class Kind(Enum):
     TIMBERED = auto()  # later one: stone base, wood above, balconies on posts
     STRIPED = auto()  # later one: light plaster, strips of wood behind the balconies
     DARK = auto()  # recent hotel under dark boards
+    PAINTED = auto()  # block of a town, of 1950 to 1985: plaster of two colours, small balconies one above the other
 
+
+MODERN_SINCE = 1945
+WING_AREA, WING_HEIGHT = 100, 9.0  # from which an annexe is the wing of a block rather than a garage (m², m)
+HALL = "hall"  # in the table: a large hall, which is not drawn here
 
 SINGLE = (Kind.FARM, Kind.VILLA, Kind.CHALET)
 MODERN = (Kind.CHALET, Kind.TIMBERED, Kind.STRIPED, Kind.DARK)
@@ -47,6 +52,7 @@ class Scheme(NamedTuple):
     wood: np.ndarray  # claddings and balconies
     beams: np.ndarray  # timbers under the roof
     inner: np.ndarray  # wall behind the balconies and in the loggias
+    accent: np.ndarray  # second colour of the painted blocks
     stone: float  # height of the stone base, 0 without any (m)
     clad: int  # storey from which the walls are boarded; NEVER
     railing: str  # see timber.parapet
@@ -85,7 +91,9 @@ WALLS = {
     Kind.TIMBERED: _colours("f2eee4 ece4d4 e4d8c0 d8d2c6 e6d7b0"),
     Kind.STRIPED: _colours("f4f1ea f2eee4 ebe3d2 e8dcc0"),
     Kind.DARK: _colours("2e2825 3a302a 26272a"),
+    Kind.PAINTED: _colours("efe6d2 ead9b4 e9d9c4 ddc9ae e6c9a4 e2c3ae d8cdb8 f0e8da"),
 }
+ACCENTS = _colours("d99e62 cf9a7c c98f5e b9a284 d8b06a c58a70 a8a08c e0b878")
 WOOD = {
     Kind.FARM: WEATHERED,
     Kind.VILLA: BROWN,
@@ -97,6 +105,7 @@ WOOD = {
     Kind.TIMBERED: [*HONEY, *BROWN[:2]],
     Kind.STRIPED: HONEY,
     Kind.DARK: _colours("2e2825 3a302a 26272a"),
+    Kind.PAINTED: _colours("9fb0a2 c9c6ba 7f8a88 8a9a9c b8a48a 6f7a70"),  # painted metal
 }
 GREYING = 0.12
 MOTIFS = {
@@ -107,6 +116,7 @@ MOTIFS = {
     Kind.TIMBERED: ("BBW", "BWB", "BB", "WBBW"),
     Kind.STRIPED: ("WBW", "BW", "WBBW", "BWNW"),
     Kind.DARK: ("WWW",),
+    Kind.PAINTED: ("WBW", "WWB", "WBNB", "WBWW"),
 }
 RAILINGS = {
     Kind.FARM: ("bars",),
@@ -119,6 +129,7 @@ RAILINGS = {
     Kind.TIMBERED: ("planks", "planks", "bars"),
     Kind.STRIPED: ("planks", "masonry", "bars"),
     Kind.DARK: ("planks",),
+    Kind.PAINTED: ("panel", "bars", "bars"),
 }
 
 
@@ -152,8 +163,31 @@ def _is_large(house):
     return house.footprint.area > FLATS_AREA and (house.topo["hauteur"] or 0) > FLATS_HEIGHT
 
 
-def _kind(house, rng):
+def is_block(house):
+    """Whether a building of an old village or town is modern and large, or has a line in the table."""
+    topo = house.topo
+    if house.written:
+        return house.written.get("kind") != HALL
+    if house.facades or topo["nature"] != "Indifférenciée" or topo["construction_legere"]:
+        return False
+    flats = _is_large(house) or (topo["nombre_de_logements"] or 0) >= FLATS_DWELLINGS
+    wing = topo["usage_1"] == "Annexe" and (topo["hauteur"] or 0) > WING_HEIGHT and house.footprint.area > WING_AREA
+    return (flats or wing) and house.year >= MODERN_SINCE
+
+
+def _town_kind(year, draw):
+    """Of a block of Briançon."""
+    if year < 1984:
+        return Kind.PAINTED if draw < 0.8 else Kind.LOGGIAS
+    if year < 1997:
+        return Kind.PAINTED if draw < 0.4 else Kind.PLASTERED
+    return Kind.PLASTERED if draw < 0.4 else Kind.TIMBERED if draw < 0.7 else Kind.STRIPED
+
+
+def _kind(house, in_town, rng):
     year, draw = house.year, rng.random()
+    if in_town:
+        return _town_kind(year, draw)
     if house.topo["usage_1"] == SHOPS and house.footprint.area > GALLERY_AREA and year > 1945:
         return Kind.PLASTERED if year < 1997 else Kind.TIMBERED
     if not _is_large(house) and (house.topo["nombre_de_logements"] or 0) < FLATS_DWELLINGS:
@@ -210,9 +244,11 @@ def _seasoned(wood):
 
 
 # ---------------------------------------------------------------- everything
-def choose_scheme(house, storeys, written, rng):
-    """storeys: above the ground, of the building; written: its line of valley_styles.txt, or an empty dictionary."""
-    kind = Kind[written["kind"].upper()] if "kind" in written else _kind(house, rng)
+def choose_scheme(house, storeys, written, in_town, rng):
+    """storeys: above the ground, of the building; written: its line of building_styles.txt, or an empty dictionary;
+    in_town: in Briançon, where the blocks are more colourful and their shops rare.
+    """
+    kind = Kind[written["kind"].upper()] if "kind" in written else _kind(house, in_town, rng)
     shade = rng.uniform(0.92, 1.05)
 
     def colour(name, choices):
@@ -228,7 +264,7 @@ def choose_scheme(house, storeys, written, rng):
     light = np.maximum(wall, linear("ece6da")) if kind == Kind.LOGGIAS else wall
     clad, stone, railing = _clad(kind, storeys, rng), _stone(kind, rng), _pick(rng, RAILINGS[kind])
     motif = _pick(rng, MOTIFS.get(kind, ("W",)))
-    shops = house.topo["usage_1"] == SHOPS and kind != Kind.FARM
+    shops = house.topo["usage_1"] == SHOPS and kind != Kind.FARM and not in_town
     posts = kind in (Kind.TIMBERED, Kind.FARM) or (kind == Kind.CHALET and rng.random() < 0.6)
     return Scheme(
         kind=kind,
@@ -236,6 +272,7 @@ def choose_scheme(house, storeys, written, rng):
         wood=wood,
         beams=linear(written["beams"]) if "beams" in written else wood * 0.85,
         inner=light,
+        accent=colour("accent", ACCENTS) if kind == Kind.PAINTED else wall,
         stone=float(written.get("stone", stone)),
         clad=int(written.get("clad", clad)),
         railing=written.get("railing", railing),
@@ -246,9 +283,18 @@ def choose_scheme(house, storeys, written, rng):
         motif=written.get("motif", motif),
         bay=float({Kind.LOGGIAS: 4.2, Kind.DECKS: 3.7, Kind.PLAIN: 3.0, Kind.DARK: 2.7}.get(kind, 3.4)),
         shutters=float(
-            {Kind.DECKS: 0.1, Kind.DARK: 0.0, Kind.LOGGIAS: 0.2, Kind.TIMBERED: 0.6, Kind.PLAIN: 0.45}.get(kind, 0.85)
+            {
+                Kind.DECKS: 0.1,
+                Kind.DARK: 0.0,
+                Kind.LOGGIAS: 0.2,
+                Kind.TIMBERED: 0.6,
+                Kind.PLAIN: 0.45,
+                Kind.PAINTED: 0.15,
+            }.get(kind, 0.85)
         ),
-        overhang={Kind.CHALET: 1.15, Kind.TIMBERED: 1.35, Kind.STRIPED: 1.1, Kind.DARK: 0.3}.get(kind, 0.9),
+        overhang={Kind.CHALET: 1.15, Kind.TIMBERED: 1.35, Kind.STRIPED: 1.1, Kind.DARK: 0.3, Kind.PAINTED: 0.5}.get(
+            kind, 0.9
+        ),
         roof=written.get("roof", ""),
         shops=bool(int(written.get("shops", shops))),
         sign=written.get("sign", "").replace("_", " "),

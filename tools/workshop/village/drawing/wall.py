@@ -84,6 +84,7 @@ class Wall(Panel):
         self.holes = []
         self.claddings = []
         self.sill = STONE  # colour of the window sills
+        self.relief = 1.0  # of the claddings: under 0.3, they stay behind the windows of a wall without details
         self.seed = float(start[0] * 7.3 % 50)
 
     @property
@@ -102,7 +103,7 @@ class Wall(Panel):
         """outline: of the whole wall; joined: see Cladding."""
         part = shapely.box(max(u, 0), v, min(u + width, self.length), v + height).intersection(outline)
         if not part.is_empty:
-            thickness = 0.05 if material == "v_wood" else 0.06
+            thickness = (0.05 if material == "v_wood" else 0.06) * self.relief
             self.claddings.append(Cladding(material, part, thickness, colour, joined))
 
     def reveal(self, outline, depth, colour, material=None):

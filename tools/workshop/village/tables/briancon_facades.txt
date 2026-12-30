@@ -1,1 +1,5 @@
-# Briançon: facades of the old town, from street photos. Lines: see table_reader.py.
+# Briançon: buildings described wall by wall, from street photos. Lines: see table_reader.py.
+# Stone building at the foot of the ramparts, km 115.7: arched bays, and an entrance that stands out under its balcony
+BATIMENT0000000314796880 987521.6 6429138.9 26.0 | wall=9d9484 mat=stone shutters=e4e0d6 | W1.6,1.5,2.4,3.3;W5.7,1.5,2.4,3.3;W9.8,1.5,2.4,3.3;W13.9,1.5,2.4,3.3;W18,1.5,2.4,3.3;W22.1,1.5,2.4,3.3;w2.2,6.3,1.1,1.6;w6.3,6.3,1.1,1.6;w10.4,6.3,1.1,1.6;w14.5,6.3,1.1,1.6;w18.6,6.3,1.1,1.6;w22.7,6.3,1.1,1.6
+BATIMENT0000000314796880 987536.0 6429133.5 4.8 | wall=b4ab98 mat=stone shutters=e4e0d6 | V.9,1.2,3,3.6;b.4,5.6,4;w1.6,5.9,1.4,2;C.5,1.2,3.8
+BATIMENT0000000314796880 987541.8 6429138.6 12.0 | wall=9d9484 mat=stone shutters=e4e0d6 | w1.4,6.3,1.1,1.6;w5.4,6.3,1.1,1.6;w9.5,6.3,1.1,1.6;W1,1.5,2,3;W5,1.5,2,3;W9.1,1.5,2,3

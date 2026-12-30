@@ -25,6 +25,16 @@ def annex(wall, profile, rng, entrance):
         openings.window(wall, length / 2 - 0.4, 1.1, 0.8, 0.7)
 
 
+def garages(wall, profile, open_at):
+    """Row of garage doors, one every 2.9 m."""
+    top, bay = min(2.1, _lowest_eave(wall, profile) - 0.25), 2.9
+    count = int((wall.length - 0.4) // bay)
+    margin = (wall.length - count * bay) / 2
+    for u in margin + np.arange(count) * bay:
+        if top > 1.7 and open_at(u + 0.3) and open_at(u + bay - 0.3):
+            openings.garage(wall, u + 0.25, 0, bay - 0.5, top)
+
+
 def glazed_doors(wall, profile, open_at):
     """Those of a fire station, one every 4.6 m."""
     bay = 4.6
