@@ -49,6 +49,9 @@ def lambert93(geometry):
     return corridor.to_lambert93([p["lon"] for p in geometry], [p["lat"] for p in geometry])
 
 
+USUAL_NAMES = {"Col de Granon": "Col du Granon"}  # what everyone says, where OpenStreetMap follows the old maps
+
+
 def places_along(route, places):
     """Towns and passes near the route, from the start to the finish."""
     along = []
@@ -58,7 +61,7 @@ def places_along(route, places):
         if tags.get("name") and distance < (AROUND_TOWN if tags.get("place") in TOWNS else AROUND_PLACE):
             along.append(
                 dict(
-                    name=tags["name"],
+                    name=USUAL_NAMES.get(tags["name"], tags["name"]),
                     type=tags.get("place") or "col",
                     km=round(nearest * STEP / 1000, 2),
                     point=int(nearest // 2),

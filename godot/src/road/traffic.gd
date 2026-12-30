@@ -64,7 +64,7 @@ func _add_lanes(stretch: Stretch) -> void:
 
 ## Nobody drives up a road that the snow has shut.
 func _may_take(stretch: Stretch) -> bool:
-	return not (stretch.shut_in_winter and _world.season.winter)
+	return not (stretch.winter_gate > 0.0 and _world.season.winter)
 
 
 ## Empties the road; it fills up again around the player (start, jump on the map).

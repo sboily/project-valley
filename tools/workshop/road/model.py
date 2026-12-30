@@ -131,6 +131,7 @@ class Route(Line):
     splitter_islands: list  # polygons, at the entrances of the roundabouts
 
     starts: tuple = (0,)  # first point of the route itself, then of the branch if there is one
+    arm: np.ndarray | None = None  # axis of the road from a roundabout of the route to the start of the branch
 
     # stretches with something between the two directions of the same roadway: road/medians.py
     medians: list = field(default_factory=list)

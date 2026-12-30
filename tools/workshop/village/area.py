@@ -89,6 +89,11 @@ class Area:
         date_houses(self.houses)
 
     @property
+    def extent(self):
+        """All the ground that this area describes."""
+        return shapely.union_all([self.zone, *(forecourt.outline for forecourt in self.forecourts)])
+
+    @property
     def footprints(self):
         return [house.moved_footprint for house in self.houses]
 

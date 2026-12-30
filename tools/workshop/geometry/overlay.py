@@ -6,6 +6,7 @@ same name, for the players who have downloaded the branch.
 """
 
 import numpy as np
+import shapely
 from scipy.spatial import cKDTree
 
 from workshop.download import corridor
@@ -14,6 +15,7 @@ from workshop.paths import ASSETS, BRANCH, MESHES, MESHES_OF_ROUTE
 
 BUILT = 1900.0  # tiles rebuilt around the branch, their centre at most this far from it (m)
 KEPT = 1300.0  # beyond, a tile only serves as a neighbour of the others: it is not kept (m)
+TOUCHED = 480.0  # the same, for a tile that the route shows in detail: what still differs there cannot be seen (m)
 FINER = 3300.0  # up to this far, the mountains are seen closer than from the route, and need more detail (m)
 SAME = 2e-3  # difference between two meshes that nobody can see (m)
 SAME_COLOUR = 0.1  # the same, between two shades: the mountains added with the branch hide a little more of the sky
@@ -29,6 +31,11 @@ def _distance(tiles):
 def around_branch(tiles):
     """Those that have to be built with the branch."""
     return {tile for tile, distance in zip(tiles, _distance(tiles), strict=True) if distance < BUILT}
+
+
+def villages_around_branch(villages):
+    """The areas surveyed up close whose tiles are built with the branch."""
+    return villages.around(shapely.LineString(np.vstack(corridor.axes()[1:])), BUILT + TILE)
 
 
 def may_change(tile):
@@ -84,11 +91,11 @@ def _files_of(assets, name):
 def drop_what_is_the_same(say):
     """Removes the files of the tiles that the branch does not change; returns the names of the others."""
     names = [tuple(map(int, file.stem.split("_"))) for file in sorted(MESHES.glob("[0-9]*_[0-9]*.npz"))]
-    kept, far = set(), dict(zip(names, _distance(names), strict=True))
+    kept, far, limits = set(), dict(zip(names, _distance(names), strict=True)), _limits(names)
     for tile in names:
         name = f"{tile[0]}_{tile[1]}"
         new = not (MESHES_OF_ROUTE / _file(tile)).exists()
-        if new or not _same_mesh(name) and far[tile] < (FINER if _is_mountain(name) else KEPT):
+        if new or not _same_mesh(name) and far[tile] < limits[tile]:
             kept.add(tile)
             continue
         (MESHES / f"{name}.npz").unlink()
@@ -98,6 +105,22 @@ def drop_what_is_the_same(say):
     return kept
 
 
-def _is_mountain(name):
-    with np.load(MESHES / f"{name}.npz") as mesh:
+def _limits(tiles):
+    """How far from the branch each tile is kept if it has changed (m)."""
+    mountains = {tile for tile in tiles if _is_mountain(MESHES, tile)}
+    detailed = {tile for tile in tiles if not _is_mountain(MESHES_OF_ROUTE, tile)}
+    finer = {tile for tile in tiles if tile not in mountains and tile not in detailed}  # they have other edges now
+    beside = {(east + a, north + b) for east, north in finer for a in (-1, 0, 1) for b in (-1, 0, 1)}
+    return {
+        tile: FINER if tile in mountains else TOUCHED if tile in detailed and tile not in beside else KEPT
+        for tile in tiles
+    }
+
+
+def _is_mountain(meshes, tile):
+    """Whether a tile is a piece of mountain, without anything else; one that is not there counts as such."""
+    file = meshes / _file(tile)
+    if not file.exists():
+        return True
+    with np.load(file) as mesh:
         return any(key.startswith("mountain|") for key in mesh.files)

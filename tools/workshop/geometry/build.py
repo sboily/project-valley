@@ -47,7 +47,7 @@ from workshop.signs.site import SignScene, read_mapped_signs
 from workshop.signs.standard_signs import draw_standard_signs
 from workshop.vegetation.planting import Gardens, Scenery, plant_all
 from workshop.vegetation.surroundings import Surroundings
-from workshop.village.villages import AREAS, Villages
+from workshop.village.villages import Villages
 
 AROUND_BRIDGES = 2.0  # no tree of the ditches comes closer to a bridge of the ramparts (m)
 
@@ -56,7 +56,9 @@ def main():
     say = Journal()
     relief = Relief(say)
     osm = open_street_map.read()
-    villages = Villages(DATA, () if BRANCH else AREAS)
+    villages = Villages(DATA)
+    if BRANCH:
+        villages = overlay.villages_around_branch(villages)
     say(f"{len(relief.tiles)} tiles, {len(osm.ways)} ways, {len(osm.buildings)} OSM buildings")
 
     route = build_route(relief, osm.ways, villages, say)
@@ -160,7 +162,7 @@ def furnish_road(route, paving, streets, places, tiles, say):
 
 def lay_villages(route, paving, villages, tiles, say):
     """The areas surveyed up close; returns their vegetation."""
-    shop_signs = TEXTURES / "materials" / "shop_signs_c.png"
+    shop_signs = None if BRANCH else TEXTURES / "materials" / "shop_signs_c.png"
     villages.lay(route, paving, tiles, TILE, SIGN_FONT, shop_signs, say)
     fronts = villages.paved_grounds(route, with_squares=False)
     bridges = [

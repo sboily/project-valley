@@ -201,13 +201,15 @@ def name_passes(roadside, places):
     """At the top of a branch: name and altitude of the pass, for those who arrive from each side."""
     traits, route = roadside.traits, roadside.traits.route
     for place in places:
-        rank = int(round(place["km"] * 1000 / route.step))
+        rank = traits.clamp(int(round(place["km"] * 1000 / route.step)))
         if place["type"] == "col" and rank >= route.starts[-1] > 0:
             sign = panels.mountain_pass(
                 roadside.plates.atlas, place["name"], place.get("altitude", int(route.altitude[rank]))
             )
             for heading in traits.headings(rank):
-                roadside.plant(sign, rank - 6 * heading, heading, 1.6, 2.2)
+                before = rank - 6 * heading
+                if traits.clamp(before) == before:  # nobody arrives from the other side of a pass where the road ends
+                    roadside.plant(sign, before, heading, 1.6, 2.2)
 
 
 def announce_tunnels(roadside):

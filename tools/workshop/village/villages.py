@@ -36,10 +36,17 @@ AREAS = (
 
 
 class Villages:
-    def __init__(self, data, areas=AREAS):
+    def __init__(self, data):
         self.areas = []
-        for area in areas:
+        for area in AREAS:
             self.areas.append(Area(data, *area, self.areas))
+        self.texts = set().union(*(area.texts for area in self.areas))  # of all the shop signs
+
+    def around(self, line, distance):
+        """Only the areas that come this close to a road (m). Their shop signs keep their places on the shared sheet."""
+        others = copy(self)
+        others.areas = [area for area in self.areas if shapely.distance(area.extent, line) < distance]
+        return others
 
     @property
     def outside_valley(self):
@@ -120,16 +127,17 @@ class Villages:
     def lay(self, route, surfaces, tile_facets, tile, font, sign_sheet, say=print):
         """Draws the sheet of the shop signs, then shares all the meshes between the tiles.
 
-        tile_facets: {(column, row): {"village": Facets, "wall": Facets}}; tile: size of the tiles (m).
+        tile_facets: {(column, row): {"village": Facets, "wall": Facets}}; tile: size of the tiles (m); sign_sheet: file
+        of the sheet, or None when it is already there.
         """
         if not self.areas:
             return
-        signs = SignSheet(set().union(*(area.texts for area in self.areas)), font, sign_sheet)
+        signs = SignSheet(self.texts, font, sign_sheet)
         for area in self.areas:
             for piece in area.build(route, surfaces, signs, say):
                 key = (int(piece.centre[0] // tile), int(piece.centre[1] // tile))
                 if key in tile_facets:
-                    _drop(piece, tile_facets[key])
+                    piece.lay_into(tile_facets[key])
 
     def stations(self, route, east, north):
         """Pumps of each station, in the frame of the game, with their place on the route, in the order of the route."""
@@ -140,14 +148,3 @@ class Villages:
             places = [[round(float(x - east), 2), round(float(z), 2), round(float(north - y), 2)] for x, y, z in pumps]
             records.append({"name": station.name, "km": round(k * route.step / 1000, 2), "pumps": places})
         return sorted(records, key=lambda record: record["km"])
-
-
-def _drop(piece, tile_facets):
-    """Adds a piece to the facets of its tile."""
-    shift = np.r_[piece.shift, 0.0]
-    for material, mesh in piece.meshes.items():
-        tile_facets["village"].triangles(material, mesh.vertices + shift, mesh.triangles, mesh.uv, mesh.colours)
-    for obstacle in piece.obstacles:
-        a, b = (np.asarray(end) + piece.shift for end in (obstacle.start, obstacle.end))
-        low, high = obstacle.bottom, obstacle.top
-        tile_facets["wall"].quads("steel", np.r_[a, low], np.r_[b, low], np.r_[b, high], np.r_[a, high])

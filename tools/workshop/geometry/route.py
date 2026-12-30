@@ -14,6 +14,7 @@ from workshop.download import corridor
 from workshop.frame import STEP, TILE
 from workshop.geometry import route_line, route_profile, route_tags
 from workshop.geometry.earthworks import Earthworks
+from workshop.paths import BRANCH
 from workshop.road import graph, medians, street_heights, topography
 from workshop.road.dam import Dam
 from workshop.road.model import Route
@@ -31,10 +32,14 @@ def build_route(relief, ways, villages, say):
     itinerary, *branches = corridor.axes()
     path = graph.find_route(segments, places, itinerary)
     stretches = [_follow(relief, ways, segments, path, roundabouts, False, say)]
+    arm = None
     for branch in branches:
-        path = graph.leave_junction(segments, graph.find_route(segments, places, branch))
+        whole = graph.find_route(segments, places, branch)
+        path = graph.leave_junction(segments, whole)
+        arm = _arm_of_roundabout(segments, whole[: len(whole) - len(path)], roundabouts)
         stretches.append(_follow(relief, ways, segments, path, [], True, say))
     route = _assemble(stretches, (segments, places, roundabouts))
+    route.arm = arm
     route.kerbs = np.zeros(len(route.axis), bool)
     route.islands = medians.find_islands(route)
     _describe(route, say)
@@ -48,6 +53,14 @@ def build_route(relief, ways, villages, say):
     route.tunnel_relief = TunnelRelief(route)
     route.dam = Dam(route, relief, TILE)
     return route
+
+
+def _arm_of_roundabout(segments, path, roundabouts):
+    """The line of these segments, where a branch leaves the route, if they start on a roundabout."""
+    if not any(graph.ends_of(segments, path)[0] in roundabout.nodes for roundabout in roundabouts):
+        return None
+    lines = [segments[n].points[::direction, :2] for n, direction in path]
+    return np.vstack([lines[0], *(line[1:] for line in lines[1:])])
 
 
 @dataclass
@@ -74,7 +87,8 @@ def _follow(relief, ways, segments, path, roundabouts, mountain_pass, say):
     if roundabouts:  # neither roundabouts nor medians along a branch
         axis, found = medians.bring_together(segments, path, line)
         line = route_line.moved_to(axis, line)
-    section = route_line.cross_section(segments, line)
+    narrowest = route_line.NARROW_ROADS.get(BRANCH) if mountain_pass else None
+    section = route_line.cross_section(segments, line, narrowest or route_line.NARROWEST)
     half_median = medians.widen(section, found)
     section.half_width = route_line.paved_half_width(section.full_width)
     if mountain_pass:

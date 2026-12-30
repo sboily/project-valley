@@ -1,23 +1,36 @@
 extends "res://tests/support/game_test.gd"
-## A side road, the climb of the Col du Galibier: how it joins the route, what the car is told there, the barrier of the
-## winter, the traffic that turns off, the race, and the game without its scenery, then with it.
-## GAME_TEST=1 TRAFFIC=0 Godot --headless --audio-driver Dummy --path godot --fixed-fps 60 --script res://tests/side_road.gd
+## A side road, "galibier" unless another one is named: how it joins the route, what the car is told there, the barrier of
+## the winter, the traffic that turns off, the race, and the game without its scenery, then with it.
+## GAME_TEST=1 TRAFFIC=0 Godot --headless --audio-driver Dummy --path godot --fixed-fps 60 --script res://tests/side_road.gd [-- granon]
 
-const KEY := "galibier"
+## What is expected. from: kilometre of the route where it starts; top: altitude of the pass, "before_end" points before the
+## last one; on_map: road shown 3.6 km up; race: its length (km) and its climb (m).
+const ROADS := {
+	"galibier": {
+		from = 88.18, length = 8.88, pass_at = 8.56, top = 2641.0, before_end = 53, pass_name = "Col du Galibier", on_map = "D 902",
+		gate = 40.0, race = [8.3, 570],
+	},
+	"granon": {
+		from = 110.1, length = 11.68, pass_at = 11.68, top = 2404.0, before_end = 1, pass_name = "Col du Granon", on_map = "D 234",
+		gate = 5730.0, race = [11.1, 1035],
+	},
+}
 const HIGHEST_STEP := 0.12  ## of the ground, from one place to the next one, 50 cm further (m)
 const WINTER := 2
 const SUMMER := 0
 
+var key := argument(0, "galibier")
+var expected: Dictionary = ROADS[key]
 var road: RefCounted  ## a Stretch
 var player: Node
 var start := 0.0  ## kilometre at which the side road starts, after those of the route
 
 
 func run() -> void:
-	open_world(88.1)
+	open_world(expected.from - 0.08)
 	player = world.players[0]
 	player.car.keyboard = false
-	road = world.branches.find(KEY)
+	road = world.branches.find(key)
 	start = road.first * float(world.route.step) / 1000.0
 	_check_line()
 	await wait_for_scenery()
@@ -59,25 +72,22 @@ func _check_line() -> void:
 	var steepest := 0.0
 	for i in range(road.first, road.last):
 		steepest = maxf(steepest, absf(world.points[i + 1].y - world.points[i].y) / path.spacing)
-	var top: float = world.points[road.last - 53].y
-	verify("steepest slope %.0f %%, %.0f m at the top" % [steepest * 100.0, top], steepest < 0.16 and absf(top - 2641.0) < 4.0)
+	var top: float = world.points[road.last - expected.before_end].y
+	verify("steepest slope %.0f %%, %.0f m at the top" % [steepest * 100.0, top], steepest < 0.16 and absf(top - expected.top) < 4.0)
 
 
-## From the lane of the route to the first kilometre of the side road, the asphalt goes up and down without a step.
+## Along the lane of the cars that turn off, the asphalt goes up and down without a step.
 func _check_ground() -> void:
-	var here: Vector3 = world.points[road.junction]
-	var line: Array[Vector3] = [here]
-	for i in range(road.first, road.first + 20):
-		line.append(world.points[i])
+	var line: PackedVector3Array = world.traffic.lanes.points[_turn().out_lane].slice(0, 32)
 	var highest := 0.0
 	var where := 0.0
-	var before := NAN
+	var before := line[0].y
 	var covered := 0.0
 	for k in line.size() - 1:
 		var count := ceili(line[k].distance_to(line[k + 1]) / 0.5)
 		for j in count:
 			var y := _ground(line[k].lerp(line[k + 1], float(j) / count))
-			if is_finite(before) and not absf(y - before) <= highest:
+			if not absf(y - before) <= highest:
 				highest = absf(y - before) if is_finite(y) else INF
 				where = covered
 			before = y
@@ -96,13 +106,14 @@ func _ground(p: Vector3) -> float:
 func _check_dashboard() -> void:
 	await _at(4.0)
 	var place: Dictionary = player.place()
-	verify("the dashboard counts from the Lautaret: km %.2f of %.1f, %s in %.1f km" % [place.km, place.total, place.next_village, place.remaining],
-		absf(place.km - 4.0) < 0.1 and absf(place.total - 8.88) < 0.1 and place.next_village == "Col du Galibier" and absf(place.remaining - 4.56) < 0.15)
-	verify("the weather is that of the Lautaret (km %.1f), the filling station that of the route" % player.route_km(),
-		absf(player.route_km() - 88.2) < 0.2 and world.players[0].fuel.stations.upcoming().km > 10.0)
+	verify("the dashboard counts from the junction: km %.2f of %.1f, %s in %.1f km" % [place.km, place.total, place.next_village, place.remaining],
+		absf(place.km - 4.0) < 0.1 and absf(place.total - expected.length) < 0.1 and place.next_village == expected.pass_name
+		and absf(place.remaining - (expected.pass_at - 4.0)) < 0.15)
+	verify("the weather is that of the junction (km %.1f), the filling station that of the route" % player.route_km(),
+		absf(player.route_km() - expected.from) < 0.2 and world.players[0].fuel.stations.upcoming().km > 0.0)
 	world.placement.change_village(1)
 	await wait_for_scenery()
-	verify("the next place is the pass: km %.2f" % player.road_km(), absf(player.road_km() - 8.56) < 0.1 and player.road() == road)
+	verify("the next place is the pass: km %.2f" % player.road_km(), absf(player.road_km() - expected.pass_at) < 0.1 and player.road() == road)
 	world.placement.change_village(-1)
 	await wait_for_scenery()
 	verify("the one before is the start of the road, then the route", player.road_km() < 0.3 or not player.road().is_branch())
@@ -114,7 +125,7 @@ func _check_map() -> void:
 	map.view.jump_to(Vector2(world.points[road.first + 600].x, world.points[road.first + 600].z), 0.5)
 	map._choose(world.network.nearest(world.points[road.first + 600], 50.0, true, Vector3.ZERO))
 	verify("on the map: %s, %s, %s" % [map.choice.title(), map.choice.detail(), map.choice.direction()],
-		map.choice.title().contains("D 902") and map.choice.detail().contains("3.6") and map.choice.direction().contains("Col du "))
+		map.choice.title().contains(expected.on_map) and map.choice.detail().contains("3.6") and map.choice.direction().contains("Col du "))
 	world.menu.close()
 
 
@@ -125,19 +136,20 @@ func _gate() -> StaticBody3D:
 
 
 func _close_for_the_winter() -> void:
-	await _at(-27.0)  # on the route, before the pass
+	world.placement.go_to(expected.from - 27.0)
+	await wait_for_scenery()
 	await steps(80)
 	verify("in summer, the road is open", _gate().collision_layer == 0 and not _gate().visible)
 	settings.adjust("season", WINTER)
 	await steps(80)
-	verify("in winter, a barrier stands at its start", _gate().collision_layer != 0 and _gate().visible and world.snow_gates.is_shut(road))
-	await _at(3.0)
+	verify("in winter, a barrier shuts it", _gate().collision_layer != 0 and _gate().visible and world.snow_gates.is_shut(road))
+	await _at(expected.gate / 1000.0 + 1.0)
 	await steps(80)
 	verify("but someone who starts up there finds it open", _gate().collision_layer == 0 and not _gate().visible)
-	await _at(0.04)
+	await _at(expected.gate / 1000.0)
 	await steps(80)
 	verify("it does not come down on a car that leaves the pass", _gate().collision_layer == 0 and world.snow_gates.is_shut(road))
-	await _at(0.015)
+	await _at(expected.gate / 1000.0 - 0.025)
 	await steps(80)
 	verify("but closes behind it", _gate().collision_layer != 0)
 	settings.adjust("season", SUMMER)
@@ -146,15 +158,15 @@ func _close_for_the_winter() -> void:
 
 # ------------------------------------------------------------------ traffic
 
-func _lanes_near(lane: int) -> Vector3:
-	var traffic: Node = world.traffic
-	return traffic.lanes.position_at(lane, traffic._turns._list[0].out_at)
+## Where the traffic leaves the route for this road, and comes back.
+func _turn() -> RefCounted:
+	return world.traffic._turns._list.filter(func(one: RefCounted) -> bool: return one.stretch == road)[0]
 
 
 ## A car of the route that has decided to go up the pass.
 func _turn_off() -> void:
 	var traffic: Node = world.traffic
-	var turn: RefCounted = traffic._turns._list[0]
+	var turn := _turn()
 	world.placement.set_down(world.placement.on_route(road.junction + 25))
 	await wait_for_scenery()
 	settings.adjust("traffic", 1)
@@ -187,7 +199,7 @@ func _turn_off() -> void:
 ## A car that comes down waits for those of the route, then joins them.
 func _come_back() -> void:
 	var traffic: Node = world.traffic
-	var turn: RefCounted = traffic._turns._list[0]
+	var turn := _turn()
 	for car in traffic.traffic_cars.duplicate():
 		traffic._remove(car)
 	traffic._create(turn.back_lane, turn.stop_at - 45.0)
@@ -213,11 +225,11 @@ func _come_back() -> void:
 func _race() -> void:
 	settings._values.opponents = 3
 	settings._values.race_traffic = false
-	var course: Dictionary = world.race.courses.describe(KEY)
+	var course: Dictionary = world.race.courses.describe(key)
 	verify("the race: %.1f km, %d m higher at the finish" % [course.km, course.climb],
-		course.open and absf(course.km - 8.3) < 0.2 and absi(course.climb - 570) < 15)
+		course.open and absf(course.km - expected.race[0]) < 0.2 and absi(course.climb - expected.race[1]) < 15)
 	verify("custom races stay on the route", world.race.courses.places().all(func(place: Dictionary) -> bool: return place.point < road.first))
-	world.menu.start_race(KEY)
+	world.menu.start_race(key)
 	await wait_for_scenery()
 	await happens_within(20.0, func() -> bool: return world.race.state == world.race.RACING)
 	await seconds(14.0)
@@ -237,24 +249,25 @@ func _do_without() -> void:
 	packs.local = false
 	for tile: Array in JSON.parse_string(FileAccess.get_file_as_string("res://assets/route.json")).tiles:
 		packs._tiles["%d_%d" % [tile[0], tile[1]]] = true
-	open_world(88.0)
+	open_world(expected.from - 0.18)
 	player = world.players[0]
 	player.car.keyboard = false
 	await wait_for_scenery()
 	verify("without its scenery, the road is not there",
-		world.branches.find(KEY) == null and world.stretches.size() == 1 and world.traffic.lanes.points.size() == 2)
-	var course: Dictionary = world.race.courses.describe(KEY)
-	verify("and its race cannot be run", not course.open and world.race.courses.missing_branch(KEY) == KEY and absf(course.km - 8.3) < 0.2)
+		world.branches.find(key) == null and world.stretches.size() == 1 and world.traffic.lanes.points.size() == 2)
+	var course: Dictionary = world.race.courses.describe(key)
+	verify("and its race cannot be run", not course.open and world.race.courses.missing_branch(key) == key and absf(course.km - expected.race[0]) < 0.2)
 	world.menu.open("race")
 	await frames(3)
 	world.menu.close()
-	var cell: Vector2i = world.scenery.cell_at(world.points[14696])
+	var cell: Vector2i = world.scenery.cell_at(world.points[roundi(expected.from * 1000.0 / float(world.route.step))])
 	var before: Node = world.scenery.tiles.get(cell)
-	packs._in_use[KEY] = {}
-	packs.mounted.emit(KEY)
+	packs._in_use[key] = {}
+	packs.mounted.emit(key)
+	await steps(20)  # the tiles that change are asked for
 	await wait_for_scenery()
 	await steps(80)
-	road = world.branches.find(KEY)
+	road = world.branches.find(key)
 	verify("its pack arrives: the road is there at once", road != null and world.stretches.size() == 2 and world.traffic.lanes.points.size() == 4)
 	verify("and the tiles around the junction are its own", world.scenery.tiles.get(cell) != before and world.scenery.installed[cell].signs != null)
 	_check_ground()

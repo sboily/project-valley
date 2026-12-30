@@ -74,7 +74,7 @@ It needs [uv](https://docs.astral.sh/uv/) (Python and its packages are then inst
 and others, and needs about 25 GB of disk space. What is already in `data/` is not downloaded again. Please keep the request
 rates in `tools/workshop/download/client.py`: these services are free and shared.
 
-**A side road** is built once the route is: `BRANCH=galibier tools/build.sh`. `BRANCHES`, in `download/corridor.py`, says where it starts and goes.
+**A side road** is built once the route is: `BRANCH=galibier tools/build.sh`, `BRANCH=granon tools/build.sh`. `BRANCHES`, in `download/corridor.py`, says where it starts and goes.
 The geometry step then builds the route and the side road together, around the latter only, and `geometry/overlay.py` keeps the tiles that differ from
 those of the route. They go into `godot/assets/branches/galibier/`, with the same subfolders: nothing of the route is touched, and nobody who does not
 want the side road has anything to download again.
@@ -93,6 +93,7 @@ The program weighs a few megabytes, the scenery several gigabytes. It is cut int
 | `map` | the route, the distant mountains, everything that covers the whole region |
 | `km-000-019`, `km-019-035`, `km-035-052`, `km-052-079`, `km-079-103`, `km-103-116` | the tiles around these kilometres |
 | `galibier` | a side road, the climb of the Col du Galibier: optional, needs `km-079-103`, and under `branches` in the list, where games before version 0.10.0 do not look |
+| `granon` | another one, the climb of the Col du Granon: needs `km-103-116` |
 | `music` | the stations of the car radio: optional, and under `extras` in the list, where games before version 0.5.0 do not look |
 
 At first start a page offers the stretches. You can drive as soon as `core`, `map` and one stretch are there; the others join the game

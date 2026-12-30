@@ -70,8 +70,7 @@ func _add_packs() -> void:
 
 
 static func _title(pack: Dictionary) -> String:
-	var titles := {Radio.PACK: "Stations of the car radio", "galibier": "Climb of the Col du Galibier"}
-	return TranslationServer.translate(titles.get(pack.key, str(pack.title)))
+	return TranslationServer.translate(str(pack.title))
 
 
 func _add_buttons() -> void:

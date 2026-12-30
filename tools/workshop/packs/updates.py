@@ -22,7 +22,7 @@ TOO_MUCH = 0.5  # beyond this share of the download of the whole pack, the updat
 
 def lines_of(published):
     """Every pack of the list, those that the route does without included."""
-    return [*published.get("packs", []), *published.get("extras", [])]
+    return [pack for kind in ("packs", "extras", "branches") for pack in published.get(kind, [])]
 
 
 def latest_release(published):

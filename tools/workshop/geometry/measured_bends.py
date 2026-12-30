@@ -51,6 +51,15 @@ BENDS = [
         (968162.3, 6446311.7),
         (968169.4, 6446309.3),
     ],
+    # where the road of the Col du Granon leaves the one of Chantemerle: BD TOPO goes on to the middle of the junction
+    [
+        (983814.0, 6432026.6),
+        (983818.5, 6432025.1),
+        (983823.3, 6432025.8),
+        (983827.3, 6432028.3),
+        (983829.8, 6432032.3),
+        (983830.4, 6432037.8),
+    ],
 ]
 
 

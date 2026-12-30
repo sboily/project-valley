@@ -29,6 +29,7 @@ DESTINATIONS = {
     "D33": ["LES TERRASSES", "Le Chazelet"],
     "D902": ["VALLOIRE", "Col du Galibier"],
     "D902t": ["VALLOIRE", "Tunnel du Galibier"],
+    "D234": ["SAINT-CHAFFREY", "Col du Granon"],
     "D64": ["CHAMPAGNIER"],
     "N85": ["GAP", "La Mure"],
     "D211": ["L'ALPE D'HUEZ"],

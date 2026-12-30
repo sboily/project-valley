@@ -1,10 +1,9 @@
 class_name SnowGates
 extends Node3D
-## The barriers of the side roads: in winter, one stands where the road leaves the route, as every year from the first
-## snow to May; and there is always one at the far end, where the scenery stops.
+## The barriers of the side roads: in winter, one stands where the snow is no longer cleared (Stretch.winter_gate), as
+## every year from the first snow to May; and there is always one where the scenery stops before the road (Stretch.goes_on).
 ## The winter one opens for those who are already up there, or who race there.
 
-const FROM_ROUTE := 40.0  ## from the start of the side road to its winter barrier (m)
 const FROM_END := 12.0  ## from the other barrier to the last point (m)
 const CLEAR := 12.0  ## a barrier does not come down closer than this to a car (m)
 const BETWEEN_REVIEWS := 0.5  ## s
@@ -23,10 +22,10 @@ func install(world: World) -> void:
 
 
 func _add(stretch: Stretch) -> void:
-	var step := float(_world.route.step)
-	add_child(barrier_at(_world, stretch.last - ceili(FROM_END / step), 1.0))
-	if stretch.shut_in_winter:
-		_gates[stretch] = barrier_at(_world, stretch.first + roundi(FROM_ROUTE / step), 1.0)
+	if stretch.goes_on:
+		add_child(barrier_at(_world, stretch.last - ceili(FROM_END / float(_world.route.step)), 1.0))
+	if stretch.winter_gate > 0.0:
+		_gates[stretch] = barrier_at(_world, _point_of_gate(stretch), 1.0)
 		add_child(_gates[stretch])
 		_wait = 0.0
 
@@ -55,7 +54,11 @@ func _someone_near(gate: RoadBarrier) -> bool:
 
 ## Nobody may go up: it is winter, and no player is there already.
 func is_shut(stretch: Stretch) -> bool:
-	if not stretch.shut_in_winter or not _world.season.winter:
+	if stretch.winter_gate <= 0.0 or not _world.season.winter:
 		return false
-	var gate := stretch.first + roundi(FROM_ROUTE / float(_world.route.step))
+	var gate := _point_of_gate(stretch)
 	return _world.players.all(func(player: Player) -> bool: return player.index <= gate or not stretch.holds(player.index))
+
+
+func _point_of_gate(stretch: Stretch) -> int:
+	return stretch.first + roundi(stretch.winter_gate / float(_world.route.step))

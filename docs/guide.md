@@ -131,6 +131,16 @@ dashboard then counts the kilometres from the Lautaret.
 In winter the road is closed, as it is every year: a barrier stops it at the Lautaret. It opens for a race, or if you start higher up from the map. The road ends
 300 metres after the pass: neither the descent to Valloire nor the tunnel is in the game.
 
+## The Col du Granon
+
+At the roundabout of Chantemerle, follow Saint-Chaffrey: the small road of the Granon climbs through Villard-Laté up to 2413 m, 11.7 km at 9 % on average, and
+ends at the car park of the pass, among its barracks. It is another scenery of its own (205 MB): Menu > Scenery > "Climb of the Col du Granon". It needs the
+stretch from Le Monêtier to Briançon.
+
+The real road is narrow, without a single painted line. It is 5 metres wide in the game, one more than in reality, so that cars can pass each other. The real one
+only has a guardrail above Saint-Chaffrey, made of logs: the game adds others like it where you would fall. In winter a barrier closes it at km 5.7, after the last
+houses. It opens for the race "Climb of the Col du Granon", 11.1 km and 1025 m of climb, or if you start higher up from the map.
+
 ## The old town of Briançon
 
 The main road ends at the Champ de Mars, in front of the ramparts. To visit the town fortified by Vauban, turn off just before, enter through the

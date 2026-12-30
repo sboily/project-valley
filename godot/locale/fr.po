@@ -1132,6 +1132,10 @@ msgstr "Montée au Lautaret"
 msgid "Climb of the Col du Galibier"
 msgstr "Montée du col du Galibier"
 
+#: courses.gd, scenery_page.gd
+msgid "Climb of the Col du Granon"
+msgstr "Montée du col du Granon"
+
 #: race.gd
 msgid "Descent to La Grave"
 msgstr "Descente vers La Grave"
@@ -1677,10 +1681,6 @@ msgid "Scenery (%d of %d installed)"
 msgstr "Décor (installé : %d sur %d)"
 
 #: main_page.gd
-msgid "Stations of the radio: download, %s"
-msgstr "Stations de la radio : télécharger, %s"
-
-#: main_page.gd
 msgid "Scenery: update, %s"
 msgstr "Décor : mise à jour, %s"
 
@@ -1732,7 +1732,7 @@ msgstr "La route est barrée là où son décor manque. Ce que vous télécharge
 msgid "Cars, sounds and distant mountains (always needed)"
 msgstr "Voitures, sons et montagnes lointaines (indispensable)"
 
-#: scenery_page.gd
+#: main_page.gd, scenery_page.gd. Title of a pack
 msgid "Stations of the car radio"
 msgstr "Stations de la radio"
 
@@ -2268,9 +2268,9 @@ msgstr " : cette route se télécharge à part, dans la page Décor du menu"
 msgid "%d km, side road"
 msgstr "%d km, route annexe"
 
-#: main_page.gd. The size of the download
-msgid "Climb of the Galibier: download, %s"
-msgstr "Montée du Galibier : téléchargement, %s"
+#: main_page.gd. A side road or the music of the radio, and the size of its download
+msgid "%s: download, %s"
+msgstr "%s : télécharger, %s"
 
 #: start_choice.gd. Along a side road
 msgid "km %.1f of the climb, "

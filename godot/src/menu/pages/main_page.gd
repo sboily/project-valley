@@ -112,8 +112,7 @@ func _scenery_text() -> String:
 	var there := Packs.sections().filter(func(p: Dictionary) -> bool: return Packs.state_of(p.key) == Packs.READY).size()
 	if there == Packs.sections().size() and not Packs.missing().is_empty():
 		var key: String = Packs.missing()[0]
-		var offer := tr("Stations of the radio: download, %s") if key == Radio.PACK else tr("Climb of the Galibier: download, %s")
-		return offer % PackRow.bytes(Packs.remaining([key]))
+		return tr("%s: download, %s") % [tr(str(Packs.find(key).title)), PackRow.bytes(Packs.remaining([key]))]
 	return tr("Scenery (%d of %d installed)") % [there, Packs.sections().size()]
 
 

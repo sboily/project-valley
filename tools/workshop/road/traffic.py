@@ -2,7 +2,7 @@
 
 The outward lane is the right-hand lane of the route. The inward one takes the other carriageway where the directions
 are separated, and the other side of the roundabouts: it is the shortest path of IGN's road network in the allowed
-direction.
+direction. Those of a branch that starts at a roundabout join the inward lane of the route there (ring_lanes.py).
 
 Writes traffic.bin: two counts, then for each point (every 3 m) east, altitude, south and pace in m/s; finally the
 traffic lights: two counts, then place of the stop line on the lane (m) and offset of the cycle.
@@ -14,6 +14,8 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.spatial import cKDTree
 
+from workshop.paths import ASSETS_OF_ROUTE
+from workshop.road import ring_lanes
 from workshop.road.graph import find_route
 from workshop.shapes.polylines import distances_along, resample, smoothed
 
@@ -165,6 +167,26 @@ def find_lanes(route, itinerary, say):
     return outward, inward
 
 
+def _join_roundabout(route, lanes, origin):
+    """The lanes of a branch, longer at the end where it meets the route."""
+    data = (ASSETS_OF_ROUTE / "traffic.bin").read_bytes()
+    outward_count, inward_count = np.frombuffer(data, "<i4", 2)
+    of_route = np.frombuffer(data, "<f4", 4 * inward_count, 8 + 16 * outward_count).reshape(-1, 4).astype(float)
+    of_route = np.c_[of_route[:, 0] + origin[0], origin[1] - of_route[:, 2], of_route[:, 1]]
+    ends = lanes[0].points[0, :2], lanes[1].points[-1, :2]
+    start, end = ring_lanes.start_and_end(of_route[:, :2], route.arm, *ends, STEP)
+    tree, joined = cKDTree(of_route[:, :2]), []
+    for lane, before, after in zip(lanes, (start, end[:0]), (start[:0], end), strict=True):
+        added = np.vstack([before, after])
+        altitude = route.street_height(*added.T)
+        away, k = tree.query(added)
+        altitude = np.where(away < 0.01, of_route[k, 2], altitude)
+        points = np.vstack([np.c_[before, altitude[: len(before)]], lane.points, np.c_[after, altitude[len(before) :]]])
+        pace = np.r_[np.full(len(before), FASTEST), lane.pace, np.full(len(after), FASTEST)]
+        joined.append(Lane(points, np.minimum(pace, _pace(points, np.full(len(points), IN_ROUNDABOUTS)))))
+    return joined
+
+
 # ---------------------------------------------------------------- traffic lights
 def _lights_on_lanes(route, inward):
     """Traffic lights that each lane obeys: [(place of the stop line on the lane, phase)], outward then inward."""
@@ -184,6 +206,8 @@ def _lights_on_lanes(route, inward):
 def write_traffic(route, itinerary, file, origin, say):
     """origin: of the world of the game, east and north in Lambert-93."""
     lanes = find_lanes(route, itinerary, say)
+    if route.arm is not None:
+        lanes = _join_roundabout(route, lanes, origin)
     east, north = origin
     content = np.array([len(lane.points) for lane in lanes], "<i4").tobytes()
     for lane in lanes:

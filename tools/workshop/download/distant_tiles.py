@@ -14,7 +14,7 @@ from workshop.download.abroad import painted_abroad
 from workshop.download.corridor import LAUTARET, REGION, Area, axis, squares_in_sight
 from workshop.download.files import whole_file
 from workshop.download.near_tiles import PHOTO_QUALITY, width_of
-from workshop.paths import DATA, TEXTURES
+from workshop.paths import DATA, TEXTURES_OF_ROUTE
 
 SIDE = REGION.step  # of a square (m)
 COARSE_WIDTH = 200  # pixels
@@ -35,7 +35,7 @@ def _relief(corner):
 def _photo(corner, pictures):
     """Photo made of `pictures` x `pictures` pictures: 4 m per pixel with one, 2 m with two."""
     x, y = corner
-    file = TEXTURES / "far" / f"{x}_{y}.jpg"
+    file = TEXTURES_OF_ROUTE / "far" / f"{x}_{y}.jpg"
     if file.exists() and width_of(file) >= PHOTO_WIDTH * pictures:
         return
     whole = Image.new("RGB", (PHOTO_WIDTH * pictures, PHOTO_WIDTH * pictures))

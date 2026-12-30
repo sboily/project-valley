@@ -2,6 +2,8 @@ class_name TurnOffs
 extends RefCounted
 ## Where the traffic leaves the route for a side road, and comes back: always by turning right, without crossing the
 ## other lane. The cars that come back give way.
+## At a roundabout, the workshop has already drawn the way in and the way out: the lanes of the side road then start and
+## end with SHARED points of the lane of the route, and one more (workshop/road/ring_lanes.py).
 
 const WANTED := 0.25  ## share of the cars of the route that take the side road
 const SEEN := 160.0  ## the drivers make up their minds this far before (m)
@@ -12,6 +14,8 @@ const PATIENCE := 4.5  ## a car of the route that arrives sooner than this has p
 const STOP_LINE := 1.0  ## from the front of the car that waits to the start of the bend (m)
 const SHARED := 3  ## points that both lanes have before or after the bend: a car changes lane where they are the same
 const FINE := 60  ## points of a bend before they are spread evenly
+const SAME := 0.1  ## two lanes closer than this have a point in common (m)
+const ASIDE := 4.5  ## a car that waits at a roundabout is this far from the lane of the route (m)
 
 
 class TurnOff:
@@ -41,24 +45,46 @@ func add(stretch: Stretch, out_lane: int) -> void:
 	one.out_lane = out_lane
 	one.back_lane = out_lane + 1
 	var out := _lanes.points[one.out_lane]
+	var back := _lanes.points[one.back_lane]
 	var away := (out[1] - out[0]).normalized()
 	for lane in 2:
 		var i := _lanes.follow(lane, 0, out[0], true)
+		if _lanes.points[lane][i].distance_to(out[0]) < SAME:
+			one.route_lane = lane
+			_find_places(one, i)
+			_list.append(one)
+			return
 		if _lanes.heading(lane, i).cross(Vector3.UP).dot(away) > 0.0:
 			one.route_lane = lane
 			one.out_at = i * TrafficLanes.SPACING - CORNER
+	_make_bends(one, out[0], back[-1])
+	_list.append(one)
+
+
+## At a roundabout. first: point of the lane of the route where the lane of the side road starts.
+func _find_places(one: TurnOff, first: int) -> void:
+	one.out_at = (first + SHARED) * TrafficLanes.SPACING
 	var back := _lanes.points[one.back_lane]
-	one.stop_at = (back.size() - 1) * TrafficLanes.SPACING - STOP_LINE
-	one.back_at = _lanes.follow(one.route_lane, 0, back[-1], true) * TrafficLanes.SPACING + CORNER
+	var last := _lanes.follow(one.route_lane, first, back[-1], true)
+	one.back_at = (last - SHARED) * TrafficLanes.SPACING
+	var i := back.size() - 1
+	while i > 0 and _lanes.points[one.route_lane][_lanes.nearest(one.route_lane, last, back[i], 20)].distance_to(back[i]) < ASIDE:
+		i -= 1
+	one.stop_at = i * TrafficLanes.SPACING
+
+
+## At an ordinary junction. out: where the lane of the side road starts; back: where the other one ends.
+func _make_bends(one: TurnOff, out: Vector3, back: Vector3) -> void:
+	one.stop_at = (_lanes.points[one.back_lane].size() - 1) * TrafficLanes.SPACING - STOP_LINE
+	one.back_at = _lanes.follow(one.route_lane, 0, back, true) * TrafficLanes.SPACING + CORNER
 	var leaving := _shared(one.route_lane, one.out_at, -1)
 	leaving.reverse()
-	leaving.append_array(_bend(_lanes.position_at(one.route_lane, one.out_at), _lanes.heading_at(one.route_lane, one.out_at), out[0]))
+	leaving.append_array(_bend(_lanes.position_at(one.route_lane, one.out_at), _lanes.heading_at(one.route_lane, one.out_at), out))
 	_lanes.extend_start(one.out_lane, leaving, PACE)
-	var arrival := _bend(_lanes.position_at(one.route_lane, one.back_at), -_lanes.heading_at(one.route_lane, one.back_at), back[-1])
+	var arrival := _bend(_lanes.position_at(one.route_lane, one.back_at), -_lanes.heading_at(one.route_lane, one.back_at), back)
 	arrival.reverse()
 	arrival.append_array(_shared(one.route_lane, one.back_at, 1))
 	_lanes.extend_end(one.back_lane, arrival, PACE, BRAKING)
-	_list.append(one)
 
 
 ## The points of a lane next to this place, ahead (way = 1) or behind (-1), without the place itself.

@@ -6,6 +6,7 @@ The areas surveyed up close (workshop/village) bring their own buildings: those 
 import numpy as np
 import shapely
 
+from workshop.buildings.barracks import raise_barracks
 from workshop.buildings.houses import HIGHEST, LOWEST, Building, raise_building
 from workshop.buildings.walls import STOREY
 from workshop.frame import tile_of
@@ -127,7 +128,10 @@ class Builder:
             tile_of(centre),
             front=self._nearest_road(centre),
         )
-        raise_building(self.tiles[building.tile]["buildings"], building, draws_at(centre))
+        if tags["building"] == "military":
+            raise_barracks(self.tiles[building.tile], building, draws_at(centre))
+        else:
+            raise_building(self.tiles[building.tile]["buildings"], building, draws_at(centre))
 
     def _nearest_road(self, place):
         """Nearest point of the axis of a road or of a street."""

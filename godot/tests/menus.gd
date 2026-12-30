@@ -84,7 +84,8 @@ func _offer_the_stations_of_the_radio() -> void:
 	var packs := root.get_node("Packs")
 	var packs_folder := _borrow_the_packs(packs)
 	for key: String in ["core", "map", "km-000-019", "km-019-035", "km-035-052", "km-052-079", "km-079-103", "km-103-116", "music"]:
-		packs.list.append({key = key, title = key, version = "222222222222", parts = [{version = "222222222222", size = 200000000.0}]})
+		var title := "Stations of the car radio" if key == "music" else key
+		packs.list.append({key = key, title = title, version = "222222222222", parts = [{version = "222222222222", size = 200000000.0}]})
 		if key != "music":
 			FileAccess.open(packs.folder + key + "-222222222222.pck", FileAccess.WRITE).close()
 			packs._in_use[key] = packs.list[-1]
@@ -102,7 +103,7 @@ func _offer_the_stations_of_the_radio() -> void:
 	await frames(3)
 	packs.local = true
 	var buttons: Array = menu.page.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
-	verify("the home screen offers it: %s" % [buttons], "Stations of the radio: download, 200 MB" in buttons)
+	verify("the home screen offers it: %s" % [buttons], "Stations of the car radio: download, 200 MB" in buttons)
 	var quit: Button = menu.page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Quit the game").front()
 	verify("the longest list still fits", quit == null or quit.get_global_rect().end.y < root.get_visible_rect().end.y - 42.0)
 	await photo("home_music")
@@ -130,7 +131,8 @@ func _offer_the_updates_first() -> void:
 	for file in files:
 		FileAccess.open(packs.folder + file, FileAccess.WRITE).close()
 	for key: String in ["core", "map", "km-000-019", "km-019-035"]:
-		packs.list.append({key = key, title = key, version = "222222222222", parts = [{version = "222222222222", size = 200000000.0}]})
+		var title := "Stations of the car radio" if key == "music" else key
+		packs.list.append({key = key, title = title, version = "222222222222", parts = [{version = "222222222222", size = 200000000.0}]})
 	menu.show_page("scenery")
 	await frames(3)
 	var button: Button = menu.page.find_child("all", true, false)

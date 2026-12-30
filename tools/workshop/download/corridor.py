@@ -65,6 +65,14 @@ BRANCHES = (
         start=(6.40537, 45.03548),
         through=((6.40771, 45.06418),),
     ),
+    # from the roundabout of Chantemerle, through Villard-Laté, up to the barracks of the pass, where the asphalt ends
+    Leg(
+        "granon",
+        (6.61087, 44.96272),
+        LEGS[1].in_sight,
+        start=(6.59354, 44.93062),
+        through=((6.59740, 44.93185), (6.58485, 44.96782)),
+    ),
 )
 SURVEYED = LEGS + tuple(branch for branch in BRANCHES if branch.name == BRANCH)  # what is built
 SQUARE = 8000  # side of the squares of the distant relief (m)

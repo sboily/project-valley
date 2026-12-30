@@ -41,7 +41,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/saved_settings.gd` | saved files that are damaged or come from another version |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/memory.gd` | what is left behind leaves the memory |
 | `GAME_TEST=1 TRAFFIC=3 Godot HEADLESS --script res://tests/closures.gd` | barrier where the scenery is missing or damaged |
-| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/side_road.gd` | the climb of the Galibier: its junction, its kilometres, the barrier of the winter, the traffic that turns off, the race, its pack that arrives while playing |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/side_road.gd -- granon` | a side road (`galibier` without argument): its junction, its kilometres, the barrier of the winter, the traffic that turns off, the race, its pack that arrives while playing |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/old_town.gd` | streets of the old town of Briançon, a car goes down the Grande Rue |
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/traffic.gd -- 12 107.6 109.6` | traffic around km 12, beside the turning lane of Villeneuve and the islands of km 109.6 |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/bridges.gd -- 106.78 107.63` | no gap between the road and the railings of these bridges |

@@ -1,7 +1,7 @@
 class_name Branches
 extends RefCounted
-## The side roads that leave the route, each in a pack of its own, which nobody has to download: the climb of the Col du
-## Galibier.
+## The side roads that leave the route, each in a pack of its own, which nobody has to download: the climbs of the Col du
+## Galibier and of the Col du Granon.
 ##
 ## The workshop writes for each of them the same files as for the route, in a folder of its own. Its points, its places and
 ## its streets are added after those of the route; its tiles are shown instead of those of the route of the same name.
@@ -10,7 +10,9 @@ signal joined(stretch: Stretch)
 
 const FOLDER := "res://assets/branches/%s/"
 const ALL: Dictionary[String, Dictionary] = {
-	"galibier": {ends = ["Col du Lautaret", "Col du Galibier"], shut_in_winter = true},
+	"galibier": {ends = ["Col du Lautaret", "Col du Galibier"], winter_gate = 40.0, goes_on = true},
+	# its gate stands after the last houses, where one can turn round; it ends at the car park of the pass
+	"granon": {ends = ["Chantemerle", "Col du Granon"], winter_gate = 5730.0, goes_on = false},
 }
 
 var _world: World
@@ -52,7 +54,8 @@ func _join(key: String) -> Stretch:
 	var stretch := Stretch.new()
 	stretch.key = key
 	stretch.ends.assign(ALL[key].ends)
-	stretch.shut_in_winter = ALL[key].shut_in_winter
+	stretch.winter_gate = ALL[key].winter_gate
+	stretch.goes_on = ALL[key].goes_on
 	stretch.first = _world.points.size()
 	stretch.last = stretch.first + described.points.size() - 1
 	var line := World.line_of(described)

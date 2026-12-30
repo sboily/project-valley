@@ -48,7 +48,7 @@ TILE_FILES = (
     ("objects", "objects"),
     ("snow", "snow"),
 )
-BRANCH_TITLES = {"galibier": "Climb of the Col du Galibier"}
+BRANCH_TITLES = {"galibier": "Climb of the Col du Galibier", "granon": "Climb of the Col du Granon"}
 MUSIC = ("radio", "radio/jazz", "radio/blues", "radio/rock", "radio/techno")
 TILE_SIDE = 512  # m
 

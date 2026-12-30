@@ -1,4 +1,4 @@
-"""What the street photos show beside the route and the maps do not say: how its guardrails are made.
+"""What the street photos show and the maps do not say: how the guardrails are made, where the road has no lines.
 
 A stretch goes from one place of the route to another, in km. Everywhere else, the guardrails are made of steel, or are
 railings where people walk.
@@ -90,7 +90,12 @@ GUARDRAILS = {
 }
 
 
-ON_BRANCH = {"galibier": {LEFT: (), RIGHT: ()}}  # km from the start of the branch
+ON_BRANCH = {
+    "galibier": {LEFT: (), RIGHT: ()},
+    # the only real one, below Villard-Laté, is made of logs; the others, that the game adds, look like it
+    "granon": {LEFT: (Stretch(0, 12, LOGS),), RIGHT: (Stretch(0, 12, LOGS),)},
+}  # km from the start of the branch
+UNPAINTED = {"granon": (0.43, 12)}  # km from the start of the branch
 
 
 def styles_along(side, route):
@@ -100,3 +105,12 @@ def styles_along(side, route):
         for start, end, style in rails[side]:
             styles[stretch][round(start * 1000 / STEP) : round(end * 1000 / STEP)] = style
     return styles
+
+
+def painted(route):
+    """For each point of the route, whether lines are painted on the road there."""
+    lines = np.ones(len(route.axis), bool)
+    if BRANCH in UNPAINTED:
+        start, end = (round(km * 1000 / STEP) for km in UNPAINTED[BRANCH])
+        lines[route.stretches()[-1]][start:end] = False
+    return lines

@@ -11,6 +11,8 @@ LIMIT=${LIMIT:-300}
 TESTS=(
 	'route 0 12'
 	'route 5 8.7 galibier'
+	'route 0 6 granon'
+	'route 6 11.6 granon'
 	'race lautaret 2 5 0.5'
 	'memory'
 	'two_players_road 76.4 1.4 60'
@@ -50,7 +52,8 @@ TESTS=(
 	'saved_settings'
 	'camera -'
 	'TRAFFIC=3 closures'
-	'TRAFFIC=0 side_road'
+	'TRAFFIC=0 side_road galibier'
+	'TRAFFIC=0 side_road granon'
 	'TRAFFIC=0 old_town'
 	'TRAFFIC=0 radio'
 	'TRAFFIC=2 horn 92'

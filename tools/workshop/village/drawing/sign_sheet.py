@@ -52,7 +52,7 @@ class Patch(NamedTuple):
 
 class SignSheet:
     def __init__(self, texts, font, output):
-        """Draws the sheet in the file "output"."""
+        """Draws the sheet in the file "output", if there is one."""
         self.texts, self.images = {}, {}
         lines, top = self._arrange_texts(sorted(texts), ImageFont.truetype(str(font), LETTERS))
         images, bottom = self._arrange_images(top)
@@ -66,7 +66,8 @@ class SignSheet:
         for text, box in lines.items():
             self._write(draw, text, box, ImageFont.truetype(str(font), LETTERS))
             self.texts[text] = self._area(box, height)
-        sheet.save(output)
+        if output:
+            sheet.save(output)
 
     @staticmethod
     def _area(box, height):

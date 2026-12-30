@@ -89,7 +89,7 @@ def raise_building(facets, building, draws):
     walls = Walls(building, corners, roof.eaves if roof else building.top, material)
     walls.draw(facets, tint, draws.integers(0, 4, len(corners)))
     if roof:
-        walls.draw_gables(facets, roof, _with_ridge_ends(corners, roof), tint)
+        walls.draw_gables(facets, roof, with_ridge_ends(corners, roof), tint)
         _add_pitched_roof(facets, building, roof, draws)
     else:
         _add_flat_roof(facets, building, corners)
@@ -108,7 +108,7 @@ def _choose_walls(building, draws):
     return "facade_" + facade, tint
 
 
-def _with_ridge_ends(corners, roof):
+def with_ridge_ends(corners, roof):
     """The outline with a point more wherever a wall crosses the ridge."""
     following = np.roll(corners, -1, 0)
     here, there = roof.offset(corners), roof.offset(following)

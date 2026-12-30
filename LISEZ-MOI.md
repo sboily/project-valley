@@ -10,7 +10,8 @@ Briançon et sa vieille ville dans les remparts de Vauban), prêts pour Godot 4.
 **Sur un Mac** (processeur Apple, M1 ou plus récent) : télécharger [Project Valley pour Mac](https://github.com/sboily/project-valley/releases/latest)
 (`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il propose alors de télécharger le décor, tronçon par tronçon : 960 Mo
 pour les voitures et les montagnes lointaines, puis de 720 à 1 330 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 6,8 Go à
-télécharger, 8,7 Go sur le disque, plus 0,2 Go pour la radio. La montée du col du Galibier s'ajoute à part, si on veut (225 Mo).
+télécharger, 8,7 Go sur le disque, plus 0,2 Go pour la radio. Les montées du col du Galibier (225 Mo) et du col
+du Granon (205 Mo) s'ajoutent à part, si on veut.
 
 **Mises à jour** : quand une nouvelle version du jeu est sortie, l'accueil le dit en haut à droite, et le bouton ouvre la page de téléchargement.
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
@@ -160,6 +161,16 @@ télécharger : Menu > Décor > « Montée du col du Galibier ». Il lui faut le
   haut avec la carte.
 - La route s'arrête 300 mètres après le col : la descente vers Valloire et le tunnel n'existent pas dans le jeu.
 
+## Le col du Granon
+
+Au rond-point de Chantemerle, prendre la direction de Saint-Chaffrey : la petite route du Granon monte par Villard-Laté jusqu'à 2 413 m, 11,7 km à 9 % de
+moyenne, et s'arrête au parking du col, au milieu des casernes. C'est aussi un décor à part (205 Mo) : Menu > Décor > « Montée du col du Granon ». Il lui faut le
+tronçon du Monêtier à Briançon.
+
+- La vraie route est étroite, sans aucune ligne peinte. Elle fait 5 mètres de large dans le jeu, un mètre de plus qu'en vrai, pour qu'on puisse se croiser.
+- La vraie n'a de glissière qu'au-dessus de Saint-Chaffrey, en rondins. Le jeu en ajoute de semblables là où on tomberait.
+- **En hiver**, une barrière la ferme au km 5,7, après les dernières maisons. Elle s'ouvre pour la course, ou si on part de plus haut avec la carte.
+
 ## Courses
 
 Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), leur niveau, puis « Au départ ! ». La caméra remonte la grille jusqu'à votre voiture
@@ -171,6 +182,7 @@ Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), 
 | Rampe des Commères | 5,4 km | monte de 261 m |
 | Montée au Lautaret, Descente vers La Grave (la même dans l'autre sens) | 10,1 km | 551 m |
 | Montée du col du Galibier (décor à part) | 8,3 km | monte de 570 m |
+| Montée du col du Granon (décor à part) | 11,1 km | monte de 1 025 m |
 | Descente vers Le Monêtier | 12,0 km | descend de 528 m |
 | Du Bourg-d'Oisans à La Grave | 26,3 km | monte de 741 m |
 | Du Monêtier à Briançon | 12,9 km | descend de 131 m |

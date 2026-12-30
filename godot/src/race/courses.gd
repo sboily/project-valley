@@ -12,6 +12,7 @@ const RACES: Array[Dictionary] = [
 	{key = "galibier", name = "Climb of the Col du Galibier", branch = "galibier", from = 0.2, to = 8.49},
 	{key = "guisane", name = "Descent to Le Monêtier", from = 88.65, to = 100.7},
 	{key = "oisans", name = "From Le Bourg-d'Oisans to La Grave", from = 50.6, to = 76.88},
+	{key = "granon", name = "Climb of the Col du Granon", branch = "granon", from = 0.5, to = 11.6},
 	{key = "serre_chevalier", name = "From Le Monêtier to Briançon", from = 102.52, to = 115.42},
 	{key = "grenoble_briancon", name = "The whole route", from = 1.2, to = 115.42},
 	{key = CUSTOM, name = "Custom"},  ## from one village to another, as chosen

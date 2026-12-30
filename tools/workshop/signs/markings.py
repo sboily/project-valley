@@ -4,6 +4,7 @@ from typing import NamedTuple
 
 import numpy as np
 
+from workshop.road.street_photos import painted
 from workshop.shapes.polylines import distances_along, tangents, to_the_left
 from workshop.signs.site import widened
 
@@ -91,18 +92,24 @@ class _RouteLines:
 
 def paint_route(paint, traits):
     """Edges, centre line and lanes of the route."""
-    route, two_way = traits.route, traits.two_way
+    route, two_way, lines_there = traits.route, traits.two_way, painted(traits.route)
     lines = _RouteLines(paint, route)
     roundabout, full_width = route.in_roundabout, route.full_width
     for side in (-1, 1):
-        edge = ~traits.street_beside[side] & ~widened(roundabout, 3) & ~route.built_up & (route.half_median == 0)
+        edge = (
+            ~traits.street_beside[side]
+            & ~widened(roundabout, 3)
+            & ~route.built_up
+            & (route.half_median == 0)
+            & lines_there
+        )
         open_road = two_way & traits.rural
         offset = side * np.where(route.kerbs, route.half_width - FROM_KERB, full_width / 2 + 0.06)
         lines.draw(offset, edge & open_road, DASHED_EDGE)
         lines.draw(offset, edge & ~open_road, SOLID_EDGE)
     junction = widened(traits.street_beside[1] | traits.street_beside[-1], 5)
     no_overtaking = widened(traits.radius < 130, 9) & ~junction
-    ordinary = ~roundabout & ~widened(roundabout, 5) & (route.half_median == 0)
+    ordinary = ~roundabout & ~widened(roundabout, 5) & (route.half_median == 0) & lines_there
     two_lanes = two_way & (route.lanes == 2) & ordinary
     three_lanes = two_way & (route.lanes == 3) & ordinary
     solid = no_overtaking | widened(roundabout, 27)

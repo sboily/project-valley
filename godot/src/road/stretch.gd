@@ -9,7 +9,8 @@ var first := 0  ## its points of World.points
 var last := 0
 var junction := 0  ## point of the route near which a side road starts
 var ends: Array[String] = ["Grenoble", "Briançon"]  ## where one gets to by driving towards each end
-var shut_in_winter := false
+var winter_gate := 0.0  ## place of the barrier that shuts it in winter, from its first point (m); 0: it stays open
+var goes_on := false  ## the real road goes on after its last point, where the scenery stops
 
 
 func holds(i: int) -> bool:

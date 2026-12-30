@@ -42,6 +42,16 @@ class Piece(NamedTuple):
     obstacles: list
     shift: np.ndarray  # to be added to all its places
 
+    def lay_into(self, tile_facets):
+        """Adds it to the facets of its tile: {"village": Facets, "wall": Facets}."""
+        shift = np.r_[self.shift, 0.0]
+        for material, mesh in self.meshes.items():
+            tile_facets["village"].triangles(material, mesh.vertices + shift, mesh.triangles, mesh.uv, mesh.colours)
+        for obstacle in self.obstacles:
+            a, b = (np.asarray(end) + self.shift for end in (obstacle.start, obstacle.end))
+            low, high = obstacle.bottom, obstacle.top
+            tile_facets["wall"].quads("steel", np.r_[a, low], np.r_[b, low], np.r_[b, high], np.r_[a, high])
+
 
 class MeshBuilder:
     """signs: sheet of the shop signs, for the walls that carry one; in_church: no light behind the windows at night."""

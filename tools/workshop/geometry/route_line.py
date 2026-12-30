@@ -19,6 +19,8 @@ SMOOTH_HAIRPIN = 3  # of a mountain pass: the road does turn as short as that
 SHARP_BEND = 11  # radius under which a bend is widened: a car could not take it without touching the pavement (m)
 LINK_REACH = 14  # length taken from both carriageways to link them (m)
 LANE = 3.6  # usual width of a lane, from which the number of lanes is deduced (m)
+NARROWEST = 5.8  # two-way roadway, for cars that meet (m)
+NARROW_ROADS = {"granon": 4.9}  # side roads where it is less: this one is 4 m wide in reality (m)
 SHOULDER = 0.9  # paved width added to the width given by BD TOPO, for both sides together (m)
 # Between two points of the axis: STEP, but for a hair (m). This is what came out of the first route published. With any
 # other value all the points would slide a little, and players would have to download everything again.
@@ -126,7 +128,7 @@ def widen_hairpins(line, section):
     section.half_width = section.half_width + wider / 2
 
 
-def cross_section(segments, line):
+def cross_section(segments, line, narrowest=NARROWEST):
     """Widths and lanes given by BD TOPO, without the brief changes and never too narrow to be driven."""
     along = [segments[n] for n in line.segment]
     full_width = median_filter(np.array([s.full_width for s in along]), 9, mode="nearest")
@@ -135,7 +137,7 @@ def cross_section(segments, line):
     full_width = np.where(
         in_roundabout,
         np.maximum(full_width + 0.4, 6.2),
-        np.where(one_way, np.maximum(full_width, 3.8), np.maximum(full_width, 5.8)),
+        np.where(one_way, np.maximum(full_width, 3.8), np.maximum(full_width, narrowest)),
     )
     two_way_lanes = np.where(full_width > 9.4, 3, 2)
     one_way_lanes = np.clip(np.round(full_width / LANE), 1, 3)
