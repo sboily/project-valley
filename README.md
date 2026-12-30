@@ -21,6 +21,7 @@ town of Briançon inside the ramparts of Vauban.
 - Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors, in the colour you like and with your own number plate
 - Any hour of the day or night, summer, autumn and winter, rain, thunderstorms, snow and fog, drops on the windscreen, a road that gets slippery, seas of clouds below; or the time and weather there really are up there
 - Fifteen models of cars, vans, lorries and buses on the road, filling stations, races against one to seven opponents, assisted driving for children
+- The fifty ski lifts of Serre Chevalier at work on the slopes, waterfalls that freeze in winter
 - A car radio: four stations of free music, jazz, blues, rock and techno, and your own music
 - One player, or two on a split screen
 - Keyboard, gamepad, or Logitech G923 wheel with force feedback (Mac)
@@ -33,8 +34,8 @@ town of Briançon inside the ramparts of Vauban.
 1. Download **[Project Valley for Mac](https://github.com/sboily/project-valley/releases/latest)** (`.dmg`, 30 MB). It needs a Mac with an
    Apple processor (M1 or later). It has only been tried on an M5 Max so far: tell us how it runs on yours.
 2. Open it, drag the game into Applications, and start it.
-3. The game offers the scenery, stretch by stretch: 920 MB for the cars and the distant mountains, then 720 to 1290 MB per stretch. One
-   stretch is enough to drive, the others can follow while you play. All of it takes 7 GB to download and 8.9 GB on the disk, plus 0.2 GB for the radio.
+3. The game offers the scenery, stretch by stretch: 930 MB for the cars and the distant mountains, then 720 to 1330 MB per stretch. One
+   stretch is enough to drive, the others can follow while you play. All of it takes 6.8 GB to download and 8.7 GB on the disk, plus 0.2 GB for the radio.
 
 ### On Linux or Windows, or from the code
 

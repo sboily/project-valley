@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-30
+
 ### Added
 
 - The ski lifts of the valley of Serre Chevalier, from Le Monêtier-les-Bains to Briançon (scenery 10): 50 of them, gondolas, cable car, chairlifts and
