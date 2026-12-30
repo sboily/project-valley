@@ -5,9 +5,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-30
+
 ### Added
 
-- The climb of the Col du Galibier: 8.9 km of the D 902 from the Col du Lautaret to the summit, at 2642 m, with its hairpins, its drops and its view of the
+- The climb of the Col du Galibier (scenery 12): 8.9 km of the D 902 from the Col du Lautaret to the summit, at 2642 m, with its hairpins, its drops and its view of the
   Meije. It is a scenery of its own (225 MB to download, 290 MB on the disk), which nobody has to download: Menu > Scenery. It needs the stretch from La Grave to Le Monêtier.
 - A race up there, "Climb of the Col du Galibier": 8.3 km and 570 m of climb.
 - In winter the road of the pass is closed, as it is every year: a barrier stands at the Lautaret. It opens for a race, or if you start higher up from the map.

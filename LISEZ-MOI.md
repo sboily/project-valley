@@ -16,7 +16,7 @@ télécharger, 8,7 Go sur le disque, plus 0,2 Go pour la radio. La montée du co
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
 à part, depuis le jeu : « Décor : mise à jour » apparaît dans le menu, seul ce qui a changé est téléchargé, puis un
 bouton redémarre le jeu pour s'en servir.
-Le numéro de version (« Version 0.9.0, décor 11 ») est écrit en haut à droite de l'accueil et de la pause, en bas à droite des réglages et de la
+Le numéro de version (« Version 0.10.0, décor 12 ») est écrit en haut à droite de l'accueil et de la pause, en bas à droite des réglages et de la
 page du décor, et dans le titre de la fenêtre.
 
 **Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).

@@ -432,6 +432,27 @@
    ]
   }
  ],
+ "branches": [
+  {
+   "key": "galibier",
+   "title": "Climb of the Col du Galibier",
+   "length": 9,
+   "needs": [
+    "km-079-103"
+   ],
+   "version": "1e6522d5ce27",
+   "parts": [
+    {
+     "version": "1e6522d5ce27",
+     "file": "galibier-1e6522d5ce27.pvp",
+     "size": 225163957,
+     "unpacked": 288306164,
+     "sha256": "8b4612eb0674a7fec7374a17ff986399fd3fb96a4774fa6fe4304490c8146055",
+     "release": "scenery-12"
+    }
+   ]
+  }
+ ],
  "extras": [
   {
    "key": "music",
