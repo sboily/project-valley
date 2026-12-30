@@ -136,6 +136,14 @@ void fragment() {
 		remaining = smoothstep(0.75, 0.15, m);
 		cold = smoothstep(0.0, 0.30, m) * holds * smoothstep(0.0, 0.5, street) * (1.0 - wet);
 	}
+	float inside_run = inside_ski_run(pos);
+	float run = smoothstep(-0.5, 0.5, inside_run);  // ski runs, from their own snow
+	if (run > 0.0) {
+		cold = max(cold, run);
+		remaining *= 1.0 - run;
+		hollow = mix(hollow, 0.6, run * 0.8);
+		n = normalize(mix(n, mesh, run * 0.5));
+	}
 
 	vec3 color = ph;
 	vec3 dn = vec3(0.0);
@@ -230,6 +238,10 @@ void fragment() {
 		float w = smoothstep(0.0, 0.30, cold * 1.30 - remaining * fine_relief * 0.75 * near);
 		vec3 far = whiten(ph, summer, cv, cold, wide_scale);
 		white = mix(white, far, 1.0 - near);
+		if (run > 0.0) {
+			white = mix(white, groomed_snow(pos, inside_run), run);
+			bump *= 1.0 - 0.8 * run;
+		}
 		color = mix(color, white, mix(cold, w, near));
 		dn = mix(dn, vec3(bump.x, 0.0, bump.y), w);
 		rug = mix(rug, gloss, w);

@@ -23,6 +23,7 @@ TESTS=(
 	'TRAFFIC=0 guardrails 57.5L 60.25L 62.3L 68.2R 78.5R 86.0R 90.75L 99.7R'
 	'TRAFFIC=0 waterfalls'
 	'TRAFFIC=0 ski_lifts'
+	'TRAFFIC=0 ski_runs'
 	'way_back'
 	'FUEL=2 fuel'
 	'TRAFFIC=2 CAR=0 impacts 92'

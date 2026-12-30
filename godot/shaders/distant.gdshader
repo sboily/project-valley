@@ -33,6 +33,10 @@ void fragment() {
 			float m = snow_coat(pos.y) + (t - 0.5) * 0.45 + (noise(pos.xz / 128.0, 4.0) - 0.5) * 0.3 - n.z * 0.18;
 			cold = smoothstep(0.0, 0.34, m) * smoothstep(0.38, 0.74, n.y + (t - 0.5) * 0.30 + 0.10 * m + (rf.b - 0.5) * -0.25);
 			ph = whiten(ph, blur, cv, cold, t);
+			float inside_run = inside_ski_run(pos);
+			float run = smoothstep(-0.5, 0.5, inside_run);
+			ph = mix(ph, groomed_snow(pos, inside_run), run);
+			cold = max(cold, run);
 		}
 	}
 	// rock faces: grain of the rock, at two scales, projected on three sides

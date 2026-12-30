@@ -174,6 +174,12 @@ To keep the game smooth:
   `ski_lifts.json`. In the game, `src/world/ski_lifts/` draws each lift in five calls: shafts, heads, stations, cable, carriers. The graphics card moves
   the cabins and the chairs: the points of all the cables are in one picture that `lift_carrier.gdshader` reads, and the game only tells it how far each
   cable has run. Seen from afar, cables, pylons and cabins are drawn a little thicker, so that they never get thinner than a pixel.
+- **Ski runs.** The step `ski-runs` (`workshop/ski_runs/`) reads the runs, the trails and the snow guns of OpenStreetMap. `routes.py` puts the pieces of
+  runs end to end into routes that go from the top to the bottom; `borders.py` measures how wide each one is, up to the outline of the map or to the first
+  trees of the LiDAR survey. It cuts the plants in the way, and writes `ski_runs.json` (the routes), `ski_runs.bin` (their borders) and `ski_runs.png` (how
+  far each place is from the edge of a run, which `snow.gdshaderinc` turns into groomed snow). In the game, `src/world/ski_runs/` draws the skiers of each
+  route in two calls, and the graphics card moves them: `skier.gdshader` reads the borders of the route and weaves between them. The game only tells it how
+  long they have been skiing and how much of a crowd there is. The skiers on the chairs hang from the cable like the chairs (`lift_rider.gdshader`).
 - **Rivers beside a road.** `Earthworks` raises the ground up to the roads, but its banks stop at the water (`_keep_rivers`).
 - **Inside view.** `workshop/blender/cockpits.py` models each interior in Blender from the measures in `workshop/cockpit/drawings/` (one file per car):
   `Blender -b --factory-startup -P tools/workshop/blender/cockpits.py -- coupe`; add `--preview FOLDER eye,top` for pictures only. The three mirrors

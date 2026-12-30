@@ -5,6 +5,18 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- The ski runs of the valley of Serre Chevalier in winter (scenery 11): 240 km of slopes and 20 km of cross-country trails, each where it is in reality.
+  Their snow is groomed, poles in the colour of the run mark their edges, and the 399 snow guns stand beside them.
+- Skiers and snowboarders go down in turns from 9:00 to 17:00, more of them in the middle of the day, fewer when it snows, none in a storm. Others sit on
+  the chairlifts, or glide along the trails at the bottom of the valley.
+- In the evening and before dawn, snow groomers go up and down the runs with all their lamps on.
+
+### Changed
+
+- Scenery 11: some 700 trees and bushes that stood in the middle of a ski run are gone.
+
 ## [0.7.0] - 2026-12-30
 
 ### Added

@@ -196,6 +196,13 @@ des Fréaux, à gauche au km 75,6, juste avant La Grave. L'hiver, elles sont gel
 Du Monêtier-les-Bains à Briançon, les pentes de droite portent les cinquante remontées mécaniques de la vallée, là où elles sont en réalité. On les voit
 surtout à la sortie du Monêtier (km 102), à l'arrivée à Villeneuve (km 105,4 à 107) et à Chantemerle (km 109,7). L'hiver, toutes tournent de 9 h à 16 h 45 ; l'été, quelques télécabines et télésièges seulement. La nuit, en automne et par orage, rien ne bouge.
 
+## Les pistes de ski
+
+L'hiver, les pentes de Serre Chevalier ont leurs 240 km de pistes, avec leur neige damée, leurs jalons et leurs canons à neige. Skieurs et snowboardeurs descendent de
+9 h à 17 h : plus nombreux en fin de matinée et en début d'après-midi, moins quand il neige, aucun par orage. La piste que l'on voit le mieux est celle qui finit à
+Chantemerle (km 109,7). Au fond de la vallée, entre Le Monêtier et Villeneuve, des skieurs de fond suivent la Guisane. De 17 h 30 à 23 h, et avant 8 h, les
+points lumineux qui montent dans le noir sont les dameuses.
+
 ## Heure, météo et saison
 
 L'heure s'affiche en haut à droite. Touches H et G en roulant (et en caméra libre), ou Menu > Heure et météo : un curseur sur les

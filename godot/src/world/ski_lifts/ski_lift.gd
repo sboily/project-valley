@@ -10,6 +10,7 @@ const CARRIERS_SEEN: Dictionary[String, float] = {
 	LiftCarriers.CHAIRLIFT: 3500.0,
 	LiftCarriers.DRAG_LIFT: 1200.0,
 }
+const RIDERS_SEEN := 1800.0  ## those who sit on the chairs (m)
 const HANGING := 8.0  ## room under the cable for what it carries (m)
 const STARTING := 12.0  ## time to reach full speed (s)
 const WAITING := 60.0  ## of a cable car at each end (s)
@@ -23,6 +24,7 @@ var running := 0.0  ## share of the full speed
 var travelled := 0.0  ## by the cable (m)
 var points: PackedVector3Array  ## of the cable, once around, from the origin of the lift (m)
 var carriers: MultiMeshInstance3D
+var riders: MultiMeshInstance3D  ## on a chairlift: the skiers who go up
 
 var _length := 0.0  ## of the loop (m)
 var _clock := 0.0  ## of the cable car (s)
@@ -39,7 +41,7 @@ func build(lift: Dictionary, first: int, pace: float, materials: Dictionary[Stri
 	for point in points:
 		bounds = bounds.expand(point)
 	_add_pylons(lift, materials)
-	var ends := LiftShapes.new()
+	var ends := PaintedShapes.new()
 	for station: Dictionary in lift.stations:
 		LiftStations.add(ends, station, lift.gauge, kind == LiftCarriers.DRAG_LIFT)
 	if not ends.is_empty():
@@ -47,7 +49,12 @@ func build(lift: Dictionary, first: int, pace: float, materials: Dictionary[Stri
 		node.mesh = ends.mesh(materials.station)
 		_show(node, SEEN, bounds)
 	_add_cable(materials.cable, bounds)
-	_add_carriers(lift, first, materials.carried, bounds.grow(HANGING), PAINTS[rank % PAINTS.size()])
+	carriers = _hung(LiftCarriers.mesh(kind, lift.seats, materials.carried), lift.carriers, first)
+	carriers.set_instance_shader_parameter("paint", PAINTS[rank % PAINTS.size()])
+	_show(carriers, CARRIERS_SEEN[kind], bounds.grow(HANGING))
+	if kind == LiftCarriers.CHAIRLIFT:
+		riders = _hung(LiftCarriers.riders(lift.seats, materials.riders), lift.carriers, first)
+		_show(riders, RIDERS_SEEN, bounds.grow(HANGING))
 
 
 ## open: whether it should be running. garage: whether its cabins or chairs are taken off the cable while it is closed.
@@ -61,6 +68,8 @@ func operate(delta: float, open: bool, garage: bool) -> void:
 	else:
 		travelled = fposmod(travelled + speed * smoothstep(0.0, 1.0, running) * delta, _length)
 	carriers.set_instance_shader_parameter("travelled", travelled)
+	if riders:
+		riders.set_instance_shader_parameter("travelled", travelled)
 
 
 ## Whether its cabins or chairs can be taken off the cable.
@@ -114,16 +123,16 @@ func _add_cable(material: ShaderMaterial, bounds: AABB) -> void:
 	_show(node, SEEN, bounds.grow(1.0))
 
 
-func _add_carriers(lift: Dictionary, first: int, material: ShaderMaterial, bounds: AABB, paint: Color) -> void:
-	carriers = _repeated(LiftCarriers.mesh(kind, lift.seats, material), lift.carriers, true)
-	for k in carriers.multimesh.instance_count:
-		carriers.multimesh.set_instance_transform(k, Transform3D())
-		carriers.multimesh.set_instance_custom_data(k, Color(float(k) / carriers.multimesh.instance_count, 0, 0, 0))
-	carriers.set_instance_shader_parameter("first", first)
-	carriers.set_instance_shader_parameter("points", points.size())
-	carriers.set_instance_shader_parameter("paint", paint)
-	carriers.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_show(carriers, CARRIERS_SEEN[kind], bounds)
+## What the cable carries, evenly spread along it; first: rank of its first point in the picture of all the cables.
+func _hung(mesh: Mesh, count: int, first: int) -> MultiMeshInstance3D:
+	var node := _repeated(mesh, count, true)
+	for k in count:
+		node.multimesh.set_instance_transform(k, Transform3D())
+		node.multimesh.set_instance_custom_data(k, Color(float(k) / count, 0, 0, 0))
+	node.set_instance_shader_parameter("first", first)
+	node.set_instance_shader_parameter("points", points.size())
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
 
 
 static func _repeated(mesh: Mesh, count: int, with_data := false) -> MultiMeshInstance3D:

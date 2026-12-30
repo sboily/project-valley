@@ -136,6 +136,14 @@ shelters={
 "type": "sampler2D",
 "value": ""
 }
+ski_runs={
+"type": "sampler2D",
+"value": ""
+}
+ski_run_frame={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 foliages={
 "type": "sampler2D",
 "value": ""

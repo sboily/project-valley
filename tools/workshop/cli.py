@@ -20,6 +20,7 @@ STEPS = {
     "sky": ("workshop.sky.build", "atmosphere, clouds, stars, Moon, shadows of the mountains"),
     "street-lamps": ("workshop.road.street_lamps", "places of the lamps"),
     "ski-lifts": ("workshop.ski_lifts.build", "pylons, cables and stations of the ski lifts"),
+    "ski-runs": ("workshop.ski_runs.build", "ski runs, routes of the skiers and snow guns"),
     "seasons": ("workshop.vegetation.seasons", "where leaves fall and where snow cannot reach"),
     "snowbanks": ("workshop.road.snowbanks", "snow pushed to the side of the road, marker poles"),
     "driving-lines": ("workshop.road.driving_lines", "lines followed by the automatic drivers"),

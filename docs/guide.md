@@ -138,6 +138,13 @@ From Le Monêtier-les-Bains to Briançon, the slopes on the right carry the fift
 see them are the way out of Le Monêtier (km 102), the way into Villeneuve (km 105.4 to 107) and Chantemerle (km 109.7). In winter they all run from 9
 to 16:45; in summer a few gondolas and chairlifts do. At night, in autumn and in a storm, nothing moves.
 
+## Ski runs
+
+In winter, the slopes of Serre Chevalier have their 240 km of ski runs, with their groomed snow, their poles and their snow guns. Skiers and snowboarders go
+down from 9:00 to 17:00: more of them late in the morning and early in the afternoon, fewer when it snows, none in a storm. The run that one sees best is the
+one that ends in Chantemerle (km 109.7). At the bottom of the valley, between Le Monêtier and Villeneuve,
+cross-country skiers follow the Guisane. From 17:30 to 23:00, and before 8:00, the points of light that climb in the dark are the snow groomers.
+
 ## Time, weather and season
 
 H and G, or Menu > Time and weather: the hour, the weather, the season, the speed at which time passes and the moon. Summer is

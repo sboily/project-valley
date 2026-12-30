@@ -18,7 +18,7 @@ static func thickness(kind: String, height: float) -> float:
 
 ## One metre thick and one metre tall: each pylon stretches it.
 static func shaft(material: Material) -> ArrayMesh:
-	var shapes := LiftShapes.new()
+	var shapes := PaintedShapes.new()
 	shapes.steel().tube(Vector3.ZERO, Vector3.UP, 0.5, 0.36, 10)
 	shapes.box(Vector3(0, 0.5, -0.56), Vector3(0.42, 1.0, 0.08))  # ladder
 	return shapes.mesh(material)
@@ -26,7 +26,7 @@ static func shaft(material: Material) -> ArrayMesh:
 
 ## The cable runs through the origin of the head, shifted by half the gauge on each side.
 static func head(kind: String, gauge: float, material: Material) -> ArrayMesh:
-	var shapes := LiftShapes.new()
+	var shapes := PaintedShapes.new()
 	shapes.steel()
 	if kind == LiftCarriers.DRAG_LIFT:
 		shapes.box(Vector3(0, -0.45, 0), Vector3(gauge, 0.16, 0.16))
@@ -50,9 +50,9 @@ static func head(kind: String, gauge: float, material: Material) -> ArrayMesh:
 
 
 ## A row of wheels under the cable.
-static func _wheels(shapes: LiftShapes, x: float, count: int, step: float) -> void:
+static func _wheels(shapes: PaintedShapes, x: float, count: int, step: float) -> void:
 	shapes.steel().box(Vector3(x, -0.34, 0), Vector3(0.1, 0.16, count * step))
-	shapes.use(LiftShapes.RUBBER, 0.0, 0.8)
+	shapes.use(PaintedShapes.RUBBER, 0.0, 0.8)
 	for k in count:
 		var centre := Vector3(x, -0.2, (k - (count - 1) / 2.0) * step)
 		shapes.tube(centre - Vector3(0.05, 0, 0), centre + Vector3(0.05, 0, 0), 0.18, 0.18, 8)

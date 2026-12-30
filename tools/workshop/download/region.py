@@ -8,7 +8,16 @@ Can be run again: what is already in data/ or in the textures of the game is not
 import sys
 import time
 
-from workshop.download import bd_topo, distant_tiles, mountains, near_tiles, openstreetmap, ski_lifts, villages
+from workshop.download import (
+    bd_topo,
+    distant_tiles,
+    mountains,
+    near_tiles,
+    openstreetmap,
+    ski_lifts,
+    ski_runs,
+    villages,
+)
 from workshop.download.corridor import itinerary, tiles
 from workshop.paths import DATA
 
@@ -24,6 +33,7 @@ DATA_SETS = {
     "fine_distant": distant_tiles.download_fine_distant,
     "villages": villages.survey_villages,
     "ski_lifts": ski_lifts.download_ski_lifts,
+    "ski_runs": ski_runs.download_ski_runs,
     "massif": mountains.survey_mountains,  # after "fine_distant", which tells which mountains can be seen
 }
 

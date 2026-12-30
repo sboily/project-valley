@@ -47,6 +47,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/guardrails.gd -- 57.5L 68.2R` | above the drops, on the left or on the right, a car that leaves the road is stopped |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/waterfalls.gd` | the waterfalls lie on the rock, are seen and heard from the road, freeze in winter |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_lifts.gd` | the ski lifts stand on the ground, their cables clear it, they are seen from the road and run when they should |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_runs.gd` | the ski runs lie on the ground and are groomed; skiers and snow groomers are there when they should |
 | `GAME_TEST=1 TRAFFIC=2 CAR=0 Godot HEADLESS --script res://tests/impacts.gd -- 92` | seven collisions with the traffic (`CAR`: 0 to 5) |
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/horn.gd -- 92` | horn and alarm of oncoming cars |
 | `GAME_TEST=1 FUEL=2 Godot HEADLESS --script res://tests/fuel.gd` | the filling stations, out of fuel, assistance |

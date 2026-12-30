@@ -5,6 +5,8 @@
 // All periods divide 512 m: the recentring of the world stays invisible.
 global uniform vec4 snow_cover;  // 1 in winter, otherwise 0; altitude where snow begins (m); start and end of the climb to the pass, from west to east, in the frame of the altitude map (m)
 global uniform vec4 snowfall;  // altitude above which it snows instead of raining; how much lower the fresh snow has brought the snow line (m)
+global uniform sampler2D ski_runs : filter_linear, repeat_disable;  // distance to the edge of a groomed ski run: more than a half inside
+global uniform vec4 ski_run_frame;  // corner of this picture in the frame of the altitude map (m), then one over its size; zero: no ski run
 global uniform sampler2D shelters : filter_linear, repeat_disable;  // tunnels and galleries of the route: the road stays dry there
 
 float random_n(vec2 p) {
@@ -37,6 +39,15 @@ float road_snow(vec3 p) {
 	return r * (1.0 - smoothstep(0.15, 0.75, textureLod(shelters, (p.xz + shadow_frame.xy) * shadow_frame.zw, 0.0).r));
 }
 
+// Distance to the edge of the nearest groomed ski run (m): positive on it, -1000 without snow or far from any.
+float inside_ski_run(vec3 p) {
+	vec2 u = (p.xz + shadow_frame.xy - ski_run_frame.xy) * ski_run_frame.zw;
+	if (snow_cover.x == 0.0 || ski_run_frame.z == 0.0 || u != clamp(u, 0.0, 1.0)) {
+		return -1000.0;
+	}
+	return (textureLod(ski_runs, u, 0.0).r * 255.0 - 128.0) / 8.0;
+}
+
 const vec3 WHITE = vec3(0.635, 0.665, 0.715);
 
 // Fresh snow close up: white, hardly carved by the wind. bump: added slope (east, south); d: distance to the eye.
@@ -59,6 +70,13 @@ vec3 fresh_snow(vec2 p, float d, out vec2 bump, out float rough) {
 		}
 	}
 	return WHITE * (0.92 + 0.12 * a + 0.05 * b * near) * glare;
+}
+
+// Groomed snow: smooth, whiter than the one around, a little bluish where the machines have piled it up along the edges.
+vec3 groomed_snow(vec3 p, float inside) {
+	float worn = noise_n(p.xz / 8.0, 64.0) * 0.6 + noise_n(p.xz / 2.0, 256.0) * 0.4;  // by the skis
+	float bank = smoothstep(2.6, 1.0, inside) * smoothstep(-0.4, 0.6, inside);
+	return WHITE * (1.12 + 0.07 * worn) * mix(vec3(1.0), vec3(0.80, 0.85, 0.93), bank * 0.8);
 }
 
 // Snow on what was built or placed there: roofs, low walls, rocks, parked cars. n: normal (world); returns the covered

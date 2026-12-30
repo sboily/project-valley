@@ -28,6 +28,9 @@ MAP_FILES = (
     "street_lamps.bin",
     "waterfalls.json",
     "ski_lifts.json",
+    "ski_runs.json",
+    "ski_runs.bin",
+    "ski_runs.png",
     "textures/control/neutral.png",
 )
 # folder, extension: a tile has at most one file in each

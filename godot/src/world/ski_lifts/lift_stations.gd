@@ -12,7 +12,7 @@ const HUT := Vector3(2.4, 2.5, 2.6)  ## for the operator (m)
 const HUT_ASIDE := 3.4  ## m
 
 
-static func add(shapes: LiftShapes, station: Dictionary, gauge: float, small: bool) -> void:
+static func add(shapes: PaintedShapes, station: Dictionary, gauge: float, small: bool) -> void:
 	var at := Transform3D(Basis(Vector3.UP, station.turn), Vector3(station.place[0], station.place[1], station.place[2]))
 	var colour := Color(station.colour[0], station.colour[1], station.colour[2])
 	var size := Vector3(station.size[0], station.size[1], station.size[2])
@@ -25,7 +25,7 @@ static func add(shapes: LiftShapes, station: Dictionary, gauge: float, small: bo
 			_covered(shapes, at, colour, size, station, gauge)
 
 
-static func _open(shapes: LiftShapes, at: Transform3D, colour: Color, gauge: float, cable: float, small: bool, motor: bool) -> void:
+static func _open(shapes: PaintedShapes, at: Transform3D, colour: Color, gauge: float, cable: float, small: bool, motor: bool) -> void:
 	var wide := 0.4 if small else 0.75
 	shapes.steel().box(at * Vector3(0, (cable - BURIED) / 2, 0), Vector3(wide, cable + BURIED, wide), at.basis)
 	shapes.use(Color(0.7, 0.71, 0.7), 0.1, 0.5)
@@ -34,24 +34,24 @@ static func _open(shapes: LiftShapes, at: Transform3D, colour: Color, gauge: flo
 		var house := Vector3(1.3, 0.8, 1.7) if small else Vector3(2.3, 1.5, 3.4)
 		shapes.use(colour, 0.0, 0.45).box(at * Vector3(0, cable + 0.35 + house.y / 2, 0), house, at.basis)
 	var hut := at * Vector3(gauge / 2 + HUT_ASIDE, HUT.y / 2 - 0.4, 0)
-	shapes.use(LiftShapes.WOOD, 0.0, 0.8).box(hut, HUT + Vector3(0, 0.8, 0), at.basis)
+	shapes.use(PaintedShapes.WOOD, 0.0, 0.8).box(hut, HUT + Vector3(0, 0.8, 0), at.basis)
 	shapes.glass().box(hut + Vector3.UP * 0.6, Vector3(HUT.x + 0.04, 0.8, HUT.z * 0.7), at.basis)
-	shapes.use(LiftShapes.DARK, 0.0, 0.7).box(hut + Vector3.UP * (HUT.y / 2 + 0.46), Vector3(HUT.x + 0.7, 0.12, HUT.z + 0.7), at.basis)
+	shapes.use(PaintedShapes.DARK, 0.0, 0.7).box(hut + Vector3.UP * (HUT.y / 2 + 0.46), Vector3(HUT.x + 0.7, 0.12, HUT.z + 0.7), at.basis)
 
 
 ## station: see build.py of the workshop. The buildings of the scenery stand inside.
-static func _covered(shapes: LiftShapes, at: Transform3D, colour: Color, size: Vector3, station: Dictionary, gauge: float) -> void:
+static func _covered(shapes: PaintedShapes, at: Transform3D, colour: Color, size: Vector3, station: Dictionary, gauge: float) -> void:
 	var cable: float = station.cable
 	var bottom := maxf(cable - UNDER, 1.0)
 	var half := size.x / 2
 	var hall: bool = station.style == "hall"
 	# what is under the cover: open, in the shade
 	var foot: float = -float(station.depth) - BURIED
-	shapes.use(LiftShapes.CONCRETE, 0.0, 0.85).box(at * Vector3(0, (foot + 0.5) / 2, 0), Vector3(size.x, 0.5 - foot, size.z), at.basis)
+	shapes.use(PaintedShapes.CONCRETE, 0.0, 0.85).box(at * Vector3(0, (foot + 0.5) / 2, 0), Vector3(size.x, 0.5 - foot, size.z), at.basis)
 	if hall:
 		shapes.use(colour * 0.75, 0.0, 0.7)
 	else:
-		shapes.use(LiftShapes.DARK, 0.0, 0.8)
+		shapes.use(PaintedShapes.DARK, 0.0, 0.8)
 	shapes.box(at * Vector3(0, (bottom + 0.5) / 2, 0), Vector3(size.x - 0.04, bottom - 0.5, size.z - 0.04), at.basis)
 	var profile := _profile(station.style, half, bottom, size.y, cable)
 	for k in profile.size() - 1:
@@ -74,7 +74,7 @@ static func _covered(shapes: LiftShapes, at: Transform3D, colour: Color, size: V
 	var wide := minf(gauge + MOUTH * 2, size.x - 0.6)
 	var top := minf(cable + 0.9, size.y - 0.4)
 	var low := 0.6 if hall else bottom - 0.05
-	shapes.use(LiftShapes.DARK * 0.6, 0.0, 0.9)
+	shapes.use(PaintedShapes.DARK * 0.6, 0.0, 0.9)
 	shapes.box(at * Vector3(0, (top + low) / 2, -size.z / 2), Vector3(wide, top - low, 0.12), at.basis)
 
 
@@ -110,7 +110,7 @@ static func _bands(top: float, cable: float) -> Array[Vector2]:
 	return bands
 
 
-static func _ends(shapes: LiftShapes, at: Transform3D, colour: Color, size: Vector3, profile: Array[Array]) -> void:
+static func _ends(shapes: PaintedShapes, at: Transform3D, colour: Color, size: Vector3, profile: Array[Array]) -> void:
 	var right: PackedVector3Array = []
 	var left: PackedVector3Array = []
 	for point in profile:
@@ -131,7 +131,7 @@ static func _ends(shapes: LiftShapes, at: Transform3D, colour: Color, size: Vect
 
 
 ## Posts all around, which break up its walls.
-static func _posts(shapes: LiftShapes, at: Transform3D, colour: Color, size: Vector3, thickness: float) -> void:
+static func _posts(shapes: PaintedShapes, at: Transform3D, colour: Color, size: Vector3, thickness: float) -> void:
 	shapes.use(colour * 0.45, 0.2, 0.5)
 	var tall := size.y - 0.5
 	for across: bool in [false, true]:

@@ -21,7 +21,7 @@ town of Briançon inside the ramparts of Vauban.
 - Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors, in the colour you like and with your own number plate
 - Any hour of the day or night, summer, autumn and winter, rain, thunderstorms, snow and fog, drops on the windscreen, a road that gets slippery, seas of clouds below; or the time and weather there really are up there
 - Fifteen models of cars, vans, lorries and buses on the road, filling stations, races against one to seven opponents, assisted driving for children
-- The fifty ski lifts of Serre Chevalier at work on the slopes, waterfalls that freeze in winter
+- The fifty ski lifts of Serre Chevalier at work, and in winter its 240 km of ski runs with their skiers; waterfalls that freeze
 - A car radio: four stations of free music, jazz, blues, rock and techno, and your own music
 - One player, or two on a split screen
 - Keyboard, gamepad, or Logitech G923 wheel with force feedback (Mac)

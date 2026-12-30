@@ -14,6 +14,7 @@ const STORMY := 0.3  ## from then on nobody is left hanging from a cable
 const AUTUMN := 1  ## in the settings
 
 var _world: World
+var _riders: ShaderMaterial  ## the skiers on the chairs
 
 
 func install(world: World) -> void:
@@ -29,6 +30,7 @@ func install(world: World) -> void:
 		&"shaft": _material(preload("res://shaders/lift.gdshader")),
 		&"head": _material(preload("res://shaders/lift.gdshader")),
 		&"carried": _material(preload("res://shaders/lift_carrier.gdshader")),
+		&"riders": _material(preload("res://shaders/lift_rider.gdshader")),
 		&"cable": _material(preload("res://shaders/lift_cable.gdshader")),
 	}
 	materials.shaft.set_shader_parameter("thin", Vector3(1, 0, 1))
@@ -44,8 +46,11 @@ func install(world: World) -> void:
 		add_child(node)
 	ways.resize(ceili(ways.size() / 4.0 / WIDTH) * WIDTH * 4)
 	var picture := Image.create_from_data(WIDTH, ways.size() / 4 / WIDTH, false, Image.FORMAT_RGBAF, ways.to_byte_array())
-	materials.carried.set_shader_parameter("ways", ImageTexture.create_from_image(picture))
-	materials.carried.set_shader_parameter("pace", PACE)
+	var ways_picture := ImageTexture.create_from_image(picture)
+	for moving: ShaderMaterial in [materials.carried, materials.riders]:
+		moving.set_shader_parameter("ways", ways_picture)
+		moving.set_shader_parameter("pace", PACE)
+	_riders = materials.riders
 	for lift: SkiLift in get_children():
 		lift.operate(SkiLift.STARTING, _is_open(lift), _is_put_away(lift))
 
@@ -57,6 +62,7 @@ func count() -> int:
 func _process(delta: float) -> void:
 	for lift: SkiLift in get_children():
 		lift.operate(delta, _is_open(lift), _is_put_away(lift))
+	_riders.set_shader_parameter("crowd", _world.ski_runs.crowd)
 
 
 func _is_open(lift: SkiLift) -> bool:
