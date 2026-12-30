@@ -2023,3 +2023,235 @@ msgstr "Panne : appeler la dépanneuse"
 #: repairs.gd
 msgid "Repair on the spot: %d s"
 msgstr "Réparation sur place : %d s"
+
+#: l10n.gd. The thousands separator: French writes a thin space
+msgctxt "thousands separator"
+msgid ","
+msgstr " "
+
+#: l10n.gd
+msgid "%d h %02d min"
+msgstr "%d h %02d min"
+
+#: l10n.gd
+msgid "%d min"
+msgstr "%d min"
+
+#: l10n.gd
+msgctxt "month"
+msgid "Jan"
+msgstr "janv."
+
+#: l10n.gd
+msgctxt "month"
+msgid "Feb"
+msgstr "févr."
+
+#: l10n.gd
+msgctxt "month"
+msgid "Mar"
+msgstr "mars"
+
+#: l10n.gd
+msgctxt "month"
+msgid "Apr"
+msgstr "avr."
+
+#: l10n.gd
+msgctxt "month"
+msgid "May"
+msgstr "mai"
+
+#: l10n.gd
+msgctxt "month"
+msgid "Jun"
+msgstr "juin"
+
+#: l10n.gd
+msgctxt "month"
+msgid "Jul"
+msgstr "juil."
+
+#: l10n.gd
+msgctxt "month"
+msgid "Aug"
+msgstr "août"
+
+#: l10n.gd
+msgctxt "month"
+msgid "Sep"
+msgstr "sept."
+
+#: l10n.gd
+msgctxt "month"
+msgid "Oct"
+msgstr "oct."
+
+#: l10n.gd
+msgctxt "month"
+msgid "Nov"
+msgstr "nov."
+
+#: l10n.gd
+msgctxt "month"
+msgid "Dec"
+msgstr "déc."
+
+#: logbook_page.gd
+msgid "%d trip"
+msgid_plural "%d trips"
+msgstr[0] "%d trajet"
+msgstr[1] "%d trajets"
+
+#: logbook_card.gd
+msgid "Logbook"
+msgstr "Carnet de route"
+
+#: logbook_card.gd
+msgid "This trip"
+msgstr "Ce trajet"
+
+#: logbook_card.gd
+msgid "All your trips"
+msgstr "Tous vos trajets"
+
+#: logbook_card.gd
+msgid "What you drive will be written down here."
+msgstr "Vos trajets seront notés ici."
+
+#: trip_figures.gd
+msgid "Distance"
+msgstr "Distance"
+
+#: trip_figures.gd
+msgid "Time on the move"
+msgstr "Temps de conduite"
+
+#: trip_figures.gd
+msgid "Average speed"
+msgstr "Vitesse moyenne"
+
+#: trip_figures.gd
+msgid "Top speed"
+msgstr "Vitesse maximale"
+
+#: trip_figures.gd
+msgid "Climbed"
+msgstr "Dénivelé monté"
+
+#: trip_figures.gd
+msgid "Fuel burnt"
+msgstr "Carburant brûlé"
+
+#: trip_figures.gd
+msgid "%s L per 100 km"
+msgstr "%s L aux 100 km"
+
+#: trip_figures.gd
+msgid "Hard braking"
+msgstr "Freinages forts"
+
+#: trip_figures.gd
+msgid "Impacts"
+msgstr "Chocs"
+
+#: trip_figures.gd
+msgid "the hardest: %d km/h"
+msgstr "le plus fort : %d km/h"
+
+#: trip_figures.gd
+msgid "Breakdowns"
+msgstr "Pannes"
+
+#: trip_figures.gd
+msgid "Fuel and garage bills"
+msgstr "Essence et garage"
+
+#: trip_figures.gd
+msgid "€%s"
+msgstr "%s €"
+
+#: trip_profile.gd
+msgid "Altitude (m)"
+msgstr "Altitude (m)"
+
+#: trip_profile.gd
+msgid "Speed (km/h)"
+msgstr "Vitesse (km/h)"
+
+#: trip_row.gd
+msgid "Departure"
+msgstr "Départ"
+
+#: trip_row.gd
+msgid "Route"
+msgstr "Trajet"
+
+#: trip_row.gd
+msgid "Duration"
+msgstr "Durée"
+
+#: trip_row.gd
+msgid "Average"
+msgstr "Moyenne"
+
+#: logbook_page.gd
+msgid "Trips"
+msgstr "Trajets"
+
+#: logbook_page.gd
+msgid "Totals"
+msgstr "Totaux"
+
+#: logbook_page.gd
+msgid "Best times"
+msgstr "Meilleurs temps"
+
+#: logbook_page.gd
+msgid "This trip begins as soon as you drive off."
+msgstr "Ce trajet commence dès que vous roulez."
+
+#: logbook_page.gd
+msgid "race not finished"
+msgstr "course non terminée"
+
+#: logbook_page.gd
+msgid "Nothing yet: a trip is written down here once it is over, if it is longer than %d metres."
+msgstr "Rien pour l'instant : un trajet est noté ici une fois terminé, s'il fait plus de %d mètres."
+
+#: logbook_page.gd
+msgid "Nothing yet: a trip counts once it is over, if it is longer than %d metres."
+msgstr "Rien pour l'instant : un trajet compte une fois terminé, s'il fait plus de %d mètres."
+
+#: logbook_page.gd
+msgid "L per 100 km"
+msgstr "L aux 100 km"
+
+#: logbook_page.gd
+msgid "Erase the logbook"
+msgstr "Effacer le carnet"
+
+#: logbook_page.gd
+msgid "Press once more to erase all trips and totals"
+msgstr "Appuyer encore une fois pour effacer tous les trajets et les totaux"
+
+#: logbook_page.gd
+msgid "Player"
+msgstr "Joueur"
+
+#: logbook_page.gd
+msgid "Length"
+msgstr "Longueur"
+
+#: logbook_page.gd
+msgid "Best time"
+msgstr "Meilleur temps"
+
+#: logbook_page.gd. Title of a column, not the button "Race"
+msgctxt "column"
+msgid "Race"
+msgstr "Course"
+
+#: logbook_page.gd. A player, then what they did
+msgid "%s: %s"
+msgstr "%s : %s"

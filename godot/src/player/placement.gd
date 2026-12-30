@@ -3,6 +3,8 @@ extends RefCounted
 ## Puts the cars on the road: at the start, after a jump, when they come back by themselves or stop at a closed road.
 ## A place is a dictionary, as RoadNetwork.nearest() gives it: position, heading, half_width.
 
+signal departed  ## a new start has been chosen: on the map, in the menu, or the next village
+
 const QUEUE_GAP := 9.0  ## distance between the two cars when they line up one behind the other (m)
 const OFF_ROAD := 5.0  ## time off the road after which a car comes back by itself (s), see way_back.gd
 const ABOVE_GROUND := 0.25  ## the car is let go from this height (m)
@@ -70,9 +72,14 @@ func go_to(km: float, direction := 1.0) -> void:
 
 
 ## Sets the car down anywhere on a road, in the right-hand lane, once the ground is loaded. With two players, the other
-## one lines up behind.
+## one lines up behind. A trip begins there.
 func set_down(place: Dictionary) -> void:
 	_world.race.put_away()
+	departed.emit()
+	_set_all_down(place)
+
+
+func _set_all_down(place: Dictionary) -> void:
 	if not _world.closures.is_open(place.position):
 		place = _open_road(_world.nearest_point(place.position))
 	set_around(place.position, func() -> void:
@@ -132,7 +139,7 @@ func put_back(j: Player) -> void:
 	if _world.two_players() or _world.scenery.ground_ready(place.position) and _world.closures.is_open(place.position):
 		_slip_in(j, place)  # everything else goes on
 	else:
-		_world.menu.skip(set_down.bind(place))
+		_world.menu.skip(_set_all_down.bind(place))
 
 
 ## Sets a player down at this place of a road, without disturbing the other one.
@@ -161,7 +168,7 @@ func _turn_back(j: Player) -> void:
 	if _world.two_players():
 		_slip_in(j, place)
 	else:
-		_world.menu.skip(set_down.bind(place))
+		_world.menu.skip(_set_all_down.bind(place))
 	j.camera.caption.announce(tr("The road is closed: the scenery further on has not been downloaded."))
 
 

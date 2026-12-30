@@ -8,6 +8,7 @@ extends RigidBody3D
 ## accelerates, and the steering controls move the car across the width of the road.
 
 signal wiped(haste: float)  ## the wipers set off, up or down; haste: 0 for the slowest, 1 for the fastest
+signal struck(blow: Blow)  ## the car has just hit something, or been hit
 signal stopped_car  ## brought to a stop at once: jump on the map, change of car
 
 const GROUND_LAYER := 1  ## collision layers: the ground and scenery on one side, the cars on the other
@@ -226,8 +227,10 @@ func _physics_process(delta: float) -> void:
 ## Whoever is assisted is forgiven everything.
 func _feel_blows(delta: float) -> void:
 	var blow := _sensor.feel(delta)
-	if blow and assisted == null:
-		damage.take(blow, spec)
+	if blow:
+		struck.emit(blow)
+		if assisted == null:
+			damage.take(blow, spec)
 	damage.run(delta)
 
 

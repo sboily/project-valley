@@ -20,6 +20,7 @@ func _init(menu: Menu) -> void:
 	_add_list(buttons)
 	first = buttons[0]
 	_add_corner_buttons()
+	_add_logbook()
 	_add_credits()
 	Packs.change.connect(refresh)  # the list may arrive while the page is open
 	refresh()
@@ -213,6 +214,20 @@ func _add_corner_buttons() -> void:
 	_version.name = "version"
 	_version.size_flags_horizontal = Control.SIZE_SHRINK_END
 	corner.add_child(_version)
+
+
+## Bottom right: the figures of the trip under way, or of all of them. It opens the logbook.
+func _add_logbook() -> void:
+	var trip := _world.players[0].recorder.settle()
+	var under_way := not _menu.at_home and trip.distance >= LogbookCard.SHORTEST
+	var card := LogbookCard.new(trip if under_way else _world.logbook.total(0), under_way)
+	card.pressed.connect(_menu.show_logbook.bind(LogbookPage.UNDER_WAY if under_way else LogbookPage.TRIPS))
+	add_child(card)
+	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	card.offset_right = -28
+	card.offset_left = -28 - card.custom_minimum_size.x
+	card.offset_bottom = -58
+	card.offset_top = -58 - card.custom_minimum_size.y
 
 
 ## The licences ask for these names to be shown: see CREDITS.md.

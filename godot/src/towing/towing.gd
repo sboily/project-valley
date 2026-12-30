@@ -7,6 +7,7 @@ extends Node3D
 ## Only for someone who plays alone, outside a race: elsewhere nobody can be taken away from the others.
 
 signal repaired(player: Player)  ## the car leaves the garage
+signal paid(player: Player, amount: float)  ## its bill (€)
 
 enum {IDLE, CALLED, LOADING, TRAVELLING, LEAVING}
 
@@ -180,6 +181,7 @@ func _leave_garage() -> void:
 	_bill = 0.0 if _player.car.damage.is_new() else _player.car.damage.bill()
 	_player.car.damage.repair()
 	repaired.emit(_player)
+	paid.emit(_player, _bill)
 
 
 func _hand_over() -> void:

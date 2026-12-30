@@ -278,6 +278,23 @@ qu'affichée.
 En course et à deux, personne n'est emmené : une voiture en panne est réparée là où elle s'arrête, juste assez pour repartir. En course, cela coûte 12 secondes. À deux,
 Menu > Réparer les voitures les remet toutes les deux à neuf. Une course commence toujours avec une voiture en bon état.
 
+## Carnet de route
+
+La fiche en bas à droite de l'accueil et de la pause ouvre le carnet de route (avec les flèches ou une manette : à droite de la liste).
+
+- **Ce trajet** : distance, temps de conduite, vitesses moyenne et maximale, dénivelé monté, carburant brûlé, freinages forts, chocs, pannes, factures ; et deux dessins, l'altitude et
+  la vitesse tout au long du chemin. En passant la souris dessus, on lit les chiffres de l'endroit.
+- **Trajets** : les cent derniers. En choisir un pour le revoir.
+- **Totaux** : tout depuis le premier trajet, et voiture par voiture.
+- **Meilleurs temps** : le meilleur temps de chaque course, pour chaque joueur.
+
+Un trajet se termine quand on part d'un autre endroit, qu'on change de voiture, qu'on commence ou finit une course, ou qu'on quitte le jeu ; à moins de 500 mètres, il n'est pas gardé.
+Les arrêts ne comptent pas dans le temps, ni ce que la voiture fait toute seule : sur la dépanneuse, ou après la ligne d'arrivée. Le carburant est celui que le moteur brûle vraiment,
+même si le réglage vide le réservoir plus vite. Un choc compte à partir de 15 km/h, même sans les dégâts.
+
+À deux, chacun a ses trajets et ses totaux. Le carnet est un fichier de votre ordinateur, qui n'est envoyé nulle part ; Totaux > Effacer le carnet repart de zéro, sans toucher
+aux meilleurs temps.
+
 ## Voitures
 
 Menu > Changer de voiture (ou l'onglet Voiture des réglages). Le changement se fait sur place, à l'arrêt. Chiffres relevés dans le jeu, sur le plat :

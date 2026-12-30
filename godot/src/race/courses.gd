@@ -37,6 +37,17 @@ func describe(choice: String) -> Dictionary:
 	return {key = key, name = race.name, choice = choice, from = from, to = to, km = absf(to - from), climb = roundi(_height_at(to) - _height_at(from))}
 
 
+## The race of a saved record: its name and its length (km); nothing if it no longer exists.
+func recorded(key: String) -> Dictionary:
+	for race in RACES:
+		if race.key == key and key != CUSTOM:
+			return {name = TranslationServer.translate(race.name), km = absf(race.to - race.from)}
+	var ends := key.trim_prefix(CUSTOM + "_").split("_")
+	if not key.begins_with(CUSTOM + "_") or ends.size() != 2:
+		return {}
+	return {name = "%s → %s" % [ends[0], ends[1]], km = absf(_good_line(_place_km(ends[1])) - _good_line(_place_km(ends[0])))}
+
+
 ## The choices saved by another version of the game may no longer exist.
 static func forget_unknown_choices() -> void:
 	if not RACES.any(func(r: Dictionary) -> bool: return r.key == Settings.value("race_id")):

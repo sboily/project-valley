@@ -10,6 +10,8 @@ var page: MenuPage  ## the page shown, if any
 var map: RoadMap  ## kept once built: it holds many pictures
 var loading: LoadingScreen
 var _tab := "Controls"  ## of the settings
+var _logbook_tab := LogbookPage.TRIPS
+var _trip: Trip  ## the one of the logbook that is shown, if any
 var _pages := Control.new()  ## parent of the pages
 var _language := TranslationServer.get_locale()
 var _before_standings := "pause"  ## the page to return to when leaving the standings
@@ -68,6 +70,7 @@ func open(which: String) -> void:
 			j.hud.visible = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	world.camera.home = at_home
+	world.logbook.save_under_way()
 	show_page(which)
 
 
@@ -131,6 +134,7 @@ func _remember_position() -> void:
 func quit(again := false) -> void:
 	if not at_home:
 		_remember_position()
+	world.logbook.close()
 	get_tree().paused = true
 	var root := get_tree().root
 	for player: Node in root.find_children("*", "AudioStreamPlayer", true, false) + root.find_children("*", "AudioStreamPlayer3D", true, false):
@@ -187,6 +191,13 @@ func show_settings(tab: String) -> void:
 	show_page("settings")
 
 
+## A tab of the logbook, or one of its trips.
+func show_logbook(tab: String, trip: Trip = null) -> void:
+	_logbook_tab = tab
+	_trip = trip
+	show_page("logbook")
+
+
 func _build_page(which: String) -> MenuPage:
 	match which:
 		"pause":
@@ -201,6 +212,8 @@ func _build_page(which: String) -> MenuPage:
 			return ResultsPage.new(self)
 		"standings":
 			return StandingsPage.new(self)
+		"logbook":
+			return LogbookPage.new(self, _logbook_tab, _trip)
 		"scenery":
 			var scenery := SceneryPage.new(false)
 			scenery.left.connect(come_back)
@@ -221,6 +234,8 @@ func come_back() -> void:
 		quit_race()
 	elif page_name == "standings":
 		show_page(_before_standings)
+	elif page_name == "logbook" and _trip:
+		show_logbook(LogbookPage.TRIPS)
 	elif page_name == "race" and world.race.state == Race.OVER:
 		show_page("results")
 	else:

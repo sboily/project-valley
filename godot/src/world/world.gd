@@ -36,6 +36,7 @@ var ski_lifts := SkiLifts.new()
 var ski_runs := SkiRuns.new()
 var garages := Garages.new()
 var towing := Towing.new()
+var logbook := Logbook.new()
 var traffic := Traffic.new()
 var passers_by := PassersBy.new()
 var road_sounds := RoadSounds.new()
@@ -89,7 +90,9 @@ func _ready() -> void:
 	Packs.mounted.connect(_welcome_pack)
 	Settings.change.connect(_apply_settings)
 	_apply_settings()
-	_add_fuel(players[0])
+	_add_followers(players[0])
+	add_child(logbook)
+	logbook.install(self)
 	var last: Array = Settings.last_position
 	if home and not last.is_empty():
 		placement.set_down({position = last[0], heading = last[1], half_width = last[2]})
@@ -181,7 +184,8 @@ func _add_sounds(j: Player) -> void:
 	j.sounds.install(self, j)
 
 
-func _add_fuel(j: Player) -> void:
+## What goes with a car and its driver: fuel, repairs, and the figures of the trip.
+func _add_followers(j: Player) -> void:
 	j.fuel = Fuel.new()
 	add_child(j.fuel)
 	j.fuel.install(self, j)
@@ -189,6 +193,9 @@ func _add_fuel(j: Player) -> void:
 	j.repairs = Repairs.new()
 	add_child(j.repairs)
 	j.repairs.install(self, j)
+	j.recorder = TripRecorder.new()
+	add_child(j.recorder)
+	j.recorder.install(self, j)
 
 
 ## Switches to split screen, or back. Player 1's car does not move; player 2's lines up behind it.
@@ -235,7 +242,7 @@ func _welcome_second_player() -> void:
 	_equip(j, its_car, its_camera, hud, sun, players[0].ambience.duplicate())
 	_add_sounds(j)
 	season.assist(j)
-	_add_fuel(j)
+	_add_followers(j)
 	Settings.share_out(true)
 	split_screen = SplitScreen.new()
 	add_child(split_screen)
@@ -244,12 +251,13 @@ func _welcome_second_player() -> void:
 
 
 func _dismiss_second_player() -> void:
+	logbook.turn_page(players[-1].recorder)
 	var j: Player = players.pop_back()
 	split_screen.take_down()
 	split_screen = null
 	season.forget(j)
 	_sun.layers = 1
-	for part: Node in [j.sounds, j.fuel, j.repairs, j.car, j.camera, j.sun, j.hud, j]:
+	for part: Node in [j.sounds, j.fuel, j.repairs, j.recorder, j.car, j.camera, j.sun, j.hud, j]:
 		part.process_mode = Node.PROCESS_MODE_DISABLED  # they only disappear at the end of the frame
 		part.queue_free()
 	Settings.share_out(false)

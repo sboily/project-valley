@@ -10,6 +10,7 @@ var camera: Camera
 var hud: Hud
 var fuel: Fuel
 var repairs: Repairs
+var recorder: TripRecorder
 var sounds: CarSounds
 var sun: DirectionalLight3D  ## the sun as they see it: its shadows are tuned to their view
 var ambience: Environment  ## ambient light and exposure, which change in a tunnel

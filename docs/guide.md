@@ -230,6 +230,23 @@ Monêtier-les-Bains, Villeneuve, Saint-Chaffrey and Briançon.
 In a race, and with two players, nobody is towed away. A car that has broken down is repaired where it stops, enough to go on: that takes 12 seconds in a
 race. With two players, Menu > Repair the cars makes both as good as new. A race always starts with a car in good condition.
 
+## Logbook
+
+The card at the bottom right of the home screen and of the pause opens the logbook (with the arrows or a gamepad: to the right of the list).
+
+- **This trip**: distance, time on the move, average and top speeds, climb, fuel burnt, hard braking, impacts, breakdowns, bills; and two drawings, the
+  altitude and the speed all along the way. Move the mouse over them to read the figures of a place.
+- **Trips**: the last hundred. Choose one to see it again.
+- **Totals**: everything since the first trip, and car by car.
+- **Best times**: the best time of each race, for each player.
+
+A trip ends when you start somewhere else, change car, start or finish a race, or quit the game; shorter than 500 metres, it is not kept. Stops do not count in the
+time, nor what the car does by itself: on the breakdown lorry, or after the finish line. The fuel is what the engine really burns, even if the
+setting empties the tank faster. An impact counts from 15 km/h, even when the damage is switched off.
+
+With two players each has their own trips and totals. The logbook is a file on your computer, which is sent nowhere; Totals > Erase the logbook starts
+it anew, without touching the best times.
+
 ## Cars
 
 | Car | Top speed | 0 to 100 km/h | Stops from 80 km/h in | Character |

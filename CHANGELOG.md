@@ -5,6 +5,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- A logbook: each trip with its distance, time, average and top speeds, climb, fuel burnt, hard braking, impacts, breakdowns and bills, and the altitude and
+  the speed all along the way. It keeps the last hundred trips, the totals of each car and the best time of each race. It opens from the card at the
+  bottom right of the home screen and of the pause, and stays on your computer.
+
 ## [0.9.0] - 2026-12-30
 
 ### Added

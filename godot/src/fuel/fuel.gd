@@ -7,6 +7,7 @@ extends Node3D
 ## refill, or does without it. Each car keeps its own level, remembered from one game to the next.
 
 signal noise(sound: String)  ## sound to play once, see car_sounds.gd
+signal paid(amount: float)  ## at a pump (€)
 
 enum {DRIVING, REFUELLING, WAITING, STARTING}  ## driving, nozzle in the tank, assistance on its way, starter
 
@@ -146,7 +147,7 @@ func _burn(delta: float, v: float) -> void:
 			_start_engine()
 		return
 	var spec := _car.spec
-	var burnt := minf(_litres_per_hour(v) / 3600.0 * delta * factor(), litres)
+	var burnt := minf(litres_per_hour(v) / 3600.0 * delta * factor(), litres)
 	litres -= burnt
 	average = clampf(average + (burnt / factor() * 1e5 - average * v * delta) / 4000.0, spec.consumption * 0.4, spec.consumption * 4.0)
 	if litres <= 0.0:
@@ -154,7 +155,8 @@ func _burn(delta: float, v: float) -> void:
 		noise.emit("chime")
 
 
-func _litres_per_hour(v: float) -> float:
+## What the engine burns at this moment, in reality.
+func litres_per_hour(v: float) -> float:
 	var spec := _car.spec
 	var drivetrain := _car.drivetrain
 	var cut_off := _car.gas < 0.03 and v > 6.0 and drivetrain.gear > 0  # engine braking: injection cuts off
@@ -217,6 +219,7 @@ func _hang_up() -> void:
 	noise.emit("clunk")
 	_ticket = tr("%s L of %s: €%s") % [L10n.number(served, 2), tr(fuel_type()), L10n.number(amount(), 2)]
 	_ticket_time = TICKET_TIME
+	paid.emit(amount())
 	_start_engine()
 
 

@@ -11,6 +11,9 @@ extends RefCounted
 const LANGUAGES: Array[Array] = [["", "Automatic"], ["en", "English"], ["fr", "Français"]]
 
 
+const MONTHS: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
 ## Switches the whole game to this language; an empty code takes the system's, or English when the game does not speak
 ## it.
 static func apply(code: String) -> void:
@@ -50,6 +53,35 @@ static func duration(t: float, short := false) -> String:
 	if short:
 		return "%d:%02d:%s" % [h, m, s] if h > 0 else "%d:%s" % [m, s]
 	return text("%d h %02d min %s s") % [h, m, s] if h > 0 else text("%d min %s s") % [m, s]
+
+
+## A time in seconds, without the seconds: "1 h 05 min", "27 min".
+static func hours(t: float) -> String:
+	var minutes := roundi(t / 60.0)
+	return text("%d h %02d min") % [minutes / 60, minutes % 60] if minutes >= 60 else text("%d min") % minutes
+
+
+## A whole number, its thousands apart: 12,345.
+static func whole(x: float) -> String:
+	var digits := str(roundi(x))
+	for i in range(digits.length() - 3, 0, -3):
+		digits = digits.insert(i, text(",", "thousands separator"))
+	return digits
+
+
+## A distance in metres: "850 m", "12.4 km", "1,250 km".
+static func distance(m: float) -> String:
+	if m < 1000.0:
+		return "%d m" % roundi(m)
+	return "%s km" % (number(m / 1000.0, 1) if m < 99950.0 else whole(m / 1000.0))
+
+
+## A date and a time saved as 2026-12-30T17:45:00: "30 Dec, 17:45".
+static func moment(saved: String) -> String:
+	var d := Time.get_datetime_dict_from_datetime_string(saved, false)
+	if d.is_empty() or d.month == 0:
+		return ""
+	return "%d %s, %s" % [d.day, text(MONTHS[d.month - 1], "month"), text("%d:%02d") % [d.hour, d.minute]]
 
 
 ## Players are saved as "Player 1" and "Player 2" in every language; opponents have a name of their own.

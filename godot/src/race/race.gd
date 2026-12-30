@@ -6,7 +6,9 @@ extends Node3D
 ## Each racer, player or opponent, has a Driver (driver.gd) that knows where they are on the road. Ten times a second,
 ## each one chooses where to pass and how fast, from the cars around them.
 
+signal started  ## the cars are on the grid
 signal completed  ## all the players have finished: the results can be shown
+signal left  ## finished or given up: driving goes on
 
 enum {NONE, GRID, INTRO, COUNTDOWN, RACING, OVER}
 
@@ -114,6 +116,7 @@ func start(choice: String, again := false) -> void:
 	_rank_all()
 	world.traffic.count_cars()
 	Settings.change.emit()
+	started.emit()
 
 
 ## The opponents, the fastest starters in front: the pack stretches instead of bunching up. Then the players.
@@ -332,6 +335,7 @@ func put_away() -> void:
 	film = 1.0
 	world.traffic.count_cars()
 	Settings.change.emit()
+	left.emit()
 
 
 # ------------------------------------------------------------------ players

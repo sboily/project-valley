@@ -191,6 +191,7 @@ func _break_down_alone() -> void:
 	verify("the key calls the lorry", world.towing.busy())
 	await loads_within(PATIENCE, func() -> bool: return world.towing.stage == world.towing.LEAVING)
 	verify("the garage gives back a new car", car.damage.is_new() and not car.signals.hazard or await _is_repaired())
+	verify("the bill is in the logbook (€%.0f)" % player.recorder.trip.spent, player.recorder.trip.spent > 500.0 and player.recorder.trip.breakdowns > 0.0)
 	verify("and it drives off", await happens_within(9.0, func() -> bool: return not world.towing.busy()) and car.drivetrain.is_turning())
 	await photo("bill")
 
