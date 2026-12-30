@@ -12,7 +12,7 @@ func _init(titles: Array[String]) -> void:
 	add_theme_constant_override("h_separation", 18)
 	add_theme_constant_override("v_separation", 3)
 	for i in titles.size():
-		var title := Look.label(titles[i], 14, Look.GREY)
+		var title := Look.label(titles[i], 14, Look.MUTED)
 		if _is_figure(i):
 			title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		add_child(title)
@@ -22,7 +22,7 @@ func _init(titles: Array[String]) -> void:
 
 func add_driver(cells: Array[String], tint: Color, bold: bool) -> void:
 	for i in cells.size():
-		var cell := Look.label(cells[i], 20, Look.BLACK, bold or i == 0)
+		var cell := Look.label(cells[i], 20, Look.TEXT, bold or i == 0)
 		if i == NAME:
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		elif _is_figure(i):
@@ -42,7 +42,7 @@ static func _dot(tint: Color) -> Panel:
 	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var disc := StyleBoxFlat.new()
 	disc.bg_color = tint
-	disc.border_color = Look.BLACK
+	disc.border_color = Look.TEXT
 	disc.set_border_width_all(2)
 	disc.set_corner_radius_all(11)
 	dot.add_theme_stylebox_override("panel", disc)

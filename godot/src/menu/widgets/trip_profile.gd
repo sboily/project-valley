@@ -8,9 +8,9 @@ const TITLE := 22.0  ## above each drawing (px)
 const FOOT := 20.0  ## for the kilometres (px)
 const APART := 10.0
 const SHARE := 0.55  ## of the height, for the altitude
-const GRID := Color("d9dad5")
-const HEIGHT := Color("00683c")
-const SPEED := Color("1b4f9c")
+const GRID := Color("38434f")
+const HEIGHT := Color("7fe2b2")
+const SPEED := Color("78beff")
 const STEPS: Array[float] = [1.0, 2.0, 5.0]
 const TEXT := 13
 
@@ -54,13 +54,13 @@ func _draw() -> void:
 
 ## limits: values at the bottom and at the top of the drawing.
 func _draw_curve(area: Rect2, title: String, values: Array, limits: Vector2, colour: Color, filled: bool) -> void:
-	_write(Vector2(area.position.x, area.position.y - 7.0), title, Look.GREY)
+	_write(Vector2(area.position.x, area.position.y - 7.0), title, Look.MUTED)
 	var apart := _round_step((limits.y - limits.x) / 4.0)
 	var line := ceilf(limits.x / apart) * apart
 	while line <= limits.y:
 		var y := remap(line, limits.x, limits.y, area.end.y, area.position.y)
 		draw_line(Vector2(area.position.x, y), Vector2(area.end.x, y), GRID, 1.0)
-		_write(Vector2(0.0, y + 4.0), L10n.whole(line), Look.GREY, LEFT - 8.0)
+		_write(Vector2(0.0, y + 4.0), L10n.whole(line), Look.MUTED, LEFT - 8.0)
 		line += apart
 	var curve := PackedVector2Array()
 	for i in values.size():
@@ -82,15 +82,15 @@ func _draw_kilometres(area: Rect2) -> void:
 	var km := 0.0
 	while km <= length + 0.001:
 		var x := area.position.x + area.size.x * km / length
-		draw_line(Vector2(x, area.end.y), Vector2(x, area.end.y + 4.0), Look.GREY, 1.0)
+		draw_line(Vector2(x, area.end.y), Vector2(x, area.end.y + 4.0), Look.MUTED, 1.0)
 		var text := L10n.number(km, 0 if apart >= 1.0 else 1) + (" km" if km == 0.0 else "")
-		_write(Vector2(x - 30.0, area.end.y + 17.0), text, Look.GREY, 60.0, HORIZONTAL_ALIGNMENT_CENTER)
+		_write(Vector2(x - 30.0, area.end.y + 17.0), text, Look.MUTED, 60.0, HORIZONTAL_ALIGNMENT_CENTER)
 		km += apart
 
 
 func _draw_pointed(above: Rect2, below: Rect2, speeds: Array) -> void:
 	var x := above.position.x + above.size.x * _pointed / (_trip.heights.size() - 1)
-	draw_line(Vector2(x, above.position.y), Vector2(x, below.end.y), Look.GREY, 1.0)
+	draw_line(Vector2(x, above.position.y), Vector2(x, below.end.y), Look.MUTED, 1.0)
 	var text := "km %s  ·  %s m  ·  %d km/h" % [
 		L10n.number(_pointed * _trip.step / 1000.0, 1), L10n.whole(_trip.heights[_pointed]), roundi(speeds[_pointed])]
 	var width := Look.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TEXT + 1).x + 16.0

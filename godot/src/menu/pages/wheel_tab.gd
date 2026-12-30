@@ -5,7 +5,7 @@ extends SettingsTab
 
 func _init(menu: Menu) -> void:
 	super(menu)
-	var state := Look.label("", 16, Look.BLACK)
+	var state := Look.label("", 16, Look.TEXT)
 	state.name = "wheel_state"
 	state.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	state.custom_minimum_size = Vector2(840, 0)
@@ -30,9 +30,9 @@ func _add_buttons() -> void:
 	for action: String in Controls.ACTIONS:
 		if action in Devices.DRIVING_ACTIONS:
 			continue  # the wheel and the pedals themselves
-		var label := Look.label(Controls.short_name(action), 16, Look.BLACK)
-		label.custom_minimum_size.x = 226
+		var label := Look.label(Controls.short_name(action), 16, Look.TEXT)
+		label.custom_minimum_size.x = 270
 		grid.add_child(label)
 		var b := BindingButton.new(action, Controls.WHEEL, 15, 3)
-		b.custom_minimum_size = Vector2(190, 26)
+		b.custom_minimum_size = Vector2(226, 26)
 		grid.add_child(b)

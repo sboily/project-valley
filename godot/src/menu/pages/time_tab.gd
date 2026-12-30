@@ -10,9 +10,9 @@ const MOMENTS: Array[Array] = [
 	["Golden hour", SUNSET, -1.1], ["Sunset", SUNSET, -0.1], ["Dusk", SUNSET, 0.6], ["Starry night", CLOCK, 23.5],
 ]
 
-var _clock := Look.label("", 30, Look.BLACK, true)
+var _clock := Look.label("", 30, Look.TEXT, true)
 var _band: SkyBand
-var _source := Look.label("", 14, Look.GREY)  ## where the real weather comes from
+var _source := Look.label("", 14, Look.MUTED)  ## where the real weather comes from
 var _day_cycle: DayCycle
 
 

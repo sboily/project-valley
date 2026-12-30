@@ -11,10 +11,10 @@ func _init(menu: Menu) -> void:
 	_darken()
 	var column := _add_panel(860, 22)
 	_add_header(column, _race.spec.name, [])
-	column.add_child(Look.label(tr("%s, level: %s") % [_ranks(), tr(Opponents.LEVELS[_race.level].name).to_lower()], 20, Look.GREY, true))
+	column.add_child(Look.label(tr("%s, level: %s") % [_ranks(), tr(Opponents.LEVELS[_race.level].name).to_lower()], 20, Look.MUTED, true))
 	_add_table(column)
 	for driver in _race.records:
-		column.add_child(Look.label(tr("%s: best time in this race.") % L10n.player(driver), 17, Look.GREEN, true))
+		column.add_child(Look.label(tr("%s: best time in this race.") % L10n.player(driver), 17, Look.GOOD, true))
 	if _race.racers.any(func(c: Racer) -> bool: return c.estimated):
 		_add_help(column, tr("“About”: still on the road when the race ended."), 14)
 	_add_buttons(column)
@@ -38,7 +38,7 @@ func _add_table(column: VBoxContainer) -> void:
 
 
 func _add_buttons(column: VBoxContainer) -> void:
-	first = Look.green(Look.button(tr("Race again"), func() -> void: _menu.start_race(_race.spec.choice, true)))
+	first = Look.primary(Look.button(tr("Race again"), func() -> void: _menu.start_race(_race.spec.choice, true)))
 	first.name = "restart"
 	var row := _add_row(column, 10)
 	var another := Look.button(tr("Another race"), _menu.show_page.bind("race"))

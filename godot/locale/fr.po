@@ -46,7 +46,7 @@ msgstr "Abandonner la course"
 
 #: menu.gd
 msgid "Continue at %s"
-msgstr "Continuer à %s"
+msgstr "Reprendre — %s"
 
 #: menu.gd
 msgid "Continue"
@@ -101,10 +101,6 @@ msgid "Change car"
 msgstr "Changer de voiture"
 
 #: menu.gd
-msgid "Time and weather (%s, %s)"
-msgstr "Heure et météo (%s, %s)"
-
-#: menu.gd
 msgid "Settings and controls"
 msgstr "Réglages et commandes"
 
@@ -112,9 +108,65 @@ msgstr "Réglages et commandes"
 msgid "Quit the game"
 msgstr "Quitter le jeu"
 
-#: menu.gd
-msgid "Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Rain: Overcast, Alan Fischer (MIT). Passers-by: Microsoft Rocketbox (MIT). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."
-msgstr "Routes et bâtiments © les contributeurs d'OpenStreetMap (ODbL) et IGN. Relief et photos © IGN (Licence Ouverte 2.0). Pluie : Overcast, Alan Fischer (MIT). Passants : Microsoft Rocketbox (MIT). Voitures (modifiées) : Car Concept, Eric Chadwick / DGG (CC BY 4.0) ;\nCiel nocturne : NASA/Goddard SVS, ESA/Gaia/DPAC et Yale Bright Star Catalogue ; nuages : Poly Haven (CC0). Via Stunt Rally 3 : ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox et irokrhus (CC0)."
+#: settings_page.gd
+msgid "About"
+msgstr "À propos"
+
+#: about_tab.gd
+msgid "Credits and licences"
+msgstr "Crédits et licences"
+
+#: about_tab.gd
+msgid "Full credits on GitHub"
+msgstr "Crédits complets sur GitHub"
+
+#: about_tab.gd
+msgid "Roads and buildings"
+msgstr "Routes et bâtiments"
+
+#: about_tab.gd
+msgid "© OpenStreetMap contributors (ODbL) and IGN"
+msgstr "© les contributeurs d’OpenStreetMap (ODbL) et IGN"
+
+#: about_tab.gd
+msgid "Terrain and photos"
+msgstr "Relief et photos"
+
+#: about_tab.gd
+msgid "Cars (modified)"
+msgstr "Voitures modifiées"
+
+#: about_tab.gd
+msgid "Via Stunt Rally 3"
+msgstr "Via Stunt Rally 3"
+
+#: about_tab.gd
+msgid "ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)"
+msgstr "ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox et irokrhus (CC0)"
+
+#: about_tab.gd
+msgid "Passers-by"
+msgstr "Passants"
+
+#: about_tab.gd
+msgid "Night sky"
+msgstr "Ciel nocturne"
+
+#: about_tab.gd
+msgid "NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue"
+msgstr "NASA/Goddard SVS, ESA/Gaia/DPAC et Yale Bright Star Catalogue"
+
+#: about_tab.gd
+msgid "Clouds and materials"
+msgstr "Nuages et matériaux"
+
+#: about_tab.gd
+msgid "Typeface"
+msgstr "Police de caractères"
+
+#: about_tab.gd
+msgid "Game engine"
+msgstr "Moteur de jeu"
 
 #: menu.gd
 msgid "Exit full screen"
@@ -1674,7 +1726,7 @@ msgstr "Aucun volant. Branchez le G923 en USB, avec son bloc d'alimentation : il
 
 #: menu.gd
 msgid "Start from %s"
-msgstr "Départ : %s"
+msgstr "Départ — %s"
 
 #: menu.gd
 msgid "Scenery (%d of %d installed)"
@@ -2275,3 +2327,11 @@ msgstr "%s : télécharger, %s"
 #: start_choice.gd. Along a side road
 msgid "km %.1f of the climb, "
 msgstr "km %.1f de la montée, "
+
+#: main_page.gd
+msgid "Pause"
+msgstr "Pause"
+
+#: logbook_card.gd
+msgid "No trips yet"
+msgstr "Aucun trajet"

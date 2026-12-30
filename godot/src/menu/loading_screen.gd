@@ -12,9 +12,11 @@ var text_shown := true:  ## false while a page of the menu covers it
 	set(yes):
 		text_shown = yes
 		_column.visible = yes
+		_picture.modulate = Color(0.35, 0.39, 0.44) if yes else Color.WHITE
 var _world: World
 var _words := ""  ## to be read the next time, instead of the usual ones
 var _settling := 0.0  ## time left for it (s)
+var _picture := Look.backdrop()
 var _column := VBoxContainer.new()
 var _text := Look.label("Loading the landscape", 22, Look.WHITE, true)
 var _gauge := Look.gauge()
@@ -24,6 +26,8 @@ func _init(world: World) -> void:
 	_world = world
 	color = Look.NIGHT
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_picture)
+	text_shown = true
 	_column.set_anchors_preset(Control.PRESET_CENTER)
 	_column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_column.grow_vertical = Control.GROW_DIRECTION_BOTH

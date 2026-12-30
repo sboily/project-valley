@@ -20,18 +20,29 @@ func refresh() -> void:
 
 
 ## To be told when something is reported: the version of the program, and of the scenery when it is downloaded.
-func _version_text() -> String:
+static func version_text() -> String:
 	var scenery := Packs.release_in_use()
 	if scenery == 0:
-		return tr("Version %s") % ProgramVersion.current()
-	return tr("Version %s, scenery %d") % [ProgramVersion.current(), scenery]
+		return L10n.text("Version %s") % ProgramVersion.current()
+	return L10n.text("Version %s, scenery %d") % [ProgramVersion.current(), scenery]
 
 
-## The version, in the bottom right corner.
-func _add_version() -> Label:
-	var version := Look.caption(_version_text(), 14)
+static func refresh_update(button: Button) -> void:
+	button.text = L10n.text("New version available: %s") % Packs.program
+	button.visible = ProgramVersion.is_newer(Packs.program)
+
+
+## A discreet version number at the bottom right, aligned with the shortcuts on the home screen.
+func _add_version(right := 14, bottom := 8) -> Label:
+	var version := Look.label(version_text(), 13, Color(Look.TEXT, 0.62))
 	version.name = "version"
-	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	version.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	version.add_theme_constant_override("outline_size", 3)
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	version.offset_right = -right
+	version.offset_left = -right
+	version.offset_top = -bottom
+	version.offset_bottom = -bottom
 	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(version)
@@ -46,10 +57,10 @@ func _darken(strength := 0.45) -> void:
 	add_child(background)
 
 
-## A white panel in the middle of the screen; returns the column to fill.
+## A centred panel and the column to fill inside it.
 func _add_panel(width: float, margin: int, separation := 10) -> VBoxContainer:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Look.plate(Look.WHITE, Look.BLACK, margin))
+	panel.add_theme_stylebox_override("panel", Look.panel(margin))
 	panel.set_anchors_preset(Control.PRESET_CENTER)
 	panel.custom_minimum_size.x = width
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -61,7 +72,7 @@ func _add_panel(width: float, margin: int, separation := 10) -> VBoxContainer:
 ## The title of the page and its buttons, on one line.
 func _add_header(column: VBoxContainer, title: String, buttons: Array[Button]) -> void:
 	var header := _add_row(column, 10)
-	var label := Look.label(title, 28, Look.BLACK, true)
+	var label := Look.label(title, 28, Look.TEXT, true)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(label)
 	for b in buttons:
@@ -84,7 +95,7 @@ static func _add_row(parent: Control, separation: int) -> HBoxContainer:
 
 ## A longer text, on several lines.
 static func _add_help(column: VBoxContainer, text: String, font_size: int, width := 0.0) -> Label:
-	var help := Look.label(text, font_size, Look.GREY)
+	var help := Look.label(text, font_size, Look.MUTED)
 	if width > 0.0:
 		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		help.custom_minimum_size.x = width

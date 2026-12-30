@@ -22,7 +22,7 @@ func _init(menu: Menu) -> void:
 	column.add_child(ChoiceRow.new(tr("Layout of the two views"), "split", [SplitScreen.SIDE_BY_SIDE, SplitScreen.TOP_AND_BOTTOM], Settings.SPLITS))
 	var help := tr("One gamepad per player; with only one, the other player gets the keyboard. Press a button to see whose it is. More than %d km apart, a %d-second countdown brings player 2 back to player 1; in a race, the player who is behind joins the other.")
 	_add_help(column, help % [roundi(Leash.LENGTH / 1000.0), roundi(Leash.PATIENCE)], 15, 880)
-	first = Look.green(Look.button(tr("Back to the road") if two else tr("Start together"), menu.close if two else menu.play_together.bind(true), 22))
+	first = Look.primary(Look.button(tr("Back to the road") if two else tr("Start together"), menu.close if two else menu.play_together.bind(true), 22))
 	first.name = "start"
 	column.add_child(first)
 	refresh()
@@ -33,12 +33,12 @@ func _add_player(halves: HBoxContainer, seat: int) -> void:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.custom_minimum_size.x = 440
 	var plate := PanelContainer.new()
-	plate.add_theme_stylebox_override("panel", Look.plate(Hud.TINTS[seat], Look.BLACK, 10))
+	plate.add_theme_stylebox_override("panel", Look.surface(Hud.TINTS[seat], 10))
 	plate.add_child(Look.label(tr("Player %d") % (seat + 1), 24, Look.WHITE, true))
 	column.add_child(plate)
-	var hand := Look.label("", 18, Look.BLACK, true)
+	var hand := Look.label("", 18, Look.TEXT, true)
 	hand.name = "hand_%d" % (seat + 1)
-	hand.add_theme_stylebox_override("normal", Look.plate(Look.WHITE, Look.WHITE, 8))
+	hand.add_theme_stylebox_override("normal", Look.surface(Look.ROW, 8))
 	hand.clip_text = true
 	column.add_child(hand)
 	_hands.append(hand)
@@ -63,5 +63,5 @@ func _input(e: InputEvent) -> void:
 	if seat < 0:
 		return
 	var plate: StyleBoxFlat = _hands[seat].get_theme_stylebox("normal")
-	plate.bg_color = Hud.TINTS[seat].lightened(0.55)
-	create_tween().tween_property(plate, "bg_color", Look.WHITE, 0.6).set_delay(0.25)
+	plate.bg_color = Hud.TINTS[seat]
+	create_tween().tween_property(plate, "bg_color", Look.ROW, 0.6).set_delay(0.25)

@@ -11,12 +11,12 @@ func _init(titles: Array[String], texts: int) -> void:
 	add_theme_constant_override("h_separation", 22)
 	add_theme_constant_override("v_separation", 5)
 	for i in titles.size():
-		_add_cell(i, titles[i], 14, Look.GREY, false)
+		_add_cell(i, titles[i], 14, Look.MUTED, false)
 
 
 func add_line(cells: Array[String]) -> void:
 	for i in cells.size():
-		_add_cell(i, cells[i], 18, Look.BLACK, i == 0)
+		_add_cell(i, cells[i], 18, Look.TEXT, i == 0)
 
 
 func _add_cell(column: int, text: String, font_size: int, colour: Color, bold: bool) -> void:

@@ -14,10 +14,10 @@ func _init(figures: Array[Array], columns_: int, font_size: int) -> void:
 		cell.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.add_theme_constant_override("separation", -2)
-		cell.add_child(Look.label(figure[0], 14, Look.GREY))
-		cell.add_child(Look.label(figure[1], font_size, Look.BLACK, true))
+		cell.add_child(Look.label(figure[0], 14, Look.MUTED))
+		cell.add_child(Look.label(figure[1], font_size, Look.TEXT, true))
 		if figure.size() > 2:
-			cell.add_child(Look.label(figure[2], 14, Look.GREY))
+			cell.add_child(Look.label(figure[2], 14, Look.MUTED))
 		add_child(cell)
 
 

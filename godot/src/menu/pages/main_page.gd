@@ -1,52 +1,91 @@
 class_name MainPage
 extends MenuPage
-## Home screen, or pause during a drive: a road sign with the name of the place, and the list of what can be done.
+## The home and pause menus share a column of actions and shortcuts over the live view of the road.
 
-const ROUTE_SIGN: Array[Array] = [["Grenoble", ""], ["La Grave", "78"], ["Le Monêtier-les-Bains", "101"], ["Briançon", "115"]]
-const MANY := 7  ## beyond this number, the buttons are tighter, to stay above the credits
-const MOST := 9  ## beyond this number, the sign shrinks as well
+const LEFT := 62
+const WIDTH := 395
 const BACK_TO_START := 0.07  ## closer than this to the start, the car stays where it is (km)
 
 var _full_screen: Button
 var _scenery: Button  ## only when the scenery is downloaded
 var _update: Button  ## only on the home screen
 var _version: Label
+var _weather: Button
 
 
 func _init(menu: Menu) -> void:
 	super(menu)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var buttons := _race_buttons() if _world.race.active() else _driving_buttons()
-	_add_list(buttons)
-	first = buttons[0]
+	_add_shade()
+	_add_list()
 	_add_corner_buttons()
-	_add_logbook()
-	_add_credits()
+	_add_shortcuts()
+	_version = _add_version(42, 16)
 	Packs.change.connect(refresh)  # the list may arrive while the page is open
 	refresh()
 
 
 func refresh() -> void:
 	_full_screen.text = _full_screen_text()
-	_version.text = _version_text()
+	_full_screen.icon = MenuIcons.icon(MenuIcons.WINDOW if Settings.value("full_screen") else MenuIcons.SCREEN)
+	_version.text = version_text()
 	if _scenery:
 		_scenery.text = _scenery_text()
 		_scenery.visible = Packs.busy() or Packs.to_restart() or not Packs.missing().is_empty()
 	if _update:
-		_update.text = tr("New version available: %s") % Packs.program
-		_update.visible = ProgramVersion.is_newer(Packs.program)
+		refresh_update(_update)
+	_link_corner()
+
+
+## Up from the weather follows the right edge, even if a download just appeared.
+func _link_corner() -> void:
+	var above := _full_screen
+	for b: Button in [_update, _scenery, _weather]:
+		if b and b.visible:
+			above.focus_neighbor_bottom = above.get_path_to(b)
+			b.focus_neighbor_top = b.get_path_to(above)
+			above = b
 
 
 # ------------------------------------------------------------------ what can be done
 
+func _add_list() -> void:
+	var buttons := _race_buttons() if _world.race.active() else _driving_buttons()
+	first = buttons[0]
+	var compact := not _menu.at_home and buttons.size() > 6
+	var column := _add_column(self, 3 if compact else 6)
+	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+	column.offset_left = LEFT
+	column.offset_right = LEFT + WIDTH
+	column.offset_top = -10
+	column.offset_bottom = -10
+	var km := roundi(_world.stretches[0].last * float(_world.route.step) / 1000.0)
+	var subtitle := "Grenoble   →   Briançon     /     %d km" % km if _menu.at_home else _world.place_name_at(_world.world_position())
+	column.add_child(Heading.new(_menu.at_home, subtitle))
+	column.add_child(first)
+	column.add_child(Look.space(6))
+	for i in range(1, buttons.size()):
+		var b := buttons[i]
+		b.custom_minimum_size.y = 40 if compact else 46
+		column.add_child(b)
+	var line := ColorRect.new()
+	line.color = Look.LINE
+	line.custom_minimum_size.y = 1
+	column.add_child(line)
+	column.add_child(_action(tr("Settings and controls"), _menu.show_settings.bind("Controls"), MenuIcons.SLIDERS))
+	column.add_child(_action(tr("Quit the game"), _menu.quit, MenuIcons.POWER))
+	column.ready.connect(func() -> void:
+		var reveal := column.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		reveal.tween_property(column, "position:x", LEFT, 0.18).from(LEFT - 16)
+		reveal.tween_property(column, "modulate:a", 1.0, 0.18).from(0.35))
+
+
 func _race_buttons() -> Array[Button]:
 	return [
-		Look.button(tr("Resume the race"), _menu.close),
-		Look.button(tr("Restart the race"), func() -> void: _menu.start_race(_world.race.spec.choice, true)),
-		Look.button(tr("Give up the race"), _menu.quit_race),
-		_time_button(),
-		_settings_button(),
-		_quit_button(),
+		_drive(tr("Resume the race"), _menu.close),
+		_action(tr("Restart the race"), _menu.start_race.bind(_world.race.spec.choice, true), MenuIcons.RESET),
+		_action(tr("Give up the race"), _menu.quit_race, MenuIcons.FLAG),
 	]
 
 
@@ -56,29 +95,24 @@ func _driving_buttons() -> Array[Button]:
 	if _menu.at_home:
 		buttons.append_array(_start_buttons())
 	else:
-		buttons.append(Look.button(tr("Back to the road"), _menu.close))
-	buttons.append(Look.button(tr("Choose the start on the map") if _menu.at_home else tr("Map"), _menu.show_page.bind("map")))
-	buttons.append(Look.button(tr("Race"), _menu.show_page.bind("race")))
-	buttons.append(Look.button(tr("Race standings"), _menu.show_page.bind("standings")))
+		buttons.append(_drive(tr("Back to the road"), _menu.close))
+	var map := tr("Choose the start on the map") if _menu.at_home else tr("Map")
+	buttons.append(_action(map, _menu.show_page.bind("map"), MenuIcons.MAP))
+	buttons.append(_action(tr("Race"), _menu.show_page.bind("race"), MenuIcons.FLAG))
+	buttons.append(_action(tr("Race standings"), _menu.show_page.bind("standings"), MenuIcons.TROPHY))
 	if not _menu.at_home:
 		if not two:
-			buttons.append(Look.button(tr("Enjoy the view (free camera)"), _menu.launch_drone))
-		buttons.append(Look.button(tr("Put the cars back on the road") if two else tr("Put the car back on the road"), _put_back))
+			buttons.append(_action(tr("Enjoy the view (free camera)"), _menu.launch_drone, MenuIcons.CAMERA))
+		var reset := tr("Put the cars back on the road") if two else tr("Put the car back on the road")
+		buttons.append(_action(reset, _put_back, MenuIcons.RESET))
 		if two and _world.players.any(func(player: Player) -> bool: return not player.car.damage.is_new()):
-			buttons.append(Look.button(tr("Repair the cars"), _repair_all))
+			buttons.append(_action(tr("Repair the cars"), _repair_all, MenuIcons.REPAIR))
 		if _world.towing.possible():
-			buttons.append(Look.button(tr("Call the breakdown lorry"), _call_lorry))
-	buttons.append(Look.button(tr("Split screen: cars, views, gamepads") if two else tr("Two players (split screen)"), _menu.show_page.bind("two_players")))
+			buttons.append(_action(tr("Call the breakdown lorry"), _call_lorry, MenuIcons.REPAIR))
+	var split := tr("Split screen: cars, views, gamepads") if two else tr("Two players (split screen)")
+	buttons.append(_action(split, _menu.show_page.bind("two_players"), MenuIcons.PEOPLE))
 	if two:
-		buttons.append(Look.button(tr("Back to one player"), _menu.play_together.bind(false)))
-	else:
-		buttons.append(Look.button(tr("Change car"), _menu.show_settings.bind("Car")))
-	buttons.append(_time_button())
-	buttons.append(_settings_button())
-	if not Packs.local:
-		_scenery = Look.button("", _menu.show_page.bind("scenery"))
-		buttons.append(_scenery)
-	buttons.append(_quit_button())
+		buttons.append(_action(tr("Back to one player"), _menu.play_together.bind(false), MenuIcons.BACK))
 	return buttons
 
 
@@ -86,21 +120,44 @@ func _driving_buttons() -> Array[Button]:
 func _start_buttons() -> Array[Button]:
 	var buttons: Array[Button] = []
 	var last: Array = Settings.last_position
-	if not last.is_empty():
-		buttons.append(Look.button(tr("Continue at %s") % last[3] if last[3] != "" else tr("Continue"), _menu.close))
 	var start := _world.placement.first_open_km()
 	var place := _world.place_name_at(_world.points[roundi(start * 1000.0 / float(_world.route.step))])
-	buttons.append(Look.button(tr("Start from %s") % place, _start_at.bind(start)))
+	var depart := tr("Start from %s") % place
+	if last.is_empty():
+		buttons.append(_drive(depart, _start_at.bind(start)))
+	else:
+		buttons.append(_drive(tr("Continue at %s") % last[3] if last[3] != "" else tr("Continue"), _menu.close))
+		buttons.append(_action(depart, _start_at.bind(start), MenuIcons.START))
 	return buttons
 
 
-func _time_button() -> Button:
-	var season := tr(Settings.SEASONS[Settings.value("season")][0]).to_lower()
-	return Look.button(tr("Time and weather (%s, %s)") % [_world.day_cycle.text(), season], _menu.show_settings.bind("Time"))
+static func _drive(title: String, action: Callable) -> Button:
+	var font_size := 23 if Lettering.width(title, 23, Look.bold()) <= WIDTH - 80 else 19
+	var b := Look.primary(Look.button(title, action, font_size))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size.y = 60
+	for state: String in ["normal", "hover", "pressed"]:
+		var box := b.get_theme_stylebox(state)
+		box.content_margin_left = 22
+		box.content_margin_right = 58
+	b.draw.connect(func() -> void:
+		var tip := Vector2(b.size.x - 22, b.size.y / 2.0)
+		b.draw_line(tip - Vector2(26, 0), tip, Look.BLACK, 2.5, true)
+		b.draw_polyline([tip - Vector2(10, 10), tip, tip + Vector2(-10, 10)], Look.BLACK, 2.5, true))
+	return b
 
 
-func _settings_button() -> Button:
-	return Look.button(tr("Settings and controls"), _menu.show_settings.bind("Controls"))
+static func _action(title: String, action: Callable, icon: String) -> Button:
+	var b := Look.button(title, action, 20, 7)
+	b.icon = MenuIcons.icon(icon)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size.y = 44
+	b.add_theme_constant_override("h_separation", 18)
+	b.add_theme_color_override("icon_normal_color", Look.MUTED)
+	b.add_theme_color_override("icon_focus_color", Look.ACCENT)
+	b.add_theme_color_override("icon_hover_color", Look.ACCENT)
+	b.add_theme_stylebox_override("normal", Look.surface(Color.TRANSPARENT, 7))
+	return b
 
 
 func _scenery_text() -> String:
@@ -114,10 +171,6 @@ func _scenery_text() -> String:
 		var key: String = Packs.missing()[0]
 		return tr("%s: download, %s") % [tr(str(Packs.find(key).title)), PackRow.bytes(Packs.remaining([key]))]
 	return tr("Scenery (%d of %d installed)") % [there, Packs.sections().size()]
-
-
-func _quit_button() -> Button:
-	return Look.button(tr("Quit the game"), _menu.quit)
 
 
 func _start_at(km: float) -> void:
@@ -144,97 +197,110 @@ func _call_lorry() -> void:
 	_world.towing.call_lorry(_world.players[0])
 
 
-# ------------------------------------------------------------------ layout
-
-func _add_list(buttons: Array[Button]) -> void:
-	var tight := buttons.size() > MANY
-	var crowded := buttons.size() > MOST
-	var column := _add_column(self, 5 if crowded else 6 if tight else 8)
-	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
-	column.grow_vertical = Control.GROW_DIRECTION_BOTH
-	column.offset_left = 72
-	column.offset_right = 72 + 400
-	column.offset_top = -20
-	column.offset_bottom = -20
-	_add_sign(column, 23 if crowded else 30)
-	column.add_child(Look.space(6))
-	for b in buttons:
-		if tight:
-			Look.dress(b, 5 if crowded else 8)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		column.add_child(b)
-
-
-## The title, as a green direction sign.
-func _add_sign(column: VBoxContainer, font_size: int) -> void:
-	var board := PanelContainer.new()
-	board.add_theme_stylebox_override("panel", Look.plate(Look.GREEN, Look.WHITE, 18))
-	column.add_child(board)
-	var lines := _add_column(board, 0)
-	if _menu.at_home:
-		for place in ROUTE_SIGN:
-			_add_sign_line(lines, font_size, place[0], place[1])
-		return
-	_add_sign_line(lines, font_size, "Pause")
-	var here := _world.place_name_at(_world.world_position())
-	if here != "":  # otherwise, no inhabited place nearby
-		_add_sign_line(lines, font_size, here)
-
-
-func _add_sign_line(lines: VBoxContainer, font_size: int, place: String, distance := "") -> void:
-	var line := HBoxContainer.new()
-	var label := Look.label(place, font_size, Look.WHITE, true)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(label)
-	line.add_child(Look.label(distance, font_size, Look.WHITE, true))
-	lines.add_child(line)
-
-
 static func _full_screen_text() -> String:
 	return L10n.text("Exit full screen") if Settings.value("full_screen") else L10n.text("Full screen")
 
 
-## Top right: full screen, the newer version of the game when there is one (on the home screen only), and this version.
+# ------------------------------------------------------------------ landscape, shortcuts and title
+
+func _add_shade() -> void:
+	var ink := Color("070f19")
+	var left := GradientTexture2D.new()
+	left.width = 256
+	left.height = 1
+	left.gradient = Gradient.new()
+	left.gradient.offsets = [0.0, 0.22, 0.35, 0.52, 1.0]
+	left.gradient.colors = [Color(ink, 0.98), Color(ink, 0.85), Color(ink, 0.7), Color(ink, 0.06), Color(ink, 0.0)]
+	left.fill_to = Vector2.RIGHT
+	var bottom := GradientTexture2D.new()
+	bottom.width = 1
+	bottom.height = 256
+	bottom.gradient = Gradient.new()
+	bottom.gradient.offsets = [0.0, 0.2, 0.65, 0.87, 1.0]
+	bottom.gradient.colors = [Color(ink, 0.4), Color(ink, 0), Color(ink, 0), Color(ink, 0.75), ink]
+	bottom.fill_to = Vector2.DOWN
+	for gradient: GradientTexture2D in [left, bottom]:
+		var shade := TextureRect.new()
+		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shade.texture = gradient
+		shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		add_child(shade)
+
+
 func _add_corner_buttons() -> void:
-	var corner := _add_column(self, 10)
+	var corner := _add_column(self, 8)
 	corner.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	corner.offset_right = -28
-	corner.offset_left = -28
-	corner.offset_top = 24
-	_full_screen = Look.button(_full_screen_text(), Settings.window.toggle_full_screen, 18, 8)
-	_full_screen.name = "full_screen"
-	_full_screen.size_flags_horizontal = Control.SIZE_SHRINK_END
-	corner.add_child(_full_screen)
+	corner.offset_right = -42
+	corner.offset_left = -42
+	corner.offset_top = 32
+	_full_screen = _corner_button(corner, "full_screen", Settings.window.toggle_full_screen)
+	first.focus_neighbor_top = first.get_path_to(_full_screen)
+	_full_screen.focus_neighbor_left = _full_screen.get_path_to(first)
 	if _menu.at_home:
-		_update = Look.green(Look.button("", ProgramVersion.open_page, 18, 8), 8)
-		_update.name = "update"
-		_update.size_flags_horizontal = Control.SIZE_SHRINK_END
-		corner.add_child(_update)
-	_version = Look.caption("", 14)
-	_version.name = "version"
-	_version.size_flags_horizontal = Control.SIZE_SHRINK_END
-	corner.add_child(_version)
+		_update = _corner_button(corner, "update", ProgramVersion.open_page)
+	if not Packs.local and not _world.race.active():
+		_scenery = _corner_button(corner, "scenery", _menu.show_page.bind("scenery"))
+		_scenery.icon = MenuIcons.icon(MenuIcons.DOWNLOAD)
 
 
-## Bottom right: the figures of the trip under way, or of all of them. It opens the logbook.
-func _add_logbook() -> void:
+static func _corner_button(corner: VBoxContainer, key: String, action: Callable) -> Button:
+	var b := Look.button("", action, 16, 10)
+	b.add_theme_stylebox_override("normal", Look.surface(Color(Look.PANEL, 0.81), 10))
+	b.add_theme_stylebox_override("hover", Look.surface(Look.PANEL, 10))
+	b.add_theme_stylebox_override("pressed", Look.surface(Look.PANEL, 10))
+	b.name = key
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	corner.add_child(b)
+	return b
+
+
+func _add_shortcuts() -> void:
+	var row := _add_row(self, 8)
+	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	row.offset_left = -42
+	row.offset_right = -42
+	row.offset_top = -48
+	row.offset_bottom = -48
 	var trip := _world.players[0].recorder.settle()
 	var under_way := not _menu.at_home and trip.distance >= LogbookCard.SHORTEST
 	var card := LogbookCard.new(trip if under_way else _world.logbook.total(0), under_way)
 	card.pressed.connect(_menu.show_logbook.bind(LogbookPage.UNDER_WAY if under_way else LogbookPage.TRIPS))
-	add_child(card)
-	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	card.offset_right = -28
-	card.offset_left = -28 - card.custom_minimum_size.x
-	card.offset_bottom = -58
-	card.offset_top = -58 - card.custom_minimum_size.y
+	row.add_child(card)
+	first.focus_neighbor_right = first.get_path_to(card)
+	card.focus_neighbor_left = card.get_path_to(first)
+	if not _world.two_players() and not _world.race.active():
+		var car := Look.button("", _menu.show_settings.bind("Car"))
+		car.name = "garage"
+		Look.summary(car, MenuIcons.CAR, tr("Change car"), tr(_world.car.spec.name))
+		row.add_child(car)
+	_weather = Look.button("", _menu.show_settings.bind("Time"))
+	_weather.name = "weather"
+	var season := tr(Settings.SEASONS[Settings.value("season")][0])
+	Look.summary(_weather, MenuIcons.SKY, tr("Time and weather"), "%s  ·  %s" % [_world.day_cycle.text(), season])
+	row.add_child(_weather)
 
 
-## The licences ask for these names to be shown: see CREDITS.md.
-func _add_credits() -> void:
-	var credits := Look.caption(tr("Roads and buildings © OpenStreetMap contributors (ODbL) and IGN. Terrain and photos © IGN (Licence Ouverte 2.0). Rain: Overcast, Alan Fischer (MIT). Passers-by: Microsoft Rocketbox (MIT). Cars (modified): Car Concept, Eric Chadwick / DGG (CC BY 4.0);\nNight sky: NASA/Goddard SVS, ESA/Gaia/DPAC and Yale Bright Star Catalogue; clouds: Poly Haven (CC0). Via Stunt Rally 3: ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)."), 12)
-	credits.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	credits.offset_top = -42
-	credits.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(credits)
+## The wordmark and the peaks are vector drawings, so they also stay sharp at full screen.
+class Heading extends Control:
+	var _home: bool
+	var _subtitle: String
+	var _large := Look.bold(900).duplicate() as FontVariation
+
+	func _init(home: bool, subtitle: String) -> void:
+		_home = home
+		_subtitle = subtitle
+		custom_minimum_size.y = 168 if home else 125
+		add_child(Look.brand(home))
+		_large.spacing_glyph = -4
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var height := 104 if _home else 82
+		draw_set_transform_matrix(Transform2D(Vector2.RIGHT, Vector2(-0.2, 1), Vector2(-5, height)))
+		draw_string(_large, Vector2.ZERO, "VALLEY" if _home else tr("Pause").to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 98 if _home else 68, Look.TEXT)
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+		draw_string(Look.bold(600), Vector2(5, height + 29), _subtitle, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Look.MUTED)

@@ -18,8 +18,8 @@ var _mouse := Vector2.ZERO
 var _press := Vector2.INF  ## where the button went down
 var _dragging := false
 var _bottom := PanelContainer.new()
-var _title := Look.label("", 20, Look.BLACK, true)
-var _detail := Look.label("", 15, Look.GREY)
+var _title := Look.label("", 20, Look.TEXT, true)
+var _detail := Look.label("", 15, Look.MUTED)
 var _help := Look.label("", 14, Look.WHITE)
 var _direction: Button
 var _go: Button
@@ -53,7 +53,7 @@ func open() -> void:
 
 func _add_list() -> void:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Look.plate(Look.WHITE, Look.BLACK, 10))
+	panel.add_theme_stylebox_override("panel", Look.panel(10))
 	panel.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	panel.offset_left = EDGE
 	panel.offset_top = EDGE
@@ -62,7 +62,7 @@ func _add_list() -> void:
 	add_child(panel)
 	var column := VBoxContainer.new()
 	panel.add_child(column)
-	column.add_child(Look.label(tr("Towns and villages"), 18, Look.BLACK, true))
+	column.add_child(Look.label(tr("Towns and villages"), 18, Look.TEXT, true))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -95,7 +95,7 @@ func _place_button(place: Dictionary) -> Button:
 	b.clip_text = true
 	b.custom_minimum_size.y = 26 if small else 32
 	b.set_meta("point", int(place.point))
-	var km := Look.label("%d" % roundi(place.km), 13, Look.GREY)
+	var km := Look.label("%d" % roundi(place.km), 13, Look.MUTED)
 	km.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	km.offset_left = -40
 	km.offset_right = -8
@@ -103,12 +103,12 @@ func _place_button(place: Dictionary) -> Button:
 	b.add_child(km)
 	if place.type == "station":
 		b.name = "station_%d" % roundi(place.km)
-		b.draw.connect(func() -> void: Pictograms.fuel(b, Vector2(b.size.x - 52.0, b.size.y / 2.0), 15.0, AerialMap.BLUE))
+		b.draw.connect(func() -> void: Pictograms.fuel(b, Vector2(b.size.x - 52.0, b.size.y / 2.0), 15.0, Color("7db9ff")))
 	return b
 
 
 func _add_bottom() -> void:
-	_bottom.add_theme_stylebox_override("panel", Look.plate(Look.WHITE, Look.BLACK, 12))
+	_bottom.add_theme_stylebox_override("panel", Look.panel(12))
 	_bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_bottom.offset_left = BESIDE
@@ -122,7 +122,7 @@ func _add_bottom() -> void:
 		label.clip_text = true
 		texts.add_child(label)
 	_direction = Look.button("", _reverse, 17, 10)
-	_go = Look.green(Look.button("", _leave, 19, 10), 10)
+	_go = Look.primary(Look.button("", _leave, 19, 10), 10)
 	for b: Button in [_direction, _go]:
 		b.focus_mode = Control.FOCUS_NONE
 		row.add_child(b)

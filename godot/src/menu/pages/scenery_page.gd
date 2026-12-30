@@ -5,7 +5,7 @@ extends MenuPage
 signal left  ## "Drive" or "Back"
 signal restart  ## an update has arrived: the game is to start again to use it
 
-const TEXT_WIDTH := 800.0
+const TEXT_WIDTH := 900.0
 
 var _first_start: bool  ## nothing is installed yet: there is no landscape behind the page, nor a menu
 var _rows: Array[PackRow] = []
@@ -22,7 +22,7 @@ func _init(first_start: bool) -> void:
 	theme = Look.theme()
 	if not first_start:
 		_darken()
-	_column = _add_panel(860, 24, 8)
+	_column = _add_panel(960, 20, 5)
 	_version = _add_version()
 	Packs.change.connect(_build)
 	_build()
@@ -37,7 +37,12 @@ func _build() -> void:
 	for part in _column.get_children():
 		_column.remove_child(part)
 		part.queue_free()
-	_column.add_child(Look.label(tr("Scenery of the route"), 28, Look.BLACK, true))
+	var header := _add_row(_column, 8)
+	var title := Look.label(tr("Scenery of the route"), 28, Look.TEXT, true)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	if _first_start:
+		header.add_child(Look.brand())
 	var explanation := tr("The road is closed where its scenery is missing. What you download joins the game while you play.")
 	if _first_start:
 		explanation = tr("The mountains, the villages and the road are downloaded separately, stretch by stretch. You can drive as soon as the first one is there; the others join the game while you play.")
@@ -45,7 +50,7 @@ func _build() -> void:
 	_add_packs()
 	_detail = _add_help(_column, "", 16, TEXT_WIDTH)
 	_detail.name = "detail"
-	_detail.add_theme_color_override("font_color", Look.BLACK)
+	_detail.add_theme_color_override("font_color", Look.TEXT)
 	_detail.custom_minimum_size.y = 24
 	_add_buttons()
 	_show_state()
@@ -77,6 +82,8 @@ func _add_buttons() -> void:
 	var row := _add_row(_column, 10)
 	_all = Look.button("", _on_all)
 	_all.name = "all"
+	if Packs.error != "" or not Packs.busy():
+		Look.primary(_all)
 	_leave = Look.button(tr("Drive") if _first_start else tr("Back"), left.emit)
 	_leave.name = "leave"
 	for b: Button in [_all, _leave]:
@@ -94,18 +101,13 @@ func _process(_delta: float) -> void:
 
 
 func _show_state() -> void:
-	_version.text = _version_text()
+	_version.text = version_text()
 	for row in _rows:
 		row.show_state()
 	var stopped := Packs.error != ""
 	var to_come := _next_ones()
 	_all.visible = stopped or Packs.busy() or Packs.to_restart() or not to_come.is_empty() or Packs.list.is_empty()
 	_all.disabled = Packs.list.is_empty() and not stopped
-	if stopped or not Packs.busy():
-		Look.green(_all)
-	else:
-		Look.dress(_all, Look.THEME_MARGIN)
-	_all.add_theme_color_override("font_color", Look.BLACK if Packs.busy() else Look.WHITE)
 	if stopped:
 		_all.text = tr("Try again")
 	elif Packs.busy():

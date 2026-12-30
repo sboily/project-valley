@@ -37,7 +37,7 @@ var _held := false  ## mouse button held
 var _zoom := 1.0
 var _wanted_zoom := 1.0
 var _applied := -1  ## view that the shadows and visible layers are set for
-var _angle := 2.5  ## around the car, in the home menu
+var _angle := 0.6  ## around the car, in the home menu
 
 var _car: Car:
 	get: return player.car
@@ -222,11 +222,15 @@ func _process(delta: float) -> void:
 ## Home menu: slowly around the car.
 func _circle(car: Transform3D, delta: float) -> void:
 	_place = NOWHERE
-	_angle += delta * 0.07
-	fov = 50.0
+	_angle += delta * 0.055
+	# Keep the car clear of the menu on the left, even in a tall window.
+	var aspect := get_viewport().get_visible_rect().size.aspect()
+	fov = maxf(41.0, rad_to_deg(2.0 * atan(0.66 / aspect)))
 	near = 0.1
-	var place := car.origin + Vector3(sin(_angle), 0.24, cos(_angle)) * (float(_car.spec.setback) + 0.8)
-	look_at_from_position(clear_way(car.origin + Vector3.UP * 1.2, place), car.origin + Vector3.UP * (float(_car.spec.look_height) - 0.15))
+	var centre := car.origin + car.basis.z * float(_car.spec.middle)
+	var place := centre + car.basis * Vector3(sin(_angle), 0.21, cos(_angle)) * (float(_car.spec.setback) + 0.8)
+	look_at_from_position(clear_way(centre + Vector3.UP * 1.2, place), centre + Vector3.UP * (float(_car.spec.look_height) - 0.28))
+	rotate_object_local(Vector3.UP, 0.195)
 
 
 ## In the driver's seat; the look anticipates the bend a little.

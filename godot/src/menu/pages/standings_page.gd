@@ -11,7 +11,7 @@ func _init(menu: Menu) -> void:
 	_add_header(column, tr("Overall standings"), [first])
 	if Settings.points.is_empty():
 		var next_points := Race.POINTS.slice(1).map(func(p: int) -> String: return str(p))
-		column.add_child(Look.label(tr("No race yet. The winner scores %d points, then %s.") % [Race.POINTS[0], ", ".join(next_points)], 18, Look.GREY))
+		column.add_child(Look.label(tr("No race yet. The winner scores %d points, then %s.") % [Race.POINTS[0], ", ".join(next_points)], 18, Look.MUTED))
 		return
 	_add_table(column)
 	column.add_child(_reset_button())
@@ -34,7 +34,7 @@ static func _tint(driver: String) -> Color:
 	for rival in Opponents.RIVALS:
 		if rival[0] == driver:
 			return rival[1]
-	return Look.GREY
+	return Look.MUTED
 
 
 ## Asks for a second press before erasing everything.

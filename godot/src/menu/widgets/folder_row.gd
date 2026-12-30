@@ -4,7 +4,7 @@ extends Button
 
 var _key: String
 var _title: String
-var _value := Look.label("", 18, Look.BLACK, true)
+var _value := Look.label("", 18, Look.TEXT, true)
 
 
 ## key: name of the setting.
@@ -15,7 +15,7 @@ func _init(title: String, key: String) -> void:
 	custom_minimum_size.y = 41
 	Look.style(self, 18, 10)
 	var row := Look.fill_with_row(self, 18)
-	var label := Look.label(title, 18, Look.BLACK)
+	var label := Look.label(title, 18, Look.TEXT)
 	label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_value.size_flags_vertical = Control.SIZE_EXPAND_FILL

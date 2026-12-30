@@ -17,7 +17,7 @@ func _init(trip: Trip, with_player: bool) -> void:
 		L10n.moment(trip.began), way, tr(car.name) if Garage.has(trip.car) else "", L10n.distance(trip.distance), L10n.hours(trip.duration),
 		"%d km/h" % roundi(trip.average_speed() * 3.6),
 	]
-	fill(Look.fill_with_row(self, 12), texts, 16, Look.BLACK, trip.race != "")
+	fill(Look.fill_with_row(self, 12), texts, 16, Look.TEXT, trip.race != "")
 
 
 ## The titles of the columns, above the list.
@@ -27,7 +27,7 @@ static func titles() -> HBoxContainer:
 	margin.custom_minimum_size.x = 8
 	row.add_child(margin)
 	var names: Array[String] = ["Departure", "Route", "Car", "Distance", "Duration", "Average"]
-	fill(row, names, 14, Look.GREY, false)  # the labels translate them
+	fill(row, names, 14, Look.MUTED, false)  # the labels translate them
 	var bar := MarginContainer.new()
 	bar.custom_minimum_size.x = LogbookPage.SCROLL_BAR + 16
 	row.add_child(bar)

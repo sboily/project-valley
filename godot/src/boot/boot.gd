@@ -7,12 +7,7 @@ func _ready() -> void:
 	if Packs.playable():
 		_drive.call_deferred()
 		return
-	var picture := TextureRect.new()
-	picture.texture = load("res://src/menu/backdrop.jpg")
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(picture)
+	add_child(Look.backdrop())
 	var page := SceneryPage.new(true)
 	page.left.connect(_drive)
 	page.restart.connect(func() -> void:

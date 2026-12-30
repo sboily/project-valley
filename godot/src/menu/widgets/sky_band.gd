@@ -48,10 +48,10 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	for h in range(0, 25, 3):
 		var x := h / 24.0 * size.x
-		draw_line(Vector2(x, r.end.y), Vector2(x, r.end.y + 4), Look.BLACK, 2.0)
+		draw_line(Vector2(x, r.end.y), Vector2(x, r.end.y + 4), Look.MUTED, 2.0)
 		var t := tr("%d:00") % h
 		var l := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		draw_string(font, Vector2(clampf(x - l / 2.0, 0.0, size.x - l), size.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Look.BLACK)
+		draw_string(font, Vector2(clampf(x - l / 2.0, 0.0, size.x - l), size.y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Look.MUTED)
 	var c := hour / 24.0 * size.x
 	draw_rect(Rect2(c - 5, 1, 10, r.size.y + 10), Look.BLACK)
 	draw_rect(Rect2(c - 3, 3, 6, r.size.y + 6), Look.YELLOW if has_focus() else Look.WHITE)

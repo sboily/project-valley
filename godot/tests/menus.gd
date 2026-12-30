@@ -21,6 +21,7 @@ func run() -> void:
 	await photo("home")
 	verify("home screen open, game paused", menu.is_open and paused)
 	_check_the_car_is_down()
+	await _open_shortcuts()
 	await _announce_a_new_version()
 	await _offer_the_updates_first()
 	await _offer_the_stations_of_the_radio()
@@ -45,17 +46,57 @@ func _check_the_car_is_down() -> void:
 	verify("the sound is back", not AudioServer.is_bus_mute(0))
 
 
+## The right arrow leads from the main action to the logbook, the garage and the weather.
+func _open_shortcuts() -> void:
+	for key: String in ["logbook", "garage", "weather"]:
+		await gestures.tap_button(JOY_BUTTON_DPAD_RIGHT)
+		verify("gamepad reaches " + key, root.gui_get_focus_owner().name == key)
+	await gestures.tap_button(JOY_BUTTON_DPAD_UP)
+	verify("up reaches the full screen button", root.gui_get_focus_owner().name == "full_screen")
+	await gestures.tap_button(JOY_BUTTON_DPAD_DOWN)
+	await gestures.tap_button(JOY_BUTTON_A)
+	verify("the weather shortcut opens the sky", menu.page.find_child("sky_band", true, false) != null)
+	await gestures.tap_button(JOY_BUTTON_B)
+	var garage: Button = menu.page.find_child("garage", true, false)
+	await gestures.click(garage.get_global_rect().get_center())
+	verify("a click on the car opens the garage", menu.page.find_child("car_concept", true, false) != null)
+	await gestures.tap_key(KEY_ESCAPE)
+
+
 func _announce_a_new_version() -> void:
 	var packs := root.get_node("Packs")
 	var button: Button = menu.page.find_child("update", true, false)
 	verify("no newer version: nothing is said", not button.visible)
 	verify("version shown on the home screen: %s" % _version_shown(), _version_shown() == "Version " + ProgramVersion.current())
+	var version: Label = menu.page.find_child("version", true, false)
+	var screen := root.get_visible_rect()
+	verify("version at the bottom right", version.global_position.x > screen.size.x * 0.75 and version.global_position.y > screen.size.y * 0.9)
+	verify("no credits over the road", not _shows_credits())
 	packs.program = "99.0.0"
 	packs.change.emit()
 	verify("a newer version is announced: %s" % button.text, button.is_visible_in_tree() and "99.0.0" in button.text)
 	await photo("home_new_version")
+	menu.show_settings("Sound")
+	await frames(2)
+	await gestures.tap_key(KEY_RIGHT)
+	verify("About follows Sound", root.gui_get_focus_owner().name == "tab_about")
+	await gestures.tap_key(KEY_ENTER)
+	verify("About shows the credits and the installed version", _shows_credits() and _version_shown() == "Version " + ProgramVersion.current())
+	button = menu.page.find_child("update", true, false)
+	verify("About offers the update too", button.is_visible_in_tree() and "99.0.0" in button.text)
 	packs.program = ""
 	packs.change.emit()
+	verify("About follows the list of releases", not button.visible)
+	await photo("about")
+	await gestures.tap_key(KEY_ESCAPE)
+	verify("Back returns to the home screen", menu.page_name == "pause" and menu.at_home)
+
+
+func _shows_credits() -> bool:
+	for label: Label in menu.page.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree() and "OpenStreetMap" in label.text:
+			return true
+	return false
 
 
 func _version_shown() -> String:
@@ -106,6 +147,9 @@ func _offer_the_stations_of_the_radio() -> void:
 	verify("the home screen offers it: %s" % [buttons], "Stations of the car radio: download, 200 MB" in buttons)
 	var quit: Button = menu.page.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Quit the game").front()
 	verify("the longest list still fits", quit == null or quit.get_global_rect().end.y < root.get_visible_rect().end.y - 42.0)
+	await gestures.tap_key(KEY_UP)
+	await gestures.tap_key(KEY_DOWN)
+	verify("the arrows reach the new download", root.gui_get_focus_owner().name == "scenery")
 	await photo("home_music")
 	settings.last_position = last
 	var stations: Array = world.radio.stations
@@ -265,11 +309,23 @@ func _change_display_and_sound() -> void:
 	verify("right arrow changes the view distance", settings.value("distance") == 2)
 	await photo("display")
 	await gestures.tap_key(KEY_LEFT)
+	var switch: Control = menu.page.find_child("choice_mini_map", true, false)
+	await gestures.click(switch.get_global_rect().get_center())
+	verify("click turns off the small map", not settings.value("mini_map"))
+	await gestures.tap_key(KEY_RIGHT)
+	verify("right arrow turns it back on", settings.value("mini_map"))
 	menu.show_settings("Sound")
 	await gestures.tap_key(KEY_DOWN)
 	await gestures.tap_key(KEY_LEFT)
 	verify("left arrow turns the engine down", is_equal_approx(settings.value("engine_volume"), 0.6))
 	await photo("sound")
+	var volume: Control = menu.page.find_child("choice_engine_volume", true, false)
+	var slider: HSlider = volume.find_child("level", true, false)
+	var end := slider.get_global_rect().end - Vector2(4, slider.size.y / 2.0)
+	await gestures.click(end)
+	verify("a click sets the volume to maximum", is_equal_approx(settings.value("engine_volume"), 1.0))
+	await gestures.tap_key(KEY_LEFT)
+	verify("the slider follows the keyboard", is_equal_approx(slider.value, 4.0) and is_equal_approx(settings.value("engine_volume"), 0.8))
 
 
 func _change_the_time() -> void:

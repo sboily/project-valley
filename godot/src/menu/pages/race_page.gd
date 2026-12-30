@@ -6,21 +6,21 @@ const SHORTEST := 1.5  ## a race between two villages must be at least this long
 
 var _rows := {}  ## key of the race -> RaceRow
 var _custom: Array[Control] = []  ## start and finish, for the race one makes up
-var _detail := Look.label("", 16, Look.GREY)
+var _detail := Look.label("", 16, Look.MUTED)
 var _go: Button
 
 
 func _init(menu: Menu) -> void:
 	super(menu)
 	_darken()
-	var column := _add_panel(1010, 22)
+	var column := _add_panel(1010, 18, 8)
 	_add_header(column, tr("Race"), [Look.button(tr("Overall standings"), menu.show_page.bind("standings")), Look.button(tr("Back"), menu.come_back)])
 	var halves := _add_row(column, 18)
 	_add_races(_add_column(halves, 5))
 	_add_conditions(_add_column(halves, 5))
 	_detail.name = "detail"
 	column.add_child(_detail)
-	_go = Look.green(Look.button("", func() -> void: menu.start_race(Settings.value("race_id")), 22))
+	_go = Look.primary(Look.button("", func() -> void: menu.start_race(Settings.value("race_id")), 22))
 	_go.name = "start"
 	column.add_child(_go)
 	first = _rows[Settings.value("race_id")]
@@ -93,9 +93,8 @@ func _description(course: Dictionary) -> String:
 ## A race of the list: its name and its length.
 class RaceRow extends Button:
 	var race: Dictionary  ## an entry of Courses.RACES
-	var _chosen := false
-	var _name := Look.label("", 18, Look.BLACK, true)
-	var _length := Look.label("", 18, Look.BLACK)
+	var _name := Look.label("", 18, Look.TEXT, true)
+	var _length := Look.label("", 18, Look.TEXT)
 
 	func _init(race_: Dictionary) -> void:
 		race = race_
@@ -108,18 +107,11 @@ class RaceRow extends Button:
 		for label: Label in [_name, _length]:
 			label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			row.add_child(label)
-		focus_entered.connect(_tint)
-		focus_exited.connect(_tint)
 
 	func display(km: float, open: bool, chosen: bool) -> void:
 		_length.text = "%s km" % L10n.number(km, 1) if km < 99.5 else "%d km" % roundi(km)
+		var tint := Look.ACCENT if chosen else Look.TEXT
 		for label: Label in [_name, _length]:
 			label.modulate.a = 1.0 if open else 0.4
-		_chosen = chosen
-		_tint()
-
-	## White on green for the chosen one, except when the yellow of the selection covers it.
-	func _tint() -> void:
-		add_theme_stylebox_override("normal", Look.plate(Look.GREEN if _chosen else Look.WHITE, Look.BLACK, 8))
-		for label: Label in [_name, _length]:
-			label.add_theme_color_override("font_color", Look.WHITE if _chosen and not has_focus() else Look.BLACK)
+			label.add_theme_color_override("font_color", tint)
+		add_theme_stylebox_override("normal", Look.surface(Color(Look.ACCENT, 0.13) if chosen else Look.ROW, 8))

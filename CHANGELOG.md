@@ -11,6 +11,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   columns, shutters, two-coloured plaster and boards, with the colours of the real ones where a street photo shows them.
 - The rows of garages beside them have their doors, and most walls that rise above a lower roof have windows.
 - The signs of the roundabout of Chantemerle point to the Col du Granon.
+- The home and pause menus put the main action first and give quick access to the logbook, car and weather. The settings now have a single row of
+  tabs and draggable volume sliders. The new About tab lists the credits, licences and installed version.
+- The version number appears at the bottom right of the home screen. A new release is still announced at the top right.
 
 ## [0.11.0] - 2026-12-30
 

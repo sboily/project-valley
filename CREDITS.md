@@ -2,7 +2,7 @@
 
 The **code** of this repository (`godot/*.gd`, `godot/shaders/`, `godot/tests/`, `tools/`, scripts) and its documentation are under the
 [MIT licence](LICENSE). The **scenery**, which the tools build or the game downloads, comes from other people's work and keeps their
-licences. Anyone who distributes the game or its packs has to keep these mentions; the home menu shows them too.
+licences. Anyone who distributes the game or its packs has to keep these mentions. The game shows the credits in Settings > About.
 
 ## Maps, relief and photos
 

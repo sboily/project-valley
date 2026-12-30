@@ -2,23 +2,23 @@ class_name CarCard
 extends Button
 ## A car of the garage: its picture, its name and its figures.
 
-const WIDTH := 290
-const PICTURE := 144  ## its height, when there is room (pixels)
-const FIGURES := 90  ## height of what is written under it
+const WIDTH := 340
+const PICTURE := 131  ## its height, when there is room (pixels)
+const FIGURES := 94  ## height of what is written under it
 
 var chosen := false:
 	set(yes):
 		chosen = yes
-		var tint := Look.GREEN if yes else Look.WHITE
-		_band.add_theme_stylebox_override("panel", Look.plate(tint, tint, 6))
+		_band.add_theme_stylebox_override("panel", Look.surface(Look.ACCENT if yes else Color.TRANSPARENT, 8, 0))
 		for label: Label in _labels:
-			label.add_theme_color_override("font_color", Look.WHITE if yes else Look.BLACK)
+			label.add_theme_color_override("font_color", Look.BLACK if yes else Look.TEXT)
 var _band := PanelContainer.new()
 var _labels: Array[Label] = []
 
 
 ## model: an entry of Garage.MODELS; lower: by how much the picture is cut to leave room on the page (pixels).
 func _init(model: Dictionary, lower := 0) -> void:
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name = "car_" + model.key
 	custom_minimum_size = Vector2(WIDTH, PICTURE - lower + FIGURES)
 	Look.style(self, 18, 3)
@@ -50,9 +50,9 @@ func _add_figures(model: Dictionary) -> void:
 	var to_100: float = model.measures[1]  # zero for the truck, which takes far too long
 	var liveliness := tr("0 to 100 in %s s") % L10n.number(to_100, 1) if to_100 > 0.0 else tr("4.8 tonnes")
 	_labels = [
-		Look.label(model.name, 20, Look.BLACK, true),
-		Look.label(model.kind, 13, Look.BLACK),
-		Look.label("%d km/h  ·  %s" % [top_speed, liveliness], 16, Look.BLACK, true),
+		Look.label(model.name, 20, Look.TEXT, true),
+		Look.label(model.kind, 14, Look.TEXT),
+		Look.label("%d km/h  ·  %s" % [top_speed, liveliness], 16, Look.TEXT, true),
 	]
 	for label in _labels:
 		lines.add_child(label)

@@ -8,6 +8,10 @@ The home menu offers to resume where you stopped, or to choose a start on the ma
 zooms, dragging moves the map), choose the direction, then Go. A double click starts at once. The list on the left leads
 straight to the towns and villages.
 
+From the yellow button, press Right on the keyboard or D-pad to reach the logbook, then the car and the time and weather.
+Press Up from the yellow button to reach Full screen. In the settings, Left and Right change the selected value.
+On the Sound tab you can also drag the volume sliders with the mouse.
+
 F11, Alt + Enter, Ctrl + Cmd + F, the button of the menu and the green button of the window (Mac) switch to full screen. The
 game reopens the way you left it.
 
@@ -19,8 +23,9 @@ Applications in place of the old one: your settings, your results and the scener
 The scenery is updated separately, from the game: "Scenery: update" appears in the home menu, and only what changed is downloaded. The new
 scenery is used once the game has restarted: the button of the scenery page does it.
 
-**Which version do I have?** It is written at the top right of the home screen and of the pause, in the bottom right corner of the settings and
-of the scenery page, and in the title of the window: "Version 0.2.0, scenery 3". Give it when you report a problem.
+**Which version do I have?** Open Settings and controls > About to see the installed version, the credits and the licences.
+The version also appears at the bottom right of the home, pause and scenery screens and in the window title. Include the full number,
+such as "Version 0.11.0, scenery 14", when you report a problem.
 
 ## Controls
 

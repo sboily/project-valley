@@ -17,8 +17,8 @@ du Granon (205 Mo) s'ajoutent à part, si on veut.
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
 à part, depuis le jeu : « Décor : mise à jour » apparaît dans le menu, seul ce qui a changé est téléchargé, puis un
 bouton redémarre le jeu pour s'en servir.
-Le numéro de version (« Version 0.11.0, décor 14 ») est écrit en haut à droite de l'accueil et de la pause, en bas à droite des réglages et de la
-page du décor, et dans le titre de la fenêtre.
+Le numéro de version (« Version 0.11.0, décor 14 ») figure en bas à droite de l'accueil, de la pause et de la page du décor,
+ainsi que dans le titre de la fenêtre. L'onglet « À propos » de « Réglages et commandes » regroupe la version, les crédits et les licences.
 
 **Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
 
@@ -26,7 +26,12 @@ Le menu d'accueil propose de reprendre là où la partie s'est arrêtée, ou de 
 où sur une route (la carte s'agrandit à la molette et se déplace à la souris), choisir le sens, puis Partir. Un double-clic part
 tout de suite. La liste de gauche mène directement aux villes et villages.
 
-Le bouton « Plein écran », en haut à droite de l'accueil et de la pause, agrandit l'image ; F11, Alt + Entrée, Ctrl + Cmd + F et le bouton vert de la fenêtre aussi. Le jeu rouvre comme on l'a laissé.
+Depuis le bouton jaune, appuyez sur la flèche droite du clavier ou de la croix directionnelle pour accéder au carnet de route,
+puis à « Changer de voiture » et à « Heure et météo ». Dans les réglages, les flèches gauche et droite changent la valeur sélectionnée.
+Dans l'onglet « Son », on peut aussi faire glisser les curseurs à la souris.
+
+La flèche du haut mène du bouton jaune à « Plein écran », en haut à droite de l'accueil et de la pause. F11, Alt + Entrée,
+Ctrl + Cmd + F et le bouton vert de la fenêtre agrandissent aussi l'image. Le jeu rouvre comme on l'a laissé.
 
 | Action | Clavier | Manette (Xbox / PlayStation) |
 | --- | --- | --- |
@@ -355,6 +360,6 @@ Le reste de la documentation est en anglais, comme le code :
 | [CREDITS.md](CREDITS.md) | auteurs et licences des cartes, des voitures, du ciel et des matières |
 | [CHANGELOG.md](CHANGELOG.md) | nouveautés |
 
-Le code est sous [licence MIT](LICENSE). Mentions obligatoires si le jeu est diffusé, déjà affichées en bas du menu : © les contributeurs
-d'OpenStreetMap (ODbL), relief, photos, BD TOPO et BD Forêt © IGN (Licence Ouverte 2.0), et les auteurs des voitures et du ciel (voir
-[CREDITS.md](CREDITS.md)).
+Le code est sous [licence MIT](LICENSE). Si vous diffusez le jeu, conservez les mentions de [CREDITS.md](CREDITS.md),
+dont celles des contributeurs d'OpenStreetMap (ODbL), de l'IGN (relief, photos, BD TOPO et BD Forêt, Licence Ouverte 2.0)
+et des auteurs des voitures et du ciel. Elles figurent dans « Réglages et commandes » > « À propos ».

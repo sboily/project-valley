@@ -14,7 +14,7 @@ func _init(menu: Menu) -> void:
 	var lower := 0
 	if _world.race.active():
 		lower += 16
-		add_child(Look.label(tr("A race is on: the car chosen here will be used for the next one."), 17, Look.BLACK, true))
+		add_child(Look.label(tr("A race is on: the car chosen here will be used for the next one."), 17, Look.TEXT, true))
 	if _world.two_players():
 		lower += 22
 		_setting = Settings.key_of("car", _seat)
@@ -48,7 +48,7 @@ func _add_players() -> void:
 		var b := Look.button(tr("Player %d's car") % (seat + 1), _change_seat.bind(seat), 16, 5)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if seat == _seat:
-			Look.mark(b, Hud.TINTS[seat], Look.BLACK, 5)
+			Look.mark(b, Hud.TINTS[seat], 5)
 		row.add_child(b)
 
 
@@ -66,4 +66,4 @@ func _show_choice() -> void:
 		_cards[key].chosen = key == Settings.value(_setting)
 	var seat := 1 if _setting == "car2" else 0
 	var paint := Paint.chosen_by(seat, Garage.MODELS[Garage.index_of(Settings.value(_setting))], false)
-	_swatch.add_theme_stylebox_override("panel", Look.plate(paint.color, Look.BLACK, 0))
+	_swatch.add_theme_stylebox_override("panel", Look.plate(paint.color, Look.LINE, 0))

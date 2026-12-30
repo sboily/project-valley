@@ -40,7 +40,7 @@ func _add_tabs(current: String) -> void:
 		var b := Look.button(tab, _menu.show_logbook.bind(tab), 19)
 		b.name = "tab_" + tab.to_snake_case()
 		if tab == current:
-			Look.mark(b, Look.GREEN, Look.WHITE)
+			Look.mark(b)
 			first = b
 		row.add_child(b)
 	var spacer := Control.new()
@@ -56,8 +56,8 @@ func _show_trip(trip: Trip) -> void:
 		_say(tr("This trip begins as soon as you drive off."))
 		return
 	_column.add_child(Look.space(2))
-	_column.add_child(Look.label(TripRow.route(trip), 26, Look.BLACK, true))
-	_column.add_child(Look.label(_circumstances(trip), 16, Look.GREY))
+	_column.add_child(Look.label(TripRow.route(trip), 26, Look.TEXT, true))
+	_column.add_child(Look.label(_circumstances(trip), 16, Look.MUTED))
 	_column.add_child(Look.space(2))
 	_column.add_child(TripFigures.new(TripFigures.all(trip), 5, 24))
 	var profile := TripProfile.new(trip)
@@ -126,7 +126,7 @@ func _show_totals() -> void:
 		var title := tr_n("%d trip", "%d trips", roundi(total.count)) % roundi(total.count)
 		if _shared():
 			title = tr("%s: %s") % [L10n.player("Player %d" % (seat + 1)), title]
-		list.add_child(Look.label(title, 24, Look.BLACK, true))
+		list.add_child(Look.label(title, 24, Look.TEXT, true))
 		list.add_child(TripFigures.new(TripFigures.all(total), 5, 22))
 		list.add_child(Look.space(2))
 		list.add_child(_table_of_cars(seat))

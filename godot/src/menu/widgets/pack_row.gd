@@ -3,10 +3,10 @@ extends Button
 ## A pack of scenery, or several that go together: title, place on the route, state and progress. A press downloads it,
 ## or gives up.
 
-const TINTS := {Packs.READY: Look.GREEN, Packs.BUSY: Color("8a5a00"), Packs.WAITING: Look.GREY, Packs.ABSENT: Look.BLACK, Packs.OUTDATED: Color("8a5a00")}
+const TINTS := {Packs.READY: Look.GOOD, Packs.BUSY: Look.ACCENT, Packs.WAITING: Look.MUTED, Packs.ABSENT: Look.TEXT, Packs.OUTDATED: Look.ACCENT}
 
 var _keys: Array
-var _state := Look.label("", 17, Look.BLACK, true)
+var _state := Look.label("", 17, Look.TEXT, true)
 var _gauge := Look.gauge()
 
 
@@ -14,16 +14,16 @@ var _gauge := Look.gauge()
 func _init(key: String, title: String, where: String, keys: Array) -> void:
 	_keys = keys
 	name = "pack_" + key
-	custom_minimum_size.y = 46
+	custom_minimum_size.y = 40
 	Look.style(self, 18, 8)
 	pressed.connect(_toggle)
 	var row := Look.fill_with_row(self, 16)
 	row.add_theme_constant_override("separation", 12)
-	var title_label := Look.label(title, 18, Look.BLACK, true)
+	var title_label := Look.label(title, 18, Look.TEXT, true)
 	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_state.custom_minimum_size.x = 210
 	_state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	for label: Label in [title_label, Look.label(where, 15, Look.GREY), _state]:
+	for label: Label in [title_label, Look.label(where, 15, Look.MUTED), _state]:
 		label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
 	_gauge.custom_minimum_size.y = 5

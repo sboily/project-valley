@@ -9,7 +9,7 @@ var _world: World
 func _init(menu: Menu) -> void:
 	_menu = menu
 	_world = menu.world
-	add_theme_constant_override("separation", 8)
+	add_theme_constant_override("separation", 5)
 
 
 ## A setting changed while the tab was shown.
@@ -27,7 +27,9 @@ func _choice_from(title: String, key: String, table: Array) -> void:
 
 
 func _add_help(text: String, font_size := 15) -> void:
-	add_child(Look.label(text, font_size, Look.GREY))
+	var help := Look.label(text, font_size, Look.MUTED)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(help)
 
 
 func _add_row(separation: int) -> HBoxContainer:
