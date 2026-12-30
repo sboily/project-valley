@@ -118,7 +118,7 @@ func _pictured(surface: String) -> ShaderMaterial:
 
 # ------------------------------------------------------------------ lights
 
-## Round turn signals of the old truck, on the wings and at the rear.
+## Round turn signals of the old truck, on the wings and at the rear, and the holders of its reversing lights.
 func _add_round_lamps() -> void:
 	var glass := SphereMesh.new()
 	glass.radius = 0.046
@@ -139,6 +139,9 @@ func _add_round_lamps() -> void:
 		_signal_lamps.append(material)
 		_add_lamp_part(glass, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), place)).material_override = material
 		_add_lamp_part(holder, Transform3D(Basis(Vector3.RIGHT, PI / 2.0 * forwards), place - Vector3(0, 0, 0.026 * forwards)))
+	for side: float in [1.0, -1.0]:  # the glass is made by reversing_lights.gd
+		var place: Vector3 = _spec.reversing[0] * Vector3(side, 1, 1)
+		_add_lamp_part(holder, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), place + Vector3(0, 0, 0.026)))
 
 
 func _add_lamp_part(mesh: Mesh, place: Transform3D) -> MeshInstance3D:

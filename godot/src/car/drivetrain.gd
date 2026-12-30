@@ -4,6 +4,7 @@ extends RefCounted
 ## gears.
 
 const REVERSE := -1
+const FASTEST_BACKWARDS := 11.0  ## (m/s)
 
 var gear := 1  ## REVERSE, or 1 to the number of gears
 var rpm: float
@@ -20,6 +21,7 @@ var _ratios: Array[float] = []  ## gearbox and final drive together
 var _idle: float
 var _shift_time: float
 var _radius: float  ## of the rear wheels
+var _wheel_speed := 0.0  ## rotation of the driven wheels, negative backwards (rad/s)
 var _shifting := 0.0  ## time left in the gear change (s)
 
 
@@ -55,6 +57,16 @@ func ask(steps: int) -> void:
 	requested = clampi(requested + steps, -2, 2)
 
 
+## The pedal that moves the car: in reverse, with an automatic gearbox, the two swap roles.
+func throttle() -> float:
+	return _car.gas if gear > 0 or manual else _car.brake
+
+
+## The pedal that brakes.
+func brake_pedal() -> float:
+	return _car.brake if gear > 0 or manual else _car.gas
+
+
 ## The gear that suits a car set down at this speed.
 func match_speed(v: float) -> void:
 	while gear < _ratios.size() and _rpm_at(v, gear) > max_rpm * 0.6:
@@ -64,6 +76,7 @@ func match_speed(v: float) -> void:
 ## v: speed of the car forwards; wheel_speed: rotation of the driven wheels (rad/s).
 func update(delta: float, v: float, wheel_speed: float) -> void:
 	_shifting = maxf(0.0, _shifting - delta)
+	_wheel_speed = wheel_speed
 	if not running:
 		gear = 1
 		requested = 0
@@ -74,13 +87,13 @@ func update(delta: float, v: float, wheel_speed: float) -> void:
 		requested = 0
 		rpm = lerpf(rpm, lerpf(_idle, max_rpm * 0.72, _car.gas), 1.0 - exp(-6.0 * delta))
 		return
-	var foot := _car.gas if gear > 0 or manual else _car.brake  # the pedal that moves the car
+	var foot := throttle()
 	if manual:
 		_engage_request(v)
 	else:
 		_choose_direction(v)
 	var ratio := _ratios[maxi(gear, 1) - 1]
-	var wheels := wheel_speed * ratio * 60.0 / TAU
+	var wheels := absf(wheel_speed) * ratio * 60.0 / TAU
 	var launch := max_rpm * 0.33 * maxf(foot, 0.0) if absi(gear) == 1 else 0.0  # the clutch slips
 	var goal := lerpf(maxf(wheels, _idle + launch), lerpf(_idle, max_rpm, foot), declutched)
 	rpm = lerpf(rpm, clampf(goal, _idle, max_rpm * 1.03), 1.0 - exp(-14.0 * delta))
@@ -103,11 +116,12 @@ func _engage_request(v: float) -> void:
 	_shifting = _shift_time
 
 
-## Automatic gearbox, at a standstill: the brake engages reverse, the throttle goes forwards again.
+## Automatic gearbox, at a standstill: the brake engages reverse, the throttle goes forwards again. Still rolling
+## backwards, the throttle brakes first.
 func _choose_direction(v: float) -> void:
 	if v < 0.6 and may_reverse and _car.brake > 0.05 and _car.gas < 0.05 and v > -30.0 and _car.handbrake < 0.5 and not (gear > 0 and v > 0.3):
 		gear = REVERSE
-	elif gear == REVERSE and (_car.gas > 0.05 or v > 0.6):
+	elif gear == REVERSE and (_car.gas > 0.05 and v > -0.6 or v > 0.6):
 		gear = 1
 
 
@@ -135,7 +149,8 @@ func torque(v: float) -> float:
 		return 0.0
 	var gas := _car.gas
 	if gear == REVERSE:
-		var backwards := -(gas if manual else _car.brake) * (1.0 - declutched) * 2100.0 * _scale * clampf(1.0 + v / 11.0, 0.0, 1.0)
+		var pace := maxf(-v, -_wheel_speed * _radius)  # wheels that spin do not race either
+		var backwards := -throttle() * (1.0 - declutched) * 2100.0 * _scale * clampf(1.0 - pace / FASTEST_BACKWARDS, 0.0, 1.0)
 		power = maxf(backwards * v / _radius, 0.0)
 		return backwards
 	var spec := _car.spec

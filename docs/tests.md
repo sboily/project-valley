@@ -31,6 +31,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/languages.gd` | every text is translated, the language changes while playing |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/route.gd -- 0 12` | an automatic driver from km 0 to km 12 |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/measures.gd` | speed, acceleration and braking of the six cars (with `--fixed-fps 120`) |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/reversing.gd` | reversing and turning round on a dry, a wet and a white road, white lamps of the six cars (with `--fixed-fps 120`) |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/way_back.gd` | return to the road, small map |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/turn_signals.gd` | turn signals, full screen, size of the settings pages |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/cockpit.gd -- -` | inside view of the six cars |

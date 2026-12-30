@@ -10,6 +10,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The ski lifts of the valley of Serre Chevalier, from Le Monêtier-les-Bains to Briançon (scenery 10): 50 of them, gondolas, cable car, chairlifts and
   drag lifts, each where it is in reality, with its pylons, its cable and its two stations. Cabins and chairs move at their real speed. All of them run
   during the day in winter, a few in summer; at night, in autumn and in storms, they stand still.
+- Reversing lights: the two white lamps at the back of the six cars come on in reverse gear, and light up the road behind at night.
 
 ### Changed
 
@@ -19,6 +20,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   and the six bell towers come from the laser survey of IGN, the balconies from its map, and about a hundred buildings along the road were checked
   on street photos.
 - Scenery 10: ten buildings on the slopes were too tall, one of them by three times.
+- Automatic gearbox: while the car still rolls backwards, the accelerator brakes with the four wheels and lights the brake lights, then goes forwards.
+
+### Fixed
+
+- In the rain and on snow, turning round was next to impossible, above all in reverse: the wheels raced and the car slid in all directions. Traction
+  control now works backwards too; the front wheels turn less when one reverses fast on a slippery road, and with a steering wheel the car slows
+  down by itself if it goes too fast for the bend.
 
 ## [0.6.0] - 2026-12-29
 

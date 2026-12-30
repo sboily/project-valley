@@ -2,6 +2,7 @@ extends "res://tests/support/game_test.gd"
 ## How the cars look: number plates, paint, their choice in the garage, and every model of the traffic.
 ## GAME_TEST=1 TRAFFIC=2 Godot --headless --fixed-fps 60 --path godot --script res://tests/looks.gd -- FOLDER ("-": no pictures)
 
+const Bodywork := preload("res://tests/support/bodywork.gd")
 const CLOSEST := -0.008  ## from the back of the plates to the bodywork (m)
 const FURTHEST := 0.06
 
@@ -44,41 +45,18 @@ func _check_the_plates_of_the_cars() -> void:
 		car.change_to(i)
 		await frames(3)
 		var key: String = car.spec.key
-		var shapes := _shapes_of(car._body)
+		var bodywork := Bodywork.new(car._body)
 		var gaps: Array[float] = []
 		for place: Transform3D in plates.on_car(car.spec.plates):
 			var gap := INF
 			for x: float in [-0.2, 0.0, 0.2]:
 				for y: float in [-0.04, 0.0, 0.04]:
-					gap = minf(gap, _nearest(shapes, place * Vector3(x, y, 0.6), -place.basis.z) - 0.6)
+					gap = minf(gap, bodywork.distance(place * Vector3(x, y, 0.6), -place.basis.z) - 0.6)
 			gaps.append(gap)
 		var measured := "%.0f mm in front, %.0f mm behind" % [gaps[0] * 1000.0, gaps[1] * 1000.0]
 		verify("%s: both plates lie on the bodywork (%s)" % [key, measured], gaps.min() > CLOSEST and gaps.max() < FURTHEST)
 	car.change_to(0)
 	verify("the plates show the number of the player", car._body._plate_text == settings.value("plate") + settings.value("department"))
-
-
-## The visible parts of a car, as [triangles, place in the car].
-func _shapes_of(body: Node3D) -> Array[Array]:
-	var found: Array[Array] = []
-	for part: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
-		var only_shadow := part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		if not part.mesh or not part.is_visible_in_tree() or part.name == "Plates" or only_shadow or part.material_override:
-			continue
-		var triangles := part.mesh.generate_triangle_mesh()
-		if triangles:
-			found.append([triangles, body.global_transform.affine_inverse() * part.global_transform])
-	return found
-
-
-func _nearest(shapes: Array[Array], from: Vector3, way: Vector3) -> float:
-	var nearest := INF
-	for shape in shapes:
-		var inside: Transform3D = (shape[1] as Transform3D).affine_inverse()
-		var hit: Dictionary = shape[0].intersect_ray(inside * from, (inside.basis * way).normalized())
-		if hit:
-			nearest = minf(nearest, ((shape[1] as Transform3D) * (hit.position as Vector3)).distance_to(from))
-	return nearest
 
 
 # ------------------------------------------------------------------ garage

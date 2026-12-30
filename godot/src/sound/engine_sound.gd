@@ -45,7 +45,7 @@ func update(delta: float) -> void:
 	if _car.spec.sound != _engine:
 		_change_engine()
 	var drivetrain := _car.drivetrain
-	var push := _car.gas if drivetrain.gear > 0 or drivetrain.manual else _car.brake
+	var push := drivetrain.throttle()
 	if drivetrain.is_shifting():  # the throttle cuts out during the gear change
 		push = 0.0
 	_load = lerpf(_load, push, 1.0 - exp(-(22.0 if push < _load else 12.0) * delta))

@@ -180,6 +180,9 @@ To keep the game smooth:
   share one picture, refreshed every other frame.
 - **Grass under the cars.** `car_footprints.gd` gives the shaders the place of the cars (`shaders/under_car.gdshaderinc`), so that nothing growing on the
   ground shows inside. Anything added to the ground must do the same.
+- **Reversing.** The wheels that steer come last, so that the car swings round easily. `running_gear.gd` limits the torque to what the tyres hold, backwards as
+  forwards, and slows the car down when it goes too fast for the angle of its wheels (`_haste_backwards`); with the keyboard or a gamepad, `car_controls.gd`
+  already turns them less (`_most_angle`). The white lamps are in `reversing_lights.gd`, their place on each car in `garage.gd` (`reversing`).
 - **Turn signals.** `turn_signals.gd` holds the lever, its rhythm and its return (`LEVER_RETURN`).
 - **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`, the thunder from the shape of the lightning; the rain is the only recording. The sounds in
   `godot/sounds/` come with the program (`Voice.SHIPPED`), the others with the scenery.

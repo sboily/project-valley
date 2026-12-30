@@ -85,6 +85,9 @@ buttons. On Linux and Windows the wheel works at best as an ordinary gamepad, wi
 **Manual gearbox**: Settings > Wheel or Driving, for each player. Paddles, X and Z, or RB and LB. At a standstill in first gear,
 "gear down" engages reverse: the accelerator then drives backwards. The clutch pedal works but is not required.
 
+With the automatic gearbox, the brake held at a standstill goes backwards, and the accelerator then brakes before going forwards again. The white lamps at
+the back show that the car is in reverse.
+
 ## Two players, split screen
 
 Menu > Two players: side by side or one above the other. Each player has their own car, view, fuel tank, horn and vibrations.

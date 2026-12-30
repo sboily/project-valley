@@ -3,6 +3,7 @@ extends RefCounted
 ## What the player asks of their car, with the keyboard, a gamepad, a real steering wheel or assisted driving.
 
 const EASING := 0.07  ## an autopilot turns the wheels less at high speed: divided by 1 + speed (m/s) x this
+const BACKWARDS_SHARE := 0.7  ## share of the grip that the wheels may ask for in reverse
 const COUNTER_STEER := Vector2(0.07, 0.2)  ## sideways slip from which the wheels follow the path of the car (rad)
 
 var _car: Car
@@ -84,8 +85,18 @@ func _steer(delta: float, v: float) -> void:
 		against = smoothstep(COUNTER_STEER.x, COUNTER_STEER.y, absf(sideways / v))
 	var full_slip := (RunningGear.FRONT_PEAK * 1.05 + 0.5 / (1.0 + pow(maxf(v, 0.0) / 4.5, 2.0))) * float(Settings.value("steering_sensitivity"))
 	var goal := _car.steer_input * full_slip + slip_heading * lerpf(against, 1.0, smoothstep(0.0, 0.35, absf(_car.steer_input)))
-	var most: float = _car.spec.steer_angle
+	var most := _most_angle(v)
 	_car.steering = move_toward(_car.steering, clampf(goal, -most, most), delta * lerpf(3.4, 2.0, clampf(v / 45.0, 0.0, 1.0)))
+
+
+## In reverse the wheels that steer come last and swing the car round: the faster it goes and the more slippery the
+## road, the less they turn.
+func _most_angle(v: float) -> float:
+	var stop: float = _car.spec.steer_angle
+	if v > -1.0:
+		return stop
+	var gear := _car.running_gear
+	return minf(stop, atan(BACKWARDS_SHARE * gear.grip() * RunningGear.GRAVITY * gear.wheelbase / (v * v)))
 
 
 ## With a real steering wheel: the road wheels follow its angle, uncorrected, and the pedals act at once.

@@ -222,7 +222,8 @@ func _animate(delta: float) -> void:
 		_cockpit.steering_wheel.basis = _cockpit.wheel_rest * turning
 	if signals and signals.update(delta, angular_velocity.dot(global_basis.y), headlights.lit):
 		_body.blink(signals.flashes)
-	_body.light_up((brake > 0.05 and (drivetrain.gear > 0 or drivetrain.manual)) or handbrake > 0.5, headlights.lit)
+	_body.light_up(drivetrain.brake_pedal() > 0.05 or handbrake > 0.5, headlights.lit)
+	_body.reversing_lights.update(drivetrain.gear == Drivetrain.REVERSE, headlights.lit)
 
 
 # ------------------------------------------------------------------ what the game asks

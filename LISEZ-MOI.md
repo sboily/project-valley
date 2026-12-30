@@ -126,7 +126,7 @@ tourne fort, s'allège quand l'avant va glisser, tremble dans l'herbe et quand l
 
 **Boîte manuelle** : Menu > Réglages > Volant ou Conduite, pour chacun des deux joueurs. Palettes, X et Z (la touche W d'un clavier AZERTY), ou RB et LB d'une manette. Le rapport et le compte-tours s'affichent à côté de la vitesse et passent
 au rouge quand il faut changer. À l'arrêt en première, rapport inférieur enclenche la marche arrière : c'est alors l'accélérateur qui fait reculer. Avec le volant, la pédale d'embrayage débraye, sans être obligatoire ; le moteur ne cale pas.
-En boîte automatique, au volant, il faut relâcher le frein à l'arrêt puis appuyer de nouveau pour reculer.
+En boîte automatique, au volant, il faut relâcher le frein à l'arrêt puis appuyer de nouveau pour reculer. Pour repartir, l'accélérateur freine d'abord, puis fait avancer. Les deux feux blancs à l'arrière s'allument en marche arrière.
 
 ## À deux, en écran partagé
 

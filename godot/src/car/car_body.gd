@@ -13,6 +13,7 @@ var wheels: Array[Node3D] = []  ## turn in their pivot, around x
 var steering_column: Node3D  ## steering wheel in the cockpit, y axis
 var column_rest: Basis
 
+var reversing_lights: ReversingLights
 var _spec: Dictionary
 var _layer := 1
 var _paint: Paint
@@ -52,6 +53,8 @@ func assemble(spec: Dictionary, screen: Texture2D, layer: int, paint: Paint) -> 
 	_plates.cast_shadow = NO_SHADOW
 	_plates.visibility_range_end = 150.0
 	add_child(_plates)
+	reversing_lights = ReversingLights.new(spec, layer)
+	add_child(reversing_lights)
 
 
 ## Adds the parts of the model, its wheels and its steering column.

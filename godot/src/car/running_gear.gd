@@ -59,12 +59,17 @@ func stop() -> void:
 		wheel.stop()
 
 
-## Rotation speed of the engine shaft that the driven wheels impose, before the gears (rad/s).
+## Rotation speed of the engine shaft that the driven wheels impose, before the gears (rad/s, negative backwards).
 func driven_speed() -> float:
 	var speed := 0.0
 	for wheel in wheels:
 		speed += wheel.omega * wheel.drive_share * 0.5
-	return absf(speed)
+	return speed
+
+
+## Grip of the tyres on the ground as it is, wet or snowy: 1 holds the weight of the car.
+func grip() -> float:
+	return _car.spec.grip * _ground_grip
 
 
 # ------------------------------------------------------------------ suspension
@@ -131,20 +136,21 @@ func _speed_at(point: Vector3) -> Vector3:
 ## v: speed of the car forwards (m/s).
 func roll(delta: float, v: float) -> void:
 	var correction := _stability_control(v) if _car.stability and _car.handbrake < 0.3 else 0.0
-	var pedal := _brake_pedal(v)
+	var haste := _haste_backwards(v) if _car.stability else 0.0
+	var pedal := maxf(_brake_pedal(v), haste * 0.6)
 	var spare := [0.0, 0.0]  # torque the front and rear tyres can still transmit
 	for wheel in wheels:
 		_meet_road(wheel)
 		var remaining := wheel.limit * sqrt(1.0 - 0.9 * wheel.cornering * wheel.cornering) * wheel.radius
 		spare[0 if wheel.front else 1] += remaining
 		_brake(wheel, delta, pedal, correction, remaining)
-	var torque := _car.drivetrain.torque(v)
-	if _car.stability and torque > 0.0:
-		var asked := torque
-		torque = _traction_control(torque, spare, correction)
+	var asked := _car.drivetrain.torque(v)
+	var torque := asked
+	if _car.stability and asked != 0.0:
+		torque = _traction_control(asked, spare, correction) * (1.0 - haste)
 		_car.drivetrain.power *= torque / asked
 	if _car.handbrake > 0.3:
-		torque = minf(torque, 0.0)
+		torque = 0.0 if _car.drivetrain.gear == Drivetrain.REVERSE else minf(torque, 0.0)
 	var clutched := _car.handbrake < 0.3 and absf(v) > 3.0
 	var flywheel := _car.drivetrain.inertia_at_wheels() if clutched else 0.0
 	var substeps := SUBSTEPS / 2 if _car.rival else SUBSTEPS
@@ -153,11 +159,19 @@ func roll(delta: float, v: float) -> void:
 	_push(delta, substeps)
 
 
-## The pedal that brakes: in reverse, with an automatic gearbox, the two swap roles.
+## How hard the car brakes.
 func _brake_pedal(v: float) -> float:
 	if _car.gas < HANDS_OFF and _car.brake < HANDS_OFF and absf(v) < 0.7:
 		return 0.6  # at a standstill, hands off: the car does not roll down the slope
-	return _car.brake if _car.drivetrain.gear > 0 or _car.drivetrain.manual else _car.gas
+	return _car.drivetrain.brake_pedal()
+
+
+## How much too fast the car reverses for the angle of its wheels (0 to 1): it would spin round. The aids then slow it
+## down.
+func _haste_backwards(v: float) -> float:
+	if v > -2.0:
+		return 0.0
+	return clampf(v * v * tan(absf(_car.steering)) / (wheelbase * grip() * GRAVITY * 0.85) - 1.0, 0.0, 1.0)
 
 
 ## How the wheel moves over the road, and how much its tyre can hold there.
@@ -208,12 +222,13 @@ func _brake(wheel: Wheel, delta: float, pedal: float, correction: float, remaini
 	wheel.brake_torque = torque + rolling_resistance
 
 
-## Leaves the engine no more torque than the tyres can transmit; less still while stability control is at work.
+## Leaves the engine no more torque than the tyres can transmit, forwards or backwards, whether it pulls or holds back;
+## less still while stability control is at work.
 func _traction_control(torque: float, spare: Array, correction: float) -> float:
-	torque = minf(torque, spare[1] * 0.95 / (1.0 - _traction))
+	var most: float = spare[1] * 0.95 / (1.0 - _traction)
 	if _traction > 0.0:
-		torque = minf(torque, spare[0] * 0.95 / _traction)
-	return torque * (1.0 - clampf(absf(correction) / (1500.0 * _scale), 0.0, 0.8))
+		most = minf(most, spare[0] * 0.95 / _traction)
+	return clampf(torque, -most, most) * (1.0 - clampf(absf(correction) / (1500.0 * _scale), 0.0, 0.8))
 
 
 ## A small step: the tyres deform, push the road, and the wheels turn faster or slower. flywheel: inertia of the engine
@@ -229,10 +244,17 @@ func _spin(h: float, torque: float, flywheel: float) -> void:
 		var behind := (wheels[2].omega + wheels[3].omega) * wheels[2].radius
 		centre = clampf((ahead - behind) * 0.4, -1.0, 1.0) * 0.12 * absf(torque)
 	for wheel in wheels:
-		var push := _deform(wheel, h) if wheel.contact else 0.0
+		var push := 0.0
+		if wheel.contact:  # without the damping, a wheel that the brakes let go would spin back and forth; the engine holds those that it drives
+			push = _deform(wheel, h) + _damping(wheel) * (1.0 - wheel.drive_share) * (wheel.omega * wheel.radius - wheel.speed_along)
 		var received := torque * 0.5 * wheel.drive_share + (-centre - front * wheel.side if wheel.front else centre - rear * wheel.side)
 		var inertia := 1.3 * _scale * pow(wheel.radius / REFERENCE_RADIUS, 2.0) + flywheel * wheel.drive_share
 		wheel.omega = move_toward(wheel.omega + (received - push * wheel.radius) * h / inertia, 0.0, wheel.brake_torque * h / inertia)
+
+
+## Almost stopped, the rubber damps its own oscillations (N per m/s).
+func _damping(wheel: Wheel) -> float:
+	return 5000.0 * _scale * (1.0 - smoothstep(0.5, 3.0, absf(wheel.speed_along) + absf(wheel.speed_across)))
 
 
 ## Deforms the tyre and adds up what it does to the road; returns the lengthwise force (N).
@@ -260,9 +282,9 @@ func _push(delta: float, substeps: int) -> void:
 	for wheel in wheels:
 		if not wheel.contact:
 			continue
-		var slow := 1.0 - smoothstep(0.5, 3.0, absf(wheel.speed_along) + absf(wheel.speed_across))  # almost stopped, the rubber damps its own oscillations
-		var along := wheel.push_along / substeps + (wheel.omega * wheel.radius - wheel.speed_along) * 5000.0 * _scale * slow
-		var across := wheel.push_across / substeps - wheel.speed_across * 5000.0 * _scale * slow
+		var damping := _damping(wheel)
+		var along := wheel.push_along / substeps + (wheel.omega * wheel.radius - wheel.speed_along) * damping
+		var across := wheel.push_across / substeps - wheel.speed_across * damping
 		var force := Vector2(along, across).limit_length(wheel.limit)
 		wheel.lateral = force.y
 		_car.apply_force(wheel.forwards * force.x + wheel.sideways * force.y, wheel.point - _car.global_position)
@@ -278,7 +300,7 @@ func _stability_control(v: float) -> float:
 	if v < 5.0:
 		return 0.0
 	var yaw := _car.angular_velocity.dot(_car.global_basis.y)
-	var fastest: float = _car.spec.grip * _ground_grip * GRAVITY / v
+	var fastest := grip() * GRAVITY / v
 	var wanted := clampf(v * tan(_car.steering) / (wheelbase * (1.0 + v * v * UNDERSTEER)), -fastest, fastest)
 	var too_much := yaw - wanted
 	var drift := atan2(_car.linear_velocity.dot(_car.global_basis.x), v)  # negative when the nose tucks into a left-hand bend
