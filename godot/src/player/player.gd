@@ -127,7 +127,7 @@ func adapt_light(delta: float) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_echo() or _world == null:
+	if e.is_echo() or _world == null or _world.towing.busy():
 		return
 	if _is_pressed(e, "view"):
 		camera.change_view()

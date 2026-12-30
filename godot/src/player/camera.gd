@@ -119,7 +119,7 @@ func take_off() -> void:
 	_held = false
 	if _is_onboard(view):
 		var car := _car.get_global_transform_interpolated()
-		look_at_from_position(_clear_way(car.origin + Vector3.UP * 1.3, car.origin - car.basis.z * 7.0 + Vector3.UP * 2.6), car.origin + Vector3.UP)
+		look_at_from_position(clear_way(car.origin + Vector3.UP * 1.3, car.origin - car.basis.z * 7.0 + Vector3.UP * 2.6), car.origin + Vector3.UP)
 	_apply(View.EXTERIOR)
 	fov = 65.0
 	near = 0.1
@@ -128,7 +128,7 @@ func take_off() -> void:
 # ------------------------------------------------------- mouse, trackpad, sticks
 
 func _unhandled_input(event: InputEvent) -> void:
-	if drone.flying or home or get_tree().paused or Settings.devices.to_ignore(event) or not Settings.devices.with_mouse(seat):
+	if drone.flying or home or get_tree().paused or _world.towing.busy() or Settings.devices.to_ignore(event) or not Settings.devices.with_mouse(seat):
 		return
 	if event.is_action_pressed("free_camera") and not event.is_echo() and not _world.two_players():
 		get_viewport().set_input_as_handled()
@@ -192,8 +192,8 @@ func _process(delta: float) -> void:
 	if _held and get_tree().paused:
 		_held = false
 		grab_mouse(false)
-	var is_touring := _world.race.film < 1.0 and not home  # presentation of the grid: always seen from outside
-	var shown := View.EXTERIOR if home or is_touring and _is_onboard(view) else view
+	var is_filmed := (_world.race.film < 1.0 or _world.towing.films(player)) and not home  # always seen from outside
+	var shown := View.EXTERIOR if home or is_filmed and _is_onboard(view) else view
 	if shown != _applied:
 		_apply(shown)
 	var car := _car.get_global_transform_interpolated()
@@ -211,8 +211,12 @@ func _process(delta: float) -> void:
 			_sit_on_nose(car)
 		_:
 			_follow(car, delta, float(shown == View.HIGH))
-	if is_touring:
-		GridTour.film(self, _world.race, player, car.origin + Vector3.UP * float(_car.spec.look_height))
+	if is_filmed:
+		var point := car.origin + Vector3.UP * float(_car.spec.look_height)
+		if _world.towing.films(player):
+			_world.towing.film(self, point)
+		else:
+			GridTour.film(self, _world.race, player, point)
 
 
 ## Home menu: slowly around the car.
@@ -222,7 +226,7 @@ func _circle(car: Transform3D, delta: float) -> void:
 	fov = 50.0
 	near = 0.1
 	var place := car.origin + Vector3(sin(_angle), 0.24, cos(_angle)) * (float(_car.spec.setback) + 0.8)
-	look_at_from_position(_clear_way(car.origin + Vector3.UP * 1.2, place), car.origin + Vector3.UP * (float(_car.spec.look_height) - 0.15))
+	look_at_from_position(clear_way(car.origin + Vector3.UP * 1.2, place), car.origin + Vector3.UP * (float(_car.spec.look_height) - 0.15))
 
 
 ## In the driver's seat; the look anticipates the bend a little.
@@ -266,7 +270,7 @@ func _follow(car: Transform3D, delta: float, wanted_height: float) -> void:
 	_place = _place.lerp(goal, 1.0 - exp(-liveliness * delta)) if _place.is_finite() and _place.distance_to(goal) <= JUMP else goal
 	_place.y = maxf(_place.y, car.origin.y + 0.5)
 	var aim := car.origin + Vector3.UP * look_height - backwards * 2.0 * _height * cos(tilt)
-	look_at_from_position(_clear_way(car.origin + Vector3.UP * (look_height + 0.25), _place), aim)
+	look_at_from_position(clear_way(car.origin + Vector3.UP * (look_height + 0.25), _place), aim)
 
 
 ## 0 at a standstill, 1 at 160 km/h: the picture widens with speed.
@@ -275,7 +279,7 @@ func _pace() -> float:
 
 
 ## Brings the camera in front of a wall, a bank or a tunnel lining.
-func _clear_way(from: Vector3, to: Vector3) -> Vector3:
+func clear_way(from: Vector3, to: Vector3) -> Vector3:
 	var direction := (to - from).normalized()
 	var obstacle := cast_ray(from, to + direction * 0.4)
 	return to if obstacle.is_empty() else from + direction * maxf(0.8, from.distance_to(obstacle.position) - 0.4)

@@ -13,6 +13,7 @@ var text_shown := true:  ## false while a page of the menu covers it
 		text_shown = yes
 		_column.visible = yes
 var _world: World
+var _words := ""  ## to be read the next time, instead of the usual ones
 var _settling := 0.0  ## time left for it (s)
 var _column := VBoxContainer.new()
 var _text := Look.label("Loading the landscape", 22, Look.WHITE, true)
@@ -33,9 +34,16 @@ func _init(world: World) -> void:
 	_column.add_child(_gauge)
 
 
+## Something else to read, the next time it appears.
+func say(words: String) -> void:
+	_words = words
+
+
 ## Appears if anything is missing around the cars. settle: the game stays paused afterwards, so the cars come down onto
 ## the road behind this screen; otherwise they would hang where they were let go.
 func cover(settle := false) -> void:
+	_text.text = _words if _words != "" else "Loading the landscape"
+	_words = ""
 	if _settling > 0.0:
 		_let_settle(false)
 	_settling = SETTLING if settle else 0.0

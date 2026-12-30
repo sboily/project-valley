@@ -8,8 +8,8 @@ const BANK_RANGE := 1500.0
 const POLE_RANGE := 900.0
 
 
-## Adds the snow of a tile to its layer of details, instead of what may already be there.
-static func pile_up(layer: Node3D, tile_name: String) -> void:
+## Adds the snow of a tile to its layer of details, instead of what may already be there; none on its clearings.
+static func pile_up(layer: Node3D, tile_name: String, clearings: Array) -> void:
 	clear(layer)
 	var file := "res://assets/snow/%s.snow" % tile_name
 	if not FileAccess.file_exists(file):
@@ -21,11 +21,11 @@ static func pile_up(layer: Node3D, tile_name: String) -> void:
 	banks.name = NODE_NAME
 	layer.add_child(banks)
 	if indices_at > 12:
-		banks.mesh = _mesh(raw.slice(12, indices_at).to_float32_array(), raw.slice(indices_at, poles_at).to_int32_array())
+		banks.mesh = _mesh(raw.slice(12, indices_at).to_float32_array(), raw.slice(indices_at, poles_at).to_int32_array(), clearings)
 		banks.extra_cull_margin = 2.0
 		banks.visibility_range_end = BANK_RANGE
 	if raw.decode_u32(8) > 0:
-		banks.add_child(_poles(raw.slice(poles_at).to_float32_array()))
+		banks.add_child(_poles(raw.slice(poles_at).to_float32_array(), clearings))
 
 
 static func clear(layer: Node3D) -> void:
@@ -34,7 +34,7 @@ static func clear(layer: Node3D) -> void:
 		old.free()
 
 
-static func _mesh(t: PackedFloat32Array, indices: PackedInt32Array) -> ArrayMesh:
+static func _mesh(t: PackedFloat32Array, indices: PackedInt32Array, clearings: Array) -> ArrayMesh:
 	var vertices := PackedVector3Array()
 	var places := PackedVector2Array()
 	var openings := PackedColorArray()
@@ -47,15 +47,29 @@ static func _mesh(t: PackedFloat32Array, indices: PackedInt32Array) -> ArrayMesh
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_TEX_UV] = places
 	arrays[Mesh.ARRAY_COLOR] = openings
-	arrays[Mesh.ARRAY_INDEX] = indices
+	arrays[Mesh.ARRAY_INDEX] = indices if clearings.is_empty() else _without(clearings, vertices, indices)
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, Materials.named("snowdrift"))
 	return mesh
 
 
+## The triangles that are not on a clearing.
+static func _without(clearings: Array, vertices: PackedVector3Array, indices: PackedInt32Array) -> PackedInt32Array:
+	var kept := PackedInt32Array()
+	for k in range(0, indices.size(), 3):
+		var middle := (vertices[indices[k]] + vertices[indices[k + 1]] + vertices[indices[k + 2]]) / 3.0
+		if not clearings.any(func(clearing: Clearing) -> bool: return clearing.holds(middle, 0.5)):
+			kept.append_array(indices.slice(k, k + 3))
+	return kept
+
+
 ## None of them is quite straight.
-static func _poles(t: PackedFloat32Array) -> MultiMeshInstance3D:
+static func _poles(all: PackedFloat32Array, clearings: Array) -> MultiMeshInstance3D:
+	var t := PackedFloat32Array()
+	for k in range(0, all.size(), 4):
+		if not clearings.any(func(clearing: Clearing) -> bool: return clearing.holds(Vector3(all[k], all[k + 1], all[k + 2]), 1.0)):
+			t.append_array(all.slice(k, k + 4))
 	var multi := MultiMesh.new()
 	multi.transform_format = MultiMesh.TRANSFORM_3D
 	multi.mesh = Props.pole()

@@ -1979,3 +1979,19 @@ msgstr "Morceau suivant (ma musique)"
 #: sound_tab.gd
 msgid "Music of the stations: %s"
 msgstr "Musique des stations : %s"
+
+#: main_page.gd
+msgid "Call the breakdown lorry"
+msgstr "Appeler la dépanneuse"
+
+#: towing.gd
+msgid "%s: straight to the garage"
+msgstr "%s : aller directement au garage"
+
+#: towing.gd
+msgid "On the way to the garage of %s"
+msgstr "En route vers le garage : %s"
+
+#: towing.gd
+msgid "Garage of %s: the car is as good as new"
+msgstr "Garage : %s. La voiture est comme neuve"

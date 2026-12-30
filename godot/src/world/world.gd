@@ -34,6 +34,8 @@ var closures := Closures.new()
 var waterfalls := Waterfalls.new()
 var ski_lifts := SkiLifts.new()
 var ski_runs := SkiRuns.new()
+var garages := Garages.new()
+var towing := Towing.new()
 var traffic := Traffic.new()
 var passers_by := PassersBy.new()
 var road_sounds := RoadSounds.new()
@@ -69,7 +71,7 @@ func _ready() -> void:
 	_add_sounds(players[0])
 	add_child(road_sounds)
 	road_sounds.install(self)
-	for part: Node in [day_cycle, night_lights, season, weather, race, radio]:
+	for part: Node in [day_cycle, night_lights, season, weather, race, radio, towing]:
 		add_child(part)
 		part.install(self)
 	scenery.add_child(closures)
@@ -80,6 +82,8 @@ func _ready() -> void:
 	ski_lifts.install(self)
 	scenery.add_child(ski_runs)
 	ski_runs.install(self)
+	scenery.add_child(garages)
+	garages.install(self)
 	add_child(passers_by)
 	passers_by.install(self)
 	Packs.mounted.connect(_welcome_pack)
@@ -319,7 +323,7 @@ func _physics_process(delta: float) -> void:
 			if j.gap > LOST:
 				j.find_axis()
 			placement.watch(j, BETWEEN_REVIEWS)
-		if j.car.freeze and ground_ready(j):
+		if j.car.freeze and not towing.holds(j.car) and ground_ready(j):
 			j.car.freeze = false
 		j.adapt_light(delta)
 	var depths := Vector2(players[0].tunnel, players[-1].tunnel)

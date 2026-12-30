@@ -63,6 +63,8 @@ func _driving_buttons() -> Array[Button]:
 		if not two:
 			buttons.append(Look.button(tr("Enjoy the view (free camera)"), _menu.launch_drone))
 		buttons.append(Look.button(tr("Put the cars back on the road") if two else tr("Put the car back on the road"), _put_back))
+		if _world.towing.possible():
+			buttons.append(Look.button(tr("Call the breakdown lorry"), _call_lorry))
 	buttons.append(Look.button(tr("Split screen: cars, views, gamepads") if two else tr("Two players (split screen)"), _menu.show_page.bind("two_players")))
 	if two:
 		buttons.append(Look.button(tr("Back to one player"), _menu.play_together.bind(false)))
@@ -124,6 +126,11 @@ func _put_back() -> void:
 	_menu.close()
 	for player in _world.players:
 		_world.placement.put_back(player)
+
+
+func _call_lorry() -> void:
+	_menu.close()
+	_world.towing.call_lorry(_world.players[0])
 
 
 # ------------------------------------------------------------------ layout

@@ -18,6 +18,7 @@ const WITHOUT_SHADOW: Array[String] = ["mountain_terrain", "backdrop", "road_mar
 
 var tree_range := 1900.0
 var grass_range := 130.0
+var clearings: Dictionary[String, Array] = {}  ## name of a tile -> its Clearings
 var _neutral: Texture2D = load("res://assets/textures/control/neutral.png")  ## control map of the tiles that have no road
 var _tree := Plants.tree()
 var _far_tree := Plants.far_tree()
@@ -65,7 +66,7 @@ func build_details(tile_name: String, winter: bool) -> Node3D:
 	_set_rocks(layer, tile_name)
 	_park(layer, tile_name)
 	if winter:
-		SnowBanks.pile_up(layer, tile_name)
+		SnowBanks.pile_up(layer, tile_name, clearings.get(tile_name, []))
 	return layer
 
 
@@ -115,14 +116,16 @@ func _plant_trees(tile: Node3D, tile_name: String, forest: bool) -> void:
 	var file := "res://assets/trees/%s.trees" % tile_name
 	if FileAccess.file_exists(file):
 		var reach := tree_range * (FOREST_SHARE if forest else 1.0) + HALF_TILE
-		var plants := _group(tile, _far_tree if forest else _tree, _floats(file), FLOATS, reach)
+		var there := Clearing.thin(_floats(file), FLOATS, clearings.get(tile_name, []), Garages.CROWN)
+		var plants := _group(tile, _far_tree if forest else _tree, there, FLOATS, reach)
 		plants.add_to_group("far_trees" if forest else "trees")
 
 
 func _grow_shrubs(layer: Node3D, tile_name: String) -> void:
 	var file := "res://assets/bushes/%s.bushes" % tile_name
 	if FileAccess.file_exists(file):
-		_group(layer, _shrub, _floats(file), FLOATS, tree_range * SHRUB_SHARE + HALF_TILE).add_to_group("shrubs")
+		var there := Clearing.thin(_floats(file), FLOATS, clearings.get(tile_name, []), Garages.CROWN / 2.0)
+		_group(layer, _shrub, there, FLOATS, tree_range * SHRUB_SHARE + HALF_TILE).add_to_group("shrubs")
 
 
 static func _floats(file: String) -> PackedFloat32Array:
@@ -149,6 +152,7 @@ func _set_rocks(layer: Node3D, tile_name: String) -> void:
 	var body := StaticBody3D.new()
 	var buffers := _by_model(file, Props.ROCKS)
 	for k in Props.ROCKS:
+		buffers[k] = Clearing.thin(buffers[k], FLOATS, clearings.get(tile_name, []), 0.5)
 		if buffers[k].is_empty():
 			continue
 		var boulder := k < BOULDERS
@@ -219,7 +223,8 @@ func build_grass(tile_name: String) -> Node3D:
 	for k in GRASS_CELLS:
 		var size := raw.decode_u32(k * 4) * 12 * 4
 		if size > 0:
-			var tufts := _group(layer, _tuft, raw.slice(cursor, cursor + size).to_float32_array(), 12, grass_range + HALF_CELL)
+			var there := Clearing.thin(raw.slice(cursor, cursor + size).to_float32_array(), 12, clearings.get(tile_name, []))
+			var tufts := _group(layer, _tuft, there, 12, grass_range + HALF_CELL)
 			tufts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			tufts.visible = grass_range > 0.0
 			tufts.add_to_group("grass")

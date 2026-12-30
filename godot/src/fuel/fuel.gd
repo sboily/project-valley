@@ -185,6 +185,13 @@ func act() -> void:
 		_action_time = ASSISTANCE_DELAY
 
 
+## A garage has the car: at least this share of its tank is full.
+func top_up(least: float) -> void:
+	_put_away()
+	litres = maxf(litres, least * float(_car.spec.tank))
+	_car.drivetrain.running = true
+
+
 func can_refuel() -> bool:
 	return pump != null and share() < FULL
 

@@ -46,6 +46,7 @@ func install(world: World) -> void:
 	for d: Array in world.route.massif:
 		_mountains[Vector2i(int(d[0]) - int(origin[0]), int(d[1]) - int(origin[1]))] = true
 	list_installed()
+	_dresser.clearings = Garages.clearings(origin)
 	add_child(_relief)
 
 
@@ -151,7 +152,7 @@ func cover_with_snow() -> void:
 
 func _set_snow(layer: Node3D, c: Vector2i) -> void:
 	if _world.season.winter:
-		SnowBanks.pile_up(layer, installed[c])
+		SnowBanks.pile_up(layer, installed[c], _dresser.clearings.get(installed[c], []))
 	else:
 		SnowBanks.clear(layer)
 
