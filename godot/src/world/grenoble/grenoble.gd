@@ -1,0 +1,136 @@
+class_name Grenoble
+extends RefCounted
+## The town centre, from Place Victor Hugo down the boulevard. Use the actual wall panels of the installed
+## scenery: the drawings follow the shape, height and window grid of each building, even across tile edges.
+
+const LENGTH := 3800.0
+const SHOPS := ["CAFÉ  LAFONTAINE", "BOULANGERIE", "LIBRAIRIE", "LES  CIMES", "BRASSERIE", "FLEURS", "PHARMACIE", "VÉLOS", "LE  COMPTOIR", "HÔTEL", "ÉPICERIE"]
+const PLAQUES := ["GRENOBLE", "COURS  LAFONTAINE", "SISTERON", "BRIANÇON"]
+var _meshes := {}
+var _tiles := {}  ## name -> offset of the tile relative to the beginning of the route
+var _axis := PackedVector3Array()
+var _step: float
+
+
+## On the main thread. Tile workers share the meshes and never create materials.
+func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings: Dictionary) -> void:
+	_step = world.route.step
+	var origin := world.points[0]
+	for k in mini(world.points.size(), ceili(LENGTH / _step)):
+		var p := world.points[k]
+		_axis.append(p - origin)
+		for dx: float in [-72.0, 72.0]:
+			for dz: float in [-72.0, 72.0]:
+				var c := Scenery.cell_at(p + Vector3(dx, 0, dz))
+				var name: String = world.scenery.names.get(c, "")
+				if name != "":
+					_tiles[name] = Vector3(c.x * Scenery.TILE, 0, -c.y * Scenery.TILE) - origin
+	# Replace the scattered saplings in front of the café with the planted strip, clear of the terrace.
+	var forward := (_axis[17] - _axis[10]).normalized()
+	var along := Basis(forward, Vector3.UP, forward.cross(Vector3.UP).normalized())
+	for name: String in _tiles:
+		var frame := Transform3D(along, _axis[10] - _tiles[name])
+		if frame.origin.length() < 800:
+			var bounds: Array[Rect2] = [Rect2(0, 2, 60, 6.5), Rect2(0, -13.6, 60, 6)]
+			clearings.get_or_add(name, []).append(Clearing.new(frame, bounds))
+	_meshes = {"tree": tree, "bush": bush}
+	for i in 4:
+		_meshes["car%d" % i] = cars[i]
+	var paving := ShaderMaterial.new()
+	paving.shader = preload("res://shaders/city_paving.gdshader")
+	paving.set_shader_parameter("stone", load(Materials.PHOTOS + "pavement_c.jpg"))
+	var glass := ShaderMaterial.new()
+	glass.shader = preload("res://shaders/shop_window.gdshader")
+	for kind: String in ["trim", "stone", "glass", "post", "slab"]:
+		var shape: PrimitiveMesh = BoxMesh.new()
+		if kind == "post":
+			var pole := CylinderMesh.new()
+			pole.radial_segments = 10
+			pole.height = 1.0
+			shape = pole
+		shape.material = {"glass": glass, "slab": paving, "stone": Materials.named("v_plaster")}.get(kind, Materials.named("v_lacquer"))
+		_meshes[kind] = shape
+	for title: String in SHOPS + PLAQUES:
+		var letters := TextMesh.new()
+		letters.font = Look.bold(800)
+		letters.font_size = 56
+		letters.text = title
+		letters.depth = 0.0
+		letters.material = Materials.named("v_lacquer")
+		letters.get_aabb()
+		_meshes[title] = letters
+
+
+func build(tile: Node3D, name: String) -> void:
+	if not _tiles.has(name):
+		return
+	var corner: Vector3 = _tiles[name]
+	var district := Node3D.new()
+	district.name = "Grenoble"
+	tile.add_child(district)
+	var blocks := StreetBlocks.new(district, _meshes)
+	var fronts := CityFronts.new(blocks)
+	var nearby := _segments(corner)
+	for part: MeshInstance3D in tile.find_children("*buildings", "MeshInstance3D", true, false):
+		var mesh: ArrayMesh = part.mesh
+		for surface in mesh.get_surface_count():
+			if mesh.surface_get_name(surface) in ["facade_old", "facade_modern", "facade_house"]:
+				_walls(mesh.surface_get_arrays(surface), corner, nearby, fronts)
+	GrenobleRoad.new(blocks).draw(_axis, _step, corner)
+	blocks.finish()
+
+
+## Only the part beside this tile, measured in metres from Place Victor Hugo.
+func _segments(corner: Vector3) -> PackedInt32Array:
+	var segments := PackedInt32Array()
+	for i in range(0, _axis.size() - 5, 5):
+		var p := _axis[i] - corner
+		if p.x > -100 and p.x < 612 and p.z > -612 and p.z < 100:
+			segments.append(i)
+	return segments
+
+
+## workshop/buildings/walls.py gives each run of windows a rectangle, four bays and four storeys per UV unit.
+## Of the two triangles use just the one with the horizontal lower edge.
+func _walls(arrays: Array, corner: Vector3, nearby: PackedInt32Array, fronts: CityFronts) -> void:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for i in range(0, indices.size(), 3):
+		var a := indices[i]
+		var b := indices[i + 1]
+		var c := indices[i + 2]
+		if vertices[a].y > vertices[b].y + 4.8 and absf(vertices[b].y - vertices[c].y) < 0.02:
+			_front(fronts, vertices[b], vertices[c], vertices[a].y, uv[b], uv[c], uv[a], corner, nearby)
+		elif vertices[b].y > vertices[c].y + 4.8 and absf(vertices[c].y - vertices[a].y) < 0.02:
+			_front(fronts, vertices[c], vertices[a], vertices[b].y, uv[c], uv[a], uv[b], corner, nearby)
+		elif vertices[c].y > vertices[a].y + 4.8 and absf(vertices[a].y - vertices[b].y) < 0.02:
+			_front(fronts, vertices[a], vertices[b], vertices[c].y, uv[a], uv[b], uv[c], corner, nearby)
+
+
+func _front(fronts: CityFronts, a: Vector3, b: Vector3, top: float, u: Vector2, v: Vector2, high: Vector2, corner: Vector3, nearby: PackedInt32Array) -> void:
+	var floors := roundi((u.y - high.y) * 4)
+	var bays := roundi(absf(v.x - u.x) * 4)
+	if floors < 2 or bays < 1:
+		return
+	var left := a if u.x < v.x else b
+	var edge := (b - a) if u.x < v.x else (a - b)
+	var out := edge.normalized().cross(Vector3.UP)
+	var middle := (a + b) * 0.5 + corner
+	middle.y = 0
+	var distance := 34.0
+	var street := -1
+	for k in nearby:
+		var towards := Geometry3D.get_closest_point_to_segment(middle, _axis[k], _axis[k + 5]) - middle
+		if towards.length_squared() < distance * distance:
+			street = k
+			distance = towards.length()
+	if street < 0 or out.dot((_axis[street] + _axis[street + 5]) * 0.5 - middle) < 1.0:
+		return
+	var storey := (top - a.y) / floors
+	var skip := roundi((1.0 - u.y) * 4)
+	if skip < 0 or skip > 1 or storey < 2 or storey > 5:
+		return
+	var foot := left - Vector3.UP * storey * skip
+	var frame := Transform3D(Basis(edge.normalized(), Vector3.UP, out), foot)
+	fronts.draw(frame, middle, edge.length(), bays, floors + skip, storey, skip == 1, street * _step)

@@ -44,6 +44,7 @@ TESTS=(
 	'TRAFFIC=0 weather'
 	'steering_wheel'
 	'menus -'
+	'TRAFFIC=2 PASSERS_BY=2 HOUR=9 departure'
 	'packs'
 	'TRAFFIC=0 windscreen'
 	'TRAFFIC=0 storm'

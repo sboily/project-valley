@@ -46,6 +46,7 @@ func install(world: World) -> void:
 	_read_tiles(world.route)
 	list_installed()
 	_dresser.clearings = Garages.clearings(origin)
+	_dresser.prepare_city(world)
 	add_child(_relief)
 
 

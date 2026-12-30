@@ -9,6 +9,7 @@ var page_name := ""  ## empty while driving
 var page: MenuPage  ## the page shown, if any
 var map: RoadMap  ## kept once built: it holds many pictures
 var loading: LoadingScreen
+var departure: DepartureFilm
 var _tab := "Controls"  ## of the settings
 var _logbook_tab := LogbookPage.TRIPS
 var _trip: Trip  ## the one of the logbook that is shown, if any
@@ -75,7 +76,20 @@ func open(which: String) -> void:
 	show_page(which)
 
 
+## Only the explicit start button in Grenoble plays the opening. Continue, the map and races go straight to driving.
+func leave_grenoble() -> void:
+	show_page("")
+	if not Settings.last_position.is_empty() or absf(world.players[0].km() - Placement.GRENOBLE) > 0.004:
+		world.placement.go_to(Placement.GRENOBLE)
+		loading.cover(true)
+	departure = DepartureFilm.new(self)
+	_pages.add_child(departure)
+
+
 func close() -> void:
+	if departure:
+		departure.stop()
+		departure = null
 	if at_home:
 		world.camera.reposition()
 	at_home = false
@@ -148,6 +162,11 @@ func quit(again := false) -> void:
 # ------------------------------------------------------------------- keys and buttons
 
 func _input(e: InputEvent) -> void:
+	if departure:
+		if e.is_action_pressed("ui_accept") or e.is_action_pressed("ui_cancel") or e.is_action_pressed("pause"):
+			get_viewport().set_input_as_handled()
+			close()
+		return
 	if BindingButton.listening or PlateEditor.typing or e.is_echo() or world.camera.drone.flying \
 			or not is_open and (loading.active or world.towing.busy()):
 		return

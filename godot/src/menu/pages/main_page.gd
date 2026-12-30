@@ -174,6 +174,9 @@ func _scenery_text() -> String:
 
 
 func _start_at(km: float) -> void:
+	if is_equal_approx(km, Placement.GRENOBLE):
+		_menu.leave_grenoble()
+		return
 	_menu.close()
 	if absf(_world.players[0].km() - km) > BACK_TO_START or _world.players[0].gap > 30.0:
 		_menu.skip(_world.placement.go_to.bind(km))

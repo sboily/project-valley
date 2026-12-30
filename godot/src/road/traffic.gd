@@ -220,6 +220,8 @@ func _add_cars(wanted: int) -> void:
 func _may_appear(lane: int, s: float) -> bool:
 	if s < 30.0 or s > (lanes.points[lane].size() - 10) * TrafficLanes.SPACING:
 		return false
+	if _turns.in_first_junction(lane, s):
+		return false
 	if not _filling and _distance_to_players(lane, s) < APPEAR - 1.0:  # nor in full view of the other player
 		return false
 	for here in _here:
@@ -287,11 +289,9 @@ func _obstacle(lane: int, here: int, middle: Vector3, body: RigidBody3D, half_si
 	return o
 
 
-## Who may be about to pass the end of a side road: [lane of the route, place, speed].
+## Who may be about to pass a junction: [lane of the route, place, speed].
 func _note_route_users() -> void:
 	_route_users.clear()
-	if lanes.points.size() == 2:
-		return
 	for lane in 2:
 		for n in _cars.size():
 			if lanes.points[lane][_here[n][lane]].distance_to(_cars[n].global_position + _world.offset) < 6.0:

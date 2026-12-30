@@ -26,6 +26,11 @@ var _tuft := Plants.tuft()
 var _shrub := Plants.shrub()
 var _rocks := Props.rocks()
 var _objects := Props.objects()
+var _grenoble := Grenoble.new()
+
+
+func prepare_city(world: World) -> void:
+	_grenoble.prepare(world, _tree, _shrub, _objects, clearings)
 
 
 ## Applies the ranges chosen in the settings to everything already planted.
@@ -43,6 +48,7 @@ func build(scene: PackedScene, files: TileFiles, forest: bool) -> Node3D:
 	tile.name = "tile_" + files.name
 	_dress(tile, files)
 	_plant_trees(tile, files, forest)
+	_grenoble.build(tile, files.name)
 	return tile
 
 

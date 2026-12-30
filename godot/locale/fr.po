@@ -2335,3 +2335,23 @@ msgstr "Pause"
 #: logbook_card.gd
 msgid "No trips yet"
 msgstr "Aucun trajet"
+
+#: departure_film.gd
+msgid "Skip"
+msgstr "Passer"
+
+#: departure_film.gd
+msgid "The boot barely closed. Our holiday starts here."
+msgstr "On a fermé le coffre de justesse. Les vacances commencent."
+
+#: departure_film.gd
+msgid "The keys to the chalet are waiting for us in Serre Chevalier."
+msgstr "Les clés du chalet nous attendent à Serre Chevalier."
+
+#: departure_film.gd
+msgid "First the Oisans valley, then over the Col du Lautaret."
+msgstr "On remonte l’Oisans, puis on passe le col du Lautaret."
+
+#: departure_film.gd
+msgid "Next stop, the mountains."
+msgstr "Allez, cap sur les sommets !"

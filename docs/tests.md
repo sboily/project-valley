@@ -71,6 +71,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=2 FUEL=1 PART=alone Godot HEADLESS --script res://tests/race_menu.gd` | a race from the menu to the standings (`PART=two`: two players) |
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/assisted_driving.gd -- 57 1 120` | assisted driving for two minutes |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/menus.gd -- -` | every page of the menus, with the keyboard then a gamepad |
+| `GAME_TEST=1 TRAFFIC=2 PASSERS_BY=2 HOUR=9 Godot HEADLESS --script res://tests/departure.gd` | Grenoble street details, priority at the first junction, the opening film, skipping it and continuing a saved game |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/camera.gd -- -` | the four views, the free camera |
 
 ## With a window

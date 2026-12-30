@@ -5,6 +5,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- A skippable opening sequence for the holiday drive from Grenoble to Serre Chevalier, filmed in the game with the chosen car.
+- Balconies, shutters, cafés and shops in Grenoble, with a terrace, paving, parking spaces, trees and pedestrians on Cours Lafontaine.
+
 ### Changed
 
 - The large buildings of Le Monêtier-les-Bains and of modern Briançon (scenery 14) are now as detailed as those of the valley between them: balconies, loggias, stair
@@ -14,6 +19,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The home and pause menus put the main action first and give quick access to the logbook, car and weather. The settings now have a single row of
   tabs and draggable volume sliders. The new About tab lists the credits, licences and installed version.
 - The version number appears at the bottom right of the home screen. A new release is still announced at the top right.
+- The car starts in the middle of the one-way lane beyond the crossing on Cours Lafontaine. A first game starts at 9 am.
+- Cars turning left towards Place Victor Hugo give way to traffic leaving Grenoble.
 
 ### Fixed
 

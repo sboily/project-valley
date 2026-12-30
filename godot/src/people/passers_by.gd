@@ -46,6 +46,7 @@ func install(world: World) -> void:
 	process_priority = 1  # after the cars and the cameras
 	_random.randomize()
 	ways.read()
+	ways.cours_lafontaine(world.points)
 	_figures.read()
 	for colour in UMBRELLAS:
 		var cover := ShaderMaterial.new()

@@ -137,6 +137,14 @@ bushes, then grass, are two layers added only close by. Far away, a very simplif
 recentred on the car about every kilometre, for the precision of the physics: an absolute position is `position + world.offset`, and an object added to
 the scenery goes under the `Scenery` node.
 
+The opening street uses the installed scenery. In `world/grenoble/`, the tile dresser reads the lower edges and UVs of the wall panels
+from `workshop/buildings/walls.py` to place balconies and shutters on the existing window grid. Details are grouped by material in 96 m
+cells. The pavement, terrace and parking bays use distances along the route. The two pedestrian paths follow the same centre line.
+The first 3.8 km have extra frontage detail, with the most detail near the start. No additional scenery download is needed.
+
+The Grenoble start button keeps the car paused while `departure_film.gd` runs the captions, city traffic, pedestrians and sounds.
+`departure_shots.gd` moves the player's camera. Skipping and reaching the last shot both return control through `Menu.close()`.
+
 To keep the game smooth:
 
 - Collisions are cut into pieces of 1,400 triangles at import (`import_tile.gd`): in one block, each tile froze the picture for up to 40 ms.

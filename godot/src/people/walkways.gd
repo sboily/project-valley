@@ -74,6 +74,27 @@ func read() -> void:
 		_put_on_grid(way)
 
 
+## The café and school pavements added to the first block of the installed scenery.
+func cours_lafontaine(axis: PackedVector3Array) -> void:
+	for offset: float in [4.72, -12.56]:
+		var way := Way.new()
+		way.number = ways.size()
+		way.start = _at_node.size()
+		way.end = way.start + 1
+		way.kind = ALONG_PAVEMENT
+		way.liveliness = LIVELY
+		for i in range(10, 20):
+			var right := (axis[i + 1] - axis[i - 1]).cross(Vector3.UP).normalized()
+			way.points.append(axis[i] + right * offset + Vector3.UP * 0.11)
+			way.room.append(0.53 if offset > 0 else 0.87)
+			way.road.append(signf(offset))
+		way.length = way.points[0].distance_to(way.points[-1])
+		ways.append(way)
+		for j in 2:
+			_at_node.append(PackedInt32Array([way.number]))
+		_put_on_grid(way)
+
+
 func _put_on_grid(way: Way) -> void:
 	var last := Vector2i.MAX
 	for p in way.points:

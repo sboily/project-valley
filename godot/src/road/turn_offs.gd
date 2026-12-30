@@ -31,11 +31,27 @@ class TurnOff:
 var _lanes: TrafficLanes
 var _list: Array[TurnOff] = []
 var _open: Callable  ## of a Stretch: whether the traffic may take it
+var _grenoble := TurnOff.new()
 
 
 func _init(lanes: TrafficLanes, open: Callable) -> void:
 	_lanes = lanes
 	_open = open
+	# On the way back to Place Victor Hugo the return lane turns left across Cours Lafontaine.
+	# It stays on the main route, but has to give way just like a joining side road.
+	_grenoble.route_lane = 0
+	_grenoble.back_lane = 1
+	_grenoble.back_at = 138.0
+	var crossing := lanes.position_at(0, _grenoble.back_at)
+	var i := lanes.nearest(1, lanes.points[1].size() - 1, crossing, 60)
+	_grenoble.stop_at = i * TrafficLanes.SPACING - 11.0
+
+
+## Leave the junction clear when filling the street, including room to brake before the left turn.
+func in_first_junction(lane: int, s: float) -> bool:
+	if lane == _grenoble.back_lane:
+		return absf(s - _grenoble.stop_at) < 30.0
+	return lane == _grenoble.route_lane and absf(s - _grenoble.back_at) < 16.0
 
 
 ## The lanes of a side road have just been read: joins both ends to the route.
@@ -146,6 +162,10 @@ func pass_on(car: TrafficCar) -> void:
 ## Highest speed that this car may have now, and free road before the place where it gives way (m); INF without either.
 ## others: everything that moves on the lanes of the route: [lane, place, speed].
 func limits(car: TrafficCar, random: RandomNumberGenerator, others: Array) -> Vector2:
+	if car.lane == _grenoble.back_lane:
+		var before := _grenoble.stop_at - car.s - car.half_size.y
+		if before > -0.5 and before < 40.0 and _must_wait(_grenoble, others):
+			return Vector2(INF, before)
 	for one in _list:
 		if car.lane == one.route_lane:
 			var ahead := one.out_at - car.s

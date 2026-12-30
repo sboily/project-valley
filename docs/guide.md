@@ -8,6 +8,10 @@ The home menu offers to resume where you stopped, or to choose a start on the ma
 zooms, dragging moves the map), choose the direction, then Go. A double click starts at once. The list on the left leads
 straight to the towns and villages.
 
+Choose “Start from Grenoble” to begin the holiday drive to Serre Chevalier with a 34-second opening film. The car is waiting on
+Cours Lafontaine. To drive straight away, click Skip, press Enter or Escape, or use A or B on the gamepad (Cross or Circle on PlayStation).
+Continuing a drive or starting on the map skips the film. The first game starts at 9 am. You can pick another time before setting off.
+
 From the yellow button, press Right on the keyboard or D-pad to reach the logbook, then the car and the time and weather.
 Press Up from the yellow button to reach Full screen. In the settings, Left and Right change the selected value.
 On the Sound tab you can also drag the volume sliders with the mouse.

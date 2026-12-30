@@ -16,7 +16,7 @@ const GRID := 512.0  ## by whole steps of this length (m)
 const BETWEEN_REVIEWS := 0.2  ## of the tiles, of the closed roads… (s)
 const LOST := 60.0  ## this far from the centre line, the whole route is searched for the nearest point (m)
 
-@export var start_km := 0.05
+@export var start_km := Placement.GRENOBLE
 @export var home := true  ## false: no menu at start-up (tests)
 
 var route: Dictionary

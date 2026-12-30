@@ -198,7 +198,10 @@ func _process(delta: float) -> void:
 		_apply(shown)
 	var car := _car.get_global_transform_interpolated()
 	if home:
-		_circle(car, delta)
+		if _world.menu.departure:
+			DepartureShots.film(self, car, _world.menu.departure.elapsed)
+		else:
+			_circle(car, delta)
 		return
 	_read_stick(delta)
 	_rest = 0.0 if _held else _rest + delta

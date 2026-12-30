@@ -26,6 +26,11 @@ Le menu d'accueil propose de reprendre là où la partie s'est arrêtée, ou de 
 où sur une route (la carte s'agrandit à la molette et se déplace à la souris), choisir le sens, puis Partir. Un double-clic part
 tout de suite. La liste de gauche mène directement aux villes et villages.
 
+« Départ — Grenoble » ouvre le voyage vers Serre Chevalier par une cinématique de 34 secondes. La voiture vous attend
+sur le cours Lafontaine. Pour prendre le volant tout de suite, cliquez sur « Passer », appuyez sur Entrée ou Échap,
+ou utilisez A ou B à la manette (Croix ou Rond sur PlayStation). Une reprise de partie ou un départ depuis la carte
+vous donne directement le volant. Le premier départ est réglé à 9 h. Vous pouvez choisir une autre heure avant de partir.
+
 Depuis le bouton jaune, appuyez sur la flèche droite du clavier ou de la croix directionnelle pour accéder au carnet de route,
 puis à « Changer de voiture » et à « Heure et météo ». Dans les réglages, les flèches gauche et droite changent la valeur sélectionnée.
 Dans l'onglet « Son », on peut aussi faire glisser les curseurs à la souris.

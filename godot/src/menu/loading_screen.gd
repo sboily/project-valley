@@ -51,7 +51,7 @@ func cover(settle := false) -> void:
 	if _settling > 0.0:
 		_let_settle(false)
 	_settling = SETTLING if settle else 0.0
-	if _world.progress() < 1.0 or _world.still():
+	if settle or _world.progress() < 1.0 or _world.still():
 		active = true
 		get_tree().paused = true
 		modulate.a = 1.0

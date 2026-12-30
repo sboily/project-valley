@@ -1,0 +1,80 @@
+class_name StreetBlocks
+extends RefCounted
+## Reuse the game's materials and plants. A tile task only writes transforms and colours, grouped by block
+## so that a single balcony in view does not draw the whole street.
+
+const CELL := 96.0
+const IRON := Color("293437")
+const STONE := Color("d7c6a9")
+const IVORY := Color("ede3cd")
+
+var frame := Transform3D.IDENTITY  ## x along the frontage, y up, z towards the street
+var _root: Node3D
+var _meshes: Dictionary
+var _groups := {}
+
+
+func _init(tile: Node3D, meshes: Dictionary) -> void:
+	_root = tile
+	_meshes = meshes
+
+
+func box(x: float, y: float, z: float, width: float, height: float, depth: float, colour: Color, kind := "trim", tilt := 0.0) -> void:
+	var basis := Basis(Vector3.RIGHT, tilt).scaled_local(Vector3(width, height, depth))
+	place(kind, Transform3D(basis, Vector3(x, y, z)), colour.srgb_to_linear())
+
+
+func post(x: float, y: float, z: float, width: float, height: float, colour: Color) -> void:
+	box(x, y, z, width, height, width, colour, "post")
+
+
+func sign(text: String, x: float, y: float, z: float, width: float, height: float) -> void:
+	var letters: TextMesh = _meshes[text]
+	var size := letters.get_aabb().size
+	var scale := minf(width / size.x, height / size.y)
+	var instance := MeshInstance3D.new()
+	instance.mesh = letters
+	instance.transform = frame * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale), Vector3(x, y, z))
+	instance.visibility_range_end = 105.0
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_root.add_child(instance)
+
+
+func place(kind: String, local: Transform3D, tint: Color) -> void:
+	var t := frame * local
+	var p := t.origin
+	var key := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+	var cell: Dictionary = _groups.get_or_add(key, {})
+	var buffer: PackedFloat32Array = cell.get_or_add(kind, PackedFloat32Array())
+	var b := t.basis
+	buffer.append_array(PackedFloat32Array([
+		b.x.x, b.y.x, b.z.x, p.x, b.x.y, b.y.y, b.z.y, p.y, b.x.z, b.y.z, b.z.z, p.z,
+		tint.r, tint.g, tint.b, tint.a]))
+
+
+func solid(centre: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.transform = frame.translated_local(centre)
+	var obstacle := BoxShape3D.new()
+	obstacle.size = size
+	var shape := CollisionShape3D.new()
+	shape.shape = obstacle
+	body.add_child(shape)
+	_root.add_child(body)
+
+
+func finish() -> void:
+	for cell: Dictionary in _groups.values():
+		for kind: String in cell:
+			var data: PackedFloat32Array = cell[kind]
+			var batch := MultiMesh.new()
+			batch.transform_format = MultiMesh.TRANSFORM_3D
+			batch.use_colors = true
+			batch.mesh = _meshes[kind]
+			batch.instance_count = data.size() / 16
+			batch.buffer = data
+			var group := MultiMeshInstance3D.new()
+			group.multimesh = batch
+			group.visibility_range_end = 480.0 if kind in ["tree", "stone"] else 220.0
+			group.visibility_range_end_margin = 12.0
+			_root.add_child(group)

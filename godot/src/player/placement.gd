@@ -5,6 +5,7 @@ extends RefCounted
 
 signal departed  ## a new start has been chosen: on the map, in the menu, or the next village
 
+const GRENOBLE := 0.078  ## straight part of Cours Lafontaine, beyond the crossing (km)
 const QUEUE_GAP := 9.0  ## distance between the two cars when they line up one behind the other (m)
 const OFF_ROAD := 5.0  ## time off the road after which a car comes back by itself (s), see way_back.gd
 const ABOVE_GROUND := 0.25  ## the car is let go from this height (m)
@@ -34,7 +35,7 @@ func _open_road(i: int) -> Dictionary:
 
 ## Kilometre of the first place where one can start: Grenoble, unless its scenery is missing.
 func first_open_km() -> float:
-	return maxf(_world.closures.nearest_open(1).x * float(_world.route.step) / 1000.0, 0.05)
+	return maxf(_world.closures.nearest_open(1).x * float(_world.route.step) / 1000.0, GRENOBLE)
 
 
 ## A point of the road, this far back.
@@ -69,7 +70,10 @@ func _behind_leader(distance: float) -> Dictionary:
 
 ## Sets the car down on the route at a given kilometre.
 func go_to(km: float, direction := 1.0) -> void:
-	set_down(on_route(roundi(km * 1000.0 / float(_world.route.step)), direction))
+	var place := on_route(roundi(km * 1000.0 / float(_world.route.step)), direction)
+	if is_equal_approx(km, GRENOBLE) and direction > 0:
+		place.half_width = 0.0  # one-way carriageway, start in the middle of the lane
+	set_down(place)
 
 
 ## Sets the car down anywhere on a road, in the right-hand lane, once the ground is loaded. With two players, the other
