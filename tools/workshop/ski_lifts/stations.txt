@@ -1,0 +1,32 @@
+# The stations of the lifts, as the aerial photos of IGN show them.
+#
+# name of the lift | bottom station | top station, each with the colour of its cover (sRGB)
+#
+# vault   a long round cover over the machinery
+# gable   the same with two slopes
+# glazed  a flat cover with windows all along
+# hall    a building with a flat roof, which the cable enters
+# drive   no cover: the motor stands on a mast, above the wheel
+# wheel   the wheel alone, at the top of its mast
+# none    the building that the scenery already has is enough
+#
+# The lifts that are not here have a drive at the bottom and a wheel at the top.
+
+Télécabine de Ratier              | glazed c9cdd0 | glazed a4a9ac
+Télécabine de l'Aravet            | hall dfe1e0   | hall dfe1e0
+Télécabine du Pontillas           | glazed c9cbca | glazed c4c6c5
+Télécabine du Prorel              | vault 8f8683  | none
+Télécabine du Prorel 2            | glazed 9a8f8a | gable 8f8683
+Téléphérique de Serre Chevalier 2 | none          | gable 66727f
+Télésiège de Clot Gauthier        | gable 70757b  | gable 70757b
+Télésiège de Côte Chevalier       | glazed cfd1cf | glazed cfd1cf
+Télésiège de l'Eychauda           | glazed 9da3a5 | glazed 9da3a5
+Télésiège de l'Orée du Bois       | vault dcdcd2  | vault dcdcd2
+Télésiège de la Casse du Boeuf    | vault e6e8ea  | vault e6e8ea
+Télésiège de la Forêt             | gable 70757b  | gable 70757b
+Télésiège des Combes              | glazed 8d979d | glazed 8d979d
+Télésiège des Vallons             | glazed 4c5058 | glazed aab4b6
+Télésiège du Bachas               | vault aeb5b9  | vault aeb5b9
+Télésiège du Bletonet             | gable 7d8287  | gable 7d8287
+Télésiège du Grand Serre          | gable 70757b  | gable 70757b
+Télésiège du Prorel               | glazed e2e5e4 | glazed e2e5e4

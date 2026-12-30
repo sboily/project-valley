@@ -5,6 +5,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- The ski lifts of the valley of Serre Chevalier, from Le Monêtier-les-Bains to Briançon (scenery 10): 50 of them, gondolas, cable car, chairlifts and
+  drag lifts, each where it is in reality, with its pylons, its cable and its two stations. Cabins and chairs move at their real speed. All of them run
+  during the day in winter, a few in summer; at night, in autumn and in storms, they stand still.
+
 ### Changed
 
 - Scenery 9: the valley of Serre Chevalier, from Le Freyssinet to Briançon, has its own buildings. They were flat walls with painted windows; they now
@@ -12,6 +18,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   shops. Blocks of flats, farms, chalets, villas and hotels each have their way of being built, their colours and their time. The roofs, the dormers
   and the six bell towers come from the laser survey of IGN, the balconies from its map, and about a hundred buildings along the road were checked
   on street photos.
+- Scenery 10: ten buildings on the slopes were too tall, one of them by three times.
 
 ## [0.6.0] - 2026-12-29
 

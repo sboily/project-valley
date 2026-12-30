@@ -1,0 +1,13 @@
+# Heights that BD TOPO has wrong, measured by the laser instead: stations of ski lifts, seen from far away.
+# building of BD TOPO | height (m)
+
+BATIMENT0000000314501281 | 9.6    # Aravet, top
+BATIMENT0000000314920165 | 13.6   # Prorel, where one changes cabins
+BATIMENT0000002336781563 | 11.8   # Côte Chevalier, top
+BATIMENT0000000075666594 | 6.2    # Orée du Bois, top
+BATIMENT0000000314501241 | 9.0    # Casse du Boeuf, top
+BATIMENT0000000332440605 | 9.4    # Vallons and Cucumelle, top
+BATIMENT0000000332440959 | 11.0   # Vallons, bottom
+BATIMENT0000000075664047 | 7.4    # Bachas, top
+BATIMENT0000000332441809 | 7.8    # Bletonet, top
+BATIMENT0000000075667226 | 7.4    # chairlift of the Prorel, top

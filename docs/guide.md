@@ -129,6 +129,12 @@ Two waterfalls can be seen, and heard, from the road. Le Voile de la Mariée ("t
 cliff of Mizoën, shortly after the lake of the Chambon dam: look back to the left at km 67.8, or to the right when driving down. Le Saut de la Pucelle
 hides at the back of its gorge above Les Fréaux, on the left at km 75.6, just before La Grave. In winter both are frozen.
 
+## Ski lifts
+
+From Le Monêtier-les-Bains to Briançon, the slopes on the right carry the fifty ski lifts of the valley, where they are in reality. The best places to
+see them are the way out of Le Monêtier (km 102), the way into Villeneuve (km 105.4 to 107) and Chantemerle (km 109.7). In winter they all run from 9
+to 16:45; in summer a few gondolas and chairlifts do. At night, in autumn and in a storm, nothing moves.
+
 ## Time, weather and season
 
 H and G, or Menu > Time and weather: the hour, the weather, the season, the speed at which time passes and the moon. Summer is

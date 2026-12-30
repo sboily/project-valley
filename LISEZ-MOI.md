@@ -191,6 +191,11 @@ Deux cascades se voient, et s'entendent, depuis la route. Le Voile de la Mariée
 le lac du Chambon : regarder derrière soi à gauche au km 67,8, ou à droite en descendant. Le Saut de la Pucelle se cache au fond de sa gorge au-dessus
 des Fréaux, à gauche au km 75,6, juste avant La Grave. L'hiver, elles sont gelées.
 
+## Les remontées mécaniques
+
+Du Monêtier-les-Bains à Briançon, les pentes de droite portent les cinquante remontées mécaniques de la vallée, là où elles sont en réalité. On les voit
+surtout à la sortie du Monêtier (km 102), à l'arrivée à Villeneuve (km 105,4 à 107) et à Chantemerle (km 109,7). L'hiver, toutes tournent de 9 h à 16 h 45 ; l'été, quelques télécabines et télésièges seulement. La nuit, en automne et par orage, rien ne bouge.
+
 ## Heure, météo et saison
 
 L'heure s'affiche en haut à droite. Touches H et G en roulant (et en caméra libre), ou Menu > Heure et météo : un curseur sur les

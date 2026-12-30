@@ -16,7 +16,7 @@ import urllib.request
 from workshop.packs.writing import PackError, write_part
 
 CONTENTS = "contents.json.gz"
-MOST_PARTS = 8
+MOST_PARTS = 16  # one download each
 TOO_MUCH = 0.5  # beyond this share of the download of the whole pack, the updates are replaced by a new whole
 
 

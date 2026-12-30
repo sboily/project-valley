@@ -94,7 +94,7 @@ their list, `manifest.json`. The files go into a GitHub release (2 GB per file a
 the game reads it at every start (`ADDRESS` in `packs/packs.gd`).
 
 **Updates**: a pack is made of parts. The first one is the whole pack; each update adds a small one, which only holds the files that changed since.
-The game mounts them from the latest to the first, and Godot keeps the first version it meets of each file. After eight parts, or when the updates
+The game mounts them from the latest to the first, and Godot keeps the first version it meets of each file. After sixteen parts, or when the updates
 weigh more than half of the pack, the command makes a new whole one (`packs/updates.py`). The name of each file carries the fingerprint of its
 content, and players only download those they do not have. They serve from the next start on: the scenery page offers it.
 A file that has moved from one pack to another, because the route was cut elsewhere, stays in the older parts of the first: when it changes, both packs
@@ -168,6 +168,12 @@ To keep the game smooth:
   photos show, stretch by stretch; everywhere else they are made of steel. `guardrail_styles.py` draws them.
 - **Waterfalls.** `geometry/waterfalls.py` lays sheets of water on the relief, along a path read on the aerial photos, and writes `waterfalls.json`;
   `src/world/waterfalls.gd` and `shaders/waterfall.gdshader` make them move. One more entry in `WATERFALLS` adds one more.
+- **Ski lifts.** The step `ski-lifts` (`workshop/ski_lifts/`) crosses BD TOPO, which has the cables with the altitude of their pylons, with
+  OpenStreetMap, which has the seats, the passengers per hour and the duration of the ride. It sets the pylons on the LiDAR ground, raises them where
+  the cable would come too close to it, chooses the stations from `stations.txt` (looks read on the aerial photos), cuts the trees in the way and writes
+  `ski_lifts.json`. In the game, `src/world/ski_lifts/` draws each lift in five calls: shafts, heads, stations, cable, carriers. The graphics card moves
+  the cabins and the chairs: the points of all the cables are in one picture that `lift_carrier.gdshader` reads, and the game only tells it how far each
+  cable has run. Seen from afar, cables, pylons and cabins are drawn a little thicker, so that they never get thinner than a pixel.
 - **Rivers beside a road.** `Earthworks` raises the ground up to the roads, but its banks stop at the water (`_keep_rivers`).
 - **Inside view.** `workshop/blender/cockpits.py` models each interior in Blender from the measures in `workshop/cockpit/drawings/` (one file per car):
   `Blender -b --factory-startup -P tools/workshop/blender/cockpits.py -- coupe`; add `--preview FOLDER eye,top` for pictures only. The three mirrors
