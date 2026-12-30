@@ -61,7 +61,12 @@ def glass_break():
     sound = 2.4 * crack + 0.5 * np.sin(2 * np.pi * 820 * t) * np.exp(-t / 0.012)
     for start in 0.01 + 0.85 * random.random(95) ** 1.9:
         since = np.maximum(t - start, 0)
-        gain = (t > start) * random.uniform(0.05, 0.34) * (1 - start / duration) * np.exp(-since / random.uniform(0.01, 0.05))
+        gain = (
+            (t > start)
+            * random.uniform(0.05, 0.34)
+            * (1 - start / duration)
+            * np.exp(-since / random.uniform(0.01, 0.05))
+        )
         pitch = random.uniform(2600, 7800)
         sound += gain * (np.sin(2 * np.pi * pitch * since) + 0.4 * np.sin(2 * np.pi * pitch * 1.63 * since))
     return at_peak(sound * fade_in(t, 0.0005) * fade_out(t, duration, 0.2), 0.8)

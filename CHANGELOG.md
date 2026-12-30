@@ -5,6 +5,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Collisions damage your car: dented bodywork, scraped paint, broken headlights, a cracked windscreen, a car that pulls to one side, an engine that
+  weakens, smokes, and in the end stops for good. Below 15 km/h nothing happens. A small car seen from above shows what has suffered. Settings > Driving >
+  Damage to the car: none, light (as the game comes) or as in real life. Assisted driving forgives everything.
+- A breakdown lorry: after a breakdown (E), or at any time from the pause menu, it pulls your car up onto its deck and takes it to the nearest garage, where it
+  comes out as good as new, with its bill. Enter cuts these scenes short. In a race, or with two players, the car is repaired where it stands: it
+  costs 12 seconds in a race.
+- Eleven garages beside the road, from Grenoble to Briançon, lit at night and shown on the map. They come with the game: no scenery to download.
+
 ## [0.8.0] - 2026-12-30
 
 ### Added

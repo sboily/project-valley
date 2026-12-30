@@ -40,7 +40,7 @@ They can all be changed in Menu > Settings > Controls.
 | Left, right turn signal (again: off) | B, N | D-pad left, right, short press |
 | Hazard lights | J | D-pad up, short press |
 | Time forward, back: ten minutes, or continuously when held | H, G | to be chosen in the settings |
-| Fill up at a pump, call for assistance when out of fuel | E | B / circle |
+| Fill up at a pump, call for assistance when out of fuel, call the breakdown lorry | E | B / circle |
 | Back on the road, where you left it and the way you were going | R | D-pad down |
 | Show or hide the small round map | I | to be chosen in the settings |
 | Map | M | Select / Back |
@@ -212,6 +212,23 @@ default the tank empties four times faster than in reality; Settings > Driving c
 (km 18), Le Bourg-d'Oisans (km 48), La Grave (km 76.5), Le Monêtier-les-Bains (km 102), Villeneuve (km 107) and Le Moulin
 Baron, just before Chantemerle (km 108). Coming from Grenoble they are on the right, except the one in Villeneuve. Stop next to a pump
 and press E. Out of fuel, E calls for assistance, which brings 10 litres.
+
+## Damage and breakdowns
+
+Collisions leave traces: dented bodywork, broken headlights, a cracked windscreen, a front wheel that no longer points straight and makes the car pull to one
+side. The engine loses strength, then smokes, misses, and stops for good. Below 15 km/h, nothing happens. A small car seen from above, on the
+right of the picture, shows what has suffered: orange, then red. In the inside view, a lamp of the dashboard does.
+
+Settings > Driving > Damage to the car: none, light (it takes four or five hard crashes to stop the engine), or as in real life, where a wall at
+70 km/h is enough. Assisted driving forgives everything.
+
+**The breakdown lorry** comes when the car has broken down and E is pressed, or whenever you like: Menu > Call the breakdown lorry, out of a ravine too. It
+takes the car to the nearest of the eleven garages, which repairs it and makes sure that a quarter of the tank is full. Enter (or A, cross) cuts
+the two scenes short. The garages are on the map: Grenoble, Vizille, Séchilienne, Livet, Le Bourg-d'Oisans, Le Freney-d'Oisans, Villar-d'Arêne, Le
+Monêtier-les-Bains, Villeneuve, Saint-Chaffrey and Briançon.
+
+In a race, and with two players, nobody is towed away. A car that has broken down is repaired where it stops, enough to go on: that takes 12 seconds in a
+race. With two players, Menu > Repair the cars makes both as good as new. A race always starts with a car in good condition.
 
 ## Cars
 

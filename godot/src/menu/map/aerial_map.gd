@@ -1,6 +1,6 @@
 class_name AerialMap
 extends Control
-## The picture of the map: aerial photos from IGN, with the roads, the villages, the filling stations and the cars on
+## The picture of the map: aerial photos from IGN, with the roads, the villages, the filling stations, the garages and the cars on
 ## top. The page around it (road_map.gd) says what to show.
 
 const BLUE := Color("1b4f9c")
@@ -161,6 +161,7 @@ func _draw() -> void:
 		draw_circle(q, 7.0, Color(0, 0, 0, 0.6), true, -1.0, true)
 		draw_circle(q, 5.0, Look.WHITE, true, -1.0, true)
 	_draw_stations()
+	_draw_garages()
 	_draw_places()
 	_draw_markers()
 
@@ -235,10 +236,25 @@ func _draw_route() -> void:
 func _draw_stations() -> void:
 	for station: Dictionary in _world.route.get("stations", []):
 		var q := to_screen(Vector2(station.pumps[0][0], station.pumps[0][2])) + Vector2(0, 0 if zoom > 0.3 else 20)
-		if Rect2(Vector2.ZERO, size).grow(30.0).has_point(q):
-			draw_rect(Rect2(q - Vector2(13, 13), Vector2(26, 26)), Look.WHITE)
-			draw_rect(Rect2(q - Vector2(11.5, 11.5), Vector2(23, 23)), BLUE)
+		if _draw_square(q):
 			Pictograms.fuel(self, q, 16.0, Look.WHITE)
+
+
+## The garages where the breakdown lorry takes the cars.
+func _draw_garages() -> void:
+	for garage: Dictionary in Garages.table():
+		var q := to_screen(Vector2(garage.place[0], garage.place[2])) + Vector2(0, 0 if zoom > 0.3 else -20)
+		if _draw_square(q):
+			Pictograms.spanner(self, q, 17.0, Look.WHITE)
+
+
+## The ground of these signs; false if it is out of the picture.
+func _draw_square(q: Vector2) -> bool:
+	if not Rect2(Vector2.ZERO, size).grow(30.0).has_point(q):
+		return false
+	draw_rect(Rect2(q - Vector2(13, 13), Vector2(26, 26)), Look.WHITE)
+	draw_rect(Rect2(q - Vector2(11.5, 11.5), Vector2(23, 23)), BLUE)
+	return true
 
 
 ## Place names as town entrance signs, from the most to the least important, without overlaps.

@@ -25,6 +25,8 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `car/` | driving: engine and gearbox, wheels, controls, lights, bodywork; the data sheets of the six cars | `car.gd`, `garage.gd` |
 | `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors, rain on the windscreen and wipers | `cockpit.gd` |
 | `fuel/` | tank, filling stations, pump | `fuel.gd` |
+| `damage/` | what collisions do to a car: blows, dents, cracks, smoke, breakdowns | `damage.gd` |
+| `towing/` | the breakdown lorry, the garages and the two scenes that lead from one to the other | `towing.gd` |
 | `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
 | `radio/` | car radio: stations, the player's own music, tiles, buttons | `radio.gd` |
 | `player/` | what belongs to one player: camera, dials, small map, way back to the road, split screen | `player.gd` |
@@ -200,6 +202,15 @@ To keep the game smooth:
   forwards, and slows the car down when it goes too fast for the angle of its wheels (`_haste_backwards`); with the keyboard or a gamepad, `car_controls.gd`
   already turns them less (`_most_angle`). The white lamps are in `reversing_lights.gd`, their place on each car in `garage.gd` (`reversing`).
 - **Turn signals.** `turn_signals.gd` holds the lever, its rhythm and its return (`LEVER_RETURN`).
+- **Damage.** `crash_sensor.gd` adds up the changes of speed while something touches the bodywork, and tells each blow once it is over (`blow.gd`).
+  `damage.gd` draws the consequences; all its thresholds are at the top. The meshes do not change: `shaders/dents.gdshaderinc` moves their points on the graphics
+  card, from a list of eight dents at most, and works out the new slope of the surface. `Dents.materials_of` gives this ability to every part of a player's
+  car except its wheels: the materials made with `plain.gdshader` go over to `car_part.gdshader`. The number plates are placed by `Dents.moved()`, which must
+  keep the same formulas as the shader. The opponents of a race and the traffic never suffer.
+- **Garages.** `garages.json` holds the place of each one and the heights of the ground under its yard, measured in the game by
+  `tests/garages.gd` (see [tests.md](tests.md)): measure again after a change of the scenery there. `Garages.clearings` takes away the plants and the snowbanks in the way
+  while a tile is being dressed. `tow_loading.gd` and `garage_exit.gd` are two scenes in which the car is moved by hand (`Towing.holds`); the way out is a curve
+  that ends in the lane of the road (`road_path.gd`), at the speed with which the player takes over.
 - **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`, the thunder from the shape of the lightning; the rain is the only recording. The sounds in
   `godot/sounds/` come with the program (`Voice.SHIPPED`), the others with the scenery.
 - **Radio.** `programme.json` (`workshop/radio/`) lists the pieces, with their source and their fingerprint: only music that its author offers under CC0 or

@@ -41,7 +41,7 @@ Le bouton « Plein écran », en haut à droite de l'accueil et de la pause, agr
 | Clignotant gauche, droit (encore une fois : éteint) | B, N | croix directionnelle gauche, droite, appui bref |
 | Feux de détresse | J | croix directionnelle haut, appui bref |
 | Avancer, reculer l'heure : dix minutes, ou en continu si on maintient | H, G | à choisir dans les réglages |
-| Faire le plein à une pompe, appeler l'assistance en panne sèche | E | B / rond |
+| Faire le plein à une pompe, appeler l'assistance en panne sèche, appeler la dépanneuse | E | B / rond |
 | Remettre sur la route, là où on l'a quittée et dans le sens où l'on roulait | R | croix directionnelle bas |
 | Afficher ou cacher la petite carte ronde | I | à choisir dans les réglages |
 | Carte | M | Select / Back |
@@ -79,7 +79,7 @@ En caméra libre, le jeu est en pause et on vole où l'on veut, le paysage se ch
 
 Les commandes du premier tableau se changent dans Menu > Réglages, où se trouvent aussi la distance d'affichage, les ombres, l'herbe, la
 finesse de l'image, le plein écran, la sensibilité de la direction, les vibrations, l'aide à la trajectoire,
-la circulation (aucune, légère, normale, dense), les passants, la vitesse à laquelle le réservoir se vide et le volume du moteur, de la radio et des autres sons.
+la circulation (aucune, légère, normale, dense), les passants, les dégâts, la vitesse à laquelle le réservoir se vide et le volume du moteur, de la radio et des autres sons.
 
 ## Radio
 
@@ -260,6 +260,23 @@ En venant de Grenoble elles sont à droite, sauf celle de Villeneuve. Elles sont
 S'arrêter le long d'une pompe, appuyer sur E : le plein s'arrête seul, ou quand on rappuie, ou quand on accélère. Le voyant s'allume à 12 % ; sous 30 %, la station où aller s'affiche.
 En panne sèche, le moteur se coupe : une fois arrêté, E appelle l'assistance, qui apporte 10 litres. Chaque voiture garde son propre niveau d'une partie à l'autre.
 Rien n'est à payer : les euros ne sont qu'affichés.
+
+## Dégâts et dépannage
+
+Les chocs laissent des traces : carrosserie enfoncée, phares cassés, pare-brise fissuré, roue avant faussée qui fait tirer la voiture d'un côté. Le moteur perd de la
+force, puis il fume, il a des ratés, et il finit par s'arrêter pour de bon. En dessous de 15 km/h, rien. Une petite voiture vue de dessus, à droite de l'image, montre ce
+qui a souffert, en orange puis en rouge ; dans la vue intérieure, c'est un voyant de la planche de bord.
+
+Menu > Réglages > Conduite > « Dégâts sur la voiture » : aucun, légers (il faut quatre ou cinq gros chocs pour arrêter le moteur) ou comme en vrai (un mur à 70 km/h suffit).
+La conduite accompagnée pardonne tout.
+
+**La dépanneuse** vient quand la voiture est en panne et qu'on appuie sur E, ou quand on veut : Menu > Appeler la dépanneuse, même du fond d'un ravin. Elle emmène la voiture
+au plus proche des onze garages, qui la répare et remplit au moins un quart du réservoir. Entrée (ou A, croix) passe les deux scènes. Les garages sont sur la carte :
+Grenoble, Vizille, Séchilienne, Livet, Le Bourg-d'Oisans, Le Freney-d'Oisans, Villar-d'Arêne, Le Monêtier-les-Bains, Villeneuve, Saint-Chaffrey et Briançon. La facture n'est
+qu'affichée.
+
+En course et à deux, personne n'est emmené : une voiture en panne est réparée là où elle s'arrête, juste assez pour repartir. En course, cela coûte 12 secondes. À deux,
+Menu > Réparer les voitures les remet toutes les deux à neuf. Une course commence toujours avec une voiture en bon état.
 
 ## Voitures
 

@@ -66,6 +66,15 @@ static func engine(on: CanvasItem, center: Vector2, size: float, color: Color) -
 	on.draw_polyline(outline, color, size * 0.085, true)
 
 
+## A spanner, for a garage: its handle and its two open jaws.
+static func spanner(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
+	var along := Vector2(1, -1).normalized() * size * 0.5
+	on.draw_line(center - along * 0.62, center + along * 0.62, color, size * 0.17, true)
+	for side: float in [-1.0, 1.0]:
+		var angle := (along * side).angle()
+		on.draw_arc(center + along * side * 0.80, size * 0.165, angle + 0.75, angle + TAU - 0.75, 20, color, size * 0.14, true)
+
+
 ## Switched off: a circle open at the top, with a stroke in the opening.
 static func power(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
 	var stroke := size * 0.13
