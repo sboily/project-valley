@@ -7,9 +7,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
-- The large buildings of Le Monêtier-les-Bains and of modern Briançon are now as detailed as those of the valley between them: balconies, loggias, stair
+- The large buildings of Le Monêtier-les-Bains and of modern Briançon (scenery 14) are now as detailed as those of the valley between them: balconies, loggias, stair
   columns, shutters, two-coloured plaster and boards, with the colours of the real ones where a street photo shows them.
-- The rows of garages beside them have their doors, and the walls that rise above a lower roof have windows.
+- The rows of garages beside them have their doors, and most walls that rise above a lower roof have windows.
 - The signs of the roundabout of Chantemerle point to the Col du Granon.
 
 ## [0.11.0] - 2026-12-30
