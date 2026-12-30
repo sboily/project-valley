@@ -9,6 +9,7 @@ from typing import NamedTuple
 import numpy as np
 
 from workshop.frame import STEP
+from workshop.paths import BRANCH
 
 STEEL, RAILING, LOGS = "steel", "railing", "logs"
 PARAPET, STONE_WALL, BLOCKS = "parapet", "stone wall", "stone blocks"
@@ -89,9 +90,13 @@ GUARDRAILS = {
 }
 
 
-def styles_along(side, count):
-    """The style of the guardrail from each of the `count` points of the route to the next, on one side."""
-    styles = np.full(count, STEEL, object)
-    for start, end, style in GUARDRAILS[side]:
-        styles[round(start * 1000 / STEP) : round(end * 1000 / STEP)] = style
+ON_BRANCH = {"galibier": {LEFT: (), RIGHT: ()}}  # km from the start of the branch
+
+
+def styles_along(side, route):
+    """The style of the guardrail from each point of the route to the next, on one side."""
+    styles = np.full(len(route.axis), STEEL, object)
+    for stretch, rails in zip(route.stretches(), (GUARDRAILS, ON_BRANCH.get(BRANCH)), strict=False):
+        for start, end, style in rails[side]:
+            styles[stretch][round(start * 1000 / STEP) : round(end * 1000 / STEP)] = style
     return styles

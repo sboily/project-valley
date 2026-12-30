@@ -10,9 +10,9 @@ from PIL import Image
 from scipy.spatial import cKDTree
 
 from workshop.download import client, ign
-from workshop.download.corridor import LAUTARET, TILE, Area, axis, tiles
+from workshop.download.corridor import LAUTARET, TILE, Area, axes, tiles
 from workshop.download.files import whole_file
-from workshop.paths import DATA, TEXTURES
+from workshop.paths import DATA, TEXTURES, photo_of
 
 RELIEF_MARGIN = 16  # around the tile (m)
 FINE_MARGIN = 32  # m
@@ -76,9 +76,10 @@ def download_fine_relief():
 
 
 def _photo_widths():
-    """Pixels per side of the photo of each tile: 28 cm per pixel along the climb to the Lautaret, 56 cm along the rest
-    of the road, 1.1 m further away."""
-    climb = cKDTree(axis()[LAUTARET:])
+    """Pixels per side of the photo of each tile: 28 cm per pixel along the climb to the Lautaret and the branches,
+    56 cm along the rest of the road, 1.1 m further away."""
+    of_route, *of_branch = axes()
+    climb = cKDTree(np.vstack([of_route[LAUTARET:], *of_branch]))
     widths = {}
     for (i, j), distance in tiles().items():
         if distance >= 60:
@@ -91,7 +92,7 @@ def _photo_widths():
 
 def _take_photo(tile_and_width):
     tile, width = tile_and_width
-    file = TEXTURES / "ground" / f"{tile[0]}_{tile[1]}.jpg"
+    file = photo_of(tile)
     # a photo may be sharper than here: the detailed mountains take their own
     if not file.exists() or (width == 2048 and width_of(file) != width):
         save_photo(tile, width)

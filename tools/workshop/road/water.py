@@ -120,8 +120,8 @@ def read_lakes(water, relief):
 class _Window:
     """A tile of the relief with a margin of 144 m, as an image (first row to the north)."""
 
-    def __init__(self, relief, rank, tile):
-        i, j = relief.tiles[rank]
+    def __init__(self, relief, name, tile):
+        (i, j), rank = name, relief.rank[name]
         self.west, self.north = i * tile - PIXEL * BORDER, (j + 1) * tile + PIXEL * BORDER
         self.box = shapely.box(self.west, self.north - PIXEL * WINDOW, self.west + PIXEL * WINDOW, self.north)
         ground = np.full((WINDOW, WINDOW), np.nan)
@@ -185,10 +185,11 @@ def dig_river_beds(relief, surface, tile, lakes=()):
     relief.water = np.full_like(relief.ground, np.nan)
     relief.shore = np.full_like(relief.ground, FAR_FROM_WATER)
     dug = {}
-    for rank, (i, j) in enumerate(relief.tiles):
+    for i, j in relief.tiles:
+        rank = relief.rank[(i, j)]
         around = shapely.box(i * tile - 16, j * tile - 16, (i + 1) * tile + 16, (j + 1) * tile + 16)
         if len(tree.query(around, "intersects")):
-            window = _Window(relief, rank, tile)
+            window = _Window(relief, (i, j), tile)
             known, ground, water, shore = _dig_tile(window, rivers[tree.query(window.box, "intersects")], lakes)
             dug[rank] = np.where(known, ground, relief.ground[rank])
             relief.water[rank] = water

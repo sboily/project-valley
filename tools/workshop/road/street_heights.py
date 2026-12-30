@@ -242,7 +242,7 @@ class StreetHeight:
             return
         k = k[near]
         along = ((points[near] - route.axis[k]) * route.tangent[k]).sum(1) / route.step
-        neighbour = np.clip(k + np.where(along >= 0, 1, -1), 0, len(route.axis) - 1)
+        neighbour = route.next_to(k, np.where(along >= 0, 1, -1))
         on_route = route.altitude[k] + (route.altitude[neighbour] - route.altitude[k]) * np.minimum(np.abs(along), 1)
         t = np.clip((distance[near] - route.half_width[k]) / 4.5, 0, 1)
         altitude[near] = on_route + (altitude[near] - on_route) * t * t * (3 - 2 * t)

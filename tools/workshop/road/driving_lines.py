@@ -16,7 +16,7 @@ from scipy import sparse
 from scipy.linalg import cho_solve_banded, cholesky_banded
 from scipy.ndimage import gaussian_filter1d, minimum_filter1d
 
-from workshop.paths import ASSETS
+from workshop.paths import ASSETS, BRANCH
 from workshop.route_file import RouteFile
 
 EDGE = 1.35  # from the middle of the car to the edge of the road (m): 35 cm of margin for the widest car
@@ -24,30 +24,73 @@ MIDDLE = 1.15  # from the middle of the car to the centre line, when keeping to 
 SMOOTHNESS = 0.02  # weight of the changes of offset, against that of the curvature
 PENALTY = 0.02  # of the ADMM method: weight of the difference between its two solutions
 ROUNDS = 1500
+CORRECTIONS = 12  # of the lines of a side road
+NUDGE = 1e-4  # shift that shows what an offset changes (m)
 SIDEWAYS, FASTEST = 6.5, 40.0  # of a good driver, for the ideal times printed (m/s², m/s)
 
 
 def straightest_line(axis, right, low, high):
-    """Offsets, between `low` and `high`, that give the smallest possible curvature.
-
-    Bounded least squares, solved by the ADMM method: a free solution (banded matrix) and a bounded one get closer.
-    """
+    """Offsets, between `low` and `high`, that give the smallest possible curvature, were the points evenly spaced."""
     count = len(axis)
     second = sparse.diags([1.0, -2.0, 1.0], [0, 1, 2], shape=(count - 2, count))
     first = sparse.diags([-1.0, 1.0], [0, 1], shape=(count - 1, count))
-    high = np.maximum(high, low + 0.02)
     bends = [second @ sparse.diags(right[:, k]) for k in (0, 1)]
     hessian = sum(bend.T @ bend for bend in bends) + SMOOTHNESS**2 * first.T @ first
     gradient = sum(bend.T @ (second @ axis[:, k]) for k, bend in enumerate(bends))
+    bounded, difference = _bounded_least_squares(hessian, gradient, low, high, np.zeros(count))
+    print(f"   difference between the two solutions: {difference:.3f} m")
+    return bounded
+
+
+def _bounded_least_squares(hessian, gradient, low, high, start):
+    """The ADMM method: a free solution (banded matrix) and a bounded one get closer. Also returns the gap left
+    between them (m).
+    """
+    count = len(start)
+    high = np.maximum(high, low + 0.02)
     matrix = (hessian + PENALTY * sparse.identity(count)).todia()
     factor = cholesky_banded(np.stack([np.r_[np.zeros(k), matrix.diagonal(k)] for k in (2, 1, 0)]))
-    bounded, gap = np.zeros(count), np.zeros(count)
+    bounded, gap = start, np.zeros(count)
     for _ in range(ROUNDS):
         free = cho_solve_banded((factor, False), PENALTY * (bounded - gap) - gradient)
         bounded = np.clip(free + gap, low, high)
         gap += free - bounded
-    print(f"   difference between the two solutions: {np.abs(free - bounded).max():.3f} m")
-    return bounded
+    return bounded, np.abs(free - bounded).max()
+
+
+def widest_line(axis, right, low, high, step):
+    """The same, but true in hairpins, where the points come closer together on the inside: straightest_line cuts them
+    so short there that no car can follow. Gauss-Newton method, from that line on.
+    """
+    offsets, count = straightest_line(axis, right, low, high), len(axis)
+    first = sparse.diags([-1.0, 1.0], [0, 1], shape=(count - 1, count))
+    rows = np.arange(count - 2)
+    for _ in range(CORRECTIONS):
+        bends = _bends(axis, right, offsets, step)
+        slopes = np.zeros((3, count - 2))  # how each bend depends on the offsets of the three points around it
+        for k in range(3):
+            moved = offsets.copy()
+            moved[k::3] += NUDGE
+            change = (_bends(axis, right, moved, step) - bends) / NUDGE
+            for beyond in range(3):
+                mine = (rows + beyond) % 3 == k
+                slopes[beyond][mine] = change[mine]
+        jacobian = sparse.diags(list(slopes), [0, 1, 2], shape=(count - 2, count))
+        hessian = jacobian.T @ jacobian + SMOOTHNESS**2 * first.T @ first + PENALTY * sparse.identity(count)
+        gradient = jacobian.T @ (bends - jacobian @ offsets) - PENALTY * offsets
+        better, _ = _bounded_least_squares(hessian, gradient, low, high, offsets)
+        offsets = (offsets + better) / 2
+    return offsets
+
+
+def _bends(axis, right, offsets, step):
+    """Change of direction at each point but the first and the last, weighed so that the sum of the squares is that of
+    the curvature along the line.
+    """
+    legs = np.diff(axis + right * offsets[:, None], axis=0)
+    length = np.maximum(np.hypot(*legs.T), 0.5)
+    heading = np.unwrap(np.arctan2(-legs[:, 1], legs[:, 0]))
+    return step * np.diff(heading) * np.sqrt(2 * step / (length[1:] + length[:-1]))
 
 
 def curvature(points):
@@ -86,11 +129,15 @@ def main():
     one_way = one_way_points(route)
     edge = np.maximum(minimum_filter1d(route.half_width, 3) - EDGE, 0.3)
     middle = np.minimum(MIDDLE + route.half_median, edge - 0.1)
-    lines = [
-        straightest_line(axis, right, -edge, edge),
-        straightest_line(axis, right, np.where(one_way, -edge, middle), edge),
-        straightest_line(axis, right, -edge, np.where(one_way, edge, -middle)),
+    bounds = [
+        (-edge, edge),
+        (np.where(one_way, -edge, middle), edge),
+        (-edge, np.where(one_way, edge, -middle)),
     ]
+    if BRANCH:
+        lines = [widest_line(axis, right, *between, step) for between in bounds]
+    else:  # not the widest: players would have to download the whole "map" pack again for bends that cars take well
+        lines = [straightest_line(axis, right, *between) for between in bounds]
     curvatures = [curvature(axis + right * line[:, None]) for line in lines]
     altitude = gaussian_filter1d(route.points[:, 1], 1.5)
     vertical = np.gradient(np.gradient(altitude, step), step)

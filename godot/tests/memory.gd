@@ -31,7 +31,7 @@ func _leave_the_first_tiles() -> void:
 	var files: Array[String] = []
 	for cell: Vector2i in world.scenery.tiles:
 		for file in FILES_OF_TILE:
-			files.append(file % world.scenery.installed[cell])
+			files.append(file % world.scenery.installed[cell].name)
 	await _go_to(30.0)
 	var left := files.filter(func(file: String) -> bool: return ResourceLoader.has_cached(file))
 	verify("30 km further on, %d of the %d files of the first tiles are still in memory" % [left.size(), files.size()],

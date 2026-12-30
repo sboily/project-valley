@@ -12,7 +12,7 @@ const CRASH_GRIP := 0.75  ## tyre grip once crashed
 
 static var _halo_meshes := {}  ## model -> light points
 
-var lane := 0  ## 0 = outbound, 1 = return
+var lane := 0  ## 0 = outbound, 1 = return, then those of the side roads: see traffic_lanes.gd
 var s := 0.0  ## distance covered along the lane (m)
 var v := 0.0  ## (m/s)
 var model := 0
@@ -20,7 +20,8 @@ var spec: Dictionary  ## its entry of TrafficModels.LIST
 var half_size: Vector2  ## half width and half length (m)
 var temper := 1.0  ## driver in more or less of a hurry
 var horn := false  ## read by road_sounds.gd
-var lane_points: Array[int] = [-1, -1]  ## after a crash: nearest point on each lane
+var turns_off := -1  ## 1: it will take the next side road; 0: it will not; -1: not decided yet
+var lane_points: Dictionary[int, int] = {}  ## after a crash: nearest point on each lane
 var _crash_time := 0.0  ## time since the crash (s), 0 = driving normally
 var _stopped_for := 0.0
 var _alert := 0.0  ## time during which they will keep honking and flashing their headlights (s)
@@ -58,6 +59,13 @@ func _init(which: int, random: RandomNumberGenerator) -> void:
 	if spec.has("carries") and random.randf() < SKI_BOXES:
 		_add_ski_box(random)
 	_build_lights()
+
+
+## The road it is on ends here, or it turns off. place: along the new lane (m).
+func change_lane(new_lane: int, place: float) -> void:
+	lane = new_lane
+	s = place
+	turns_off = -1
 
 
 func _build_collision() -> void:

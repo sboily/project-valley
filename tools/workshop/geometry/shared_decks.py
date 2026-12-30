@@ -31,7 +31,9 @@ class SharedDecks:
 
     def lay(self, tiles):
         for gap in self.gaps:
-            facets = tiles[tile_of(np.array(gap.centroid.coords[0]))]
+            facets = tiles.get(tile_of(np.array(gap.centroid.coords[0])))
+            if facets is None:
+                continue
             places, faces = triangulate(gap)
             top = np.c_[places, self._altitude(places) - BELOW_ROAD]
             uv = np.c_[np.full(len(places), NO_MARKING), places[:, 1] - places[:, 1].min()]
@@ -40,7 +42,7 @@ class SharedDecks:
     def _altitude(self, places):
         """That of the route, level from one side to the other."""
         route = self.route
-        near = np.unique(np.clip(route.axis_tree.query(places)[1][:, None] + np.arange(-2, 3), 0, len(route.axis) - 1))
+        near = np.unique(route.next_to(route.axis_tree.query(places)[1][:, None], np.arange(-2, 3)))
         near = np.arange(near[0], near[-1] + 1)
         along = shapely.line_locate_point(shapely.LineString(route.axis[near]), shapely.points(places))
         return np.interp(along, distances_along(route.axis[near]), route.altitude[near])

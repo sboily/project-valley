@@ -118,7 +118,7 @@ class Area:
         return grounds.town_squares(self.entries).difference(shapely.union_all(built))
 
     def raise_ramparts(self, route, streets, say):
-        road = shapely.LineString(route.axis).intersection(self.zone.buffer(50))
+        road = route.plan().intersection(self.zone.buffer(50))
         away = road.buffer(float(route.half_width.max()) + AWAY_FROM_ROUTE)
         self.ramparts = raise_ramparts(self.folder, self.laser, away, streets)
         walls = self.ramparts.walls
@@ -192,7 +192,7 @@ class Area:
     # ------------------------------------------------ meshes
     def build(self, route, surfaces, signs, say=print):
         """All the pieces of the area: the houses, then the furniture."""
-        axis = shapely.LineString(route.axis)
+        axis = route.plan()
         return [
             *(self._build_houses(route, axis, signs, say) if self.houses else ()),
             *(masonry.build(self.ramparts, route) if self.ramparts else ()),

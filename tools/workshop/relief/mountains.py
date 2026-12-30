@@ -22,8 +22,9 @@ from workshop.buildings.along_route import draws_at
 from workshop.buildings.houses import HIGHEST, LOWEST, Building, raise_building
 from workshop.download.mountains import surveyed_tiles
 from workshop.frame import TILE, photo_uv, tile_corner
+from workshop.geometry import overlay
 from workshop.geometry.workers import share_out
-from workshop.paths import ASSETS, DATA, MESHES, TEXTURES
+from workshop.paths import ASSETS, BRANCH, DATA, MESHES, TEXTURES
 from workshop.relief import fine_relief
 from workshop.relief.nested_triangles import nested_triangles
 from workshop.relief.skirts import edges_of, with_skirt
@@ -52,7 +53,7 @@ class Mountains:
         """around_route: tiles of the terrain there; axis: that of the route; backdrop: buildings of BD TOPO."""
         self.tiles = surveyed_tiles()
         self._known = set(self.tiles)
-        self.outside = [tile for tile in self.tiles if tile not in around_route]
+        self.outside = [tile for tile in self.tiles if tile not in around_route and overlay.may_change(tile)]
         self.backdrop = backdrop
         self.route = cKDTree(axis)
         self.surveyed_route = cKDTree(axis[::10])
@@ -88,7 +89,8 @@ class Mountains:
         """Writes the files of the tiles outside the corridor, in several processes."""
         if not self.outside:
             return
-        Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(TEXTURES / "control" / "neutral.png")
+        if not BRANCH:
+            Image.new("RGBA", (4, 4), (0, 0, 0, 0)).save(TEXTURES / "control" / "neutral.png")
         count = np.array(share_out(self._build_tile, self.outside, PROCESSES))
         say(
             f"high mountains: {len(self.outside)} cells off the corridor, {count[:, 0].sum()} triangles, "

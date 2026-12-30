@@ -4,13 +4,26 @@ extends Node3D
 ## not, and what lies beyond the map.
 
 var _simplified: Dictionary[String, MeshInstance3D] = {}  ## by name of tile
-var _beyond: Array[MeshInstance3D] = []
+var _beyond: Dictionary[String, MeshInstance3D] = {}  ## by name of piece
 
 
 func _init() -> void:
-	_beyond = _add("res://assets/scenery/far.gltf")
-	for part in _add("res://assets/scenery/lod.gltf"):
-		_simplified[String(part.name).trim_prefix("lod_")] = part
+	lay_over(TileFiles.ROUTE)
+
+
+## Adds what this folder holds, instead of the pieces of the same name.
+func lay_over(folder: String) -> void:
+	_replace(_beyond, _add(folder + "scenery/far.gltf"), "far_")
+	_replace(_simplified, _add(folder + "scenery/lod.gltf"), "lod_")
+
+
+static func _replace(known: Dictionary[String, MeshInstance3D], parts: Array[MeshInstance3D], prefix: String) -> void:
+	for part in parts:
+		var piece := String(part.name).trim_prefix(prefix)
+		if known.has(piece):
+			part.visible = known[piece].visible
+			known[piece].queue_free()
+		known[piece] = part
 
 
 func _add(file: String) -> Array[MeshInstance3D]:
@@ -29,11 +42,11 @@ func show_tile(tile_name: String, yes: bool) -> void:
 
 ## Height of the relief at a place: in a tile, or beyond the map if its name is empty. -INF where there is none.
 func height_at(place: Vector3, tile_name: String) -> float:
-	var parts := _beyond
+	var parts := _beyond.values()
 	if tile_name != "":
 		parts = [_simplified[tile_name]]
 	var height := -INF
-	for part in parts:
+	for part: MeshInstance3D in parts:
 		var box := part.mesh.get_aabb()
 		var inside := place - part.position
 		if inside.x < box.position.x or inside.z < box.position.z or inside.x > box.end.x or inside.z > box.end.z:

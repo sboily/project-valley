@@ -80,6 +80,16 @@ static func named(material_name: String) -> Material:
 	return _cache[material_name]
 
 
+## The signs of a side road, which has its own sheet: those of the route, and more. folder: see branches.gd.
+static func signs_of(folder: String) -> Material:
+	var material_name := folder + "signs"
+	if not _cache.has(material_name):
+		var signs: ShaderMaterial = named("signs").duplicate()
+		signs.set_shader_parameter("board", load(folder + "textures/materials/signs.png"))
+		_cache[material_name] = signs
+	return _cache[material_name]
+
+
 static func _create(material_name: String) -> Material:
 	if PLAIN.has(material_name):
 		return _plain(material_name)

@@ -36,9 +36,9 @@ AREAS = (
 
 
 class Villages:
-    def __init__(self, data):
+    def __init__(self, data, areas=AREAS):
         self.areas = []
-        for area in AREAS:
+        for area in areas:
             self.areas.append(Area(data, *area, self.areas))
 
     @property
@@ -64,7 +64,7 @@ class Villages:
     def make_room(self, axis, left, half_width):
         """Moves the houses off the road; returns how many were moved, and how many left out."""
         counts = [area.make_room(axis, left, half_width) for area in self.areas]
-        return tuple(sum(count) for count in zip(*counts, strict=True))
+        return sum(moved for moved, _ in counts), sum(left_out for _, left_out in counts)
 
     def narrow_alleys(self, streets):
         """In the old villages only."""
@@ -113,8 +113,8 @@ class Villages:
         """
         if fronts is not None:
             fronts = shapely.union_all([fronts, *(forecourt.outline for forecourt in self.forecourts)])
-        trees, hedges = zip(*(area.plants(axis, reach, fronts) for area in self.areas), strict=True)
-        trees, hedges = np.vstack(trees), np.vstack(hedges)
+        found = [(np.zeros((0, 4)), np.zeros((0, 3))), *(area.plants(axis, reach, fronts) for area in self.areas)]
+        trees, hedges = (np.vstack(plants) for plants in zip(*found, strict=True))
         return trees[~shapely.contains_xy(bridges, *trees[:, :2].T)], hedges
 
     def lay(self, route, surfaces, tile_facets, tile, font, sign_sheet, say=print):
@@ -122,6 +122,8 @@ class Villages:
 
         tile_facets: {(column, row): {"village": Facets, "wall": Facets}}; tile: size of the tiles (m).
         """
+        if not self.areas:
+            return
         signs = SignSheet(set().union(*(area.texts for area in self.areas)), font, sign_sheet)
         for area in self.areas:
             for piece in area.build(route, surfaces, signs, say):

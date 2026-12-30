@@ -8,6 +8,7 @@ packs/: only what changed, or the whole pack when that has become too much (upda
     core         cars, sounds, sky, materials: changes rarely
     map          the route, the distant mountains, everything that covers the whole region
     km-xxx-yyy   the tiles around these kilometres of the route
+    galibier     a side road, among the "branches": extras that need a stretch of the route
     music        the stations of the car radio: an "extra", which the route does without
 
 Only what Godot has imported goes in: run Godot once with --import before.
@@ -81,12 +82,13 @@ def main():
         lines = _write_what_changed(packs, published, options)
     except PackError as error:
         sys.exit(str(error))
-    extras = {pack.key for pack in packs if pack.extra}
+    extras, branches = ({pack.key for pack in packs if getattr(pack, kind)} for kind in ("extra", "branch"))
     manifest = {
         "format": FORMAT,
         "program": published.get("program", ""),
         "base": RELEASES,
-        "packs": [line for line in lines if line["key"] not in extras],
+        "packs": [line for line in lines if line["key"] not in extras | branches],
+        "branches": [line for line in lines if line["key"] in branches],
         "extras": [line for line in lines if line["key"] in extras],
     }
     (options.out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")

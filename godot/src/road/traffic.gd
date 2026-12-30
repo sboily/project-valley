@@ -28,12 +28,15 @@ class Obstacle:
 var traffic_cars: Array[TrafficCar] = []
 var clock := 0.0  ## of the traffic lights (s)
 var lanes := TrafficLanes.new()
+var _turns: TurnOffs
 var _zebras := ZebraStops.new()
 var _world: World
 var _darkness: Array[bool] = [false, false]  ## enough for headlights; enough for them to light up the road
 var _cars: Array[Car] = []  ## the players', then those of the opponents in a race
 var _players := 1  ## how many belong to players
+var _route_users: Array = []  ## see _note_route_users
 var _here: Array[PackedInt32Array] = []  ## for each of them, the nearest point of each lane
+var _search := true  ## the places of the cars are unknown: they are looked for along all the lanes
 var _filling := true  ## next placement: the road fills up at once, even very close
 var _wait := 0.0
 var _random := RandomNumberGenerator.new()
@@ -41,6 +44,11 @@ var _random := RandomNumberGenerator.new()
 
 func install(world: World) -> void:
 	_world = world
+	_turns = TurnOffs.new(lanes, _may_take)
+	for stretch in world.stretches:
+		if stretch.is_branch():
+			_add_lanes(stretch)
+	world.branches.joined.connect(_add_lanes)
 	count_cars()
 	_random.randomize()
 	world.recentred.connect(func(d: Vector3) -> void:
@@ -49,11 +57,22 @@ func install(world: World) -> void:
 			car.reset_physics_interpolation())
 
 
+func _add_lanes(stretch: Stretch) -> void:
+	_turns.add(stretch, lanes.read(Branches.folder(stretch.key) + "traffic.bin"))
+	count_cars()
+
+
+## Nobody drives up a road that the snow has shut.
+func _may_take(stretch: Stretch) -> bool:
+	return not (stretch.shut_in_winter and _world.season.winter)
+
+
 ## Empties the road; it fills up again around the player (start, jump on the map).
 func restart() -> void:
 	for car in traffic_cars:
 		car.queue_free()
 	traffic_cars.clear()
+	_search = true
 	_filling = true
 	_wait = 0.0
 
@@ -64,7 +83,10 @@ func count_cars() -> void:
 	_players = _world.players.size()
 	_here.clear()
 	for car in _cars:
-		_here.append(PackedInt32Array([0, 0]))
+		var nowhere := PackedInt32Array()
+		nowhere.resize(lanes.points.size())
+		_here.append(nowhere)
+	_search = true
 	_wait = 0.0
 
 
@@ -93,9 +115,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_wait -= delta
 	var review := _wait <= 0.0
-	for n in _cars.size():
-		for lane in 2:
-			_here[n][lane] = lanes.follow(lane, _here[n][lane], _cars[n].global_position + _world.offset, review)
+	_locate_cars(review)
 	if _players > 1:  # two players far apart: more road to fill
 		wanted = roundi(wanted * (1.0 + minf(absf(_here[0][0] - _here[1][0]) * TrafficLanes.SPACING / (2.0 * FAR), 1.0)))
 	if review:
@@ -103,12 +123,25 @@ func _physics_process(delta: float) -> void:
 		_remove_lost_cars(wanted)
 		_add_cars(wanted)
 		_zebras.review(lanes, _world.passers_by.crossings_in_use())
-	var obstacles := [_obstacles(0), _obstacles(1)]
-	for lane in 2:
+	var obstacles := []
+	for lane in lanes.points.size():
+		obstacles.append(_obstacles(lane))
+	_note_route_users()
+	for lane in lanes.points.size():
 		_drive_lane(lane, obstacles[lane], delta)
 	for car in traffic_cars:
 		if car.has_crashed():
 			car.settle(delta, _world.weather.grip(car.global_position, car.linear_velocity.length()))
+
+
+## The nearest point of each lane. A car far from a lane is only looked for along it on the road where the players are.
+func _locate_cars(review: bool) -> void:
+	for n in _cars.size():
+		var its_lanes := _turns.first_lane(_world.players[mini(n, _players - 1)].road())
+		for lane in lanes.points.size():
+			var search := _search or review and (lane == its_lanes or lane == its_lanes + 1)
+			_here[n][lane] = lanes.follow(lane, _here[n][lane], _cars[n].global_position + _world.offset, search)
+	_search = false
 
 
 func _review_night() -> void:
@@ -146,8 +179,8 @@ func _closest_player(lane: int, s: float) -> int:
 func _remove_lost_cars(wanted: int) -> void:
 	for car: TrafficCar in traffic_cars.duplicate():
 		var gap := _distance_to_players(car.lane, car.s)
-		var at_end := car.s > (lanes.points[car.lane].size() - 6) * TrafficLanes.SPACING
-		var gone := gap > FAR or at_end or traffic_cars.size() > wanted and gap > 300.0
+		var at_end := car.s > (lanes.points[car.lane].size() - 6) * TrafficLanes.SPACING and not _turns.goes_on(car.lane)
+		var gone := gap > FAR or at_end or _is_away(car.global_position + _world.offset) or traffic_cars.size() > wanted and gap > 300.0
 		if car.has_crashed():
 			gone = gone or car.crashed_for() > 25.0 and gap > 120.0 or car.global_position.y < -500.0
 		else:
@@ -156,13 +189,28 @@ func _remove_lost_cars(wanted: int) -> void:
 			_remove(car)
 
 
+## Far from all the players, even as the crow flies: they have taken another road.
+func _is_away(p: Vector3) -> bool:
+	return range(_players).all(func(n: int) -> bool: return (_cars[n].global_position + _world.offset).distance_to(p) > FAR)
+
+
+## One of the lanes that pass near this player, at random; -1 without any.
+func _pick_lane(n: int) -> int:
+	var near := _turns.lanes_of(_world.players[n].road()).filter(func(lane: int) -> bool:
+		return lanes.points[lane][_here[n][lane]].distance_to(_cars[n].global_position + _world.offset) < FAR / 2.0)
+	return near[_random.randi_range(0, near.size() - 1)] if not near.is_empty() else -1
+
+
 func _add_cars(wanted: int) -> void:
 	for trial in 60 if _filling else 3:
 		if traffic_cars.size() >= wanted:
 			break
-		var lane := _random.randi_range(0, 1)
+		var player := _random.randi_range(0, _players - 1)
+		var lane := _pick_lane(player)
+		if lane < 0:
+			continue
 		var distance := _random.randf_range(45.0, FAR - 60.0) if _filling else _random.randf_range(APPEAR, FAR - 60.0)
-		var s := _here[_random.randi_range(0, _players - 1)][lane] * TrafficLanes.SPACING + (distance if _random.randf() < 0.62 else -distance)
+		var s := _here[player][lane] * TrafficLanes.SPACING + (distance if _random.randf() < 0.62 else -distance)
 		if _may_appear(lane, s):
 			_create(lane, s)
 	if not traffic_cars.is_empty():
@@ -215,7 +263,7 @@ func _obstacles(lane: int) -> Array[Obstacle]:
 
 func _nearest_to_wreck(car: TrafficCar, lane: int) -> int:
 	var p := car.global_position + _world.offset
-	if car.lane_points[lane] >= 0:
+	if car.lane_points.has(lane):
 		return lanes.nearest(lane, car.lane_points[lane], p, 40)
 	var start := int(car.s / TrafficLanes.SPACING) if lane == car.lane else _here[_closest_player(car.lane, car.s)][lane]
 	return lanes.nearest(lane, start, p, 400)
@@ -237,6 +285,20 @@ func _obstacle(lane: int, here: int, middle: Vector3, body: RigidBody3D, half_si
 	o.on_lane = aside < half_width + 1.05 and absf(from_point.y) < 3.0
 	o.half_length = lerpf(half_size.x, half_size.y, absf(o.facing))
 	return o
+
+
+## Who may be about to pass the end of a side road: [lane of the route, place, speed].
+func _note_route_users() -> void:
+	_route_users.clear()
+	if lanes.points.size() == 2:
+		return
+	for lane in 2:
+		for n in _cars.size():
+			if lanes.points[lane][_here[n][lane]].distance_to(_cars[n].global_position + _world.offset) < 6.0:
+				_route_users.append([lane, _here[n][lane] * TrafficLanes.SPACING, _cars[n].linear_velocity.dot(lanes.heading(lane, _here[n][lane]))])
+	for car in traffic_cars:
+		if car.lane < 2:
+			_route_users.append([car.lane, car.s, car.v])
 
 
 func _drive_lane(lane: int, obstacles: Array[Obstacle], delta: float) -> void:
@@ -265,12 +327,18 @@ func _advance(car: TrafficCar, ahead: TrafficCar, obstacles: Array[Obstacle], de
 	var free_road := _zebras.headway(car.lane, nose, car.v)
 	if is_finite(free_road):
 		acceleration = minf(acceleration, _follow(car.v, free_speed, free_road + 1.8, 0.0))
+	var limits := _turns.limits(car, _random, _route_users)
+	if car.v > limits.x:
+		acceleration = minf(acceleration, -2.0 * TurnOffs.BRAKING)
+	if is_finite(limits.y):
+		acceleration = minf(acceleration, _follow(car.v, free_speed, limits.y + 1.8, 0.0))
 	acceleration = maxf(minf(acceleration, _at_light(car, free_speed)), -8.0)
 	if _sees_crash_coming(car, ahead, obstacles.slice(0, _players)):
 		car.frighten()
 	car.sound_alarm(delta)
 	car.v = maxf(0.0, car.v + acceleration * delta)
 	car.s += car.v * delta
+	_turns.pass_on(car)
 	if _is_hit(car, delta):
 		car.crash()
 		accident.emit(car)

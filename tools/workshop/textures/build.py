@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from workshop import godot_import
 from workshop.blender.render_files import FACADES
-from workshop.paths import TEXTURES
+from workshop.paths import BRANCH, TEXTURES
 from workshop.textures import cars, drawn, photos, rendered
 from workshop.textures.photos import MATERIALS, SURFACES
 
@@ -26,7 +26,8 @@ def _note_imports():
         SURFACES / "cars_a.png",
         SURFACES / "cars_p.png",
     ):
-        godot_import.compressed_texture(file, process__fix_alpha_border="false")
+        if file.exists():
+            godot_import.compressed_texture(file, process__fix_alpha_border="false")
 
 
 def _build_all(pool):
@@ -44,6 +45,9 @@ def _build_all(pool):
 
 
 def main():
+    if BRANCH:  # its materials are those of the route, but for the sheet of the signs
+        _note_imports()
+        return
     for folder in (SURFACES, MATERIALS):
         folder.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(PROCESSES) as pool:

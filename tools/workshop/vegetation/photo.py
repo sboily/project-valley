@@ -3,14 +3,14 @@
 import numpy as np
 from PIL import Image, ImageFilter
 
-from workshop.paths import TEXTURES
+from workshop.paths import photo_of
 
 LARGE, REDUCED = 2000, 1024  # width of a photo that is reduced, and what it becomes: enough for a tint (pixels)
 
 
 def read_photo(tile, reduced=False):
     """(rows, columns, 3) image from 0 to 1, slightly blurred; reduced: make the most detailed ones smaller first."""
-    with Image.open(TEXTURES / "ground" / f"{tile[0]}_{tile[1]}.jpg") as file:
+    with Image.open(photo_of(tile)) as file:
         image = file.convert("RGB")
     if reduced and image.width >= LARGE:
         image = image.resize((REDUCED, REDUCED), Image.BOX)

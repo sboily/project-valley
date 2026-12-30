@@ -145,7 +145,7 @@ func _meet_a_damaged_tile() -> void:
 	const FURTHER := 40.0
 	var p: Vector3 = world.points[point_at(FURTHER)]
 	var tile: Vector2i = world.scenery.cell_at(p)
-	world.scenery.installed[tile] = "nowhere"
+	world.scenery.installed[tile] = TileFiles.new("nowhere")
 	world.placement.go_to(FURTHER - 0.5)
 	var closed := await loads_within(PATIENCE, func() -> bool: return not closures.all_open)
 	verify("a tile that cannot be read: the road is closed there", closed and not closures.is_open(p))

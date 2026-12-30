@@ -61,7 +61,7 @@ func target_gap(at_u: float) -> float:
 
 
 func grip() -> float:
-	var here := road_path.point_at(u + direction * v * 1.2 / road_path.spacing, 0.0) - world.offset
+	var here := road_path.point_at(road_path.kept_inside(u + direction * v * 1.2 / road_path.spacing, u), 0.0) - world.offset
 	return float(car.spec.grip) * world.weather.grip(here, v)
 
 
@@ -98,7 +98,7 @@ func drive(delta: float) -> void:
 ## The steering (-1 to 1) that leads to the line.
 func steer() -> float:
 	var distance := clampf(3.6 + absf(v) * REACTION, 5.0, 26.0)
-	var at_u := u + direction * distance / road_path.spacing
+	var at_u := road_path.kept_inside(u + direction * distance / road_path.spacing, u)
 	var aim := road_path.point_at(at_u, target_gap(at_u)) - world.offset
 	var seen := car.global_basis.inverse() * (aim - car.global_position)
 	var angle := atan2(seen.x, seen.z)
@@ -116,7 +116,7 @@ func choose(alone := false) -> void:
 		wanted_shift = 0.0
 		ceiling = INF
 		return
-	var ideal := road_path.offset_at(line, u + direction * v * 0.8 / road_path.spacing)
+	var ideal := road_path.offset_at(line, road_path.kept_inside(u + direction * v * 0.8 / road_path.spacing, u))
 	var highest := -INF
 	var held := 0.0
 	for place in _places_to_pass(others, ideal):
@@ -212,7 +212,7 @@ func slide(delta: float) -> void:
 	var spec := car.spec
 	var acceleration: float = minf(float(spec.grip) * 5.5, push * car.drivetrain.max_power() / (car.mass * maxf(v, 4.0))) - spec.air * v * v / car.mass
 	v = clampf(v + clampf((desired - v) * 1.5, -7.0, maxf(acceleration, 0.2)) * delta, 0.0, 100.0)
-	u = clampf(u + direction * v * delta / road_path.spacing, 1.0, road_path.end())
+	u = road_path.kept_inside(u + direction * v * delta / road_path.spacing, u)
 	n = move_toward(n, target_gap(u), delta * clampf(v * 0.12, 0.2, 3.0))
 	set_down()
 

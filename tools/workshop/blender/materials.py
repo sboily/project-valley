@@ -2,7 +2,7 @@
 
 import bpy
 
-from workshop.paths import TEXTURES
+from workshop.paths import TEXTURES_OF_ROUTE, photo_of
 
 PLAIN = (0.6, 0.6, 0.6, 1)
 COLOURS = dict(
@@ -114,8 +114,8 @@ class Materials:
         if not self.bare:
             name = LIKE.get(name, name)
         if name in ("ground", "roof_flat"):  # the aerial photo
-            return self.get(f"{name}_{tile}", image=TEXTURES / "ground" / f"{tile}.jpg", roughness=1.0)
-        folder = TEXTURES / "materials"
+            return self.get(f"{name}_{tile}", image=photo_of(tile.split("_")), roughness=1.0)
+        folder = TEXTURES_OF_ROUTE / "materials"
         if name in ("roadway", "parking"):
             return self.get(name, image=folder / "asphalt_c.jpg", roughness=0.9)
         if name == "water":

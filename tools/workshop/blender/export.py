@@ -21,7 +21,7 @@ from workshop.blender.objects import build_objects
 from workshop.blender.rocks import build_rocks
 from workshop.blender.scene import build_scene
 from workshop.blender.tiles import build_distance, build_tile
-from workshop.paths import ASSETS, ROUTE
+from workshop.paths import ASSETS, BRANCH, ROUTE
 
 
 def export_tiles(share, shares, chosen=None):
@@ -49,6 +49,8 @@ def export_scenery():
         clear_scene()
         build_distance(f"{name}.npz", bpy.context.scene.collection, f"{name}_", Materials())
         export_gltf(ASSETS / "scenery" / f"{name}.gltf")
+    if BRANCH:  # the rocks and the objects are those of the route
+        return
     clear_scene()
     build_rocks(bpy.context.scene.collection, Materials())
     export_gltf(ASSETS / "scenery" / "rocks.gltf")

@@ -19,7 +19,7 @@ def lay_roadway(route, tiles):
     half_width = route.half_width
     done = np.arange(len(route.axis)) * STEP
     depth = _depth_in_tunnel(route)
-    for tile, i in route.segments_by_tile().items():
+    for tile, i in route.segments_by_tile(tiles).items():
         colors = np.c_[
             _at_corners(half_width, i).reshape(-1) / 10,
             np.repeat(route.lanes[i] / 4, 4),
@@ -61,7 +61,7 @@ def light_towns(route, paving, tiles):
     """Tall lamps on both sides alternately, except where a street joins the route."""
     lit = route.built_up & ~route.in_tunnel & route.at_grade
     shapely.prepare(paving.streets_and_car_parks)
-    for tile, segments in route.segments_by_tile().items():
+    for tile, segments in route.segments_by_tile(tiles).items():
         for side, first in ((-1, 0), (1, 5)):
             for i in segments[lit[segments] & (segments % BETWEEN_LAMPS == first)]:
                 foot = route.axis[i] + route.left[i] * side * (route.half_width[i] + 1.45)

@@ -3,12 +3,13 @@ extends RefCounted
 ## The races one can choose, and their length and climb.
 
 ## Start and finish in kilometres, on straights that are wide and outside tunnels. A start further than the finish
-## means driving towards Grenoble.
+## means driving towards Grenoble. branch: side road that has to be there (branches.gd); the kilometres are then its own.
 const RACES: Array[Dictionary] = [
 	{key = "monetier", name = "Through Le Monêtier", from = 99.6, to = 102.8},
 	{key = "commeres", name = "The Commères climb", from = 53.0, to = 58.42},
 	{key = "lautaret", name = "Climb to the Lautaret", from = 77.7, to = 87.78},
 	{key = "la_grave", name = "Descent to La Grave", from = 87.78, to = 77.7},
+	{key = "galibier", name = "Climb of the Col du Galibier", branch = "galibier", from = 0.2, to = 8.49},
 	{key = "guisane", name = "Descent to Le Monêtier", from = 88.65, to = 100.7},
 	{key = "oisans", name = "From Le Bourg-d'Oisans to La Grave", from = 50.6, to = 76.88},
 	{key = "serre_chevalier", name = "From Le Monêtier to Briançon", from = 102.52, to = 115.42},
@@ -24,17 +25,34 @@ func _init(world: World) -> void:
 	_world = world
 
 
-## The chosen race: key, name, choice (its key in RACES), from, to and km in kilometres, climb in metres.
+## The chosen race: key, name, choice (its key in RACES), from, to and km in kilometres, climb in metres, open (its scenery
+## is there).
 func describe(choice: String) -> Dictionary:
 	var race: Dictionary = RACES.filter(func(r: Dictionary) -> bool: return r.key == choice)[0]
 	var key := choice
 	var from: float = race.get("from", 0.0)
 	var to: float = race.get("to", 0.0)
+	if race.has("branch"):
+		var road := _world.branches.find(race.branch)
+		if road == null:
+			return {key = key, name = race.name, choice = choice, from = from, to = to, km = absf(to - from), climb = 0, open = false}
+		from += road.first * _world.road_path.spacing / 1000.0
+		to += road.first * _world.road_path.spacing / 1000.0
 	if choice == CUSTOM:
 		key = "custom_%s_%s" % [Settings.value("custom_from"), Settings.value("custom_to")]
 		from = _good_line(_place_km(Settings.value("custom_from")))
 		to = _good_line(_place_km(Settings.value("custom_to")))
-	return {key = key, name = race.name, choice = choice, from = from, to = to, km = absf(to - from), climb = roundi(_height_at(to) - _height_at(from))}
+	return {
+		key = key, name = race.name, choice = choice, from = from, to = to, km = absf(to - from),
+		climb = roundi(_height_at(to) - _height_at(from)), open = _world.closures.stretch_open(from, to),
+	}
+
+
+## Side road whose scenery is missing for this race; nothing if it is there, or if the race needs none.
+func missing_branch(choice: String) -> String:
+	var race: Dictionary = RACES.filter(func(r: Dictionary) -> bool: return r.key == choice)[0]
+	var branch: String = race.get("branch", "")
+	return branch if branch != "" and _world.branches.find(branch) == null else ""
 
 
 ## The race of a saved record: its name and its length (km); nothing if it no longer exists.
@@ -62,18 +80,23 @@ func _height_at(km: float) -> float:
 	return _world.points[clampi(roundi(km * 1000.0 / _world.road_path.spacing), 0, _world.points.size() - 1)].y
 
 
+## From where to where a custom race can go: the places of the route.
+func places() -> Array:
+	return _world.villages().filter(func(place: Dictionary) -> bool: return _world.stretches[0].holds(int(place.point)))
+
+
 func _place_km(place: String) -> float:
-	for village: Dictionary in _world.villages():
+	for village: Dictionary in places():
 		if village.name == place:
 			return village.km
-	return _world.villages()[0].km
+	return places()[0].km
 
 
 ## A good place for a start or finish line, less than a kilometre away: straight, wide, in the open.
 func _good_line(km: float) -> float:
 	var road := _world.road_path
 	var first := maxi(roundi((km - 1.0) * 1000.0 / road.spacing), 20)
-	var last := mini(roundi((km + 1.0) * 1000.0 / road.spacing), _world.points.size() - 40)
+	var last := mini(roundi((km + 1.0) * 1000.0 / road.spacing), _world.stretches[0].last - 39)
 	var lowest := INF
 	var found := km
 	for i in range(first, last, 2):

@@ -26,16 +26,22 @@ def elements(kind):
 
 
 def read():
+    """What matters to the scenery being built."""
     osm = OpenStreetMap()
     for element in elements("osm"):
         tags = element.get("tags", {})
         if element["type"] == "node":
             osm.places[element["id"]] = element
-        elif "building" in tags:
+        elif "building" in tags and _in_window(element):
             osm.buildings[element["type"], element["id"]] = element
         elif "highway" in tags:
             osm.ways[element["id"]] = element
     return osm
+
+
+def _in_window(element):
+    parts = [element, *element.get("members", ())]
+    return any(corridor.in_window(lambert93(part["geometry"])).any() for part in parts if part.get("geometry"))
 
 
 def lambert93(geometry):
@@ -58,4 +64,6 @@ def places_along(route, places):
                     point=int(nearest // 2),
                 )
             )
+            if along[-1]["type"] == "col" and tags.get("ele"):
+                along[-1]["altitude"] = round(float(tags["ele"]))
     return sorted(along, key=lambda place: place["km"])

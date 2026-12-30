@@ -13,11 +13,11 @@ import numpy as np
 import shapely
 
 from workshop.download import client, ign
-from workshop.download.corridor import LEGS, TILE, Area, file_of, files_of
+from workshop.download.corridor import SURVEYED, TILE, Area, file_of, files_of
 from workshop.download.files import whole_file
 from workshop.download.near_tiles import around, save_photo, width_of
 from workshop.download.visible_mountains import choose_tiles
-from workshop.paths import DATA, TEXTURES
+from workshop.paths import DATA, photo_of
 
 FOLDER = DATA / "massif"
 CELLS, FOREST = "massif/cells", "massif/forest"  # files of each leg
@@ -58,7 +58,7 @@ def _survey(tile):
 
 
 def _photograph(tile):
-    file = TEXTURES / "ground" / f"{tile[0]}_{tile[1]}.jpg"
+    file = photo_of(tile)
     if not file.exists() or width_of(file) < PHOTO_WIDTH:
         save_photo(tile, PHOTO_WIDTH)
 
@@ -131,7 +131,7 @@ def _survey_buildings(tiles):
 
 
 def survey_mountains():
-    for leg in LEGS:
+    for leg in SURVEYED:
         _choose_tiles(leg)
         _forest(leg)
     tiles = surveyed_tiles()

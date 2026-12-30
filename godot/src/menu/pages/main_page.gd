@@ -110,8 +110,10 @@ func _scenery_text() -> String:
 	if not outdated.is_empty() and not Packs.busy():
 		return tr("Scenery: update, %s") % PackRow.bytes(Packs.remaining(outdated))
 	var there := Packs.sections().filter(func(p: Dictionary) -> bool: return Packs.state_of(p.key) == Packs.READY).size()
-	if there == Packs.sections().size() and Packs.missing() == [Radio.PACK]:
-		return tr("Stations of the radio: download, %s") % PackRow.bytes(Packs.remaining([Radio.PACK]))
+	if there == Packs.sections().size() and not Packs.missing().is_empty():
+		var key: String = Packs.missing()[0]
+		var offer := tr("Stations of the radio: download, %s") if key == Radio.PACK else tr("Climb of the Galibier: download, %s")
+		return offer % PackRow.bytes(Packs.remaining([key]))
 	return tr("Scenery (%d of %d installed)") % [there, Packs.sections().size()]
 
 

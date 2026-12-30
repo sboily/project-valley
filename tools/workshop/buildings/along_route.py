@@ -60,7 +60,7 @@ class Builder:
         self.relief, self.route, self.tiles = relief, route, tiles
         self.streets = paving.streets
         self.wide_streets = self.streets.buffer(0.3, quad_segs=1)
-        self.axis = shapely.LineString(route.axis[::3])
+        self.axis = route.plan(every=3)
         self.near_route = self.axis.buffer(float(route.half_width.max()) + 1)
         for shape in (self.streets, self.axis, self.near_route):
             shapely.prepare(shape)

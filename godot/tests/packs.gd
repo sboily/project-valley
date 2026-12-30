@@ -40,6 +40,7 @@ func run() -> void:
 	await _update()
 	await _install_a_pack_in_two_parts()
 	await _install_an_extra()
+	await _install_a_side_road()
 	await _do_without_network()
 	await _do_without_the_list()
 	_refuse_unsafe_addresses()
@@ -107,8 +108,8 @@ func _publish_part(key: String, version: String, content: Dictionary, descriptio
 	return {release = release, version = version, file = file, size = pack.bytes.size(), unpacked = pack.unpacked_size, sha256 = hashing.finish().hex_encode()}
 
 
-func _publish_list(lines: Array, base := "", extras: Array = []) -> void:
-	var content := {format = packs.FORMAT, program = program, base = base, packs = lines, extras = extras}
+func _publish_list(lines: Array, base := "", extras: Array = [], branches: Array = []) -> void:
+	var content := {format = packs.FORMAT, program = program, base = base, packs = lines, extras = extras, branches = branches}
 	server.files["/list.json"] = JSON.stringify(content).to_utf8_buffer()
 
 
@@ -341,6 +342,28 @@ func _install_an_extra() -> void:
 	packs.refresh()
 	await _until_list_read()
 	verify("nothing is missing any more", packs.missing().is_empty() and not packs.to_restart())
+
+
+## A side road is an extra that brings along the stretch of the route it leaves from.
+func _install_a_side_road() -> void:
+	var stretch := _publish("km-030-040", FIRST_VERSION, {"res://assets/packs_test/e.txt": "e".to_utf8_buffer()}, {tiles = ["4_1"]})
+	var climb := _publish("climb", FIRST_VERSION, {"res://assets/packs_test/f.txt": "f".to_utf8_buffer()})
+	var scenery: Array = packs.list.slice(0, -1) + [stretch]
+	_publish_list(scenery, "", [music], [climb.merged({needs = ["../km"]})])
+	packs.refresh()
+	await _until_list_read()
+	verify("a side road that needs something suspicious: the list is refused", packs.find("climb").is_empty())
+	climb.merge({needs = [stretch.key], length = 9})
+	_publish_list(scenery, "", [music], [climb])
+	packs.refresh()
+	await _until_list_read()
+	var sections: Array = packs.sections().map(func(p: Dictionary) -> String: return p.key)
+	verify("a side road is offered with the extras", "climb" not in sections and packs.extras().size() == 2 and not packs.in_use("climb"))
+	packs.fetch(["climb"])
+	await _until(func() -> bool: return packs.in_use("climb") or not packs.busy())
+	verify("it brings along the stretch it leaves from", packs.in_use("climb") and packs.has_tile("4_1") and packs.missing().is_empty())
+	_start_game()
+	verify("both are still there at the next start", packs.in_use("climb") and packs.has_tile("4_1"))
 
 
 func _version_in_use(key: String) -> String:

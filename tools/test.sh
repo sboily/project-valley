@@ -10,6 +10,7 @@ LIMIT=${LIMIT:-300}
 # The longest ones come first, so that they do not end up running alone.
 TESTS=(
 	'route 0 12'
+	'route 5 8.7 galibier'
 	'race lautaret 2 5 0.5'
 	'memory'
 	'two_players_road 76.4 1.4 60'
@@ -49,6 +50,7 @@ TESTS=(
 	'saved_settings'
 	'camera -'
 	'TRAFFIC=3 closures'
+	'TRAFFIC=0 side_road'
 	'TRAFFIC=0 old_town'
 	'TRAFFIC=0 radio'
 	'TRAFFIC=2 horn 92'

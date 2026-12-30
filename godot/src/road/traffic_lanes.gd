@@ -1,21 +1,31 @@
 class_name TrafficLanes
 extends RefCounted
-## The two lanes that the traffic follows, outbound (0) and return (1): a point every SPACING metres, the pace there and
-## the traffic lights. Read from traffic.bin, which the workshop writes ("workshop geometry").
+## The two lanes that the traffic follows, outbound (0) and return (1), then the two of each side road (turn_offs.gd): a
+## point every SPACING metres, the pace there and the traffic lights. Read from traffic.bin, which the workshop writes
+## ("workshop geometry").
 
 const FILE := "res://assets/traffic.bin"
 const SPACING := 3.0  ## between two points (m)
 
-var points: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array()]  ## in the world, see World.offset
-var stop_lines: Array[PackedVector2Array] = [PackedVector2Array(), PackedVector2Array()]  ## of the lights: place along the lane (m), offset of the cycle
-var _paces: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+var points: Array[PackedVector3Array] = []  ## in the world, see World.offset
+var stop_lines: Array[PackedVector2Array] = []  ## of the lights: place along the lane (m), offset of the cycle
+var _paces: Array[PackedFloat32Array] = []
 
 
 func _init() -> void:
-	var bytes := FileAccess.get_file_as_bytes(FILE)
+	read(FILE)
+
+
+## Adds the two lanes of this file; returns the number of the first one.
+func read(file: String) -> int:
+	var first := points.size()
+	var bytes := FileAccess.get_file_as_bytes(file)
 	var at := 8
-	for lane in 2:
-		var count := bytes.decode_s32(lane * 4)
+	for lane in range(first, first + 2):
+		points.append(PackedVector3Array())
+		_paces.append(PackedFloat32Array())
+		stop_lines.append(PackedVector2Array())
+		var count := bytes.decode_s32((lane - first) * 4)
 		var values := bytes.slice(at, at + count * 16).to_float32_array()
 		at += count * 16
 		for i in count:
@@ -23,10 +33,45 @@ func _init() -> void:
 			_paces[lane].append(values[i * 4 + 3])
 	var light_counts := [bytes.decode_s32(at), bytes.decode_s32(at + 4)]
 	at += 8
-	for lane in 2:
-		for i in light_counts[lane]:
+	for lane in range(first, first + 2):
+		for i in light_counts[lane - first]:
 			stop_lines[lane].append(Vector2(bytes.decode_float(at), bytes.decode_float(at + 4)))
 			at += 8
+	return first
+
+
+## More points before a lane, driven at this pace (m/s).
+func extend_start(lane: int, line: PackedVector3Array, pace: float) -> void:
+	points[lane] = line + points[lane]
+	_paces[lane] = _steady(pace, line.size()) + _paces[lane]
+	for k in stop_lines[lane].size():
+		stop_lines[lane][k].x += line.size() * SPACING
+
+
+## The same after it; the cars brake before (m/s²).
+func extend_end(lane: int, line: PackedVector3Array, pace: float, braking: float) -> void:
+	points[lane].append_array(line)
+	var paces := _paces[lane] + _steady(pace, line.size())
+	for i in range(paces.size() - 2, -1, -1):
+		paces[i] = minf(paces[i], sqrt(paces[i + 1] * paces[i + 1] + 2.0 * braking * SPACING))
+	_paces[lane] = paces
+
+
+static func _steady(pace: float, count: int) -> PackedFloat32Array:
+	var all := PackedFloat32Array()
+	all.resize(count)
+	all.fill(pace)
+	return all
+
+
+## Direction of a lane from this point to the next.
+func heading(lane: int, i: int) -> Vector3:
+	i = clampi(i, 0, points[lane].size() - 2)
+	return (points[lane][i + 1] - points[lane][i]).normalized()
+
+
+func heading_at(lane: int, s: float) -> Vector3:
+	return heading(lane, int(s / SPACING))
 
 
 ## Place at s metres along a lane, in the world.

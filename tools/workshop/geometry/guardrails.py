@@ -32,7 +32,7 @@ BARRIER = 1.2  # height of the invisible wall that stops the cars (m)
 def add_guardrails(route, paving, wooden_rails, tiles, say):
     """wooden_rails: {side: where a log rail already stands}. Notes in the route where the guardrails are."""
     obstacles = _Obstacles(paving)
-    tiles_of_route = route.segments_by_tile()
+    tiles_of_route = route.segments_by_tile(tiles)
     route.guardrails, lengths = {}, Counter()
     for side in (-1, 1):
         rail = _Rail(route, side, obstacles, ~route.beside_dam[side] & ~wooden_rails[side])
@@ -90,11 +90,12 @@ class _Rail:
         wanted &= possible & (on_ground | (route.on_bridge & binary_dilation(on_ground)))
         self.segments = np.r_[wanted[:-1] & wanted[1:] & ~obstacles.crossed(self._places(offset)), False]
         self.segments = binary_opening(np.pad(self.segments, SHORTEST), np.ones(SHORTEST))[SHORTEST:-SHORTEST]
-        self.segments[:3] = self.segments[-4:] = False
+        for stretch in route.stretches():
+            self.segments[stretch][:3] = self.segments[stretch][-4:] = False
         self._trim(np.abs(np.diff(offset, append=offset[-1])) > SIDESTEP)
         self.points = self.segments | np.r_[False, self.segments[:-1]]
         places = self._places(offset + self._turned_away(on_ground))
-        styles = styles_along(side, len(places))
+        styles = styles_along(side, route)
         walked = shapely.contains_xy(obstacles.pavements, *self._places(offset - FROM_PAVING - 0.6).T)
         styles[(styles == STEEL) & binary_opening(binary_closing(walked, np.ones(5)), np.ones(5))] = RAILING
         styles = np.where(self.segments, styles, "")

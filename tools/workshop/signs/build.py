@@ -50,6 +50,7 @@ def lay_signs(scenery, atlas, mapped, places, say):
     roadside.stand_marker_posts(beside)
     roadside.stand_milestones(beside)
     roadside.announce_tunnels(beside)
+    roadside.name_passes(beside, places)
     junctions.announce_crossroads(beside, street_ends)
     roadside.recall_priority(beside)
 

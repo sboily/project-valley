@@ -35,7 +35,9 @@ def read_mapped_car_parks(to_lambert93):
                 and tags.get("parking") not in WITHOUT
                 and "building" not in tags
             ):
-                found[element["id"]] = shapely.Polygon(to_lambert93(element["geometry"])).buffer(0), tags
+                outline = shapely.Polygon(to_lambert93(element["geometry"])).buffer(0)
+                if corridor.in_window(shapely.get_coordinates(outline)).any():
+                    found[element["id"]] = outline, tags
     return found
 
 
@@ -123,7 +125,7 @@ class OutlineFinder:
         self.buildings_tree = shapely.STRtree(buildings)
         self.houses = cKDTree(np.array([building.centroid.coords[0] for building in buildings]))
         self.closed = _without_ground(route)
-        self.axis = shapely.LineString(route.axis[::2])
+        self.axis = route.plan(every=2)
         shapely.prepare(self.closed)
         shapely.prepare(self.axis)
         self.taken = []

@@ -30,6 +30,7 @@ func _ready() -> void:
 	_pages.theme = Look.theme()
 	add_child(_pages)
 	world.race.completed.connect(open.bind("results"))
+	world.branches.joined.connect(_forget_map)
 	Input.joy_connection_changed.connect(_on_gamepad_changed)
 	Settings.devices.steering_wheel.connection.connect(func(yes: bool) -> void: _on_gamepad_changed(SteeringWheel.DEVICE, yes))
 	Settings.change.connect(_refresh, CONNECT_DEFERRED)
@@ -223,6 +224,13 @@ func _build_page(which: String) -> MenuPage:
 		map = RoadMap.new(self)
 		_pages.add_child(map)
 	return map
+
+
+## A side road has just been added: the map will be drawn again with it.
+func _forget_map(_stretch: Stretch) -> void:
+	if map and page != map:
+		map.queue_free()
+		map = null
 
 
 ## Esc, the B button or "Back": to the page before, or to the road.

@@ -18,9 +18,10 @@ func _init(world: World) -> void:
 
 # ------------------------------------------------------------------ places
 
-## A point of the centre line of the route; direction = 1 towards Briançon, -1 towards Grenoble.
+## A point of the centre line of the route, or of a side road; direction = 1 towards Briançon, -1 towards Grenoble.
 func on_route(i: int, direction := 1.0) -> Dictionary:
-	i = clampi(i, 1, _world.points.size() - 3)
+	var road := _world.stretch_at(i)
+	i = clampi(i, road.first + 1, road.last - 2)
 	var heading := (_world.points[i + 2] - _world.points[i]).normalized() * direction
 	return {position = _world.points[i], heading = heading, half_width = float(_world.route.width[i]) / 2.0}
 
@@ -112,11 +113,16 @@ func park(j: Player, place: Dictionary) -> void:
 	j.find_axis()
 
 
-## Next (1) or previous (-1) village along the route.
+## Next (1) or previous (-1) village along the route. The places of the side roads come after Briançon; from there, the
+## previous one is where the side road starts.
 func change_village(direction: int) -> void:
 	if _world.race.active():
 		return
 	var km := _world.players[0].km()
+	var road := _world.players[0].road()
+	if direction < 0 and road.is_branch() and _world.players[0].road_km() < _first_village_km(road):
+		_world.menu.skip(go_to.bind(road.junction * float(_world.route.step) / 1000.0))
+		return
 	var villages := _world.villages().duplicate()
 	if direction < 0:
 		villages.reverse()
@@ -124,6 +130,14 @@ func change_village(direction: int) -> void:
 		if (v.km - km) * direction > 0.3 and _world.closures.point_open(int(v.point)):
 			_world.menu.skip(go_to.bind(v.km))
 			return
+
+
+## Kilometre of the first village of a side road, from its start; a little further, to count the car that is there.
+func _first_village_km(road: Stretch) -> float:
+	for village: Dictionary in _world.villages():
+		if road.holds(int(village.point)):
+			return (int(village.point) - road.first) * float(_world.route.step) / 1000.0 + 0.3
+	return INF
 
 
 # ------------------------------------------------------------------ back on the road

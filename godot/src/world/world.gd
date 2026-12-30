@@ -20,17 +20,20 @@ const LOST := 60.0  ## this far from the centre line, the whole route is searche
 @export var home := true  ## false: no menu at start-up (tests)
 
 var route: Dictionary
-var points: PackedVector3Array  ## centre line of the road, one point every 6 m, in world position
+var points: PackedVector3Array  ## centre line of the road, one point every 6 m, in world position: see stretches
 var players: Array[Player] = [Player.new()]  ## one, or two in split screen
 var offset := Vector3.ZERO
 var split_screen: SplitScreen  ## the two halves of the split screen, or nothing
 var network := RoadNetwork.new()
 var road_path: RoadPath  ## the road as the autopilots see it
+var stretches: Array[Stretch] = []  ## the route, then the side roads
+var branches := Branches.new(self)
 var tunnels: Tunnels
 var placement := Placement.new(self)
 var leash := Leash.new(self)
 var race := Race.new()
 var closures := Closures.new()
+var snow_gates := SnowGates.new()
 var waterfalls := Waterfalls.new()
 var ski_lifts := SkiLifts.new()
 var ski_runs := SkiRuns.new()
@@ -63,6 +66,7 @@ func _ready() -> void:
 	_read_route()
 	Materials.prepare()
 	scenery.install(self)
+	_join_branches()
 	_tunnel_lights.install(self)
 	scenery.add_child(_tunnel_lights)
 	_equip(players[0], car, camera, $Hud, _sun, $Sky.environment)
@@ -77,6 +81,8 @@ func _ready() -> void:
 		part.install(self)
 	scenery.add_child(closures)
 	closures.install(self)
+	scenery.add_child(snow_gates)
+	snow_gates.install(self)
 	scenery.add_child(waterfalls)
 	waterfalls.install(self)
 	scenery.add_child(ski_lifts)
@@ -102,16 +108,33 @@ func _ready() -> void:
 
 func _read_route() -> void:
 	route = JSON.parse_string(FileAccess.get_file_as_string("res://assets/route.json"))
-	for p: Array in route.points:
-		points.append(Vector3(p[0], p[1], p[2]))
-	road_path = RoadPath.new(points, float(route.step))
-	tunnels = Tunnels.new(points, route)
+	points = line_of(route)
+	var whole := Stretch.new()
+	whole.last = points.size() - 1
+	stretches.append(whole)
+	road_path = RoadPath.new(float(route.step))
+	road_path.add(points, "res://assets/driving_lines.bin")
 	network.read("res://assets/road_network.bin")
+
+
+## The centre line that a file route.json describes.
+static func line_of(described: Dictionary) -> PackedVector3Array:
+	var line := PackedVector3Array()
+	for p: Array in described.points:
+		line.append(Vector3(p[0], p[1], p[2]))
+	return line
+
+
+func _join_branches() -> void:
+	branches.join()
+	_villages.clear()
+	tunnels = Tunnels.new(points, route)
 
 
 ## A pack of scenery has just been downloaded.
 func _welcome_pack(_key: String) -> void:
 	scenery.list_installed()
+	_join_branches()
 	closures.review()
 	review_soon()
 
@@ -265,6 +288,15 @@ func _dismiss_second_player() -> void:
 
 # ------------------------------------------------------------------ places
 
+## The road that has this point of the centre line.
+func stretch_at(i: int) -> Stretch:
+	for stretch in stretches:
+		if stretch.holds(i):
+			return stretch
+	return stretches[0]
+
+
+## Those of the route first, then those of the side roads.
 func villages() -> Array:
 	if _villages.is_empty():
 		_villages = route.places.filter(func(l: Dictionary) -> bool: return l.type != "hamlet")

@@ -40,7 +40,7 @@ func _draw() -> void:
 	draw_rect(Rect2(640, 128, 170 * revs, 26), ORANGE if revs < 0.9 else Color(1, 0.2, 0.12))
 	_text("R" if v.drivetrain.gear < 0 else str(v.drivetrain.gear), Vector2(730, 112), 64, WHITE)
 	if j and j.fuel:
-		_text(L10n.number(j.km(), 1) + " km", Vector2(730, 210), 42, WHITE)
+		_text(L10n.number(j.road_km(), 1) + " km", Vector2(730, 210), 42, WHITE)
 
 
 func _text(t: String, p: Vector2, font_size: int, c: Color) -> void:

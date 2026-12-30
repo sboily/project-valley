@@ -38,11 +38,11 @@ func apply_ranges(tree: SceneTree) -> void:
 
 
 ## The tile without its detail layers. "forest": in the detailed mountains, where the trees are seen from afar.
-func build(scene: PackedScene, tile_name: String, forest: bool) -> Node3D:
+func build(scene: PackedScene, files: TileFiles, forest: bool) -> Node3D:
 	var tile: Node3D = scene.instantiate()
-	tile.name = "tile_" + tile_name
-	_dress(tile, tile_name)
-	_plant_trees(tile, tile_name, forest)
+	tile.name = "tile_" + files.name
+	_dress(tile, files)
+	_plant_trees(tile, files, forest)
 	return tile
 
 
@@ -58,16 +58,20 @@ static func complete(tile: Node3D) -> void:
 
 
 ## The layer of what only shows close up.
-func build_details(tile_name: String, winter: bool) -> Node3D:
+func build_details(files: TileFiles, winter: bool) -> Node3D:
 	var layer := Node3D.new()
 	layer.name = "details"
 	layer.set_meta("winter", winter)
-	_grow_shrubs(layer, tile_name)
-	_set_rocks(layer, tile_name)
-	_park(layer, tile_name)
+	_grow_shrubs(layer, files)
+	_set_rocks(layer, files)
+	_park(layer, files)
 	if winter:
-		SnowBanks.pile_up(layer, tile_name, clearings.get(tile_name, []))
+		SnowBanks.pile_up(layer, files, clearings_of(files))
 	return layer
+
+
+func clearings_of(files: TileFiles) -> Array:
+	return clearings.get(files.name, [])
 
 
 ## Reads a picture from a background task. Godot 4.8 never lets go of what load() returns inside a task of the
@@ -80,10 +84,10 @@ static func _picture(path: String) -> Texture2D:
 
 ## Gives each surface its material, from the name kept by import_tile.gd. The materials specific to the tile come later,
 ## see complete().
-func _dress(tile: Node3D, tile_name: String) -> void:
+func _dress(tile: Node3D, files: TileFiles) -> void:
 	var to_finish := []
-	tile.set_meta("photo", _picture("res://assets/textures/ground/%s.jpg" % tile_name))
-	tile.set_meta("relief", _picture("res://assets/textures/relief/%s.png" % tile_name))
+	tile.set_meta("photo", _picture(files.photo()))
+	tile.set_meta("relief", _picture(files.picture("relief")))
 	for piece: MeshInstance3D in tile.find_children("*", "MeshInstance3D", true, false):
 		_set_display(piece)
 		var mesh: ArrayMesh = piece.mesh
@@ -91,9 +95,11 @@ func _dress(tile: Node3D, tile_name: String) -> void:
 		for s in mesh.get_surface_count():
 			var material := mesh.surface_get_name(s)
 			if material.begins_with("ground_"):
-				to_finish.append([mesh, s, _neutral if mountain else _picture("res://assets/textures/control/%s.png" % tile_name)])
+				to_finish.append([mesh, s, _neutral if mountain else _picture(files.picture("control"))])
 			elif material.begins_with("roof_flat_"):
 				to_finish.append([mesh, s, null])
+			elif material == "signs" and files.signs:
+				mesh.surface_set_material(s, files.signs)
 			else:
 				mesh.surface_set_material(s, Materials.named(material))
 	tile.set_meta("to_finish", to_finish)
@@ -112,19 +118,19 @@ func _set_display(piece: MeshInstance3D) -> void:
 
 
 ## .trees and .bushes files: raw MultiMesh buffer, 16 floats per plant (transform, tint, species).
-func _plant_trees(tile: Node3D, tile_name: String, forest: bool) -> void:
-	var file := "res://assets/trees/%s.trees" % tile_name
+func _plant_trees(tile: Node3D, files: TileFiles, forest: bool) -> void:
+	var file := files.things("trees")
 	if FileAccess.file_exists(file):
 		var reach := tree_range * (FOREST_SHARE if forest else 1.0) + HALF_TILE
-		var there := Clearing.thin(_floats(file), FLOATS, clearings.get(tile_name, []), Garages.CROWN)
+		var there := Clearing.thin(_floats(file), FLOATS, clearings_of(files), Garages.CROWN)
 		var plants := _group(tile, _far_tree if forest else _tree, there, FLOATS, reach)
 		plants.add_to_group("far_trees" if forest else "trees")
 
 
-func _grow_shrubs(layer: Node3D, tile_name: String) -> void:
-	var file := "res://assets/bushes/%s.bushes" % tile_name
+func _grow_shrubs(layer: Node3D, files: TileFiles) -> void:
+	var file := files.things("bushes")
 	if FileAccess.file_exists(file):
-		var there := Clearing.thin(_floats(file), FLOATS, clearings.get(tile_name, []), Garages.CROWN / 2.0)
+		var there := Clearing.thin(_floats(file), FLOATS, clearings_of(files), Garages.CROWN / 2.0)
 		_group(layer, _shrub, there, FLOATS, tree_range * SHRUB_SHARE + HALF_TILE).add_to_group("shrubs")
 
 
@@ -145,14 +151,14 @@ static func _by_model(file: String, models: int) -> Array[PackedFloat32Array]:
 
 
 ## .rocks file: 12 models (transform, tint, solid or not). Large boulders near a road stop the car.
-func _set_rocks(layer: Node3D, tile_name: String) -> void:
-	var file := "res://assets/rocks/%s.rocks" % tile_name
+func _set_rocks(layer: Node3D, files: TileFiles) -> void:
+	var file := files.things("rocks")
 	if not FileAccess.file_exists(file):
 		return
 	var body := StaticBody3D.new()
 	var buffers := _by_model(file, Props.ROCKS)
 	for k in Props.ROCKS:
-		buffers[k] = Clearing.thin(buffers[k], FLOATS, clearings.get(tile_name, []), 0.5)
+		buffers[k] = Clearing.thin(buffers[k], FLOATS, clearings_of(files), 0.5)
 		if buffers[k].is_empty():
 			continue
 		var boulder := k < BOULDERS
@@ -180,8 +186,8 @@ static func _add_boulder_shapes(body: StaticBody3D, box: AABB, t: PackedFloat32A
 
 
 ## .objects file: 16 models (parked cars, tables). All of them stop the car.
-func _park(layer: Node3D, tile_name: String) -> void:
-	var file := "res://assets/objects/%s.objects" % tile_name
+func _park(layer: Node3D, files: TileFiles) -> void:
+	var file := files.things("objects")
 	if not FileAccess.file_exists(file):
 		return
 	var body := StaticBody3D.new()
@@ -212,10 +218,10 @@ static func _place(t: PackedFloat32Array, i: int) -> Vector3:
 
 
 ## .grass file: count of each 64 m square, then 12 floats per tuft.
-func build_grass(tile_name: String) -> Node3D:
+func build_grass(files: TileFiles) -> Node3D:
 	var layer := Node3D.new()
 	layer.name = "grass"
-	var file := "res://assets/grass/%s.grass" % tile_name
+	var file := files.things("grass")
 	if not FileAccess.file_exists(file):
 		return layer
 	var raw := FileAccess.get_file_as_bytes(file)
@@ -223,7 +229,7 @@ func build_grass(tile_name: String) -> Node3D:
 	for k in GRASS_CELLS:
 		var size := raw.decode_u32(k * 4) * 12 * 4
 		if size > 0:
-			var there := Clearing.thin(raw.slice(cursor, cursor + size).to_float32_array(), 12, clearings.get(tile_name, []))
+			var there := Clearing.thin(raw.slice(cursor, cursor + size).to_float32_array(), 12, clearings_of(files))
 			var tufts := _group(layer, _tuft, there, 12, grass_range + HALF_CELL)
 			tufts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			tufts.visible = grass_range > 0.0

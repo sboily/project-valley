@@ -54,12 +54,22 @@ func is_close() -> bool:
 	return _all().any(func(station: Dictionary) -> bool: return _place(station.pumps[0]).distance_squared_to(_player.world_position()) < 1600.0)
 
 
+## There is none along the side roads: the one of the route nearest to where this one starts.
+func _from_side_road() -> Dictionary:
+	var found := {}
+	for station: Dictionary in _all():
+		var distance := _player.road_km() + absf(float(station.km) - _player.route_km())
+		if found.is_empty() or distance < found.km:
+			found = {name = station.name, km = distance, behind = false}
+	return found
+
+
 ## Station to go to: the next one ahead, or the one just passed if the other is too far for what is left.
 ## {name, km: distance by road, behind}, or nothing.
 func upcoming() -> Dictionary:
-	var points := _world.points
-	var i := _player.index
-	var road := points[mini(i + 1, points.size() - 1)] - points[maxi(i - 1, 0)]
+	if _player.road().is_branch():
+		return _from_side_road()
+	var road := _world.road_path.forward(_player.index)
 	var direction := signf(road.dot(_player.car.global_basis.z))
 	var found := {}
 	var lowest := INF

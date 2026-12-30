@@ -42,7 +42,7 @@ func _add_races(column: VBoxContainer) -> void:
 
 func _add_conditions(column: VBoxContainer) -> void:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var villages: Array = _world.villages().map(func(place: Dictionary) -> String: return place.name)
+	var villages: Array = _world.race.courses.places().map(func(place: Dictionary) -> String: return place.name)
 	_custom = [ChoiceRow.new(tr("Start point"), "custom_from", villages, villages), ChoiceRow.new(tr("Finish"), "custom_to", villages, villages)]
 	for row in _custom:
 		column.add_child(row)
@@ -66,12 +66,11 @@ func _show_choice() -> void:
 	for key: String in _rows:
 		var row: RaceRow = _rows[key]
 		var course := _world.race.courses.describe(key)
-		var open := _world.closures.stretch_open(course.from, course.to)
-		row.display(course.km, open, key == chosen)
+		row.display(course.km, course.open, key == chosen)
 		if key == chosen:
 			_detail.text = _description(course)
-			_go.disabled = course.km < SHORTEST or not open
-			_go.text = tr("Choose two different villages") if course.km < SHORTEST else tr("To the start!") if open else tr("Scenery not downloaded")
+			_go.disabled = course.km < SHORTEST or not course.open
+			_go.text = tr("Choose two different villages") if course.km < SHORTEST else tr("To the start!") if course.open else tr("Scenery not downloaded")
 			if _go.is_inside_tree():
 				_go.focus_neighbor_top = _go.get_path_to(row)  # with a gamepad, the way back to the list
 
@@ -79,6 +78,8 @@ func _show_choice() -> void:
 ## Length, climb and best times.
 func _description(course: Dictionary) -> String:
 	var text := "%s km" % L10n.number(course.km, 1)
+	if _world.race.courses.missing_branch(course.choice) != "":
+		return text + tr(": this road is a download of its own, on the page Scenery of the menu")
 	if absi(course.climb) > 20:
 		text += tr(", %d m %s") % [absi(course.climb), tr("higher at the finish") if course.climb > 0 else tr("lower at the finish")]
 	var records: Dictionary = Settings.records.get(course.key, {})

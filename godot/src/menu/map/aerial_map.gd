@@ -32,7 +32,7 @@ var _far_photos := {}  ## Vector2 -> photo
 var _tile_photos := {}  ## Vector2i -> photo, or null while it is being read
 var _roads: Array[PackedVector2Array] = []
 var _frames: Array[Rect2] = []
-var _simple_route := PackedVector2Array()
+var _simple_routes: Array[PackedVector2Array] = []  ## the route and the side roads, for a small scale
 var _goal := Vector2.INF  ## animated glide towards a village
 var _goal_zoom := 0.0
 var _plate := StyleBoxFlat.new()  ## town entrance sign
@@ -71,8 +71,16 @@ func _read_roads() -> void:
 		for p in line:
 			frame = frame.expand(p)
 		_frames.append(frame.grow(10.0))
-	for i in range(0, _roads[0].size(), SIMPLER):
-		_simple_route.append(_roads[0][i])
+	for stretch in _world.stretches:
+		_simple_routes.append(_line(stretch.first, stretch.last, SIMPLER))
+
+
+## The centre line of the route or of a side road between two of its points, one out of "every".
+func _line(first: int, last: int, every := 1) -> PackedVector2Array:
+	var line := PackedVector2Array()
+	for i in range(first, last + 1, every):
+		line.append(Vector2(_world.points[i].x, _world.points[i].z))
+	return line
 
 
 # ---------------------------------------------------------------------- movement
@@ -175,7 +183,7 @@ func _draw_photos(view: Rect2) -> void:
 
 
 func _photo_path(c: Vector2i) -> String:
-	return "res://assets/textures/ground/%s.jpg" % _world.scenery.installed[c]
+	return _world.scenery.installed[c].photo()
 
 
 ## Close up, the sharper photos of the game's tiles, read on demand.
@@ -207,7 +215,9 @@ func _world_to_screen() -> Transform2D:
 func _draw_roads(view: Rect2) -> void:
 	var network := _world.network
 	var visibles: Array[int] = []
-	for road in range(1, _roads.size()):
+	for road in _roads.size():
+		if network.on_route(road):
+			continue
 		var important := network.importance(road) <= 4
 		if _frames[road].intersects(view) and (important or zoom > SMALL_ROADS_FROM) and (not network.is_private(road) or zoom > PRIVATE_ROADS_FROM):
 			visibles.append(road)
@@ -222,12 +232,18 @@ func _draw_roads(view: Rect2) -> void:
 func _draw_route() -> void:
 	var from_afar := zoom < 0.05
 	var t := _world_to_screen()
-	var line := t * (_simple_route if from_afar else _roads[0])
 	var width := maxf(_world.network.half_widths[0] * 2.0 * zoom, 4.0)
-	draw_polyline(line, Color(0.08, 0.08, 0.08, 0.85), width + 3.0, true)
-	draw_polyline(line, Look.YELLOW, width, true)
+	var lines: Array[PackedVector2Array] = []
+	if from_afar:
+		lines = _simple_routes
+	else:
+		lines.assign(range(_roads.size()).filter(_world.network.on_route).map(func(road: int) -> PackedVector2Array: return _roads[road]))
+	for line in lines:
+		draw_polyline(t * line, Color(0.08, 0.08, 0.08, 0.85), width + 3.0, true)
+	for line in lines:
+		draw_polyline(t * line, Look.YELLOW, width, true)
 	for closed in _world.closures.closed_stretches:
-		var part := _simple_route.slice(closed.x / SIMPLER, closed.y / SIMPLER + 1) if from_afar else _roads[0].slice(closed.x, closed.y + 1)
+		var part := _line(closed.x, closed.y, SIMPLER if from_afar else 1)
 		if part.size() > 1:
 			draw_polyline(t * part, Color("8b9096"), width, true)
 
@@ -267,7 +283,7 @@ func _draw_places() -> void:
 
 
 static func _rank(place: Dictionary) -> int:
-	if place.type in ["city", "town"] or place.name in LANDMARKS:
+	if place.type in ["city", "town", "col"] or place.name in LANDMARKS:
 		return 0
 	return 1 if place.type == "village" else 2
 

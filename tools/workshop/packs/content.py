@@ -1,4 +1,5 @@
-"""What goes into each pack: cars and materials, what the whole route needs, one per stretch of route, and the music."""
+"""What goes into each pack: cars and materials, what the whole route needs, one per stretch of route, one per side
+road, and the music."""
 
 import itertools
 import json
@@ -6,7 +7,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from workshop.paths import ASSETS, ROUTE
+from workshop.paths import ASSETS, BRANCHES, ROUTE
 
 # Where the route is cut (km): just after a town, so that each stretch reaches the town it is named after.
 CUTS = {
@@ -47,6 +48,7 @@ TILE_FILES = (
     ("objects", "objects"),
     ("snow", "snow"),
 )
+BRANCH_TITLES = {"galibier": "Climb of the Col du Galibier"}
 MUSIC = ("radio", "radio/jazz", "radio/blues", "radio/rock", "radio/techno")
 TILE_SIDE = 512  # m
 
@@ -59,6 +61,7 @@ class Pack:
     description: dict = field(default_factory=dict)  # more for the manifest
     tiles: list | None = None  # only for a stretch of route
     extra: bool = False  # the route does without it: listed apart, games before version 0.5.0 do not know such packs
+    branch: bool = False  # a side road: an extra too, in a list that games before version 0.10.0 do not read
 
 
 def _folder(name):
@@ -82,11 +85,15 @@ def _tiles_by_stretch():
     return stretches
 
 
+def _key(start, end):
+    return f"km-{start:03.0f}-{end:03.0f}"
+
+
 def _stretch(start, end, tiles):
     tiles = sorted(tiles)
     files = [f"{folder}/{tile}.{extension}" for tile in tiles for folder, extension in TILE_FILES]
     return Pack(
-        key=f"km-{start:03.0f}-{end:03.0f}",
+        key=_key(start, end),
         title=f"{CUTS[start]} – {CUTS[end]}",
         paths=[f"assets/{file}" for file in files if (ASSETS / file).exists()],
         description={"from": round(start), "to": round(end)},
@@ -94,13 +101,31 @@ def _stretch(start, end, tiles):
     )
 
 
+def _branch(name, title, stretches):
+    """A side road. It needs the stretches of the route whose photos and snowbanks its tiles use."""
+    root = BRANCHES / name
+    folders = sorted({file.parent.relative_to(ASSETS).as_posix() for file in root.rglob("*") if file.is_file()})
+    laid_over = {file.stem for file in (root / "tiles").glob("*.gltf")}
+    needs = [_key(*ends) for ends, tiles in stretches.items() if laid_over & set(tiles)]
+    points = json.loads((root / "route.json").read_text())
+    return Pack(
+        key=name,
+        title=title,
+        paths=[file for folder in folders for file in _folder(folder)],
+        description={"length": round(len(points["points"]) * points["step"] / 1000), "needs": needs},
+        branch=True,
+    )
+
+
 def all_packs():
     """In the order in which the game shows them."""
     core = [file for name in CORE for file in _folder(name)]
     whole_route = [f"assets/{file}" for file in MAP_FILES] + [file for name in MAP for file in _folder(name)]
+    stretches = _tiles_by_stretch()
     return [
         Pack("core", "Cars, sounds and materials", core),
         Pack("map", "The whole route and the distant mountains", whole_route),
-        *(_stretch(start, end, tiles) for (start, end), tiles in _tiles_by_stretch().items()),
+        *(_stretch(start, end, tiles) for (start, end), tiles in stretches.items()),
+        *(_branch(name, title, stretches) for name, title in BRANCH_TITLES.items() if (BRANCHES / name).exists()),
         Pack("music", "Stations of the car radio", [file for name in MUSIC for file in _folder(name)], extra=True),
     ]

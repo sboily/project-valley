@@ -18,22 +18,23 @@ enum {DETAILS, GRASS}  ## the two layers
 
 var tiles := {}  ## Vector2i -> displayed tile
 var names := {}  ## Vector2i -> name of the tile, for every tile of the map
-var installed := {}  ## the same, for those whose files are there
+var installed: Dictionary[Vector2i, TileFiles] = {}  ## those whose files are there
 var _world: World
 var _dresser := TileDresser.new()
 var _mountains := {}  ## tiles of the detailed mountains, all along the route
 var _radius := 2300.0
 var _missing := 1  ## tiles in range not requested yet
-var _reading := {}  ## Vector2i -> file being read
+var _reading := {}  ## Vector2i -> TileFiles being read
 var _dressing := {}  ## Vector2i -> dressing task
-var _dressed := {}  ## Vector2i -> [dressed tile, physics bodies], to add to the world
+var _dressed := {}  ## Vector2i -> [dressed tile, physics bodies, its TileFiles], to add to the world
 var _bodies := {}  ## Vector2i -> [[parent, physics body]] to add when a car comes near
 var _layers := {}  ## (x, y, layer) -> node that holds a tile's details or grass
 var _layer_tasks := {}  ## (x, y, layer) -> task that builds it
-var _built_layers := {}  ## (x, y, layer) -> [node, physics bodies]
+var _built_layers := {}  ## (x, y, layer) -> [node, physics bodies, TileFiles of the tile]
 var _near: Array[Vector2i] = []  ## tiles close enough to receive their collisions, nearest first
 var _mutex := Mutex.new()
 var _relief := DistantRelief.new()
+var _origin := Vector2i.ZERO  ## tile that has the cell (0, 0)
 
 
 func install(world: World) -> void:
@@ -41,13 +42,33 @@ func install(world: World) -> void:
 	# nothing moves in there; otherwise Godot waits for the graphics card each time a group of trees arrives
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var origin: Array = world.route.tile_origin
-	for d: Array in world.route.tiles + world.route.off_corridor:
-		names[Vector2i(int(d[0]) - int(origin[0]), int(d[1]) - int(origin[1]))] = "%d_%d" % [d[0], d[1]]
-	for d: Array in world.route.massif:
-		_mountains[Vector2i(int(d[0]) - int(origin[0]), int(d[1]) - int(origin[1]))] = true
+	_origin = Vector2i(int(origin[0]), int(origin[1]))
+	_read_tiles(world.route)
 	list_installed()
 	_dresser.clearings = Garages.clearings(origin)
 	add_child(_relief)
+
+
+## described: content of a file route.json. Returns the tiles that it brings.
+func _read_tiles(described: Dictionary) -> Array[Vector2i]:
+	var brought: Array[Vector2i] = []
+	for d: Array in described.tiles + described.off_corridor:
+		var c := Vector2i(int(d[0]), int(d[1])) - _origin
+		names[c] = "%d_%d" % [d[0], d[1]]
+		brought.append(c)
+	for d: Array in described.massif:
+		_mountains[Vector2i(int(d[0]), int(d[1])) - _origin] = true
+	return brought
+
+
+## The scenery of a side road, instead of what the route has at the same place. Tiles already there give way to it.
+func lay_over(described: Dictionary, folder: String) -> void:
+	var signs := Materials.signs_of(folder)
+	_relief.lay_over(folder)
+	for c in _read_tiles(described):
+		installed[c] = TileFiles.new(names[c], folder, signs)
+		if tiles.has(c):
+			_take_away(c)
 
 
 func _exit_tree() -> void:
@@ -77,7 +98,7 @@ static func cell_at(p: Vector3) -> Vector2i:
 func list_installed() -> void:
 	for c: Vector2i in names:
 		if not installed.has(c) and Packs.has_tile(names[c]):
-			installed[c] = names[c]
+			installed[c] = TileFiles.new(names[c])
 
 
 ## No tile of the map is missing.
@@ -152,7 +173,7 @@ func cover_with_snow() -> void:
 
 func _set_snow(layer: Node3D, c: Vector2i) -> void:
 	if _world.season.winter:
-		SnowBanks.pile_up(layer, installed[c], _dresser.clearings.get(installed[c], []))
+		SnowBanks.pile_up(layer, installed[c], _dresser.clearings_of(installed[c]))
 	else:
 		SnowBanks.clear(layer)
 
@@ -207,9 +228,8 @@ func review() -> void:
 	_near.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _distance(a) < _distance(b))
 	wanted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return _priority(a) < _priority(b))
 	for c in wanted.slice(0, maxi(0, MAX_REQUESTS - _reading.size() - _dressing.size())):
-		var file := "res://assets/tiles/%s.gltf" % installed[c]
-		if ResourceLoader.load_threaded_request(file, "PackedScene") == OK:
-			_reading[c] = file
+		if ResourceLoader.load_threaded_request(installed[c].model(), "PackedScene") == OK:
+			_reading[c] = installed[c]
 
 
 ## One tile at a time: freeing them takes a while. All at once behind the waiting screen.
@@ -218,15 +238,19 @@ func _remove_distant_tiles() -> void:
 	for c: Vector2i in tiles.keys():
 		if _distance(c) <= _reach(c) + HYSTERESIS or _kept_for_car(c):
 			continue
-		tiles[c].queue_free()
-		tiles.erase(c)
-		for k in 2:
-			_layers.erase(Vector3i(c.x, c.y, k))
-		_free_bodies(_bodies.get(c, []))
-		_bodies.erase(c)
-		_relief.show_tile(installed[c], true)
+		_take_away(c)
 		if not waiting:
 			return
+
+
+func _take_away(c: Vector2i) -> void:
+	tiles[c].queue_free()
+	tiles.erase(c)
+	for k in 2:
+		_layers.erase(Vector3i(c.x, c.y, k))
+	_free_bodies(_bodies.get(c, []))
+	_bodies.erase(c)
+	_relief.show_tile(names[c], true)
 
 
 func _wanted_tiles() -> Array[Vector2i]:
@@ -272,21 +296,21 @@ func _remove_layer(q: Vector3i) -> void:
 
 # ------------------------------------------------------------------ background tasks
 
-## "installed" may change meanwhile: the name of the tile is given to the tasks.
-func _build_tile(c: Vector2i, tile_name: String, scene: PackedScene) -> void:
-	var tile := _dresser.build(scene, tile_name, _mountains.has(c))
+## "installed" may change meanwhile: the files of the tile are given to the tasks.
+func _build_tile(c: Vector2i, files: TileFiles, scene: PackedScene) -> void:
+	var tile := _dresser.build(scene, files, _mountains.has(c))
 	tile.position = Vector3(c.x * TILE, 0, -c.y * TILE)
 	var bodies := _detach_bodies(tile)
 	_mutex.lock()
-	_dressed[c] = [tile, bodies]  # nothing else: the game walks through _bodies at the same time
+	_dressed[c] = [tile, bodies, files]  # nothing else: the game walks through _bodies at the same time
 	_mutex.unlock()
 
 
-func _build_layer(q: Vector3i, tile_name: String) -> void:
-	var layer := _dresser.build_grass(tile_name) if q.z == GRASS else _dresser.build_details(tile_name, _world.season.winter)
+func _build_layer(q: Vector3i, files: TileFiles) -> void:
+	var layer := _dresser.build_grass(files) if q.z == GRASS else _dresser.build_details(files, _world.season.winter)
 	var bodies := _detach_bodies(layer)
 	_mutex.lock()
-	_built_layers[q] = [layer, bodies]
+	_built_layers[q] = [layer, bodies, files]
 	_mutex.unlock()
 
 
@@ -316,7 +340,8 @@ func _process(_delta: float) -> void:
 ## The tiles that have been read go to a background task.
 func _start_dressing() -> void:
 	for c: Vector2i in _reading.keys():
-		var file: String = _reading[c]
+		var files: TileFiles = _reading[c]
+		var file := files.model()
 		var state := ResourceLoader.load_threaded_get_status(file)
 		if state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			continue
@@ -325,8 +350,8 @@ func _start_dressing() -> void:
 			_do_without(c, file)
 			continue
 		var scene: PackedScene = ResourceLoader.load_threaded_get(file)
-		if _distance(c) < _reach(c) + HYSTERESIS:
-			_dressing[c] = WorkerThreadPool.add_task(_build_tile.bind(c, installed[c], scene))
+		if files == installed[c] and _distance(c) < _reach(c) + HYSTERESIS:
+			_dressing[c] = WorkerThreadPool.add_task(_build_tile.bind(c, files, scene))
 
 
 ## A missing or damaged file: the tile no longer counts as installed, and the road is closed there.
@@ -356,11 +381,15 @@ func _add_tiles(deadline: int) -> bool:
 		if result == null:
 			continue
 		var tile: Node3D = result[0]
+		if result[2] != installed[c]:  # a side road has been laid over it in the meantime
+			_free_bodies(result[1])
+			tile.free()
+			continue
 		_bodies[c] = result[1]
 		TileDresser.complete(tile)
 		add_child(tile)
 		tiles[c] = tile
-		_relief.show_tile(installed[c], false)
+		_relief.show_tile(names[c], false)
 		_fill_out(c)
 		if _distance(c) < PHYSICS_RADIUS:
 			_near.append(c)
@@ -374,7 +403,7 @@ func _add_layers(deadline: int) -> bool:
 		var result: Variant = _collect(_layer_tasks, _built_layers, q)
 		if result == null:
 			continue
-		_attach_layer(q, result[0], result[1])
+		_attach_layer(q, result[0], result[1], result[2])
 		if Time.get_ticks_usec() > deadline:
 			return false
 	return true
@@ -394,9 +423,9 @@ func _add_bodies(deadline: int) -> bool:
 
 
 ## A layer is ready: it joins its tile, if that is still there.
-func _attach_layer(q: Vector3i, layer: Node3D, bodies: Array) -> void:
+func _attach_layer(q: Vector3i, layer: Node3D, bodies: Array, files: TileFiles) -> void:
 	var c := Vector2i(q.x, q.y)
-	if not tiles.has(c):
+	if not tiles.has(c) or files != installed[c]:
 		_free_bodies(bodies)
 		layer.free()
 		return

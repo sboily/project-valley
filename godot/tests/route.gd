@@ -1,7 +1,8 @@
 extends "res://tests/support/game_test.gd"
 ## Autopilot: drives along a piece of the route and reports blockages, falls and departures from the road.
-## Godot --headless --fixed-fps 60 --path godot --script res://tests/route.gd -- START_KM END_KM [i]   ("i": inside
-## view; without --headless, also measures smoothness)
+## Godot --headless --fixed-fps 60 --path godot --script res://tests/route.gd -- START_KM END_KM [i] [ROAD]
+## "i": inside view; ROAD: a side road, "galibier", the kilometres are then its own. Without --headless, also measures
+## smoothness.
 
 const Autopilot := preload("res://tests/support/autopilot.gd")
 const FrameTimes := preload("res://tests/support/frame_times.gd")
@@ -22,7 +23,11 @@ func run() -> void:
 	var start_km := float(arguments[0])
 	var end_km := float(arguments[1])
 	open_world(start_km)
-	if arguments.size() > 2:
+	if arguments.size() > 2 and arguments[-1] != "i":
+		start_km += world.branches.find(arguments[-1]).first * float(world.route.step) / 1000.0
+		end_km += world.branches.find(arguments[-1]).first * float(world.route.step) / 1000.0
+		world.placement.go_to(start_km)
+	if "i" in arguments:
 		world.camera.view = world.camera.View.INTERIOR
 	var player: Node = world.players[0]
 	player.car.keyboard = false
@@ -52,7 +57,7 @@ func _set_off() -> void:
 
 func _is_over(end_km: float) -> bool:
 	var player: Node = world.players[0]
-	return player.km() >= end_km or player.index >= world.points.size() - 8 or troubles.size() > TOO_MANY or time > TOO_LONG
+	return player.km() >= end_km or player.index >= player.road().last - 8 or troubles.size() > TOO_MANY or time > TOO_LONG
 
 
 func _drive() -> void:

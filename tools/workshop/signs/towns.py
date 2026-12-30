@@ -2,7 +2,6 @@
 
 import numpy as np
 
-from workshop.shapes.polylines import runs
 from workshop.signs import panels
 from workshop.signs.site import INWARD, OUTWARD, widened
 
@@ -71,7 +70,7 @@ class TownSigns:
         traits, route = self.traits, self.traits.route
         lined = route.built_up | widened(route.built_up, 41)
         slow = widened((route.speed_limit <= 50) & lined, 9)
-        for start, end in runs(slow & traits.two_way):
+        for start, end in route.runs(slow & traits.two_way):
             if (end - start) * route.step < 300:
                 continue
             first, last = traits.kilometre(start) - 0.5, traits.kilometre(end) + 0.5

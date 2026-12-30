@@ -14,7 +14,7 @@ import shapely
 from scipy.ndimage import gaussian_filter1d, minimum_filter1d
 from scipy.spatial import cKDTree
 
-from workshop.paths import ASSETS, MESHES
+from workshop.paths import ASSETS, ASSETS_OF_ROUTE, BRANCH, MESHES
 from workshop.route_file import RouteFile
 from workshop.shapes.polylines import tangents, to_the_left
 
@@ -89,6 +89,19 @@ class Tile:
     triangles: list = field(default_factory=list)
     poles: list = field(default_factory=list)
     ranks: dict = field(default_factory=dict)  # (place along the road, side) -> first vertex of this cross-section
+
+    def add(self, file):
+        """What another .snow file holds: that of the route, along a branch."""
+        content = file.read_bytes()
+        vertices, indices, poles = np.frombuffer(content, "<i4", 3)
+        ends = np.cumsum([12, vertices * 24, indices * 4, poles * 16])
+        parts = [
+            np.frombuffer(content[a:b], kind)
+            for a, b, kind in zip(ends[:-1], ends[1:], ("<f4", "<i4", "<f4"), strict=True)
+        ]
+        self.triangles += (parts[1].reshape(-1, 3) + len(self.vertices)).tolist()
+        self.vertices += parts[0].reshape(-1, 6).tolist()
+        self.poles += parts[2].reshape(-1, 4).tolist()
 
     def write(self, file):
         vertices = np.array(self.vertices, "<f4").reshape(-1, 6)
@@ -209,6 +222,10 @@ def main():
     folder.mkdir(exist_ok=True)
     for old in folder.glob("*.snow"):
         old.unlink()
+    if BRANCH:
+        for (i, j), tile in snowbanks.tiles.items():
+            if (of_route := ASSETS_OF_ROUTE / "snow" / f"{i}_{j}.snow").exists():
+                tile.add(of_route)
     size = sum(tile.write(folder / f"{i}_{j}.snow") for (i, j), tile in snowbanks.tiles.items())
     poles = sum(len(tile.poles) for tile in snowbanks.tiles.values())
     print(

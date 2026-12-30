@@ -10,10 +10,12 @@ import shapely
 from scipy.ndimage import gaussian_filter1d, median_filter
 from scipy.spatial import cKDTree
 
+from workshop.geometry import measured_bends
 from workshop.shapes.polylines import distances_along, resample, tangents, to_the_left
 
 # standard deviations of the smoothing, in points 1 m apart
 SMOOTH, SMOOTH_IN_ROUNDABOUT, SMOOTH_SHARP_BEND = 6, 2.2, 9.5
+SMOOTH_HAIRPIN = 3  # of a mountain pass: the road does turn as short as that
 SHARP_BEND = 11  # radius under which a bend is widened: a car could not take it without touching the pavement (m)
 LINK_REACH = 14  # length taken from both carriageways to link them (m)
 LANE = 3.6  # usual width of a lane, from which the number of lanes is deduced (m)
@@ -21,6 +23,8 @@ SHOULDER = 0.9  # paved width added to the width given by BD TOPO, for both side
 # Between two points of the axis: STEP, but for a hair (m). This is what came out of the first route published. With any
 # other value all the points would slide a little, and players would have to download everything again.
 SPACING = 3.0000271015923747
+HAIRPIN = 13  # radius under which the road of a pass is wider (m)
+WIDER_IN_HAIRPIN = 3.2  # by this much (m)
 FLARE = 1.25  # widening of each half of the road at the entrance of a roundabout (m)
 
 
@@ -50,10 +54,13 @@ class CrossSection:
     half_width: np.ndarray  # of what is paved (m)
 
 
-def draw_line(segments, path):
+def draw_line(segments, path, mountain_pass=False):
     """Axis of the route; path: (rank of the segment, 1 or -1: direction in which it is followed)."""
     raw, numbers = _end_to_end(segments, path)
-    line = _smoothed(raw, np.array([float(segments[n].roundabout) for n in numbers]))
+    if mountain_pass:
+        raw, numbers = measured_bends.redraw(raw, numbers)
+    in_roundabout = np.array([float(segments[n].roundabout) for n in numbers])
+    line = _smoothed(raw, in_roundabout, SMOOTH_HAIRPIN if mountain_pass else SMOOTH_SHARP_BEND)
     done = distances_along(line)
     wanted = np.arange(int(done[-1] / SPACING) + 1) * SPACING  # what is left at the end, less than a step, is dropped
     axis = np.stack([np.interp(wanted, done, line[:, k]) for k in (0, 1)], 1)
@@ -92,20 +99,31 @@ def _link_carriageways(pieces, numbers, m, n):
     numbers[m] = np.full(count - 1, n)
 
 
-def _smoothed(raw, in_roundabout):
-    """Smoothed line, but true to the circle in the roundabouts and wider in the junctions with a sharp angle."""
+def _smoothed(raw, in_roundabout, sharp_bend):
+    """Smoothed line, but true to the circle in the roundabouts; sharp_bend: smoothing of the sharp angles."""
 
     def smoothed(deviation):
         return np.stack([gaussian_filter1d(raw[:, k], deviation, mode="nearest") for k in (0, 1)], 1)
 
     circle = gaussian_filter1d(np.convolve(in_roundabout, np.ones(9), "same").clip(0, 1), 4)[:, None]
     line = smoothed(SMOOTH) * (1 - circle) + smoothed(SMOOTH_IN_ROUNDABOUT) * circle
+    sharp = (_curvature(line) > 1 / SHARP_BEND) & (circle[:, 0] < 0.02)
+    wide = gaussian_filter1d(np.convolve(sharp, np.ones(45), "same").clip(0, 1), 6)[:, None] * (1 - circle)
+    return line * (1 - wide) + smoothed(sharp_bend) * wide
+
+
+def _curvature(line):
     speed = np.gradient(line, axis=0)
     heading = np.unwrap(np.arctan2(speed[:, 1], speed[:, 0]))
-    curvature = np.abs(np.gradient(gaussian_filter1d(heading, 1.5))) / np.maximum(np.hypot(*speed.T), 0.2)
-    sharp = (curvature > 1 / SHARP_BEND) & (circle[:, 0] < 0.02)
-    wide = gaussian_filter1d(np.convolve(sharp, np.ones(45), "same").clip(0, 1), 6)[:, None] * (1 - circle)
-    return line * (1 - wide) + smoothed(SMOOTH_SHARP_BEND) * wide
+    return np.abs(np.gradient(gaussian_filter1d(heading, 1.5))) / np.maximum(np.hypot(*speed.T), 0.2)
+
+
+def widen_hairpins(line, section):
+    """Two cars need more room to meet in a hairpin than on a straight road."""
+    turning = (_curvature(line.axis) > 1 / HAIRPIN).astype(float)
+    wider = WIDER_IN_HAIRPIN * gaussian_filter1d(np.convolve(turning, np.ones(3), "same").clip(0, 1), 1.5)
+    section.full_width = section.full_width + wider
+    section.half_width = section.half_width + wider / 2
 
 
 def cross_section(segments, line):

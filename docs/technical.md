@@ -74,6 +74,13 @@ It needs [uv](https://docs.astral.sh/uv/) (Python and its packages are then inst
 and others, and needs about 25 GB of disk space. What is already in `data/` is not downloaded again. Please keep the request
 rates in `tools/workshop/download/client.py`: these services are free and shared.
 
+**A side road** is built once the route is: `BRANCH=galibier tools/build.sh`. `BRANCHES`, in `download/corridor.py`, says where it starts and goes.
+The geometry step then builds the route and the side road together, around the latter only, and `geometry/overlay.py` keeps the tiles that differ from
+those of the route. They go into `godot/assets/branches/galibier/`, with the same subfolders: nothing of the route is touched, and nobody who does not
+want the side road has anything to download again.
+Where BD TOPO cuts a hairpin short, its centre line is measured on the aerial photograph and written in `geometry/measured_bends.py`: look at each of them,
+opponents get stuck in those that are tighter than they really are.
+
 A change made by hand in `blender/grenoble-monetier.blend` does not reach Godot by itself, and `build.sh` overwrites that file.
 
 ## Downloadable scenery
@@ -85,6 +92,7 @@ The program weighs a few megabytes, the scenery several gigabytes. It is cut int
 | `core` | cars, sounds, sky, materials |
 | `map` | the route, the distant mountains, everything that covers the whole region |
 | `km-000-019`, `km-019-035`, `km-035-052`, `km-052-079`, `km-079-103`, `km-103-116` | the tiles around these kilometres |
+| `galibier` | a side road, the climb of the Col du Galibier: optional, needs `km-079-103`, and under `branches` in the list, where games before version 0.10.0 do not look |
 | `music` | the stations of the car radio: optional, and under `extras` in the list, where games before version 0.5.0 do not look |
 
 At first start a page offers the stretches. You can drive as soon as `core`, `map` and one stretch are there; the others join the game
@@ -154,6 +162,10 @@ To keep the game smooth:
 - **Races.** `workshop/road/driving_lines.py` computes the line through every bend, `road_path.gd` the possible speed, `driver.gd` drives with wheel
   and pedals. The events are in `courses.gd` (`RACES`: one more line adds a race), the opponents and their levels in `opponents.gd`, the points in `race.gd`.
   Further than 340 m from the players, an opponent moves along the road without physics.
+- **Side roads.** `branches.gd` adds the points, streets and places of a side road after those of the route, as soon as its pack is there, even while
+  playing. `World.stretches` lists the roads (`stretch.gd`): never go from the last point of one to the first of the next. `player.km()` counts through all of them,
+  `player.road_km()` from the start of the road where the player is. The tiles of a side road are shown instead of those of the route of the same name
+  (`tile_files.gd`), which still give their photos. Its barriers are in `snow_gates.gd`, the cars that turn off in `turn_offs.gd`.
 - **Traffic.** Cars drive on the main route in both directions; density is `TRAFFICS` in `settings.gd`. The side streets stay empty.
 - **Cars of the traffic.** A model is a few outlines in `workshop/cars/traffic_cars.py`; its shape comes from `traffic_shape.py`, its four views from
   `traffic_drawing.py` and `traffic_ends.py`, on a sheet that also holds the relief of the joints and the lamps. The parked cars are the same, whole, with

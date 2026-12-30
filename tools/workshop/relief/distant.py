@@ -13,6 +13,7 @@ from scipy.ndimage import gaussian_filter, map_coordinates
 
 from workshop.download.corridor import squares_in_sight
 from workshop.frame import ORIGIN_EAST, ORIGIN_NORTH, TILE
+from workshop.geometry import overlay
 from workshop.paths import MESHES
 from workshop.relief import survey
 from workshop.relief.skirts import outer_edges, with_skirt
@@ -84,8 +85,8 @@ def build_distant(relief, mountains, route, say):
                 _add(chunks, f"{west}_{south}_{sheet.step}", sheet.mesh(inside, west, south))
     for tile in (*relief.tiles, *mountains.outside):
         _add(simplified, f"{tile[0]}_{tile[1]}", fine.mesh(fine.in_tile(tile), *_block_of(tile)))
-    np.savez(MESHES / "far.npz", **chunks)
-    np.savez(MESHES / "lod.npz", **simplified)
+    for name, meshes in (("far", chunks), ("lod", simplified)):
+        np.savez(MESHES / f"{name}.npz", **overlay.pieces_that_change(name, meshes))
     triangles = sum(len(array) for key, array in chunks.items() if key.endswith("|f"))
     say(f"distant relief: {len(chunks) // 5} chunks, {triangles} triangles, {len(relief.tiles)} simplified tiles")
 

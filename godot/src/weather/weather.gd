@@ -132,7 +132,7 @@ static func _fog_top(km: float) -> float:
 
 ## With two players, never far apart: halfway between them.
 func _here() -> float:
-	return (_world.players[0].km() + _world.players[-1].km()) * 0.5
+	return (_world.players[0].route_km() + _world.players[-1].route_km()) * 0.5
 
 
 func _process(delta: float) -> void:

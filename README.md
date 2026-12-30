@@ -25,6 +25,7 @@ town of Briançon inside the ramparts of Vauban.
 - Fifteen models of cars, vans, lorries and buses on the road, filling stations, races against one to seven opponents, assisted driving for children
 - People in the streets of the towns and villages, more or fewer according to the hour and the weather, who cross at the zebra crossings and keep clear of your car
 - The fifty ski lifts of Serre Chevalier at work, and in winter its 240 km of ski runs with their skiers; waterfalls that freeze
+- The climb of the Col du Galibier as a side road to add or not, 8.9 km of hairpins up to 2642 m
 - A car radio: four stations of free music, jazz, blues, rock and techno, and your own music
 - One player, or two on a split screen
 - Keyboard, gamepad, or Logitech G923 wheel with force feedback (Mac)
@@ -39,6 +40,7 @@ town of Briançon inside the ramparts of Vauban.
 2. Open it, drag the game into Applications, and start it.
 3. The game offers the scenery, stretch by stretch: 960 MB for the cars and the distant mountains, then 720 to 1330 MB per stretch. One
    stretch is enough to drive, the others can follow while you play. All of it takes 6.8 GB to download and 8.7 GB on the disk, plus 0.2 GB for the radio.
+   The climb of the Col du Galibier is a side road that you can add or not (225 MB).
 
 ### On Linux or Windows, or from the code
 

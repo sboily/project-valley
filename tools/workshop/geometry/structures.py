@@ -94,7 +94,8 @@ def _bridge_route(route, paving, tiles):
         segment = min(k, n - 2)
         tile = tile_of((route.axis[segment] + route.axis[segment + 1]) / 2)
         stone = short and route.speed[k] <= 80 and not route.one_way[k] and not footway
-        build_bridge(tiles[tile]["structures"], deck, stone, others)
+        if tile in tiles:
+            build_bridge(tiles[tile]["structures"], deck, stone, others)
 
 
 def _all_roads(route, paving):

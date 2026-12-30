@@ -2,7 +2,8 @@
 
 Four points on a circle can be cut along either diagonal, and that is the case of every square of the grid: the choice
 of the triangulation changes everywhere as soon as one point does. Going back to the previous one, read in data/meshes,
-leaves the other tiles as they were: players only download those where the ground has really changed.
+leaves the other tiles as they were: players only download those where the ground has really changed. A branch goes back
+to the triangles of the route in the same way, so that both sceneries meet without a gap.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -13,7 +14,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 
 from workshop.frame import TILE
-from workshop.paths import MESHES
+from workshop.paths import MESHES_OF_ROUTE
 
 SAME_PLACE = 0.002  # m
 SHIFT = 23  # bits for the rank of a point: up to 8 million of them
@@ -21,7 +22,7 @@ SHIFT = 23  # bits for the rank of a point: up to 8 million of them
 
 def previous_triangles(places):
     """Triangles of the terrain in data/meshes, as ranks of these places; those whose corners are all still there."""
-    files = sorted(MESHES.glob("[0-9]*_[0-9]*.npz"))
+    files = sorted(MESHES_OF_ROUTE.glob("[0-9]*_[0-9]*.npz"))
     with ThreadPoolExecutor() as pool:
         tiles = [tile for tile in pool.map(_terrain_of, files) if tile]
     if not tiles or len(places) >= 1 << SHIFT:

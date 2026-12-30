@@ -12,12 +12,14 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
+from workshop.download.corridor import in_window
 from workshop.road.model import Roundabout, Street
 from workshop.shapes.polylines import distances_along, resample, runs, smoothed, tangents, to_the_left
 
 REACH = 330.0  # from the route (m): beyond that, the roads are only painted on the ground
 STREET_STEP = 4.0  # spacing along the streets (m)
 ROUNDABOUT_STEP = 2.0  # the same around the roundabouts (m)
+JUNCTION = 20.0  # a branch only begins this far from the route: the junction is an ordinary one (m)
 LINK = "Liaison"  # nature of the segments added between two neighbouring carriageways
 CUT = 9  # degree of the nodes where a street is cut at the edge of the surroundings
 
@@ -90,6 +92,22 @@ def find_route(segments, places, itinerary):
     return path[::-1]
 
 
+def ends_of(segments, path):
+    """Nodes where a path starts and arrives."""
+    (first, leaving), (last, arriving) = path[0], path[-1]
+    departure = segments[first].start if leaving > 0 else segments[first].end
+    return departure, segments[last].end if arriving > 0 else segments[last].start
+
+
+def leave_junction(segments, path):
+    """The path of a branch without its first segments, which become an ordinary street that joins the route."""
+    left, along = 0, 0.0
+    while along < JUNCTION:
+        along += distances_along(segments[path[left][0]].points[:, :2])[-1]
+        left += 1
+    return path[left:]
+
+
 # ---------------------------------------------------------------- streets around the route
 def _pieces_nearby(segments, route_segments, axis_tree, town):
     """The segments cut at the edge of the surroundings of the route, and how many segments meet at each node."""
@@ -101,6 +119,8 @@ def _pieces_nearby(segments, route_segments, axis_tree, town):
     cut = 10**7  # numbers of the nodes created where a segment is cut
     for rank, segment in enumerate(segments):
         if rank in route_segments or segment.nature == LINK:
+            continue
+        if not in_window(segment.points[:, :2]).any():
             continue
         points = resample(segment.points, ROUNDABOUT_STEP if segment.roundabout else STREET_STEP)
         distance = axis_tree.query(points[:, :2])[0]

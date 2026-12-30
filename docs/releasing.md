@@ -31,6 +31,9 @@ has moved. Work from the copy of the project that made the previous release, or 
 the triangles of the terrain that it finds in `data/meshes`, so that a tile where the ground has not changed comes out the same
 (`geometry/steady_triangles.py`).
 
+A side road is a pack like the others: once built (`BRANCH=galibier tools/build.sh`), the command finds it in `godot/assets/branches/` and names the
+stretches it needs. Where that folder is missing, the side road would vanish from the list: look at `manifest.json` before publishing it.
+
 `--latest=false` keeps the "Latest" label, and the link of the README, on the program.
 
 ## The program, for the Mac

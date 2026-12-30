@@ -19,9 +19,9 @@ def write_tiles(relief, terrain, tiles):
     MESHES.mkdir()
     order = np.argsort(terrain.tile_rank, kind="stable")
     faces = terrain.faces[order]
-    first = np.searchsorted(terrain.tile_rank[order], np.arange(len(relief.tiles) + 1))
-    for n, tile in enumerate(relief.tiles):
-        corner = tile_corner(tile)
+    first = np.searchsorted(terrain.tile_rank[order], np.arange(len(relief.rank) + 1))
+    for tile in relief.tiles:
+        n, corner = relief.rank[tile], tile_corner(tile)
         arrays = tile_mesh(terrain, faces[first[n] : first[n + 1]], corner)
         for group, facets in tiles[tile].items():
             facets.write_into(arrays, group, np.array([*corner, 0.0]), with_normals=group == "tunnels")

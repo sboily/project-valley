@@ -56,8 +56,24 @@ func on_map() -> bool:
 	return car.spec.get("map", true)
 
 
+## The road they are on, or the last one: the route, or a side road.
+func road() -> Stretch:
+	return _world.stretch_at(index)
+
+
+## Along the route; the kilometres of the side roads go on after its last one.
 func km() -> float:
 	return index * float(_world.route.step) / 1000.0
+
+
+## Where they are along the road they are on.
+func road_km() -> float:
+	return (index - road().first) * float(_world.route.step) / 1000.0
+
+
+## The place of the route that stands for this one: a side road has the weather of the village where it starts.
+func route_km() -> float:
+	return road().on_route(index) * float(_world.route.step) / 1000.0
 
 
 func network() -> RoadNetwork:
@@ -68,13 +84,14 @@ func radio() -> Radio:
 	return _world.radio
 
 
-## Where they are: road, kilometre, length of the route, altitude, next village and what is left until there, time.
+## Where they are: road, kilometre, length of the road, altitude, next village and what is left until there, time.
 func place() -> Dictionary:
 	var here := km()
-	var total := _world.points.size() * float(_world.route.step) / 1000.0
+	var along := road()
+	var total := (along.last + 1 - along.first) * float(_world.route.step) / 1000.0
 	var l := {
-		km = here, total = total, altitude = roundi(world_position().y), road_name = "", off = gap > 45.0, hour = _world.day_cycle.text(),
-		next_village = tr("Finish"), finish = true, remaining = maxf(total - here, 0.0),
+		km = road_km(), total = total, altitude = roundi(world_position().y), road_name = "", off = gap > 45.0, hour = _world.day_cycle.text(),
+		next_village = tr("Finish"), finish = true, remaining = maxf(total - road_km(), 0.0),
 	}
 	if l.off:
 		var r := _world.network.nearest(world_position(), 30.0, true)
@@ -85,7 +102,7 @@ func place() -> Dictionary:
 			if r[0] <= here:
 				l.road_name = " ".join([r[1], r[2]]).strip_edges()
 	for v: Dictionary in _world.villages():
-		if v.km > here + 0.05:
+		if v.km > here + 0.05 and along.holds(int(v.point)):
 			l.next_village = v.name
 			l.finish = false
 			l.remaining = v.km - here

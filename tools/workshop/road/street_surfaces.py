@@ -24,7 +24,7 @@ def _main_road(route):
     away = route.left * route.half_width[:, None]
     left, right = route.axis + away, route.axis - away
     bands = []
-    for i, j in runs(route.at_grade):
+    for i, j in route.runs(route.at_grade):
         for start in range(i, max(j - 1, i + 1), 60):
             end = min(start + 61, j)
             if end - start > 1:
@@ -66,6 +66,26 @@ def _ends_of_bridges(streets):
         for other_level, other_ahead, paving in around
         if level > 0 and other_level == 0 and ahead @ other_ahead < STRAIGHT_ON
     ]
+
+
+def _ends_of_branches(route):
+    """Where a street goes on as a branch, or a branch as a street: what is left between them when they are not quite in
+    line."""
+    ends = np.array([end for s in route.stretches()[1:] for end in (s.start, s.stop - 1)], int)
+    pieces = []
+    for street in route.streets:
+        for node, points in ((street.start, slice(None, 2)), (street.end, slice(-2, None))):
+            if node not in route.ends_of_branch or street.level:
+                continue
+            end = ends[np.hypot(*(route.axis[ends] - street.points[points][0, :2]).T).argmin()]
+            along = route.next_to(end, np.array([-1, 0, 1]))
+            sections = [
+                (street.points[points, :2], street.left[points] * street.half_width),
+                (route.axis[along], route.left[along] * route.half_width[along, None]),
+            ]
+            corners = [middle + side * away for middle, away in sections for side in (1, -1)]
+            pieces.append(shapely.MultiPoint(np.vstack(corners)).convex_hull)
+    return pieces
 
 
 def _rounded_corners(paved):
@@ -133,7 +153,7 @@ def _built_up_zones(route, houses):
     zones += [
         shapely.LineString(route.axis[i:j]).buffer(float(route.half_width[i:j].max()) + 2.6, quad_segs=3)
         for beside_road, shortest in ((built_up, 16), (route.kerbs & route.at_grade, 2))
-        for i, j in runs(beside_road)
+        for i, j in route.runs(beside_road)
         if j - i >= shortest
     ]
     bare = []
@@ -217,7 +237,8 @@ def paved_surfaces(route, buildings, houses, car_parks, squares, old_town, town_
     """
     main_road = _main_road(route)
     shared = shared_bridges(route)
-    streets = _streets(route.streets, route.flares + [bridge.gap_on_ground for bridge in shared])
+    others = route.flares + [bridge.gap_on_ground for bridge in shared] + _ends_of_branches(route)
+    streets = _streets(route.streets, others)
     if route.ramparts:
         walls = route.ramparts.footprint
         streets = change_within(streets, walls, lambda shape: shape.difference(walls))

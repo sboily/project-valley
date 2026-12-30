@@ -64,9 +64,14 @@ func _add_packs() -> void:
 	for pack: Dictionary in Packs.sections():
 		_rows.append(PackRow.new(pack.key, pack.title, tr("km %d to %d") % [pack.get("from", 0), pack.get("to", 0)], [pack.key]))
 	for pack: Dictionary in Packs.extras():
-		_rows.append(PackRow.new(pack.key, tr("Stations of the car radio") if pack.key == Radio.PACK else str(pack.title), "", [pack.key]))
+		_rows.append(PackRow.new(pack.key, _title(pack), tr("%d km, side road") % pack.length if pack.has("length") else "", [pack.key]))
 	for row in _rows:
 		_column.add_child(row)
+
+
+static func _title(pack: Dictionary) -> String:
+	var titles := {Radio.PACK: "Stations of the car radio", "galibier": "Climb of the Col du Galibier"}
+	return TranslationServer.translate(titles.get(pack.key, str(pack.title)))
 
 
 func _add_buttons() -> void:

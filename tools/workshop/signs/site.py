@@ -31,6 +31,12 @@ def widened(mask, points):
     return np.convolve(mask, np.ones(points), "same") > 0
 
 
+def _curvature(tangent, step):
+    heading = np.unwrap(np.arctan2(tangent[:, 1], tangent[:, 0]))
+    smooth = np.convolve(np.pad(heading, 3, mode="edge"), np.ones(7) / 7, "valid")
+    return np.gradient(smooth, step)
+
+
 class RouteTraits:
     """The route as the rules see it, one value per point of its axis."""
 
@@ -46,9 +52,8 @@ class RouteTraits:
         for side in (-1, 1):
             beside = route.axis + route.left * (side * (route.half_width + 0.7))[:, None]
             self.street_beside[side] = shapely.contains_xy(self.surfaces.streets, *beside.T)
-        heading = np.unwrap(np.arctan2(route.tangent[:, 1], route.tangent[:, 0]))
-        smooth = np.convolve(np.pad(heading, 3, mode="edge"), np.ones(7) / 7, "valid")
-        self.curvature = np.gradient(smooth, route.step)  # 1/m, positive to the left
+        # 1/m, positive to the left
+        self.curvature = np.concatenate([_curvature(route.tangent[s], route.step) for s in route.stretches()])
         self.radius = 1 / np.maximum(np.abs(self.curvature), 1e-4)
 
     def kilometre(self, rank):
@@ -147,7 +152,7 @@ def find_street_ends(route):
             end = StreetEnd(
                 street,
                 at_start,
-                on_route=node in route.axis_nodes,
+                on_route=node in route.axis_nodes - route.ends_of_branch,
                 on_roundabout=node in rings,
                 others=[streets[k] for k in others],
                 degree=route.node_degree[node],

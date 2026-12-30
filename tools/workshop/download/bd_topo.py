@@ -11,7 +11,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from workshop.download import client, ign
-from workshop.download.corridor import LEGS, Area, axis, distances_along, file_of, points_at, to_lambert93
+from workshop.download.corridor import SURVEYED, Area, axis, distances_along, file_of, points_at, to_lambert93
 from workshop.download.files import whole_file
 
 LAYERS = (
@@ -74,7 +74,7 @@ def _objects_near(layer, line, start):
 
 
 def download_layers():
-    for leg in LEGS:
+    for leg in SURVEYED:
         _layers_along(leg)
 
 

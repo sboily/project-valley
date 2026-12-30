@@ -114,4 +114,4 @@ func _note_expense(amount: float) -> void:
 ## Name of the nearest village, or the kilometre of the route.
 func _place() -> String:
 	var here := _world.place_name_at(player.world_position())
-	return here if here != "" else "km %d" % roundi(player.km())
+	return here if here != "" else "km %d" % roundi(player.road_km())

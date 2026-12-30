@@ -26,7 +26,7 @@ class Relief:
     """Altitudes around the route, tile by tile, and those of the whole region where there is no tile.
 
     distance_to_route: {tile: smallest distance to the route (m)}; tiles: their names, in the order of the grids;
-    rank: {tile: place in that order}. One grid per tile, first row to the north: `ground`, altitude of the soil;
+    rank: {tile: place of its grids}. One grid per tile, first row to the north: `ground`, altitude of the soil;
     `surface`, of what stands on it; `water` and `shore`, see road/water.py.
     """
 
@@ -45,6 +45,11 @@ class Relief:
             say("relief pixels without a value:", int(holes.sum()))
             self.ground[holes] = np.nan
         self.surface = np.where(self.surface < MISSING, self.ground, self.surface)
+
+    def keep_only(self, tiles):
+        """Limits what is built to these tiles; the altitudes of the others stay known."""
+        self.tiles = [tile for tile in self.tiles if tile in tiles]
+        self.distance_to_route = {tile: self.distance_to_route[tile] for tile in self.tiles}
 
     def far_altitude(self, x, y):
         places = [(FAR_NORTH - y) / FAR_CELL - 0.5, (x - FAR_WEST) / FAR_CELL - 0.5]

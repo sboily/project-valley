@@ -1,11 +1,14 @@
 """The route and the streets around it: line, profile, structures, and the ground reshaped by all that.
 
-The route follows the segments of BD TOPO nearest to the computed itinerary. The other segments nearby become the
-streets.
+The route follows the segments of BD TOPO nearest to the computed itinerary, and so does the branch if one is built. The
+other segments nearby become the streets.
 """
+
+from dataclasses import dataclass, fields
 
 import numpy as np
 import shapely
+from scipy.spatial import cKDTree
 
 from workshop.download import corridor
 from workshop.frame import STEP, TILE
@@ -25,27 +28,21 @@ def build_route(relief, ways, villages, say):
     """The route and its streets. ways: roads of OpenStreetMap; villages: areas surveyed up close."""
     segments, places = topography.read_segments(villages.walled_town)
     roundabouts = graph.find_roundabouts(segments)
-    path = graph.find_route(segments, places, corridor.axis())
-    line = route_line.draw_line(segments, path)
-    axis, found = medians.bring_together(segments, path, line)
-    line = route_line.moved_to(axis, line)
-    section = route_line.cross_section(segments, line)
-    half_median = medians.widen(section, found)
-    section.half_width = route_line.paved_half_width(section.full_width)
-    islands = route_line.cross_roundabouts(line, section, roundabouts)
-    tags = route_tags.read_along(line, ways)
-    say(
-        f"route: {len(path)} IGN segments, median distance to the OSM ways {np.median(tags.distance):.2f} m, "
-        f"99th percentile {np.percentile(tags.distance, 99):.1f} m"
-    )
-    profile = route_profile.draw_profile(relief, segments, path, line, tags, say)
-    route = _assemble(line, section, tags, profile, (segments, places, roundabouts, islands))
-    route.medians, route.half_median = found, half_median
+    itinerary, *branches = corridor.axes()
+    path = graph.find_route(segments, places, itinerary)
+    stretches = [_follow(relief, ways, segments, path, roundabouts, False, say)]
+    for branch in branches:
+        path = graph.leave_junction(segments, graph.find_route(segments, places, branch))
+        stretches.append(_follow(relief, ways, segments, path, [], True, say))
+    route = _assemble(stretches, (segments, places, roundabouts))
     route.kerbs = np.zeros(len(route.axis), bool)
     route.islands = medians.find_islands(route)
     _describe(route, say)
-    earthworks = Earthworks(relief, route, profile.in_gallery, profile.fill())
-    followed = {n for n, _ in path}.union(*(median.segments for median in found))
+    galleries, fill = (np.concatenate(values) for values in zip(*(s.earthworks() for s in stretches), strict=True))
+    earthworks = Earthworks(relief, route, galleries, fill)
+    followed = {n for stretch in stretches for n, _ in stretch.path}
+    followed = followed.union(*(median.segments for median in route.medians))
+    route.ends_of_branch = {node for stretch in stretches[1:] for node in graph.ends_of(segments, stretch.path)}
     _add_streets(route, followed, earthworks, villages, say)
     route.ground_along_road, route.ground = earthworks.along_route, earthworks.ground
     route.tunnel_relief = TunnelRelief(route)
@@ -53,16 +50,75 @@ def build_route(relief, ways, villages, say):
     return route
 
 
-def _assemble(line, section, tags, profile, network):
-    """The route before its streets. network: segments of BD TOPO, places of their nodes, roundabouts, islands."""
-    segments, places, roundabouts, islands = network
-    speed_limit = tags.speed_limits()
+@dataclass
+class _Stretch:
+    """The route itself, or the branch, before they are put one after the other."""
+
+    path: list  # segments followed: see graph.find_route
+    line: route_line.RouteLine
+    section: route_line.CrossSection
+    tags: route_tags.RouteTags
+    profile: route_profile.Profile
+    medians: list
+    half_median: np.ndarray
+    splitter_islands: list
+
+    def earthworks(self):
+        return self.profile.in_gallery, self.profile.fill()
+
+
+def _follow(relief, ways, segments, path, roundabouts, mountain_pass, say):
+    """What is known along these segments. roundabouts: those that this road may meet."""
+    line = route_line.draw_line(segments, path, mountain_pass)
+    found = []
+    if roundabouts:  # neither roundabouts nor medians along a branch
+        axis, found = medians.bring_together(segments, path, line)
+        line = route_line.moved_to(axis, line)
+    section = route_line.cross_section(segments, line)
+    half_median = medians.widen(section, found)
+    section.half_width = route_line.paved_half_width(section.full_width)
+    if mountain_pass:
+        route_line.widen_hairpins(line, section)
+    islands = route_line.cross_roundabouts(line, section, roundabouts)
+    tags = route_tags.read_along(line, ways)
+    say(
+        f"route: {len(path)} IGN segments, median distance to the OSM ways {np.median(tags.distance):.2f} m, "
+        f"99th percentile {np.percentile(tags.distance, 99):.1f} m"
+    )
+    profile = route_profile.draw_profile(relief, segments, path, line, tags, say)
+    return _Stretch(path, line, section, tags, profile, found, half_median, islands)
+
+
+def _end_to_end(kind, parts):
+    """One object of this kind, whose arrays are those of the parts put one after the other."""
+    values = {field.name: [getattr(part, field.name) for part in parts] for field in fields(kind)}
+    return {name: np.concatenate(lists) for name, lists in values.items() if isinstance(lists[0], np.ndarray)}
+
+
+def _assemble(stretches, network):
+    """The route before its streets. network: segments of BD TOPO, places of their nodes, roundabouts."""
+    segments, places, roundabouts = network
+    starts = np.cumsum([0, *(len(s.line.axis) for s in stretches)])[:-1].tolist()
+    line = route_line.RouteLine(**_end_to_end(route_line.RouteLine, [s.line for s in stretches]), tree=None)
+    section = route_line.CrossSection(**_end_to_end(route_line.CrossSection, [s.section for s in stretches]))
+    tunnels = [
+        tunnel._replace(start=tunnel.start + start, end=tunnel.end + start)
+        for start, stretch in zip(starts, stretches, strict=True)
+        for tunnel in stretch.profile.tunnels
+    ]
+    profile = route_profile.Profile(
+        **_end_to_end(route_profile.Profile, [s.profile for s in stretches]), tunnels=tunnels
+    )
+    speed_limit = np.concatenate([s.tags.speed_limits() for s in stretches])
     return Route(
         step=STEP,
         axis=line.axis,
         tangent=line.tangent,
         left=line.left,
-        axis_tree=line.tree,
+        axis_tree=cKDTree(line.axis),
+        starts=tuple(starts),
+        medians=stretches[0].medians,
+        half_median=np.concatenate([s.half_median for s in stretches]),
         half_width=section.half_width,
         full_width=section.full_width,
         lanes=section.lanes,
@@ -76,21 +132,22 @@ def _assemble(line, section, tags, profile, network):
         tunnels=profile.tunnels,
         speed_limit=speed_limit,
         speed=np.where(section.in_roundabout, 50, speed_limit),
-        names=tags.names,
-        refs=tags.refs,
+        names=[name for s in stretches for name in s.tags.names],
+        refs=[ref for s in stretches for ref in s.tags.refs],
         numbers=[segments[n].number for n in line.segment],
         segments=segments,
         node_places=places,
         roundabouts=roundabouts,
-        splitter_islands=islands,
+        splitter_islands=[island for s in stretches for island in s.splitter_islands],
     )
 
 
 def _describe(route, say):
     altitude = route.altitude
+    slope = max(np.abs(np.gradient(altitude[stretch], STEP)).max() for stretch in route.stretches())
     say(
         f"road: {len(altitude) * STEP / 1000:.1f} km, altitude {altitude.min():.0f} to {altitude.max():.0f} m, "
-        f"steepest slope {100 * np.abs(np.gradient(altitude, STEP)).max():.1f} %, {len(route.tunnels)} tunnels, "
+        f"steepest slope {100 * slope:.1f} %, {len(route.tunnels)} tunnels, "
         f"{len(runs(route.on_bridge))} bridges, {sum(r.on_route for r in route.roundabouts)} roundabouts on the route"
     )
     for tunnel in route.tunnels:

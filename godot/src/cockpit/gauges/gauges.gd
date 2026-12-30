@@ -104,7 +104,7 @@ func _distance() -> String:
 
 
 func _km() -> float:
-	return car.player.km() if car.player else 0.0
+	return car.player.road_km() if car.player else 0.0
 
 
 ## Coolant: 0 cold, 1 far too hot.

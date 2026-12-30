@@ -113,12 +113,23 @@ On the road you will meet fifteen models, from the small old car to the bus, wit
 
 ## Races
 
-Menu > Race: eight events from 3 to 114 km or a custom one between two villages, 1 to 7 opponents, four levels, with or without
+Menu > Race: nine events from 3 to 114 km or a custom one between two villages, 1 to 7 opponents, four levels, with or without
 traffic. The opponents drive real cars with the same physics as yours, brought to the power of your car. Points (10, 8, 6, 5, 4,
 3, 2, 1) add up from one race to the next in the standings, and the best times are kept.
 
 **Assisted driving**, for a child: just accelerate, the car follows the road, brakes before the bends and drives around what is
 in the way. It is offered in the race page, in the two players page and in Settings > Driving.
+
+## The Col du Galibier
+
+At the Col du Lautaret, the D 902 leaves the route for the Col du Galibier: 8.9 km of hairpins up to 2642 m. It is a scenery of its own (225 MB), which
+nobody has to download: Menu > Scenery > "Climb of the Col du Galibier". It needs the stretch from La Grave to Le Monêtier.
+
+Turn off at the Lautaret, pick a start on the map (the road is yellow), or run the race "Climb of the Col du Galibier": 8.3 km and 570 m of climb. The
+dashboard then counts the kilometres from the Lautaret.
+
+In winter the road is closed, as it is every year: a barrier stops it at the Lautaret. It opens for a race, or if you start higher up from the map. The road ends
+300 metres after the pass: neither the descent to Valloire nor the tunnel is in the game.
 
 ## The old town of Briançon
 

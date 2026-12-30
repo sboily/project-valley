@@ -34,8 +34,8 @@ func recenter(place: Vector2) -> void:
 	while i < segments.size():
 		var road := network.road(segments[i])
 		var line := Line.new()
-		line.on_route = road == 0
-		line.importance = 0 if road == 0 else network.importance(road)
+		line.on_route = network.on_route(road)
+		line.importance = network.importance(road)
 		line.points = PackedVector2Array([_on_plan(segments[i])])
 		while true:
 			line.points.append(_on_plan(segments[i] + 1))

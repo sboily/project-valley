@@ -3,7 +3,7 @@
 import numpy as np
 
 from workshop.blender.meshes import Part, build_object
-from workshop.paths import MESHES, TEXTURES
+from workshop.paths import MESHES, TEXTURES_OF_ROUTE
 
 # group of the meshes -> name of the object. Godot reads the suffixes: -col, with collisions; -colonly, invisible.
 GROUPS = dict(
@@ -90,6 +90,6 @@ def build_distance(file, collection, prefix, materials):
     with np.load(MESHES / file) as meshes:
         for piece in sorted({key.split("|")[0] for key in meshes.files}):
             square = "{}_{}".format(*meshes[f"{piece}|t"])
-            photo = materials.get(f"far_{square}", image=TEXTURES / "far" / f"{square}.jpg", roughness=1.0)
+            photo = materials.get(f"far_{square}", image=TEXTURES_OF_ROUTE / "far" / f"{square}.jpg", roughness=1.0)
             vertices, triangles, uv, normals = (meshes[f"{piece}|{what}"] for what in "vfun")
             build_object(f"{prefix}{piece}", [Part(photo, vertices, triangles, uv, normals)], collection)

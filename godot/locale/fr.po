@@ -1128,6 +1128,10 @@ msgstr "Rampe des Commères"
 msgid "Climb to the Lautaret"
 msgstr "Montée au Lautaret"
 
+#: courses.gd, scenery_page.gd
+msgid "Climb of the Col du Galibier"
+msgstr "Montée du col du Galibier"
+
 #: race.gd
 msgid "Descent to La Grave"
 msgstr "Descente vers La Grave"
@@ -2255,3 +2259,19 @@ msgstr "Course"
 #: logbook_page.gd. A player, then what they did
 msgid "%s: %s"
 msgstr "%s : %s"
+
+#: race_page.gd. After the length of a race
+msgid ": this road is a download of its own, on the page Scenery of the menu"
+msgstr " : cette route se télécharge à part, dans la page Décor du menu"
+
+#: scenery_page.gd. The length of a side road
+msgid "%d km, side road"
+msgstr "%d km, route annexe"
+
+#: main_page.gd. The size of the download
+msgid "Climb of the Galibier: download, %s"
+msgstr "Montée du Galibier : téléchargement, %s"
+
+#: start_choice.gd. Along a side road
+msgid "km %.1f of the climb, "
+msgstr "km %.1f de la montée, "

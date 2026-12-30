@@ -4,7 +4,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from workshop.shapes.polylines import distances_along, runs, tangents, to_the_left
+from workshop.shapes.polylines import distances_along, tangents, to_the_left
 from workshop.signs.site import widened
 
 LANE_WIDTH = 3.6  # m
@@ -83,7 +83,7 @@ class _RouteLines:
         """offset: one, or one per point of the axis; where: mask of the points where the line is painted."""
         route = self.route
         offset = np.broadcast_to(offset, len(route.axis))
-        for i, j in runs(where):
+        for i, j in route.runs(where):
             if j - i > 2:
                 points = route.axis[i:j] + route.left[i:j] * offset[i:j, None]
                 self.paint.line(points, route.altitude[i:j], style, self.along[i])

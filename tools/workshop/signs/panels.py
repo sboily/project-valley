@@ -80,6 +80,19 @@ def direction(atlas, key, destinations, number, left):
     return key
 
 
+def mountain_pass(atlas, name, altitude):
+    """At the top of a road: name of the pass and its altitude (m)."""
+    key = f"col|{name}"
+    width, height = 260, 96
+    canvas = atlas.canvas(width, height)
+    canvas.panel(0, 12, BLACK)
+    canvas.panel(4, 9, WHITE)
+    canvas.text((width, 66), name, 58, BLACK, 800, width=2 * width - 40)
+    canvas.text((width, 136), f"altitude {altitude} m", 44, BLACK, 700)
+    atlas.add(key, canvas, 2.6, 2.6 * height / width)
+    return key
+
+
 def roundabout_diagram(atlas, key, exits):
     """Advance direction sign of a roundabout: ring and branches, with the destinations. White on green."""
     width, height = 450, 300

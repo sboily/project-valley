@@ -11,7 +11,7 @@ import math
 import numpy as np
 
 from workshop.download import bd_topo, client
-from workshop.download.corridor import LEGS, axis, file_of, itinerary, points_at, to_degrees
+from workshop.download.corridor import SURVEYED, axis, file_of, itinerary, points_at, to_degrees
 from workshop.download.files import whole_file
 
 ROADSIDE = client.Overpass((client.KUMI, client.MAIN), attempts=8, timeout=100, pause=3)
@@ -34,7 +34,7 @@ def _line(route, distances):
 
 
 def download_roadside():
-    for leg in LEGS:
+    for leg in SURVEYED:
         _roadside_of(leg)
 
 
@@ -78,7 +78,7 @@ way[amenity=parking](around:300,{line});way[waterway~"^(river|stream|canal)$"](a
 
 
 def download_surroundings():
-    for leg in LEGS:
+    for leg in SURVEYED:
         _surroundings_along(leg)
 
 
@@ -103,7 +103,7 @@ def _surroundings_along(leg):
 
 
 def download_signs():
-    for leg in LEGS:
+    for leg in SURVEYED:
         _signs_along(leg)
 
 

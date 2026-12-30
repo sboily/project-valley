@@ -9,9 +9,9 @@ const POLE_RANGE := 900.0
 
 
 ## Adds the snow of a tile to its layer of details, instead of what may already be there; none on its clearings.
-static func pile_up(layer: Node3D, tile_name: String, clearings: Array) -> void:
+static func pile_up(layer: Node3D, files: TileFiles, clearings: Array) -> void:
 	clear(layer)
-	var file := "res://assets/snow/%s.snow" % tile_name
+	var file := files.snow()
 	if not FileAccess.file_exists(file):
 		return
 	var raw := FileAccess.get_file_as_bytes(file)

@@ -8,7 +8,9 @@ var position: Vector3
 var half_width: float
 var km: float  ## of the route, at its nearest point
 var reversed := false  ## facing the other way than the one first proposed
-var _road: int  ## number of the road; 0 is the route
+var _road: int  ## number of the road in RoadNetwork
+var _point: int  ## the nearest point of the route or of a side road
+var _on_route: bool  ## it is one of these
 var _proposed: Vector3  ## heading
 var _world: World
 
@@ -20,7 +22,9 @@ func _init(world: World, spot: Dictionary) -> void:
 	half_width = spot.half_width
 	_proposed = spot.heading
 	_road = spot.road
-	km = world.nearest_point(position) * float(world.route.step) / 1000.0
+	_on_route = world.network.on_route(_road)
+	_point = world.nearest_point(position)
+	km = _point * float(world.route.step) / 1000.0
 
 
 func heading() -> Vector3:
@@ -37,7 +41,7 @@ func is_open() -> bool:
 
 
 func one_way() -> bool:
-	if _road > 0:
+	if not _on_route:
 		return _world.network.one_way(_road)
 	return _world.route.get("unique", []).any(func(stretch: Array) -> bool: return km >= stretch[0] and km <= stretch[1])
 
@@ -45,7 +49,7 @@ func one_way() -> bool:
 ## The road, then the nearest village.
 func title() -> String:
 	var road := _world.network.names[_road]
-	if _road == 0:
+	if _on_route:
 		for r: Array in _world.route.roads:
 			if r[0] <= km + 0.02:
 				road = " · ".join([r[1], r[2]].filter(func(x: String) -> bool: return x != ""))
@@ -54,19 +58,22 @@ func title() -> String:
 
 func detail() -> String:
 	var altitude := tr("altitude %d m") % roundi(position.y)
-	return tr("km %.1f of the route, ") % km + altitude if _road == 0 else altitude
+	if not _on_route:
+		return altitude
+	var road := _world.stretch_at(_point)
+	var from_its_start := km - road.first * float(_world.route.step) / 1000.0
+	return (tr("km %.1f of the climb, ") if road.is_branch() else tr("km %.1f of the route, ")) % from_its_start + altitude
 
 
 ## Which way the car would face.
 func direction() -> String:
 	if one_way():
 		return tr("One way")
-	if _road == 0:
-		return tr("Towards ") + ("Briançon" if _faces_finish() else "Grenoble")
+	if _on_route:
+		return tr("Towards ") + _world.stretch_at(_point).ends[int(_faces_finish())]
 	var d := heading()
 	return tr("Towards ") + tr(COMPASS[posmod(roundi(atan2(d.x, d.z) / (PI / 4.0)), 8)])
 
 
 func _faces_finish() -> bool:
-	var i := clampi(roundi(km * 1000.0 / float(_world.route.step)), 1, _world.points.size() - 3)
-	return (_world.points[i + 1] - _world.points[i]).dot(heading()) >= 0.0
+	return _world.road_path.forward(_point).dot(heading()) >= 0.0

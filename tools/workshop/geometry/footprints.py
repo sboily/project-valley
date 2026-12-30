@@ -53,14 +53,17 @@ class Footprints:
     def beyond_the_ends(self, places, k, margin):
         """Beyond the start or the finish by more than `margin`: no road to cut out. k: nearest point of the route."""
         axis, tangent = self.route.axis, self.route.tangent
-        before = (k == 0) & (((places - axis[0]) @ tangent[0]) < -margin)
-        return before | ((k == len(axis) - 1) & (((places - axis[-1]) @ tangent[-1]) > margin))
+        beyond = np.zeros(len(places), bool)
+        for stretch in self.route.stretches():
+            for end, outwards in ((stretch.start, -1), (stretch.stop - 1, 1)):
+                beyond |= (k == end) & (((places - axis[end]) @ tangent[end]) * outwards > margin)
+        return beyond
 
     def under_a_bridge(self, places, k):
         """Past the last point k of the route that touches the ground, below the start of a bridge."""
         route = self.route
         ahead = ((places - route.axis[k]) * route.tangent[k]).sum(1)
-        following = np.clip(k + np.where(ahead > 0, 1, -1), 0, len(route.axis) - 1)
+        following = route.next_to(k, np.where(ahead > 0, 1, -1))
         return route.on_bridge[following]
 
     def off_the_route(self, places, margin):

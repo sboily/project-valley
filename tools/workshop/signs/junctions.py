@@ -17,6 +17,7 @@ from workshop.signs.site import INWARD, OUTWARD, widened
 ON_ROUTE, ON_STREET = 0, 1  # groups of lights that are green in turn
 ROUNDABOUT, LIGHT, STOP_SIGN, YIELD = "circular", "traffic_light", "stop", "yield"
 
+TUNNEL_OF_GALIBIER = 7.64  # where it leaves the climb of the pass (km)
 DESTINATIONS = {
     "D526a": ["ALLEMOND", "Col du Glandon"],
     "D526b": ["COL D'ORNON", "Valbonnais"],
@@ -27,6 +28,7 @@ DESTINATIONS = {
     "D25": ["MIZOËN", "Besse", "Clavans"],
     "D33": ["LES TERRASSES", "Le Chazelet"],
     "D902": ["VALLOIRE", "Col du Galibier"],
+    "D902t": ["VALLOIRE", "Tunnel du Galibier"],
     "D64": ["CHAMPAGNIER"],
     "N85": ["GAP", "La Mure"],
     "D211": ["L'ALPE D'HUEZ"],
@@ -205,6 +207,10 @@ def announce_crossroads(roadside, street_ends):
         key = street.number
         if key == "D526":  # two different roads on both sides of the valley
             key = "D526a" if traits.kilometre(rank) < 45 else "D526b"
+        if (
+            key == "D902" and rank >= route.starts[-1] > 0
+        ):  # from the climb of the pass, what is left of it is the tunnel
+            key = "D902t" if abs(traits.kilometre(rank - route.starts[-1]) - TUNNEL_OF_GALIBIER) < 0.2 else ""
         for heading in traits.headings(rank):
             if traits.rural[rank] and not any(abs(rank - k) < 40 and h == heading for k, h in warned):
                 roadside.plant("crossroads", rank - heading * 50, heading)

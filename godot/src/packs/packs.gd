@@ -5,7 +5,8 @@ extends Node
 ## A manifest on GitHub lists the packs; "workshop packs" makes both. "core" and "map" are always needed; each of the
 ## others holds the tiles around a stretch of the route, and the road is closed where they are missing (closures.gd).
 ## The manifest also names the latest version of the program (program_version.gd), and "extras", which the route does
-## without: the music of the radio. Games before version 0.5.0 do not look at them.
+## without: the music of the radio. Games before version 0.5.0 do not look at them. The "branches" are extras too, the side
+## roads (branches.gd), which games before version 0.10.0 do not know; each "needs" the pack of the route around it.
 ##
 ## A pack is made of parts: first the whole of it, then what each update has changed since. Each part is a file, in a
 ## release of its own, whose name carries the fingerprint of its content. An update only brings the parts that are not
@@ -21,6 +22,7 @@ const BASE: Array[String] = ["core", "map"]
 const MARGIN := 300 << 20  ## disk space left free (bytes)
 ## What the fields of a pack and of its parts must look like: they become file names and addresses.
 const PACK_SHAPES := {key = "^[a-z0-9-]{1,40}$", version = "^[0-9a-f]{12}$"}
+const KEY_SHAPE := {key = "^[a-z0-9-]{1,40}$"}
 const PART_SHAPES := {release = "^[a-z0-9][a-z0-9.-]{0,39}$", version = "^[0-9a-f]{12}$", sha256 = "^[0-9a-f]{64}$", file = "^[A-Za-z0-9_-]+\\.pvp$"}
 enum {ABSENT, OUTDATED, WAITING, BUSY, READY}
 
@@ -79,6 +81,15 @@ func playable() -> bool:
 
 func has_tile(tile_name: String) -> bool:
 	return local or _tiles.has(tile_name)
+
+
+## This pack is part of the game, with those it needs.
+func in_use(key: String) -> bool:
+	return local or _in_use.has(key) and _needs(_in_use[key]).all(func(k: String) -> bool: return _in_use.has(k))
+
+
+static func _needs(p: Dictionary) -> Array:
+	return p.get("needs", [])
 
 
 ## The packs that hold stretches of the route.
@@ -159,11 +170,15 @@ func missing() -> Array:
 	return list.map(func(p: Dictionary) -> String: return p.key).filter(func(k: String) -> bool: return state_of(k) in [ABSENT, OUTDATED])
 
 
-## Queues these packs, after those the route cannot do without; an extra needs none.
+## Queues these packs, after those they cannot do without: for an extra, only those it names.
 func fetch(keys: Array) -> void:
 	error = ""
-	var base := [] if keys.all(func(k: String) -> bool: return k in _extras) else BASE
-	for key: String in base + keys:
+	var first := []
+	for key: String in keys:
+		first += _needs(find(key))
+	if not (keys + first).all(func(k: String) -> bool: return k in _extras):
+		first = BASE + first
+	for key: String in first + keys:
 		if find(key) and state_of(key) in [ABSENT, OUTDATED]:
 			_queue.append(key)
 	_note_queue()
@@ -224,10 +239,12 @@ func _read_list(text: String) -> bool:
 	var m := _read(text)
 	var packs: Variant = m.get("packs")
 	var more: Variant = m.get("extras", [])
-	if int(m.get("format", 0)) != FORMAT or not packs is Array or packs.is_empty() or not more is Array:
+	var side_roads: Variant = m.get("branches", [])
+	if int(m.get("format", 0)) != FORMAT or not packs is Array or packs.is_empty() or not more is Array or not side_roads is Array:
 		return false
-	if not (packs + more).all(_is_sound):
+	if not (packs + side_roads + more).all(_is_sound):
 		return false
+	more = side_roads + more
 	list = packs + more
 	_extras = more.map(func(p: Dictionary) -> String: return p.key)
 	program = str(m.get("program", ""))
@@ -240,6 +257,8 @@ func _read_list(text: String) -> bool:
 ## Whether a line of the list describes a pack.
 static func _is_sound(p: Variant) -> bool:
 	if not p is Dictionary or not p.get("parts") is Array or p.parts.is_empty() or not _has_shapes(p, PACK_SHAPES):
+		return false
+	if not p.get("needs", []) is Array or not _needs(p).all(func(k: Variant) -> bool: return _has_shapes({key = k}, KEY_SHAPE)):
 		return false
 	return p.parts.all(func(part: Variant) -> bool:
 		return part is Dictionary and float(part.get("size", 0)) > 0.0 and float(part.get("unpacked", 0)) > 0.0 and _has_shapes(part, PART_SHAPES))

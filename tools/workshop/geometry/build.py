@@ -16,9 +16,9 @@ import shapely
 from workshop.buildings.along_route import add_buildings, footprints, outside_villages
 from workshop.buildings.backdrop import Backdrop
 from workshop.download import corridor
-from workshop.frame import ORIGIN_EAST, ORIGIN_NORTH, TILE
-from workshop.geometry import open_street_map
-from workshop.geometry.game_files import write_road_network, write_route
+from workshop.frame import ORIGIN_EAST, ORIGIN_NORTH, TILE, tile_of
+from workshop.geometry import open_street_map, overlay
+from workshop.geometry.game_files import Tiles, write_road_network, write_route
 from workshop.geometry.guardrails import add_guardrails
 from workshop.geometry.journal import Journal
 from workshop.geometry.open_street_map import lambert93, places_along
@@ -30,7 +30,7 @@ from workshop.geometry.terrain import build_terrain
 from workshop.geometry.tile_files import write_tiles
 from workshop.geometry.water import flood, lay_water
 from workshop.geometry.waterfalls import write_waterfalls
-from workshop.paths import ASSETS, DATA, SIGN_FONT, SIGN_PLACES, TEXTURES
+from workshop.paths import ASSETS, BRANCH, DATA, SIGN_FONT, SIGN_PLACES, TEXTURES
 from workshop.relief.distant import build_distant
 from workshop.relief.mountains import Mountains
 from workshop.relief.survey import Relief
@@ -47,7 +47,7 @@ from workshop.signs.site import SignScene, read_mapped_signs
 from workshop.signs.standard_signs import draw_standard_signs
 from workshop.vegetation.planting import Gardens, Scenery, plant_all
 from workshop.vegetation.surroundings import Surroundings
-from workshop.village.villages import Villages
+from workshop.village.villages import AREAS, Villages
 
 AROUND_BRIDGES = 2.0  # no tree of the ditches comes closer to a bridge of the ramparts (m)
 
@@ -56,12 +56,14 @@ def main():
     say = Journal()
     relief = Relief(say)
     osm = open_street_map.read()
-    villages = Villages(DATA)
+    villages = Villages(DATA, () if BRANCH else AREAS)
     say(f"{len(relief.tiles)} tiles, {len(osm.ways)} ways, {len(osm.buildings)} OSM buildings")
 
     route = build_route(relief, osm.ways, villages, say)
     backdrop = Backdrop()
     mountains = Mountains(relief.distance_to_route, route.axis, backdrop)
+    if BRANCH:
+        relief.keep_only(overlay.around_branch(relief.tiles))
     buildings = outside_villages(osm.buildings, villages)
     paving = pave(route, osm.buildings, villages, say)
     waters = flood(relief, route, paving, say)
@@ -89,10 +91,17 @@ def main():
     write_tiles(relief, terrain, tiles)
     mountains.build_outside(say)
     build_distant(relief, mountains, route, say)
-    write_route(route, places, relief.tiles, mountains, villages.stations(route, ORIGIN_EAST, ORIGIN_NORTH))
-    write_road_network(route)
-    write_waterfalls(route.soil, say)
-    write_traffic(route, corridor.axis(), ASSETS / "traffic.bin", (ORIGIN_EAST, ORIGIN_NORTH), say)
+    tiles_of_game = Tiles(relief.tiles, mountains.tiles, mountains.outside)
+    if BRANCH:
+        tiles_of_game = tiles_of_game.among(overlay.drop_what_is_the_same(say))
+    else:
+        write_waterfalls(route.soil, say)
+    described = route.alone(route.stretches()[-1])  # the branch, or the route
+    places = places_along(described, osm.places)
+    write_route(described, places, tiles_of_game, villages.stations(route, ORIGIN_EAST, ORIGIN_NORTH))
+    write_road_network(described)
+    itinerary = described.axis if BRANCH else corridor.axis()  # a branch leaves aside the junction where it starts
+    write_traffic(described, itinerary, ASSETS / "traffic.bin", (ORIGIN_EAST, ORIGIN_NORTH), say)
     say("places:", ", ".join(f"{p['name']} ({p['km']:.0f})" for p in places if p["type"] != "hamlet"))
 
 
@@ -134,14 +143,16 @@ def furnish_road(route, paving, streets, places, tiles, say):
     draw_standard_signs(atlas)
     lay_signs(SignScene(route, paving, tiles, TILE, streets), atlas, read_mapped_signs(lambert93), places, say)
     build_tunnels(route, tiles, TILE, atlas, say)
-    build_dam(route.dam, tiles, TILE, route.ground, say)
+    if tile_of(route.dam.line.axis[0]) in tiles:
+        build_dam(route.dam, tiles, TILE, route.ground, say)
+    (TEXTURES / "materials").mkdir(parents=True, exist_ok=True)
     atlas.save(TEXTURES / "materials" / "signs.png")
 
     parks = route.car_parks
     tables = parks.furnish(route.street_height, route.ground)
     say(f"lay-bys: {tables} picnic tables, {len(parks.blocks)} stone blocks")
     folder = ASSETS / "objects"
-    folder.mkdir(exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
     for file in folder.glob("*.objects"):
         file.unlink()
     parks.objects.write(folder)
@@ -157,6 +168,6 @@ def lay_villages(route, paving, villages, tiles, say):
         for street in route.streets
         if street.level > 0 and villages.walled_town.intersects(shapely.Point(street.points[0, :2]))
     ]
-    trees, hedges = villages.plants(shapely.LineString(route.axis), shapely.union_all(bridges), fronts=fronts)
+    trees, hedges = villages.plants(route.plan(), shapely.union_all(bridges), fronts=fronts)
     say(f"village vegetation: {len(trees)} trees and {len(hedges)} hedge plants from the laser survey")
     return Gardens(villages.zone, trees, hedges)

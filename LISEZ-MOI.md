@@ -10,7 +10,7 @@ Briançon et sa vieille ville dans les remparts de Vauban), prêts pour Godot 4.
 **Sur un Mac** (processeur Apple, M1 ou plus récent) : télécharger [Project Valley pour Mac](https://github.com/sboily/project-valley/releases/latest)
 (`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il propose alors de télécharger le décor, tronçon par tronçon : 960 Mo
 pour les voitures et les montagnes lointaines, puis de 720 à 1 330 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 6,8 Go à
-télécharger, 8,7 Go sur le disque, plus 0,2 Go pour la radio.
+télécharger, 8,7 Go sur le disque, plus 0,2 Go pour la radio. La montée du col du Galibier s'ajoute à part, si on veut (225 Mo).
 
 **Mises à jour** : quand une nouvelle version du jeu est sortie, l'accueil le dit en haut à droite, et le bouton ouvre la page de téléchargement.
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
@@ -149,6 +149,17 @@ route, juste derrière le joueur 1 et à la même allure. La distance de l'autre
 
 À deux, il n'y a pas de caméra libre. Le paysage est dessiné deux fois : sur le Mac où le jeu a été fait (M5 Max), 45 à 70 images par seconde au lieu de 60 à 100. Si besoin, baisser la finesse de l'image ou les ombres.
 
+## Le col du Galibier
+
+Au col du Lautaret, la D 902 part vers le col du Galibier : 8,9 km de lacets jusqu'à 2 642 m. C'est un décor à part (225 Mo), que personne n'est obligé de
+télécharger : Menu > Décor > « Montée du col du Galibier ». Il lui faut le tronçon de La Grave au Monêtier.
+
+- **Y aller** : tourner au Lautaret, choisir un départ sur la carte (la route est en jaune), ou faire la course « Montée du col du Galibier ». Le tableau de
+  bord compte alors les kilomètres depuis le Lautaret.
+- **En hiver**, la route est fermée, comme tous les ans : une barrière « Route barrée » l'arrête au Lautaret. Elle s'ouvre pour une course, ou si on part de plus
+  haut avec la carte.
+- La route s'arrête 300 mètres après le col : la descente vers Valloire et le tunnel n'existent pas dans le jeu.
+
 ## Courses
 
 Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), leur niveau, puis « Au départ ! ». La caméra remonte la grille jusqu'à votre voiture
@@ -159,6 +170,7 @@ Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), 
 | Traversée du Monêtier | 3,2 km | descend de 87 m |
 | Rampe des Commères | 5,4 km | monte de 261 m |
 | Montée au Lautaret, Descente vers La Grave (la même dans l'autre sens) | 10,1 km | 551 m |
+| Montée du col du Galibier (décor à part) | 8,3 km | monte de 570 m |
 | Descente vers Le Monêtier | 12,0 km | descend de 528 m |
 | Du Bourg-d'Oisans à La Grave | 26,3 km | monte de 741 m |
 | Du Monêtier à Briançon | 12,9 km | descend de 131 m |

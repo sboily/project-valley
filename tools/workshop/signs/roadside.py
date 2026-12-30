@@ -82,6 +82,8 @@ def announce_speeds(roadside, town_entrances):
     traits, cells = roadside.traits, roadside.plates.atlas.cells
     limit = traits.route.speed_limit
     for k in np.flatnonzero(np.diff(limit)):
+        if k + 1 in traits.route.starts:
+            continue
         for heading, rank in ((OUTWARD, k + 1), (INWARD, k)):
             sign = f"v{limit[rank]}"
             if (heading == INWARD and not traits.two_way[rank]) or sign not in cells:
@@ -103,7 +105,7 @@ def _find_bends(traits):
     tight &= (route.speed_limit > 50) & ~route.in_tunnel
     return [
         Bend(i, j, int(np.sign(traits.curvature[i:j].sum())), traits.radius[i:j].min())
-        for i, j in runs(tight)
+        for i, j in route.runs(tight)
         if (j - i) * route.step > 12
     ]
 
@@ -187,11 +189,25 @@ def _stand_marker(facets, place, tangent, altitude, tall_only):
 
 def stand_milestones(roadside):
     traits, route = roadside.traits, roadside.traits.route
-    for kilometre in range(1, int(traits.kilometre(traits.count))):
-        k = int(kilometre * 1000 / route.step)
-        road = route.numbers[k]
-        if road and not route.in_tunnel[k] and road[0] in "DN":
-            roadside.stand_milestone(panels.milestone(roadside.plates.atlas, road, kilometre), k)
+    for stretch in route.stretches():
+        for kilometre in range(1, int(traits.kilometre(stretch.stop - stretch.start))):
+            k = stretch.start + int(kilometre * 1000 / route.step)
+            road = route.numbers[k]
+            if road and not route.in_tunnel[k] and road[0] in "DN":
+                roadside.stand_milestone(panels.milestone(roadside.plates.atlas, road, kilometre), k)
+
+
+def name_passes(roadside, places):
+    """At the top of a branch: name and altitude of the pass, for those who arrive from each side."""
+    traits, route = roadside.traits, roadside.traits.route
+    for place in places:
+        rank = int(round(place["km"] * 1000 / route.step))
+        if place["type"] == "col" and rank >= route.starts[-1] > 0:
+            sign = panels.mountain_pass(
+                roadside.plates.atlas, place["name"], place.get("altitude", int(route.altitude[rank]))
+            )
+            for heading in traits.headings(rank):
+                roadside.plant(sign, rank - 6 * heading, heading, 1.6, 2.2)
 
 
 def announce_tunnels(roadside):

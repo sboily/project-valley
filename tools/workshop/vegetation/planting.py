@@ -12,7 +12,7 @@ from scipy.spatial import cKDTree
 
 from workshop.frame import TILE, tile_corner
 from workshop.geometry.workers import share_out
-from workshop.paths import ASSETS, TEXTURES
+from workshop.paths import ASSETS, BRANCH, TEXTURES
 from workshop.relief import fine_relief, survey
 from workshop.relief.mountains import Mountains
 from workshop.road import model
@@ -99,10 +99,12 @@ class Scenery:
 def plant_all(scenery, say):
     for kind in KINDS:
         shutil.rmtree(ASSETS / kind, ignore_errors=True)
-        (ASSETS / kind).mkdir()
-    (TEXTURES / "control").mkdir(exist_ok=True)
+        (ASSETS / kind).mkdir(parents=True)
+    for kind in ("control", "relief"):
+        (TEXTURES / kind).mkdir(parents=True, exist_ok=True)
     say("surroundings:", scenery.surroundings)
     counts = np.array(share_out(scenery.plant, scenery.relief.tiles, PROCESSES))
     trees, grass, bushes, rocks = counts.sum(0)
     say(f"trees: {trees}, tufts of grass: {grass}, bushes: {bushes}, rocks: {rocks}")
-    fine_relief.write_region()
+    if not BRANCH:
+        fine_relief.write_region()
