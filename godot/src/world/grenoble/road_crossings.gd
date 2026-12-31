@@ -42,7 +42,7 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 				var right := (axis[j + 1] - axis[j - 1]).cross(Vector3.UP).normalized()
 				var offset := 2.32 if m == FLYOVER else -2.32
 				_seam.append(_local * (axis[j] - corner + right * offset))
-		_streets(tile)
+		_resurface(tile, "*streets")
 		if m in [Rondeau.Cutting.STATION, PONT_DE_CLAIX, ROMANCHE]:
 			for ground: MeshInstance3D in tile.find_children("*_terrain", "MeshInstance3D", true, false):
 				var original := ground.mesh
@@ -62,22 +62,19 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 func junction(tile: Node3D, road: Transform3D) -> void:
 	_local = road.inverse()
 	_station = Rondeau.Junction.STATION
-	_streets(tile)
-	for surface: MeshInstance3D in tile.find_children("*_road", "MeshInstance3D", true, false):
-		_surface(surface)
-		for shape: CollisionShape3D in surface.find_children("*", "CollisionShape3D", true, false):
-			_collision(shape)
+	_resurface(tile, "*streets")
+	_resurface(tile, "*_road")
 	_move_rail(tile)
 
 
 func chambon(tile: Node3D, road: Transform3D) -> void:
 	_local = road.inverse()
 	_station = CHAMBON
-	_streets(tile)
+	_resurface(tile, "*streets")
 
 
-func _streets(tile: Node3D) -> void:
-	for street: MeshInstance3D in tile.find_children("*streets", "MeshInstance3D", true, false):
+func _resurface(tile: Node3D, pattern: String) -> void:
+	for street: MeshInstance3D in tile.find_children(pattern, "MeshInstance3D", true, false):
 		_surface(street)
 		for shape: CollisionShape3D in street.find_children("*", "CollisionShape3D", true, false):
 			_collision(shape)

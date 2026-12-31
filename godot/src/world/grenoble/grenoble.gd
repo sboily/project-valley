@@ -33,10 +33,16 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 				var name: String = world.scenery.names.get(c, "")
 				if name != "":
 					_tiles[name] = Vector3(c.x * Scenery.TILE, 0, -c.y * Scenery.TILE) - origin
+	_plan_clearings(clearings)
+	_prepare_meshes(tree, bush, cars)
+
+
+func _plan_clearings(clearings: Dictionary) -> void:
 	# Replace the scattered saplings in front of the café with the planted strip, clear of the terrace.
 	var forward := (_axis[17] - _axis[10]).normalized()
 	var along := Basis(forward, Vector3.UP, forward.cross(Vector3.UP).normalized())
 	var site := Jarrie.frame(_axis, _step)
+	var trench := Rondeau.Cutting.footprint()
 	var square := Rect2(0, -Scenery.TILE, Scenery.TILE, Scenery.TILE)
 	for name: String in _tiles:
 		var yard := site
@@ -61,27 +67,17 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 			if square.grow(110).has_point(Vector2(ramp.origin.x, ramp.origin.z)):
 				var strip: Array[Rect2] = [Rect2(run.x - middle * _step, 4.8, run.w - run.x, 6.6)]
 				clearings.get_or_add(name, []).append(Clearing.new(ramp, strip))
-		# Grass in the scenery pack still follows the old, shallow cutting.
-		var lower := Rondeau.Cutting.frame(StreetBlocks.road_frame(_axis, roundi(Rondeau.Cutting.STATION / _step), _tiles[name]))
-		if square.grow(Rondeau.Cutting.REACH).has_point(Vector2(lower.origin.x, lower.origin.z)):
-			var trench: Array[Rect2] = []
-			for x in range(-160, 81, 10):
-				var z := Rondeau.Cutting.median(x + 5)
-				var edge := -0.6 if x < -10 else z + 13.0
-				trench.append(Rect2(x, z - 13, 10, edge - z + 13))
-			clearings.get_or_add(name, []).append(Clearing.new(lower, trench))
-			var join := StreetBlocks.road_frame(_axis, roundi(Rondeau.Cutting.STATION / _step), _tiles[name])
-			var lane: Array[Rect2] = [Rect2(-4, -8, 24, 8), Rect2(20, -6.4, 12, 6), Rect2(32, -4.7, 18, 5)]
-			clearings.get_or_add(name, []).append(Clearing.new(join, lane))
+		var join := StreetBlocks.road_frame(_axis, roundi(Rondeau.Cutting.STATION / _step), _tiles[name])
+		if square.grow(Rondeau.Cutting.REACH).has_point(Vector2(join.origin.x, join.origin.z)):
+			clearings.get_or_add(name, []).append(Clearing.new(Rondeau.Cutting.frame(join), trench))
+			clearings[name].append(Clearing.new(join, Rondeau.Cutting.RAMP))
 		var turn := StreetBlocks.road_frame(_axis, roundi(4506 / _step), _tiles[name])
 		if square.grow(30).has_point(Vector2(turn.origin.x, turn.origin.z)):
 			var apron: Array[Rect2] = [Rect2(12, -16, 11, 9)]
 			clearings.get_or_add(name, []).append(Clearing.new(turn, apron))
 		var junction := StreetBlocks.road_frame(_axis, roundi(Rondeau.Junction.STATION / _step), _tiles[name])
 		if square.grow(52).has_point(Vector2(junction.origin.x, junction.origin.z)):
-			var corner: Array[Rect2] = [Rect2(14, -7.7, 14, 7), Rect2(16, 5, 11, 12.5),
-				Rect2(27, -8.5, 14, 18), Rect2(31, 9.5, 5.6, 4.5)]
-			clearings.get_or_add(name, []).append(Clearing.new(junction, corner))
+			clearings.get_or_add(name, []).append(Clearing.new(junction, Rondeau.Junction.CLEARINGS))
 		var crossings := PedestrianCrossings.plan(_axis, _step, _tiles[name])
 		if not crossings.is_empty():
 			_crossings[name] = crossings
@@ -93,6 +89,9 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 		if frame.origin.length() < 800:
 			var bounds: Array[Rect2] = [Rect2(0, 2, 60, 6.5), Rect2(0, -13.6, 60, 6)]
 			clearings.get_or_add(name, []).append(Clearing.new(frame, bounds))
+
+
+func _prepare_meshes(tree: Mesh, bush: Mesh, cars: Array[Mesh]) -> void:
 	# Keep these materials local to the approach. Other scenery packs share the original shaders.
 	for key: String in ["facade_house", "facade_old", "facade_modern", "roadway"]:
 		var look: ShaderMaterial = Materials.named(key).duplicate()
@@ -172,8 +171,9 @@ func build(tile: Node3D, name: String) -> void:
 			if kind.begins_with("facade_"):
 				fronts.kind = kind
 				_walls(TileShapes.arrays(mesh, surface), corner, nearby, fronts)
-	if nearby.has(roundi(Rondeau.Junction.STATION / _step)):
-		RoadCrossings.new().junction(tile, StreetBlocks.road_frame(_axis, roundi(Rondeau.Junction.STATION / _step), corner))
+	var junction := roundi(Rondeau.Junction.STATION / _step)
+	if nearby.has(junction):
+		RoadCrossings.new().junction(tile, StreetBlocks.road_frame(_axis, junction, corner))
 	if _crossings.has(name):
 		PedestrianCrossings.new().draw(tile, _crossings[name], blocks)
 	GrenobleRoad.new(blocks).draw(tile, _axis, _width, _step, corner, nearby)

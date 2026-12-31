@@ -2,6 +2,7 @@
 ## decks of Cours de la Libération. Z is positive towards the playable ramp.
 const STATION := 3900
 const REACH := 165
+const RAMP: Array[Rect2] = [Rect2(-4, -8, 24, 8), Rect2(20, -6.4, 12, 6), Rect2(32, -4.7, 18, 5)]
 const FLOOR := -4.65
 const PORTAL := -4.25
 # Median at ten-metre intervals from x = -160 through the covered section.
@@ -26,6 +27,17 @@ static func median(x: float) -> float:
 	var f := (x + 160.0) / 10.0
 	var i := floori(f)
 	return lerpf(MEDIAN[i], MEDIAN[i + 1], f - i)
+
+
+## Grass in the scenery pack follows the old, shallow cutting. Keep the
+## same strip clear on every tile that overlaps the lower carriageways.
+static func footprint() -> Array[Rect2]:
+	var trench: Array[Rect2] = []
+	for x in range(-160, 81, 10):
+		var z := median(x + 5)
+		var edge := -0.6 if x < -10 else z + 13.0
+		trench.append(Rect2(x, z - 13, 10, edge - z + 13))
+	return trench
 
 
 static func level(x: float) -> float:

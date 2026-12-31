@@ -8,6 +8,7 @@ const IRON := Color("293437")
 const STONE := Color("d7c6a9")
 const IVORY := Color("ede3cd")
 const KERB := Color("b9b3a5")
+const FLAGSTONE := Color("a99f91")
 
 var frame := Transform3D.IDENTITY  ## x along the frontage, y up, z towards the street
 var _root: Node3D
@@ -54,6 +55,29 @@ func bollard(x: float, z: float) -> void:
 	post(x, 0.92, z, 0.102, 0.07, IVORY)
 	post(x, 1.02, z, 0.127, 0.055, IRON)
 	post(x, 0.155, z, 0.16, 0.16, IRON)
+
+
+func board(number: String, destination: String, z: float, direction: int) -> void:
+	var road := frame
+	frame *= Transform3D(Basis(Vector3.UP, -PI / 2), Vector3(0, 0, z))
+	for x in [-1, 1]:
+		post(x, 1.15, 0, 0.116, 4.1, Color("878684"))
+	var enamel := Color("244a75") if number == "A 480" else Color("24604e")
+	box(0, 2.64, 0.08, 3.84, 0.96, 0.11, IVORY, "coping")
+	box(0, 2.64, 0.141, 3.75, 0.87, 0.046, enamel)
+	var side := 1.0 if direction == 1 else -1.0
+	self.sign(destination, -side * 0.29, 2.64, 0.176, 2.72, 0.39)
+	var plaque := Color("b23628") if number != "D 1091" else Color("f6c746")
+	box(0, 3.36, 0.10, 1.46, 0.45, 0.092, plaque)
+	self.sign(number, 0, 3.36, 0.156, 1.23, 0.27, number == "D 1091")
+	var turn := Transform3D(Basis(Vector3.BACK, -0.78 * direction), Vector3(side * 1.39, 2.64, 0.178))
+	frame *= turn
+	box(0, 0, 0, 0.077, 0.53, 0.02, IVORY)
+	var arrow := frame
+	for wing in [-1, 1]:
+		frame = arrow * Transform3D(Basis(Vector3.BACK, wing * 0.78), Vector3(wing * 0.095, 0.15, 0))
+		box(0, 0, 0, 0.08, 0.33, 0.02, IVORY)
+	frame = road
 
 
 func place(kind: String, local: Transform3D, tint: Color) -> void:
