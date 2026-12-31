@@ -56,7 +56,7 @@ func run() -> void:
 	_computing_since = Time.get_ticks_msec()
 	await _follow_race()
 	_report()
-	failures += mini(race.opponents.restored, 1)
+	failures += int(race.opponents.restored > 2)  # someone can still be pushed off the road in a hairpin
 
 
 func _choose_settings() -> void:

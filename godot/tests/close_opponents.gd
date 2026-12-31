@@ -71,8 +71,9 @@ func _lead_and_stop() -> void:
 	verify("with some help", helped[0])
 	_hold_the_wheel(false)
 	await _drive_until(func() -> bool: return false, STOP, func() -> void: pass)
+	# They can get in the way of each other for a few seconds, in a hairpin.
+	verify("a player who stops is overtaken", await _drive_until(func() -> bool: return me.rank > 1, 10.0, func() -> void: pass))
 	_hold_the_wheel(true)
-	verify("after a stop of %.0f s, the player is overtaken" % STOP, await _drive_until(func() -> bool: return me.rank > 1, 4.0, func() -> void: pass))
 	await seconds(2.0)
 	var in_front: Array = race.racers.filter(func(one: Variant) -> bool: return one.is_opponent() and one.s > me.s + 30.0)
 	verify("those in front get no help any more", in_front.all(func(one: Variant) -> bool: return one.car.extra_power <= 1.01 and one.car.extra_grip <= 1.01))

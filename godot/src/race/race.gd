@@ -290,7 +290,7 @@ func _follow(one: Racer, delta: float) -> void:
 	elif one.car.keyboard:
 		driver.locate()
 	if one.alone and not one.out:
-		opponents.rescue(one, delta, state == RACING and stopwatch > racers.size() - CROWD)  # at the back of a crowd, one waits
+		opponents.rescue(one, racers, delta, state == RACING and stopwatch > racers.size() - CROWD)  # at the back of a crowd, one waits
 	var s := (driver.u - _start_point) * direction * world.road_path.spacing
 	one.off = one.player != null and absf(s - one.s) >= JUMP  # a shortcut does not count
 	if not one.off:

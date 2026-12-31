@@ -28,6 +28,8 @@ const REAL := 7  ## in a crowd, so many opponents have a real car, the nearest o
 const KEPT := 9
 const REAL_FOR_TWO := 3  ## more of them with two players, who may be far apart
 const SLOWING := 1.5  ## a gliding car that slows down by more than this has its brake lights on (m/s²)
+const WEDGED := 1.2  ## stopped for so long among others, the first of them slips out (s)
+const WEDGE := 12.0  ## others closer than this are in the way (m)
 const IN_SIGHT := 150.0  ## the wheels of a gliding car turn when a player is closer than this (m)
 
 var restored := 0  ## opponents put back on the road, for the tests
@@ -107,11 +109,12 @@ func _teach(racer: Racer, weakness: float, level: Dictionary, strongest: Car, di
 	PaceSetter.drive_at(racer, 0.0)
 
 
-## Rolled over, off the road or stuck: put back on the road, a little further on if in the way.
-func rescue(racer: Racer, delta: float, racing: bool) -> void:
+## Rolled over, off the road or stuck: put back on the road, a little further on if in the way. When several of them are
+## wedged together, in a hairpin, the first one slips out of the crowd, then the next.
+func rescue(racer: Racer, racers: Array[Racer], delta: float, racing: bool) -> void:
 	racer.ghostly = maxf(racer.ghostly - delta, 0.0)
 	var car := racer.car
-	if racer.ghostly == 0.0 and not racer.gliding and car.collision_mask != Car.GROUND_LAYER | Car.CARS_LAYER:
+	if racer.ghostly == 0.0 and not racer.gliding and car.collision_mask != Car.GROUND_LAYER | Car.CARS_LAYER and _has_room(racer, racers):
 		car.collision_mask = Car.GROUND_LAYER | Car.CARS_LAYER
 		car.collision_layer = Car.CARS_LAYER
 	if racer.gliding or car.retained or racer.is_done() or not racing:
@@ -121,11 +124,24 @@ func rescue(racer: Racer, delta: float, racing: bool) -> void:
 	racer.stuck = racer.stuck + delta if lost or racer.driver.v < 1.2 else 0.0
 	if racer.stuck > (1.6 if lost else 3.5):
 		restored += 1
-		racer.stuck = 0.0
-		racer.ghostly = 2.5  # they pass through the others for as long as it takes to set off again
-		car.collision_mask = Car.GROUND_LAYER
-		car.collision_layer = 0
+		_pass_through(racer)
 		racer.driver.start_again(7.0)
+	elif not lost and racer.stuck > WEDGED and _leads_a_crowd(racer, racers):
+		_pass_through(racer)
+
+
+## They pass through the others for as long as it takes to set off again.
+func _pass_through(racer: Racer) -> void:
+	racer.stuck = 0.0
+	racer.ghostly = 2.5
+	racer.car.collision_mask = Car.GROUND_LAYER
+	racer.car.collision_layer = 0
+
+
+## Someone is right behind or beside this racer, and nobody right in front.
+static func _leads_a_crowd(racer: Racer, racers: Array[Racer]) -> bool:
+	var close := racers.filter(func(other: Racer) -> bool: return other != racer and not other.gone and absf(other.s - racer.s) < WEDGE)
+	return not close.is_empty() and close.all(func(other: Racer) -> bool: return other.s <= racer.s)
 
 
 func _is_lost(racer: Racer) -> bool:
