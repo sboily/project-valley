@@ -2,6 +2,7 @@ extends RefCounted
 ## Passenger building on Avenue du Général de Gaulle. The long axis follows the platforms.
 ## Positive z faces the square, with the original facade behind the modern glazed entrance.
 
+const Railway := preload("res://src/world/briancon/railway.gd")
 const OCHRE := Color("e6c6a1")
 const PALE := Color("f6ead3")
 const PLINTH := Color("ada699")
@@ -36,9 +37,9 @@ func draw(blocks: StreetBlocks, district: Node3D, time: DayCycle) -> void:
 	_lobby()
 	_square()
 	_transit()
-	_b.frame = front.translated_local(Vector3(0, 0.78, 0))
+	_b.frame = front.translated_local(Vector3(0, Railway.PLATFORM_HEIGHT, 0))
 	_platforms()
-	_train(-22.97)
+	_train(Railway.TRACKS[0])
 
 
 func _wing(width: float, height: float, bays: int) -> void:
@@ -143,9 +144,9 @@ func _square() -> void:
 
 
 func _platforms() -> void:
-	# Two platforms and buffer stops at the north end of the terminal tracks.
-	for i in 2:
-		var across := -17.3 - i * 16.25
+	# All four platform tracks continue into the points at each end of the station.
+	for i in Railway.PLATFORMS.size():
+		var across: float = Railway.PLATFORMS[i]
 		_b.box(-19, -0.13, across, 135, 0.97, 6.5, PLINTH, "slab")
 		_b.box(-19, 0.38, across - 2.83, 135, 0.045, 0.26, PALE)
 		_b.box(-3, 4.47, across, 73, 0.25, 6.7, SLATE)
@@ -154,14 +155,14 @@ func _platforms() -> void:
 			_b.box(n * 7.5, 4.11, across, 0.2, 0.37, 6.32, STEEL)
 		_b.box(0, 3.71, across - 2.67, 2.12, 0.56, 0.1, Color("25386c"))
 		_b.sign("QUAI  A" if i == 0 else "QUAI  B", 0, 3.71, across - 2.6, 1.86, 0.33)
-		for j in 2:
-			var track := across - 5.67 - j * 4.8
-			_b.box(-19, -0.37, track, 130, 0.46, 4.8, Color("6c645d"), "stone")
-			for n in 148:
-				_b.box(-82 + n * 0.85, -0.098, track, 0.22, 0.14, 2.7, PLINTH)
-			for side in [-1, 1]:
-				_b.box(-19, 0.03, track + side * 0.718, 129, 0.17, 0.093, STEEL)
-			_b.box(43.6, 0.58, track, 0.5, 1.03, 2.56, SHUTTERS)
+	var length := Railway.NORTH_END - Railway.SOUTH_END
+	var middle := (Railway.SOUTH_END + Railway.NORTH_END) / 2
+	for track in Railway.TRACKS:
+		_b.box(middle, -0.37, track, length + 1, 0.46, 4.8, Color("6c645d"), "stone")
+		for n in 155:
+			_b.box(Railway.SOUTH_END + (n + 0.5) * length / 155, -0.098, track, 0.22, 0.14, 2.7, PLINTH)
+		for side in [-1, 1]:
+			_b.box(middle, 0.03, track + side * Railway.RAIL_OFFSET, length + 0.08, 0.17, 0.07, STEEL)
 
 
 func _transit() -> void:

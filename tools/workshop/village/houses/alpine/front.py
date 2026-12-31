@@ -43,6 +43,7 @@ class Place(NamedTuple):
     entrance: bool
     roof_at: Callable  # (u, distance) height of the underside of the roof out there, or None without any
     spans: tuple | None = None  # where the balconies are, see galleries.py; None when nobody knows
+    shop_top: float = -np.inf  # keep balcony floors above the sign of a shop
 
 
 class Front:

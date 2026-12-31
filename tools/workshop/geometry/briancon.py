@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 import numpy as np
 import shapely
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
@@ -89,14 +89,14 @@ def _game(xy, altitude):
 
 def _fronts(houses):
     """Eligible shop fronts, with their normal pointing out into the street."""
-    for house in houses:
+    for rank, house in enumerate(houses):
         if house.footprint.area < 32 or (house.topo.get("hauteur") or 10) < 3.2:
             continue
         outline = shapely.orient_polygons(house.moved_footprint)
         for a, b in pairwise(np.array(outline.exterior.coords)):
             length = np.linalg.norm(b - a)
             if length >= 3.2:
-                yield (a + b) / 2, (b - a) / length, length
+                yield (a + b) / 2, (b - a) / length, length, rank
 
 
 def _businesses():
@@ -109,7 +109,7 @@ def _businesses():
 
 
 def _shops(houses, roads, soil):
-    centre, axis, lengths = map(np.array, zip(*_fronts(houses), strict=True))
+    centre, axis, lengths, ranks = map(np.array, zip(*_fronts(houses), strict=True))
     tree = cKDTree(centre)
     facades = shapely.STRtree([house.moved_footprint for house in houses])
     normal = np.c_[axis[:, 1], -axis[:, 0]]
@@ -138,6 +138,8 @@ def _shops(houses, roads, soil):
         face = centre[i]
         used.append((face, width))
         base = soil(*(face + normal[i] * 0.55)[:, None])[0]
+        house = houses[ranks[i]]
+        house.shop_fronts.append((face - house.recess, base + 3.35))
         yield [_game(face, base), normal[i].round(5).tolist(), round(float(width), 2), title]
 
 
@@ -230,7 +232,32 @@ def _lane(streets):
     return gaussian_filter1d(lane, 2.4, axis=0, mode="wrap")
 
 
-def describe(route, villages):
+def _clear_kerbs(lane, paving, splitters):
+    """Give the shuttle room to turn past the tips of the traffic islands."""
+    edges = [*shapely.get_parts(paving.pavements), *(i for i, _ in paving.islands), *splitters]
+    tree = shapely.STRtree(edges)
+    path = lane[:, :2]
+    samples = shapely.points(path)
+    pairs = tree.query(samples, "dwithin", distance=1.35)
+    if not pairs.size:
+        return
+    i, j = pairs
+    across = np.roll(path, -2, axis=0) - np.roll(path, 2, axis=0)
+    across = np.c_[across[:, 1], -across[:, 0]] / np.linalg.norm(across, axis=1)[:, None]
+    nearest = shapely.shortest_line(samples[i], tree.geometries[j])
+    offset = shapely.get_coordinates(shapely.get_point(nearest, -1)) - path[i]
+    side = (across[i] * offset).sum(1)
+    clearance = 1.35 - np.linalg.norm(offset, axis=1)
+    # Start steering before reaching the island and unwind over several metres.
+    shift = np.zeros(len(path))
+    for sign in (-1, 1):
+        need = np.zeros(len(path))
+        np.maximum.at(need, i, np.where(side * sign < 0, clearance, 0))
+        shift += sign * maximum_filter1d(need, 7, mode="wrap")
+    path += across * gaussian_filter1d(shift, 2.4, mode="wrap")[:, None]
+
+
+def describe(route, villages, paving):
     areas = [area for area in villages.areas if area.name in ("briancon", "sainte_catherine")]
     houses = [h for area in areas for h in area.houses]
     streets = [
@@ -240,6 +267,7 @@ def describe(route, villages):
     ]
     roads = shapely.STRtree([shapely.LineString(s.points[:, :2]) for s in streets])
     lane = _lane(streets)
+    _clear_kerbs(lane, paving, route.splitter_islands)
     posts = list(_posts(streets, houses, route.soil))
     shops = list(_shops(houses, roads, route.soil))
     return dict(shops=shops, stops=posts, lane=[_game(p[:2], p[2]) for p in lane])

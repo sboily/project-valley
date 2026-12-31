@@ -37,14 +37,16 @@ class FlatsFront(Front):
             self._paint()
         entrance = self._entrance_column() if self.place.entrance else -1
         for level in self.levels():
+            above_shop = self.floor(level) >= self.place.shop_top
             if level == 0 and scheme.shops and self.place.front:
                 self._shops(entrance)
                 continue
             for column, letter in enumerate(self.columns):
                 if level == 0 and column == entrance and self._way_in(column):
                     continue
-                self._cell(column, letter, level)
-            self._balconies(level)
+                self._cell(column, "W" if letter in "BL" and not above_shop else letter, level)
+            if above_shop:
+                self._balconies(level)
         if scheme.kind == Kind.DECKS and "B" in self.columns:
             self._fins()
 

@@ -21,6 +21,8 @@ func run() -> void:
 	await wait_for_scenery()
 	await steps(30)
 	_check_road()
+	_check_wheels()
+	_check_railway()
 	await _drive()
 	await _shuttle()
 	await _crossings()
@@ -31,8 +33,39 @@ func _crossings() -> void:
 	settings.adjust("traffic", 0)
 	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
 	var ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, 1, [world.car.get_rid()])
+	# At a steep approach it is the continuity across the joint that matters.
+	for joint: Array in [
+		[Vector3(49550.5, 1205.53, 14561.795), Vector3(1, 0, 0.054)],
+		[Vector3(50048.7, 1210.18, 14608.195), Vector3(0.41, 0, 0.91)],  # Rue Centrale
+		[Vector3(49562.85, 1205.34, 14659.59), Vector3(-0.84, 0, 0.54)],  # Avenue Maurice Petsche
+		[Vector3(50132.34, 1212.78, 14560.77), Vector3(0.54, 0, 0.84)],
+	]:
+		var centre: Vector3 = joint[0]
+		if not world.scenery.ground_ready(centre):
+			world.placement.set_down(world.network.nearest(centre, 20.0))
+			await wait_for_scenery()
+			await steps(5)
+		var previous := INF
+		var worst := 0.0
+		for i in range(-20, 21):
+			var p: Vector3 = centre + joint[1] * (i * 0.1) - world.offset
+			ray.from = p + Vector3.UP * 1.6
+			ray.to = p - Vector3.UP * 2.0
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty():
+				worst = INF
+				break
+			if is_finite(previous):
+				worst = maxf(worst, absf(hit.position.y - previous))
+			previous = hit.position.y
+		verify("deck joint at %s, step %.3f m" % [centre, worst], worst < 0.08)
 	for p: Vector3 in [
+		Vector3(49816.9, 1203.50, 14871.94),  # level crossing
+		Vector3(49424, 1198.44, 15956.2),  # road underneath the railway
 		Vector3(50148, 1228.72, 14866.5),  # hillside on Avenue du Col de l'Izoard
+		Vector3(50147.92, 1228.51, 14863.5),
+		Vector3(50148.14, 1229.69, 14881.24),
+		Vector3(50503.96, 1308.4, 14828.39),
 		Vector3(48393.8, 1175.34, 17088.5),  # Route de Gap
 		Vector3(48312.45, 1174.5, 17128.65),
 		Vector3(48471.25, 1176.15, 17042.9),
@@ -45,7 +78,7 @@ func _crossings() -> void:
 		ray.from = p - world.offset + Vector3.UP * 1.6
 		ray.to = p - world.offset - Vector3.UP * 2.0
 		var hit := space.intersect_ray(ray)
-		verify("road surface at %s" % p, not hit.is_empty() and absf(hit.position.y + world.offset.y - p.y) < 0.5)
+		verify("road surface at %s" % p, not hit.is_empty() and absf(hit.position.y + world.offset.y - p.y) < 0.2)
 
 
 func _check_map() -> void:
@@ -102,6 +135,56 @@ func _check_road() -> void:
 			blocked.append(i)
 	verify("ground along the shuttle line %s" % str(uneven.slice(0, 10)), uneven.is_empty())
 	verify("nothing across the shuttle line %s" % str(blocked.slice(0, 10)), blocked.is_empty())
+
+
+# A kerb across the end of a bridge can hide between two centreline probes.
+func _check_wheels() -> void:
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, 1, [world.car.get_rid()])
+	var worst := 0.0
+	var where := Vector3.ZERO
+	for side in [-0.74, 0.74]:
+		var last := INF
+		for i in lane.size() + 1:
+			var across := (lane[(i + 3) % lane.size()] - lane[i - 3]).cross(Vector3.UP).normalized()
+			var start := lane[i % lane.size()]
+			var end := lane[(i + 1) % lane.size()]
+			for step in 4:
+				var p: Vector3 = start.lerp(end, step * 0.25) + across * side
+				ray.from = p - world.offset + Vector3.UP * 1.4
+				ray.to = p - world.offset - Vector3.UP * 2.0
+				var hit := space.intersect_ray(ray)
+				if hit.is_empty():
+					verify("ground under wheel at %s" % p, false)
+					return
+				var y: float = hit.position.y
+				if is_finite(last) and absf(y - last) > worst:
+					worst = absf(y - last)
+					where = p
+				last = y
+	verify("largest wheel step %.3f m at %s" % [worst, where], worst < 0.08)
+
+
+func _check_railway() -> void:
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, 1, [world.car.get_rid()])
+	# The road runs obliquely to the rails. Test the driveable width on both sides.
+	var centre: Vector3 = Vector3(49816.9, 1203.5, 14871.94) - world.offset
+	var along := Vector3(0.87, 0, -0.49).normalized()
+	for side in [-1.6, 1.6]:
+		var wheel: Vector3 = centre + along.cross(Vector3.UP) * side
+		ray.from = wheel - along * 6 + Vector3.UP * 0.64
+		ray.to = wheel + along * 6 + Vector3.UP * 0.64
+		verify("clear of level crossing barriers at %s" % side, space.intersect_ray(ray).is_empty())
+		for i in range(-16, 17):
+			var sample := wheel + along * (i * 0.25)
+			ray.from = sample + Vector3.UP
+			ray.to = sample - Vector3.UP
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or absf(hit.position.y - centre.y) > 0.085:
+				verify("level surface across rails at %s" % (sample + world.offset), false)
+				return
+	verify("flush with the rails in both directions", true)
 
 
 func _drive() -> void:

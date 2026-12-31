@@ -2,6 +2,7 @@ extends RefCounted
 ## Detail pass for the tile workers. Only prepare() loads materials and typesets lettering.
 
 const Station := preload("res://src/world/briancon/station.gd")
+const Railway := preload("res://src/world/briancon/railway.gd")
 const STATION := Vector3(49782.15, 1203.35, 15226.5)
 const FRONT := Vector3(0.93, 0, 0.368)
 const INK := Color("213640")
@@ -44,7 +45,7 @@ static func add_lamps(world: World, lights: PackedFloat32Array) -> void:
 		lights.append_array(PackedFloat32Array([p[0] + facing[0] * 0.65, p[1] + 4.35, p[2] - facing[1] * 0.65, 0]))
 
 
-func prepare(world: World, tree: Mesh, bush: Mesh, vehicles: Array[Mesh]) -> void:
+func prepare(world: World, tree: Mesh, bush: Mesh, vehicles: Array[Mesh], clearings: Dictionary) -> void:
 	if not world.route.has("briancon"):
 		return
 	var town: Dictionary = world.route.briancon
@@ -53,18 +54,23 @@ func prepare(world: World, tree: Mesh, bush: Mesh, vehicles: Array[Mesh]) -> voi
 	_parts.bush = bush
 	_parts.coach = vehicles[14]
 	_parts.taxi = vehicles[5]
-	for title: String in Station.LETTERS + ["BUS"]:
+	for title: String in Station.LETTERS + ["BUS", "FEU ROUGE", "ARRÊT ABSOLU"]:
 		_lettering(title)
-	_add(world, STATION, FRONT.normalized(), "station", [world.day_cycle])
+	var normal := FRONT.normalized()
+	_add(world, STATION, normal, "station", [world.day_cycle])
+	var frame := Transform3D(Basis(Vector3.UP.cross(normal), Vector3.UP, normal), STATION)
+	Railway.clear_yard(world, frame, clearings)
+	Railway.lay(frame, func(p: Vector3, along: Vector3, kind: String, data: Array) -> void:
+		_add(world, p, along, kind, data))
 	for i in GARDENS.size():
 		var lawn: Vector4 = GARDENS[i]
 		_add(world, Vector3(lawn.x, lawn.y, lawn.z), Vector3.BACK, "garden", [lawn.w, i])
 	for kind: String in ["shops", "stops"]:
 		for item: Array in town[kind]:
 			var p: Array = item[0]
-			var normal: Array = item[1]
+			var facing: Array = item[1]
 			_lettering(item[3] if kind == "shops" else item[2])
-			_add(world, Vector3(p[0], p[1], p[2]), Vector3(normal[0], 0, -normal[1]).normalized(), kind, item)
+			_add(world, Vector3(p[0], p[1], p[2]), Vector3(facing[0], 0, -facing[1]).normalized(), kind, item)
 
 
 func _add(world: World, p: Vector3, normal: Vector3, kind: String, data: Array) -> void:
@@ -126,6 +132,14 @@ func build(tile: Node3D, name: String) -> void:
 		match item[1]:
 			"station":
 				Station.new().draw(blocks, district, data[0])
+			"rail":
+				Railway.track(blocks, data[0], data[1], data[2], data[3])
+			"underpass":
+				Railway.underpass(blocks)
+			"buffer":
+				Railway.buffer(blocks)
+			"crossing":
+				Railway.crossing(blocks)
 			"garden":
 				_garden(blocks, data[0], data[1])
 			"shops":
@@ -205,6 +219,7 @@ func _shop(b: StreetBlocks, width: float, title: String) -> void:
 			b.box(x, 2.36, 0.72, width / folds + 0.002, 0.056, 1.03, fabric, "trim", 0.24)
 			b.box(x, 2.16, 1.205, width / folds, 0.17, 0.041, fabric)
 	elif title == "PHARMACIE":
+		b.box(left + 0.32, 2.63, 0.4, 0.087, 0.088, 0.44, INK)
 		b.box(left + 0.32, 2.63, 0.81, 0.14, 0.79, 0.28, TEAL)
 		b.box(left + 0.32, 2.63, 0.81, 0.14, 0.28, 0.79, TEAL)
 

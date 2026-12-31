@@ -33,7 +33,7 @@ class HouseFront(Front):
                 continue
             for u in self.middles:
                 self._opening(u, level)
-            if level in self.balconies:
+            if level in self.balconies and self.floor(level) >= self.place.shop_top:
                 self._balcony(level)
         self._attic()
 

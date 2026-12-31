@@ -10,6 +10,7 @@ from scipy.sparse import coo_matrix, diags
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
 
+from workshop.download.briancon import TOWN
 from workshop.road.twin_carriageways import beside_bridge
 from workshop.shapes.polylines import search_threads
 
@@ -215,6 +216,17 @@ class StreetHeight:
         half_widths = [np.full(len(street.altitude), street.half_width) for street in on_ground]
         self.altitude = np.concatenate([*altitudes, route.altitude[at_grade]])
         self.tree = cKDTree(np.vstack([*places, route.axis[at_grade]]))
+        self.grade = np.zeros_like(self.tree.data)
+        self.in_town = np.zeros(len(self.altitude), bool)
+        start = 0
+        for street in on_ground:
+            end = start + len(street.points)
+            if street.municipality == TOWN:
+                step = np.linalg.norm(np.gradient(street.points[:, :2], axis=0), axis=1)
+                slope = np.gradient(street.altitude) / np.maximum(step, 0.1)
+                self.grade[start:end] = street.tangent * np.clip(slope, -0.3, 0.3)[:, None]
+                self.in_town[start:end] = True
+            start = end
         self.streets_only = cKDTree(np.vstack(places))
         self.streets_only_half_width = np.concatenate([*half_widths, np.full(len(squares), SQUARE_STEP / 2)])
         self.car_parks = None
@@ -241,7 +253,18 @@ class StreetHeight:
         if ramparts:
             seen = ~ramparts.apart(np.repeat(points, count, 0), self.tree.data[k.ravel()]).reshape(k.shape)
             weight = np.where(seen | ~seen.any(1)[:, None], weight, 0)
-        return (self.altitude[k] * weight).sum(1) / weight.sum(1)
+        altitude = (self.altitude[k] * weight).sum(1) / weight.sum(1)
+        # A weighted average of discrete heights makes a succession of flat steps on a slope.
+        # Extend each centreline sample along its tangent first, then blend at junctions.
+        town = self.in_town[k[:, 0]] & (distance[:, 0] < 9) & (weight[:, 0] > 0)
+        if town.any():
+            d, indices = distance[town], k[town]
+            delta = points[town, None] - self.tree.data[indices]
+            extended = self.altitude[indices] + (self.grade[indices] * delta).sum(2)
+            blend = np.exp(-(d**2 - d[:, :1] ** 2) / 11.0)
+            blend *= self.in_town[indices] & (weight[town] > 0)
+            altitude[town] = (blend * extended).sum(1) / blend.sum(1)
+        return altitude
 
     def _join_main_road(self, points, altitude, car_park=None):
         """car_park: that of each point, if the main road does not count where it passes above or below it."""

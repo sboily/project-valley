@@ -36,7 +36,7 @@ var _route_details := preload("res://src/world/route_details.gd").new()
 
 func prepare_city(world: World) -> void:
 	_grenoble.prepare(world, _tree, _shrub, _objects, clearings)
-	_briancon.prepare(world, _tree, _shrub, _objects)
+	_briancon.prepare(world, _tree, _shrub, _objects, clearings)
 	_route_details.prepare(world)
 
 

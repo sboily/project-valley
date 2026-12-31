@@ -10,6 +10,7 @@ from typing import NamedTuple
 import numpy as np
 import shapely
 
+from workshop.download.briancon import TOWN
 from workshop.frame import TILE
 from workshop.geometry import under_bridges
 from workshop.geometry.footprints import nearest
@@ -66,6 +67,7 @@ def gather_points(relief, route, footprints, streams, mountains):
     _add_tunnels(points, route)
     _add_route_edges(points, route, footprints)
     _add_street_edges(points, route, footprints)
+    _under_town_streets(points, route, footprints)
     for places, altitudes in under_bridges.ends_on_route(relief, route):
         points.add(places, altitudes)
     for places, altitudes in under_bridges.under_streets(relief, route, footprints):
@@ -152,6 +154,21 @@ def _add_route_edges(points, route, footprints):
                 ground = np.clip(route.ground(*places.T), altitudes - 0.9, altitudes + 0.9)
                 altitudes = ground * 0.5 + (altitudes - 0.06) * 0.5
             points.add(places, altitudes, kept)
+
+
+def _under_town_streets(points, route, footprints):
+    """Keep long terrain triangles from spanning a street between two banks of different heights."""
+    sections = []
+    for street in route.streets:
+        if street.municipality != TOWN or street.level:
+            continue
+        across = street.half_width * np.array([-0.68, 0, 0.68])
+        rows = street.points[:, None, :2] + street.left[:, None] * across[None, :, None]
+        sections.extend((rows, (rows[1:] + rows[:-1]) / 2))
+    if sections:
+        places = np.vstack(sections).reshape(-1, 2)
+        places = places[footprints.around(footprints.paved, places)]
+        points.add(places, route.street_height(*places.T) - 0.4)
 
 
 def _add_street_edges(points, route, footprints):

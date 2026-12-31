@@ -82,6 +82,10 @@ class Dressing:
             entrance=is_entrance,
             roof_at=roof_over(wall, roof.slopes),
             spans=tuple(spans_along(side, self.house.galleries)) if self.house.galleries and not self.seen else None,
+            shop_top=max(
+                (top - wall.base for p, top in self.house.shop_fronts if np.linalg.norm(side.middle - p) < 0.55),
+                default=-np.inf,
+            ),
         )
         front = self._front(wall, side.profile, self.scheme, place)
         front.draw()

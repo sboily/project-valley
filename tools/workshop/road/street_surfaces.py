@@ -191,8 +191,12 @@ def _along_other_carriageway(route, first, last):
 
 
 def _decks_with_footways(route, shared):
-    """The bridges of the route that carry their own pavements: those of the ground stop at their ends."""
-    decks = []
+    """Keep the pavement across a bridge approach from forming a step over the roadway."""
+    decks = [
+        shapely.LineString(s.points[:, :2]).buffer(s.half_width + 0.22, cap_style="square")
+        for s in route.streets
+        if s.level > 0 and s.municipality == TOWN
+    ]
     for i, j in runs(route.footway > 0):
         axis, half_width = roadway_of_bridge(route, shared, i)
         line = shapely.LineString(axis[i - 1 : j + 1])

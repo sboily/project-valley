@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import shapely
 
+from workshop.download.briancon import town_tiles
 from workshop.frame import TILE, tile_corner, tile_square
 from workshop.road.aerial_photo import LAWN, PAVED
 from workshop.roundabouts.designs import design_at
@@ -15,6 +16,29 @@ from workshop.shapes.polylines import distances_along
 KERB = 0.16  # width of the stone kerb (m)
 SETTS = 2.0  # what the image of the paving of an old town covers (m)
 PAVED_ISLAND = 14  # an island smaller than this is paved, a larger one is a lawn (m²)
+BRIANCON = frozenset(town_tiles())
+CROSSING = np.array([986776.9, 6428136.06])  # Rue Georges Bermond Gonnet, see Railway.CROSSING
+
+
+def _kerb_height(places, height):
+    """Lower both footways to the rail heads at the level crossing."""
+    distance = np.linalg.norm(places - CROSSING, axis=1)
+    return height * np.clip((distance - 4.9) / 3.2, 0, 1)
+
+
+def _chemin_de_ronde(places, altitude):
+    """Keep the two upper bends from dipping towards the lane below the rampart.
+
+    Local planes from the surveyed centre line (east, north, elevation and grade).
+    Fade into the rest of the junction before reaching the lower lane.
+    """
+    for centre, height, grade in (
+        ((987599.40, 6428950.49), 1347.25, (-0.015, -0.036)),
+        ((987600.50, 6428995.74), 1336.41, (0.190, 0.157)),
+    ):
+        delta = places - centre
+        weight = np.clip((2.55 - np.linalg.norm(delta, axis=1)) / 1.35, 0, 1)
+        altitude += weight * (height + delta @ grade - altitude)
 
 
 @dataclass
@@ -64,9 +88,9 @@ class Paver:
     def _triangles_by_tile(self, shape, spacing=4.0, inner=0.0, roadway=False):
         """Tile, vertices seen from above and faces of each piece; inner: spacing of the points added inside, if any."""
         for tile, piece in self._by_tile(shape):
-            # Avenue de Provence and its steep parallel access road need interior samples.
-            if tile == (1926, 12555) and roadway:
-                vertices, faces = triangulate(piece, 2.0, 2.0)
+            # Keep long diagonals from carrying the slope of a side street across a junction.
+            if roadway and tile in BRIANCON:
+                vertices, faces = triangulate(piece, 1.65, 1.8)
             else:
                 vertices, faces = triangulate(piece, spacing, inner)
             if len(faces):
@@ -78,7 +102,10 @@ class Paver:
         asphalt = change_within(streets, old_town, lambda shape: shape.difference(old_town))
         for material, shape in (("roadway", asphalt), ("setts", streets.intersection(old_town))):
             for tile, places, faces in self._triangles_by_tile(shape, roadway=True):
-                vertices = np.c_[places, self.altitude(places)]
+                height = self.altitude(places)
+                if tile == (1928, 12556) and material == "roadway":
+                    _chemin_de_ronde(places, height)
+                vertices = np.c_[places, height]
                 if material == "roadway":  # 50 m from the axis: no marking
                     uv, colour = np.c_[np.full(len(places), 50.0), places[:, 1] - tile[1] * TILE], (0.0, 0.0, 0.0)
                 else:
@@ -92,7 +119,7 @@ class Paver:
     def lay_flat(self, shape, height, material, scale=3.0):
         """scale: metres covered by one repetition of the image."""
         for tile, places, faces in self._triangles_by_tile(shape):
-            vertices = np.c_[places, self.altitude(places) + height]
+            vertices = np.c_[places, self.altitude(places) + _kerb_height(places, height)]
             uv = (places - np.array(tile_corner(tile))) / scale
             self.tiles[tile]["pavements"].triangles(material, vertices, faces, uv)
 
@@ -125,8 +152,8 @@ class Paver:
                 "kerb",
                 np.c_[a[i], bottom_a[i] - 0.12],
                 np.c_[b[i], bottom_b[i] - 0.12],
-                np.c_[b[i], bottom_b[i] + height],
-                np.c_[a[i], bottom_a[i] + height],
+                np.c_[b[i], bottom_b[i] + _kerb_height(b[i], height)],
+                np.c_[a[i], bottom_a[i] + _kerb_height(a[i], height)],
                 uv,
             )
 

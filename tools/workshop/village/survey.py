@@ -84,6 +84,7 @@ class House:
     in_old_town: bool = False
     year: int = 0  # when it was built, see houses/alpine/scheme.py
     galleries: list = field(default_factory=list)  # (footprint, height) of its roofed balconies, see galleries.py
+    shop_fronts: list = field(default_factory=list)  # wall centre and top of the fascia, before the house is drawn
     written: dict = field(default_factory=dict)  # its line of tables/building_styles.txt
     block: bool = False  # modern block around an old village or town, drawn like those of the valley
     rank: int = 0  # in its area: the random draws of the old houses start from it

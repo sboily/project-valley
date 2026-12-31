@@ -3,6 +3,7 @@
 import numpy as np
 import shapely
 
+from workshop.download.briancon import TOWN
 from workshop.frame import STEP, tile_of
 from workshop.geometry.bridge_frame import EDGE, Deck, OtherRoads
 from workshop.geometry.bridges import build_bridge
@@ -29,7 +30,7 @@ def add_bridges(relief, route, paving, tiles):
     others, ends = _all_roads(route, paving), StreetEnds(route.streets)
     for street in route.streets:
         if street.level > 0:
-            _bridge_street(street, relief, route, others, ends, shared.footprint, tiles)
+            _bridge_street(street, relief, route, others, ends, shared.footprint, tiles, paving.laid)
 
 
 def _lengthened(line, half_width, others, before, after):
@@ -128,7 +129,29 @@ def _roadway(facets, line, left, half_width, intervals, soil=None):
     facets.quads("roadway", right[i], right[i + 1], left[i + 1], left[i], uv, (0.0, 0.0, 0.0))
 
 
-def _bridge_street(street, relief, route, others, ends, shared, tiles):
+def _join_paving(axis, half_width, surface):
+    """Match the ends of the deck to the laid approaches, including steep, short ramps.
+
+    Read the actual asphalt slightly beyond each seam, where the profile may have been
+    blended with a nearby junction. Keep separate roads underneath the deck independent.
+    """
+    distance = distances_along(axis[:, :2])
+    if distance[-1] < 0.1:
+        return
+    for end, adjacent, along in ((0, 1, distance), (-1, -2, distance[-1] - distance)):
+        out = axis[end, :2] - axis[adjacent, :2]
+        out /= max(np.linalg.norm(out), 1e-6)
+        across = np.array([-out[1], out[0]])
+        probes = axis[end, :2] + 0.08 * out + half_width * np.array([[-0.65], [0], [0.65]]) * across
+        road = surface(probes, np.full(3, np.nan))
+        if not np.isfinite(road).all() or np.ptp(road) > 0.18:
+            continue
+        change = road.mean() - (axis[end, 2] - 0.02)  # see _roadway
+        if 0.06 < abs(change) < 0.65:
+            axis[:, 2] += change * np.maximum(1 - along / min(distance[-1], 10.0), 0) ** 2
+
+
+def _bridge_street(street, relief, route, others, ends, shared, tiles, surface):
     """Roadway of a street in the air, and the bridge that carries it if it is really above the ground."""
     axis = np.c_[street.points[:, :2], street.altitude]
     tile = tile_of(axis[len(axis) // 2, :2])
@@ -139,6 +162,8 @@ def _bridge_street(street, relief, route, others, ends, shared, tiles):
     i = np.flatnonzero(~(on_route[:-1] & on_route[1:]))  # the rest is already covered by the main road
     if not len(i):
         return
+    if street.municipality == TOWN:
+        _join_paving(axis, street.half_width, surface)
     _roadway(tiles[tile]["streets"], axis, street.left, street.half_width, i)
     # Even a culvert only one interval long needs its deck. The paving stops at both ends.
     if len(i) == 1:

@@ -128,15 +128,12 @@ def _clear_roads(mesh, route, say):
     on_route = mesh.blocking(places, np.repeat(route.altitude, 5), -0.05, 4.6)
     places = np.vstack([_across_street(street) for street in route.streets])
     in_streets = mesh.blocking(places, np.concatenate([np.repeat(s.altitude, 3) for s in route.streets]), 0.02, 4.0)
-    # Short triangles between two parallel streets on a slope can cross a lane between samples.
-    # In Briançon, also check halfway between successive cross sections, notably on the D902.
-    town = [s for s in route.streets if s.municipality == TOWN and not s.level]
-    if town:
-        sections = [_across_street(s).reshape(-1, 3, 2) for s in town]
-        midpoints = np.vstack([(p[1:] + p[:-1]) / 2 for p in sections]).reshape(-1, 2)
-        height = np.concatenate([(s.altitude[1:] + s.altitude[:-1]) / 2 for s in town])
-        blocked = mesh.blocking(midpoints, np.repeat(height, 3), 0.02, 4.0)
-        mesh.kept[blocked] = False
+    # On a hillside (D902) a sliver of terrain can form a step between cross sections.
+    # Near bridge abutments the steep banks can touch the road over just a few centimetres.
+    for bridge, steps, across in ((False, 16, 3), (True, 80, 9)):
+        town = [s for s in route.streets if s.municipality == TOWN and (s.level > 0) == bridge]
+        if town:
+            _clear_between_sections(mesh, town, steps, across)
     inside = route.car_parks.inner_points(3.0, 1.2)
     in_car_parks = mesh.blocking(inside, route.street_height(*inside.T), 0.02, 4.0)
     say(f"   car parks: {len(in_car_parks)} blocked points out of {len(inside)}")
@@ -147,9 +144,23 @@ def _clear_roads(mesh, route, say):
     mesh.kept[np.concatenate([on_route, in_streets, in_car_parks])] = False
 
 
-def _across_street(street):
-    """Three points across a street, at each of its points."""
-    across = street.half_width * np.array([-0.7, 0, 0.7])
+def _clear_between_sections(mesh, streets, steps, count):
+    """Sweep between successive sections, in batches to bound the number of terrain queries."""
+    sections = []
+    for street in streets:
+        xy = _across_street(street, count)
+        sections.append(np.c_[xy, np.repeat(street.altitude, count)].reshape(-1, count, 3))
+    a = np.vstack([p[:-1] for p in sections]).reshape(-1, 3)
+    b = np.vstack([p[1:] for p in sections]).reshape(-1, 3)
+    for t in range(steps + 1):
+        samples = a + (b - a) * (t / steps)
+        blocked = mesh.blocking(samples[:, :2], samples[:, 2], 0.02, 4.0)
+        mesh.kept[blocked] = False
+
+
+def _across_street(street, count=3):
+    """Sample both lanes and the centre line at each section."""
+    across = street.half_width * np.linspace(-0.7, 0.7, count)
     return (street.points[:, None, :2] + street.left[:, None] * across[None, :, None]).reshape(-1, 2)
 
 

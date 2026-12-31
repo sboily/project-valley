@@ -76,14 +76,16 @@ def main():
     lay_roadway(route, tiles)
     light_towns(route, paving, tiles)
     add_guardrails(route, paving, villages.without_guardrails(route), tiles, say)
-    add_bridges(relief, route, paving, tiles)
     streets, flower_beds = lay_pavings(route, paving, villages.old_town, tiles)
     paving.laid = streets
+    add_bridges(relief, route, paving, tiles)
     lay_water(relief, waters, tiles)
     say("roads, structures and water")
 
     places = places_along(route, osm.places)
     furnish_road(route, paving, streets, places, tiles, say)
+    # Reserve the shop signs before the upper floors and balconies are built.
+    town = None if BRANCH else briancon.describe(route, villages, paving)
     gardens = lay_villages(route, paving, villages, tiles, say)
     # laying the villages has moved some of their buildings: their outlines are read afterwards
     # Hand-built landmarks must not reappear as simplified BD TOPO blocks.
@@ -105,7 +107,6 @@ def main():
     described = route.alone(route.stretches()[-1])  # the branch, or the route
     places = places_along(described, osm.places)
     stations, boards = (find(route, ORIGIN_EAST, ORIGIN_NORTH) for find in (villages.stations, villages.message_boards))
-    town = None if BRANCH else briancon.describe(route, villages)
     write_route(described, places, tiles_of_game, stations, boards, town)
     write_road_network(described)
     itinerary = described.axis if BRANCH else corridor.axis()  # a branch leaves aside the junction where it starts
