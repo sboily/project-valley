@@ -328,12 +328,12 @@ it anew, without touching the best times.
 
 | Car | Top speed | 0 to 100 km/h | Stops from 80 km/h in | Character |
 | --- | --- | --- | --- | --- |
-| Concept | 271 km/h | 6.0 s | 23 m | rear-wheel drive, central driver |
-| V12 supercar | 351 km/h | 3.3 s | 20 m | four-wheel drive, glued to the road |
-| GT coupe | 299 km/h | 5.5 s | 21 m | rear-wheel drive, V8, prepared for the track |
-| Hot hatch | 250 km/h | 6.0 s | 23 m | four-wheel drive, four cylinders |
-| Off-roader | 188 km/h | 9.1 s | 27 m | diesel, keeps its grip in the grass |
-| Old truck | 98 km/h | never | 29 m | 4.8 tonnes, wooden bed |
+| Concept | 271 km/h | 5.0 s | 19 m | rear-wheel drive, central driver |
+| V12 supercar | 351 km/h | 2.9 s | 17 m | four-wheel drive, glued to the road |
+| GT coupe | 299 km/h | 4.4 s | 18 m | rear-wheel drive, V8, prepared for the track |
+| Hot hatch | 250 km/h | 5.3 s | 20 m | four-wheel drive, four cylinders |
+| Off-roader | 188 km/h | 8.4 s | 23 m | diesel, keeps its grip in the grass |
+| Old truck | 98 km/h | never | 24 m | 4.8 tonnes, wooden bed |
 
 ## If the picture is slow
 

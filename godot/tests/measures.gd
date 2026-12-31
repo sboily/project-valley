@@ -72,12 +72,12 @@ func _with_all_cars(duration: float, drive: Callable) -> void:
 
 
 func _stand_still(trial: Trial, _time: float) -> void:
-	trial.car.brake = 1.0
+	trial.car.handbrake = 1.0  # the brake pedal would engage reverse
 	trial.rest_height = trial.car.global_position.y
 
 
 func _accelerate(trial: Trial, time: float) -> void:
-	trial.car.brake = 0.0
+	trial.car.handbrake = 0.0
 	trial.car.gas = 1.0
 	if trial.speed() >= 100.0 and trial.to_hundred == 0.0:
 		trial.to_hundred = time

@@ -36,7 +36,8 @@ func turn_wheel(delta: float, v: float, device: SteeringWheel) -> void:
 	var torque := -lateral * arm + (load_shift - _load_shift) * 0.35 * clampf(pace / 12.0, 0.0, 1.0)
 	var damping := lerpf(0.45, 0.62, smoothstep(0.0, 8.0, pace))
 	var friction := lerpf(0.16, 0.02, smoothstep(0.0, 4.0, pace))
-	device.force_to(torque, damping, friction, slope * arm * float(_car.spec.steer_angle) / (float(Settings.value("wheel_range")) * 0.5))
+	var quickness := CarControls.quickness_at(_car.steer_input, _car.spec.steer_angle)
+	device.force_to(torque, damping, friction, slope * arm * quickness / (float(Settings.value("wheel_range")) * 0.5))
 	device.indicators(_rev_lights())
 
 

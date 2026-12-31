@@ -16,6 +16,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
+- The cars brake harder: about a fifth shorter, and the fast ones use all their grip at high speed too. With a gamepad, the brakes bite at once. The opponents
+  brake as hard as the players.
+- The cars turn tighter at low speed: the front wheels turn further, the tyres hold better below 60 km/h with the wheels turned, and the inner rear wheel is held back.
+  Turning round and the hairpins of the passes are easier. A real steering wheel is as precise as before in the middle, and quicker towards its stops.
+- The times from 0 to 100 km/h shown for the cars were too long: they counted the moment it took to come out of reverse.
 - The brake lights are bright, with a glow that shows by day too, on the cars of the players, their opponents and the traffic.
 - In the race page, a race whose scenery is missing says so, and its start button leads to the download.
 - A smoother drive. The picture no longer freezes for an instant when a new piece of landscape arrives. This needs the next update

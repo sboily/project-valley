@@ -374,12 +374,12 @@ Menu > Changer de voiture (ou l'onglet Voiture des réglages). Le changement se 
 
 | Voiture | Vitesse maxi | 0 à 100 km/h | Arrêt depuis 80 km/h | Caractère |
 | --- | --- | --- | --- | --- |
-| Concept | 271 km/h | 6,0 s | 23 m | propulsion, conducteur au centre |
-| Supercar V12 | 351 km/h | 3,3 s | 20 m | quatre roues motrices, très collée à la route |
-| Coupé GT | 299 km/h | 5,5 s | 21 m | propulsion, V8, préparé pour la piste |
-| Compacte sport | 250 km/h | 6,0 s | 23 m | quatre roues motrices, quatre cylindres |
-| Tout-terrain | 188 km/h | 9,1 s | 27 m | diesel, garde de l'adhérence dans l'herbe |
-| Vieux camion | 98 km/h | jamais | 29 m | 4,8 tonnes, benne en bois |
+| Concept | 271 km/h | 5,0 s | 19 m | propulsion, conducteur au centre |
+| Supercar V12 | 351 km/h | 2,9 s | 17 m | quatre roues motrices, très collée à la route |
+| Coupé GT | 299 km/h | 4,4 s | 18 m | propulsion, V8, préparé pour la piste |
+| Compacte sport | 250 km/h | 5,3 s | 20 m | quatre roues motrices, quatre cylindres |
+| Tout-terrain | 188 km/h | 8,4 s | 23 m | diesel, garde de l'adhérence dans l'herbe |
+| Vieux camion | 98 km/h | jamais | 24 m | 4,8 tonnes, benne en bois |
 
 En haut de la page : quatorze peintures (métallisées, unies ou mates), et la plaque d'immatriculation, portée à l'avant et à l'arrière. Pour l'écrire, clic dessus ou
 Entrée, puis taper au clavier : neuf lettres, chiffres, tirets ou espaces au plus, puis les deux caractères du département, sur la bande bleue de droite. À la manette, haut et bas

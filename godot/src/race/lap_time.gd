@@ -51,7 +51,7 @@ func _paces(count: int, start_point: float, driver: Driver) -> PackedFloat32Arra
 		if i % WEATHER_EVERY == 0:
 			g = float(_car.spec.grip) * _world.weather.grip(road.point_at(u, 0.0) - _world.offset, TYPICAL_PACE) * RunningGear.GRAVITY
 		found[i] = minf(sqrt(road.sustained(driver.line, roundi(u), g * _level.grip)), top)
-		braking[i] = g * minf(_level.grip, 0.8) * 0.8
+		braking[i] = Driver.braking(g, _level.grip)
 	for i in range(count - 2, -1, -1):
 		found[i] = minf(found[i], sqrt(found[i + 1] * found[i + 1] + 2.0 * braking[i] * road.spacing))
 	return found

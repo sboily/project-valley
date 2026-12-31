@@ -120,7 +120,7 @@ func _visit_the_settings() -> void:
 func _steer() -> void:
 	var stop: float = car.spec.steer_angle  # of the front wheels
 	await _hold(0.4, 90.0)
-	verify("a quarter turn to the left: wheels at %.1f°" % rad_to_deg(car.steering), absf(car.steering - 0.25 * stop) < 0.01)
+	verify("a quarter turn to the left: wheels at %.1f°, precise" % rad_to_deg(car.steering), car.steering > 0.14 and car.steering < 0.2 * stop)
 	await _hold(0.5, -360.0)
 	verify("at the stop on the right: %.1f°" % rad_to_deg(car.steering), absf(car.steering + stop) < 0.01)
 

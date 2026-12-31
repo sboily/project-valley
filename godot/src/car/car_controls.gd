@@ -2,7 +2,11 @@ class_name CarControls
 extends RefCounted
 ## What the player asks of their car, with the keyboard, a gamepad, a real steering wheel or assisted driving.
 
+const FOOT := Vector2(4.0, 12.0)  ## how fast the pedals of a gamepad or of the keyboard follow the finger, throttle and brake (1/s)
+const LOCK := 0.65  ## angle asked at a standstill, on top of that at speed (rad); it halves at LOCK_PACE (m/s)
+const LOCK_PACE := 3.0
 const EASING := 0.07  ## an autopilot turns the wheels less at high speed: divided by 1 + speed (m/s) x this
+const PRECISE := 0.6  ## angle that a real steering wheel would give at its stop if it stayed as precise as in the middle (rad)
 const BACKWARDS_SHARE := 0.7  ## share of the grip that the wheels may ask for in reverse
 const COUNTER_STEER := Vector2(0.07, 0.2)  ## sideways slip from which the wheels follow the path of the car (rad)
 
@@ -41,9 +45,8 @@ func read(delta: float, v: float) -> void:
 		_allow_reverse(v, active)
 		return
 	_allow_reverse(v, active)
-	var foot := _pressed("brake")
-	_car.gas = move_toward(_car.gas, _pressed("accelerate") if active else 0.0, delta * 4.0)
-	_car.brake = move_toward(_car.brake, foot if active else 1.0, delta * (4.5 if foot > _car.brake else 9.0))
+	_car.gas = move_toward(_car.gas, _pressed("accelerate") if active else 0.0, delta * FOOT.x)
+	_car.brake = move_toward(_car.brake, _pressed("brake") if active else 1.0, delta * FOOT.y)
 	_read_direction(delta)
 	_steer(delta, v)
 
@@ -85,7 +88,7 @@ func _steer(delta: float, v: float) -> void:
 		var sideways := _car.linear_velocity.dot(_car.global_basis.x)
 		slip_heading = atan2(sideways + _car.angular_velocity.dot(_car.global_basis.y) * (_car.running_gear.wheelbase * 0.5 + 0.1), v)
 		against = smoothstep(COUNTER_STEER.x, COUNTER_STEER.y, absf(sideways / v))
-	var full_slip := (RunningGear.FRONT_PEAK * 1.05 + 0.5 / (1.0 + pow(maxf(v, 0.0) / 4.5, 2.0))) * float(Settings.value("steering_sensitivity"))
+	var full_slip := (RunningGear.FRONT_PEAK * 1.05 + LOCK / (1.0 + pow(maxf(v, 0.0) / LOCK_PACE, 2.0))) * float(Settings.value("steering_sensitivity"))
 	var goal := _car.steer_input * full_slip + slip_heading * lerpf(against, 1.0, smoothstep(0.0, 0.35, absf(_car.steer_input)))
 	var most := _most_angle(v)
 	_car.steering = move_toward(_car.steering, clampf(goal, -most, most), delta * lerpf(3.4, 2.0, clampf(v / 45.0, 0.0, 1.0)))
@@ -107,5 +110,16 @@ func _drive_with_wheel(delta: float, device: SteeringWheel, active: bool) -> voi
 	_car.gas = move_toward(_car.gas, device.gas if active else 0.0, delta * 12.0)
 	_car.brake = move_toward(_car.brake, device.brake if active else 1.0, delta * 14.0)
 	_car.steer_input = device.share()
-	_car.steering = move_toward(_car.steering, _car.steer_input * _car.spec.steer_angle, delta * 5.0)
+	_car.steering = move_toward(_car.steering, lock_at(_car.steer_input, _car.spec.steer_angle), delta * 5.0)
 	drivetrain.declutched = smoothstep(0.35, 0.75, device.clutch) if drivetrain.manual else 0.0
+
+
+## Angle of the front wheels (rad) for a real steering wheel turned by this share of its travel (-1 to 1): precise in the
+## middle, quicker and quicker towards the stop.
+static func lock_at(share: float, stop: float) -> float:
+	return share * lerpf(PRECISE, stop, share * share)
+
+
+## How much this angle gains when the steering wheel turns a little more (rad, for its whole travel).
+static func quickness_at(share: float, stop: float) -> float:
+	return PRECISE + 3.0 * (stop - PRECISE) * share * share

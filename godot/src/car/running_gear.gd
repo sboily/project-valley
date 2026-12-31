@@ -18,6 +18,19 @@ const TYRE_FLEX := Vector2(0.28, 0.42)  ## distance the wheel covers before the 
 const CURVE := Vector2(1.35, 2.32)  ## shape and stiffness of the tyre: force = sin(shape · atan(stiffness · slip))
 const REFERENCE_RADIUS := 0.385  ## of the wheels of the first car, on which forces and inertias were tuned (m)
 const HANDS_OFF := 0.03  ## pedals pressed less than this count as released
+const BRAKES := 12000.0  ## torque of the four brakes together, for the first car (N·m): enough to use all the grip at any speed
+const PEDAL := 1.6  ## the brake pedal is gentle at first: torque = BRAKES x how far it is pressed, to this power
+## Kinder than a real car, because a screen says little about speed and distance: more grip under full braking in a
+## straight line, and in the bends taken slowly, between these two speeds (m/s) and below.
+const BRAKING_HOLD := 1.2
+const TIGHT_HOLD := 1.3
+const TIGHT_PACE := Vector2(9.0, 18.0)
+const UPRIGHT := 0.92  ## a tall car gets less of it: this share of what would lift its wheels, at most
+const BACKWARDS := 3.0  ## in reverse, both fade away at speeds so many times lower: the car would spin round
+const PIVOT := 0.5  ## with the wheels turned a lot at low speed, the inner rear wheel is held back by this share of its grip
+const FREED := 0.5  ## and the differential lets go by this share
+const PIVOT_ANGLE := Vector2(0.3, 0.6)  ## between these angles of the front wheels, more and more (rad)
+const STRAIGHT := 0.125  ## angle of the front wheels from which braking has no more grip than usual (rad)
 
 var wheels: Array[Wheel] = []  ## front left, front right, rear left, rear right
 var snow := Vector2.ZERO  ## under the wheels, on average: what makes the car slide, what slows it down (0 to 1)
@@ -27,6 +40,9 @@ var wheelbase: float  ## distance between the axles (m)
 var droop: float  ## downward travel from the rest position (m)
 var bump_stop: float  ## upward travel before the bump stop (m)
 var _ground_grip := 1.0  ## share of the grip that snow and water leave, on average
+var _tight_hold: float  ## TIGHT_HOLD, or less for a tall car
+var _pivot := 0.0  ## how much the car helps to turn tightly (0 to 1, negative to the right)
+var _hold := 1.0  ## the grip given on top of that of the tyres, see BRAKING_HOLD
 var _car: Car
 var _scale: float  ## mass relative to the first car's: forces grow with it
 var _traction: float  ## share of the torque sent to the front wheels
@@ -43,6 +59,7 @@ func _init(car: Car, body: CarBody) -> void:
 	droop = spec.droop
 	bump_stop = spec.bump_stop
 	_traction = spec.traction
+	_tight_hold = clampf(UPRIGHT * spec.track_width / spec.center.y / spec.grip, 1.0, TIGHT_HOLD)
 	for i in 4:
 		var wheel := Wheel.new()
 		wheel.rest = body.pivots[i].position
@@ -69,7 +86,7 @@ func driven_speed() -> float:
 
 ## Grip of the tyres on the ground as it is, wet or snowy: 1 holds the weight of the car.
 func grip() -> float:
-	return _car.spec.grip * _ground_grip
+	return _car.spec.grip * _ground_grip * _hold
 
 
 # ------------------------------------------------------------------ suspension
@@ -138,6 +155,7 @@ func roll(delta: float, v: float) -> void:
 	var correction := _stability_control(v) if _car.stability and _car.handbrake < 0.3 else 0.0
 	var haste := _haste_backwards(v) if _car.stability else 0.0
 	var pedal := maxf(_brake_pedal(v), haste * 0.6)
+	_help_to_turn(v, pedal)
 	var spare := [0.0, 0.0]  # torque the front and rear tyres can still transmit
 	for wheel in wheels:
 		_meet_road(wheel)
@@ -157,6 +175,15 @@ func roll(delta: float, v: float) -> void:
 	for substep in substeps:
 		_spin(delta / substeps, torque, flywheel)
 	_push(delta, substeps)
+
+
+## What the car is given on top of the grip of its tyres, at this speed and with the brake pedal pressed that much.
+func _help_to_turn(v: float, pedal: float) -> void:
+	var angle := absf(_car.steering)
+	var braking := pedal * clampf(1.0 - angle / STRAIGHT, 0.0, 1.0)
+	var slowly := 1.0 - smoothstep(TIGHT_PACE.x, TIGHT_PACE.y, v if v > 0.0 else v * -BACKWARDS)
+	_hold = maxf(lerpf(1.0, BRAKING_HOLD, braking), lerpf(1.0, _tight_hold, slowly * smoothstep(STRAIGHT, PIVOT_ANGLE.x, angle)))
+	_pivot = signf(_car.steering) * slowly * smoothstep(PIVOT_ANGLE.x, PIVOT_ANGLE.y, angle)
 
 
 ## How hard the car brakes.
@@ -190,7 +217,8 @@ func _meet_road(wheel: Wheel) -> void:
 	wheel.speed_along = speed.dot(wheel.forwards)
 	wheel.speed_across = speed.dot(wheel.sideways)
 	var overload := clampf(1.0 - 0.06 * (wheel.burden / (3200.0 * _scale) - 1.0), 0.82, 1.08)  # a loaded tyre grips a little less
-	wheel.limit = wheel.burden * spec.grip * lerpf(1.0, spec.terrain, wheel.looseness) * lerpf(1.0, Season.GRIP, wheel.snow.x) * _on_water(wheel.water) * overload
+	var ground := lerpf(1.0, spec.terrain, wheel.looseness) * lerpf(1.0, Season.GRIP, wheel.snow.x) * _on_water(wheel.water)
+	wheel.limit = wheel.burden * spec.grip * ground * _hold * overload
 	wheel.cornering = clampf(absf(wheel.bend_across) / TYRE_FLEX.y / _side_peak(wheel), 0.0, 1.0)
 
 
@@ -211,11 +239,13 @@ func _brake(wheel: Wheel, delta: float, pedal: float, correction: float, remaini
 		wheel.antilock = maxf(0.0, wheel.antilock - delta * 16.0)
 	else:
 		wheel.antilock = minf(1.0, wheel.antilock + delta * 7.0)
-	var torque := pedal * 6700.0 * _scale * wheel.radius / REFERENCE_RADIUS * (0.32 if wheel.front else 0.18)
+	var torque := pow(pedal, PEDAL) * BRAKES * _scale * wheel.radius / REFERENCE_RADIUS * (0.32 if wheel.front else 0.18)
 	if wheel.is_rolling():
 		torque = minf(torque, remaining * 1.1) * wheel.antilock
 	if wheel.front and correction * wheel.side < 0.0:  # stability control brakes the outer front wheel
 		torque = maxf(torque, minf(absf(correction), remaining * 1.05))
+	if not wheel.front and _pivot * wheel.side > 0.0 and wheel.is_rolling():
+		torque = maxf(torque, absf(_pivot) * PIVOT * remaining)
 	if not wheel.front and _car.handbrake > 0.1:
 		torque = maxf(torque, _car.handbrake * 2600.0 * _scale)
 	var rolling_resistance := wheel.burden * wheel.radius * (lerpf(0.012, 0.075, wheel.looseness) + 0.06 * wheel.snow.y)
@@ -235,7 +265,8 @@ func _traction_control(torque: float, spare: Array, correction: float) -> float:
 ## seen from the wheels.
 func _spin(h: float, torque: float, flywheel: float) -> void:
 	# limited-slip differentials: one per driven axle, and the centre one on four-wheel drive
-	var rear: float = clampf((wheels[2].omega - wheels[3].omega) * 160.0, -1.0, 1.0) * (90.0 * _scale + 0.3 * absf(torque) * (1.0 - _traction))
+	var locked := (90.0 * _scale + 0.3 * absf(torque) * (1.0 - _traction)) * (1.0 - absf(_pivot) * FREED)
+	var rear := clampf((wheels[2].omega - wheels[3].omega) * 160.0, -1.0, 1.0) * locked
 	var front := 0.0
 	var centre := 0.0
 	if _traction > 0.0 and _car.handbrake < 0.3:

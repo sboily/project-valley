@@ -10,6 +10,9 @@ const MOST_DRIFT := 16.0  ## sideways slip of the rear axle, which does not stee
 const MOST_SPIN := 6.0  ## of a wheel, compared with the ground (m/s)
 const LEAST_TURN := 60.0  ## in four seconds (degrees)
 const FASTEST_SPIN := 14.0  ## without the aids: what the reverse gear allows, and a little for the ground going the other way (m/s)
+const WIDEST_CIRCLE := 8.0  ## of the middle of the car at a crawl, wheels at the stop; the truck is longer (m)
+const WIDEST_FOR_TRUCK := 11.0
+const HAIRPIN := Vector2(28.0, 13.0)  ## at this pace (km/h), a car that is not made for the fields turns within this (m)
 const LEAST_BULGE := 0.004  ## of the middle of a lamp, out of the bodywork (m)
 const MOST_GAP := 0.004  ## under its edge
 
@@ -49,6 +52,7 @@ func run() -> void:
 			sky.water = ground[1]
 			road.snow = ground[2]
 			await _turn_round(ground[0])
+		await _turn_in_circles()
 	await _reverse_without_aids()
 	await _set_off_after_a_wait()
 	car.free()
@@ -114,6 +118,38 @@ func _turn_round(ground: String) -> void:
 	await _hold(3.0, ["brake"])
 	var late := await _hold(2.0, ["brake", "steer_left"])
 	verify("%s: turning while already reversing fast (%s)" % [on, late], late.is_clean())
+
+
+## On a dry road, with the stick held over: how wide the car turns.
+func _turn_in_circles() -> void:
+	sky.water = 0.0
+	road.snow = Vector2.ZERO
+	var key: String = car.spec.key
+	var crawl := await _circle_at(12.0)
+	verify("%s: turns within %.1f m at a crawl" % [key, crawl], crawl < (WIDEST_FOR_TRUCK if key == "truck" else WIDEST_CIRCLE))
+	if key in ["truck", "offroad"]:
+		return
+	var hairpin := await _circle_at(HAIRPIN.x)
+	verify("%s: within %.1f m at the pace of a hairpin" % [key, hairpin], hairpin < HAIRPIN.y)
+
+
+## Diameter of the circle that the middle of the car follows at this pace (km/h).
+func _circle_at(pace: float) -> float:
+	await _start_afresh()
+	car.launch_at(pace / 3.6)
+	Input.action_press(controls.action("steer_left", 0))
+	var circle := Rect2()
+	for i in roundi(8.0 * STEPS_PER_SECOND):
+		Input.action_press(controls.action("accelerate", 0), clampf((pace - _speed() * 3.6) * 0.2, 0.01, 1.0))
+		await physics_frame
+		var here := Vector2(car.global_position.x, car.global_position.z)
+		if i == roundi(3.0 * STEPS_PER_SECOND):
+			circle = Rect2(here, Vector2.ZERO)
+		elif circle.position != Vector2.ZERO:
+			circle = circle.expand(here)
+	for action: String in ["accelerate", "steer_left"]:
+		Input.action_release(controls.action(action, 0))
+	return maxf(circle.size.x, circle.size.y)
 
 
 ## Stability control off: the wheels may spin, but no faster than the reverse gear turns them.

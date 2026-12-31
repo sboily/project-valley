@@ -11,6 +11,7 @@ const REACTION := 0.42  ## it aims for the point where it will be after this tim
 const PACE_RHYTHM := 0.05  ## between two looks at the bends to come (s)
 const CHOICE_RHYTHM := 0.1  ## assisted driving: between two looks at the other cars (s)
 const HALT := Vector2(0.1, 0.5)  ## it holds the car still below this pace, wanted and real (m/s)
+const HARDEST := 8.5  ## braking without physics (m/s²)
 const JAM := 4.0  ## assisted driving: nose to nose for this long, the other one gives way (s)
 
 var car: Car
@@ -71,9 +72,14 @@ func _pace(delta: float) -> float:
 	if _pace_wait <= 0.0:
 		_pace_wait = PACE_RHYTHM
 		var g := grip() * RunningGear.GRAVITY
-		free_speed = road_path.pace(line, u, direction, v, g * share, g * minf(share, 0.8) * 0.8)
+		free_speed = road_path.pace(line, u, direction, v, g * share, braking(g, share))
 	var desired := minf(free_speed * (1.0 - 0.03 * minf(absf(shifted), 3.0)), top_speed) * factor
 	return clampf(minf(desired, ceiling), 0.0, 100.0)
+
+
+## How hard it plans to brake (m/s²), when the road holds g and it uses this share of it.
+static func braking(g: float, of_grip: float) -> float:
+	return g * minf(of_grip, 0.8) * 0.8 * RunningGear.BRAKING_HOLD
 
 
 # ------------------------------------------------------------------ at the wheel
@@ -211,7 +217,7 @@ func slide(delta: float) -> void:
 	var desired := _pace(delta)
 	var spec := car.spec
 	var acceleration: float = minf(float(spec.grip) * 5.5, push * car.drivetrain.max_power() / (car.mass * maxf(v, 4.0))) - spec.air * v * v / car.mass
-	v = clampf(v + clampf((desired - v) * 1.5, -7.0, maxf(acceleration, 0.2)) * delta, 0.0, 100.0)
+	v = clampf(v + clampf((desired - v) * 1.5, -HARDEST, maxf(acceleration, 0.2)) * delta, 0.0, 100.0)
 	u = road_path.kept_inside(u + direction * v * delta / road_path.spacing, u)
 	n = move_toward(n, target_gap(u), delta * clampf(v * 0.12, 0.2, 3.0))
 	set_down()
