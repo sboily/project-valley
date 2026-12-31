@@ -2,11 +2,14 @@ class_name Rondeau
 ## Cours de la Libération, the N87 cutting, the two decks of the Rondeau and the ramps by the Drac.
 ## Stations are measured along the drive from Grenoble. Offsets are positive towards the right.
 
+const Junction := preload("rondeau_junction.gd")
+const Cutting := preload("rondeau_cutting.gd")
 const STEEL := Color("63747a")
 const PALE := Color("a8acaa")
 const CONCRETE := Color("aaa597")
 const IRON := StreetBlocks.IRON
 const WHITE := StreetBlocks.IVORY
+const MEDIAN_LAMPS := [-42, -7, 28]
 const HEIGHT := 8.6
 const REACH := 2.85
 # Coordinates on the surveyed asphalt in the frame of the incoming road. The
@@ -31,6 +34,7 @@ const LAMPS := {
 	2922: -4.85, 2958: -4.85, 2994: -4.85, 3030: -4.85, 3066: -4.85, 3102: -4.85, 3138: -4.85, 3174: -4.85,
 	3246: -4.85, 3282: -4.85, 3318: -4.65, 3354: -4.65, 3390: -4.75, 3426: -4.75, 3462: -4.60, 3498: -4.55,
 	3534: -4.65, 3570: -4.75, 3612: -4.75, 3654: 5.3, 3696: 5.3, 3720: 5.3, 3810: -6.30,
+	3822: 7.15, 3828: -9.60, 3846: -5.85,
 	3870: 3.65, 3906: 3.65, 3942: 3.65, 4008: -3.95, 4044: -3.95, 4080: -3.95, 4116: -3.95, 4152: -3.95,
 	4182: -4.65, 4230: -3.80, 4266: -3.80, 4302: -3.80, 4338: -3.80, 4374: -3.80, 4410: -3.80,
 	4446: 4.20, 4482: 4.22, 4560: 3.45, 4596: 3.45, 4632: 3.45,
@@ -70,7 +74,7 @@ static func in_turn(m: int) -> bool:
 static func lane(m: int) -> float:
 	# Right from Cours de la Libération, then left on the bridge towards Sisteron.
 	if m < 3900:
-		return (1.80 + 1.58 * smoothstep(3750, 3792, m)) * (1.0 - smoothstep(3810, 3840, m))
+		return (1.80 + 1.58 * smoothstep(3750, 3792, m)) * (1.0 - smoothstep(3821, 3841, m))
 	return -1.73 * smoothstep(4416, 4452, m) * (1.0 - smoothstep(4506, 4524, m))
 
 
@@ -85,15 +89,23 @@ static func add_lamps(world: World, lights: PackedFloat32Array) -> void:
 		for arm: float in ([-1.0, 1.0] if m < 3636 else [-signf(z)]):
 			var p := (a + b) * 0.5 + right * (z + arm * REACH)
 			lights.append_array(PackedFloat32Array([p.x, p.y + HEIGHT, p.z, 0]))
+	var lower := Cutting.frame(StreetBlocks.road_frame(world.points, roundi(Cutting.STATION / world.route.step)))
+	for x in MEDIAN_LAMPS:
+		for arm in [-1, 1]:
+			var p := lower * Vector3(x, Cutting.level(x) + HEIGHT, Cutting.median(x) + arm * REACH)
+			lights.append_array(PackedFloat32Array([p.x, p.y, p.z, 0]))
+	for spot: Vector3 in Cutting.FIXTURES:
+		var lamp := lower * spot
+		lights.append_array(PackedFloat32Array([lamp.x, lamp.y, lamp.z, 2]))
 
 
-func _lamp(m: int, z: float) -> void:
+func _lamp(z: float, twin: bool) -> void:
 	var road := _b.frame
 	_b.frame.basis = Basis(road.basis.z.cross(Vector3.DOWN), Vector3.UP, road.basis.z)
 	_b.post(0, 3.46, z, 0.152, 8.0, STEEL)
 	_b.post(0, 0.48, z, 0.257, 1.48, IRON)
 	_b.post(0, 1.23, z, 0.204, 0.13, PALE)
-	for side: float in ([-1.0, 1.0] if m < 3636 else [-signf(z)]):
+	for side: float in ([-1.0, 1.0] if twin else [-signf(z)]):
 		# Three tangents to a curved outreach. Keep the lamp level on the sloping approaches.
 		_b.box(0, 7.61, z + side * 0.22, 0.14, 0.87, 0.14, STEEL, "trim", side * 0.61)
 		_b.box(0, 8.17, z + side * 0.81, 0.125, 0.14, 0.94, STEEL, "trim", -side * 0.52)
@@ -116,7 +128,7 @@ func section(m: int, length: float) -> void:
 		7932:
 			_nose(-3.79)
 	if LAMPS.has(m):
-		_lamp(m, LAMPS[m])
+		_lamp(LAMPS[m], m < 3636)
 	if m >= 2916 and m < 3744:
 		if m < 3174 or (m >= 3246 and m < 3594) or m >= 3696:
 			_kerb(-4.18, length)
@@ -124,7 +136,6 @@ func section(m: int, length: float) -> void:
 			_kerb(4.16, length)
 	if m >= 3870 and m < 3966:
 		_kerb(2.56, length)
-		_parapet(m, -3.23, length, 0.91)
 	# End the retaining wall before the driveway of the Grenoble repair shop (4176 m).
 	if m >= 4008 and m < 4158:
 		_parapet(m, -4.0, length, 0.78)
@@ -159,9 +170,9 @@ func _parapet(m: int, z: float, length: float, h: float) -> void:
 	var shade := CONCRETE.darkened(absf(sin(m)) * 0.08)
 	var road := _b.frame
 	var slope := 0.0
-	if m in [3870, 4008, 4224, 4650] or m == 4656 and side > 0:
+	if m in [4008, 4224, 4650] or m == 4656 and side > 0:
 		slope = (h - 0.17) / length
-	elif m in [3960, 4152, 4422, 4818] or m == 4680 and side > 0:
+	elif m in [4152, 4422, 4818] or m == 4680 and side > 0:
 		slope = -(h - 0.17) / length
 	if slope != 0.0:
 		h -= absf(slope) * length * 0.5
@@ -288,7 +299,7 @@ func chevrons(bridge: Transform3D) -> void:
 ## ends 20 m before the intersection, between the two surface streets.
 func cutting(road: Transform3D) -> void:
 	var previous := _b.frame
-	_b.frame = road.translated_local(Vector3(-27, 0, -18.36)).rotated_local(Vector3.UP, 0.042)
+	_b.frame = road.translated_local(Vector3(-27, Cutting.PORTAL - 1.02, -18.36)).rotated_local(Vector3.UP, 0.042)
 	var cover := _b.frame
 	_b.box(0, 5.26, 0, 24.9, 0.79, 22.2, CONCRETE, "stone")
 	_b.box(0, 5.71, 0, 24.75, 0.16, 22.3, PALE, "coping")
@@ -312,13 +323,25 @@ func cutting(road: Transform3D) -> void:
 	_b.frame = cover.rotated_local(Vector3.UP, -PI * 0.5)
 	_b.box(0, 5.25, 12.51, 6.74, 0.84, 0.18, Color("194776"))
 	_b.sign("ROCADE SUD", 0, 5.25, 12.62, 6.31, 0.48)
-	# Retaining panels rise gradually towards the portal, behind the lights.
-	for j in 14:
-		var x := -12.45 - (j + 0.5) * 4.8
-		var h := 4.76 - 0.31 * j
-		var z := 11.01 - 0.011 * j * j
-		_b.frame = cover.translated_local(Vector3(x, -0.21 - 0.11 * j, z))
-		_b.box(0, h * 0.5 - 0.47, 0, 4.84, h + 1.0, 0.50, CONCRETE.darkened(0.03 * (j % 3)), "stone")
-		_b.box(0, h, 0, 4.84, 0.16, 0.64, PALE, "coping")
-		_b.solid(Vector3(0, h * 0.5 - 0.47, 0), Vector3(4.84, h + 1.0, 0.50))
+	_b.frame = previous
+
+
+func underpass(road: Transform3D) -> void:
+	Cutting.new(_b, road).draw()
+	var previous := _b.frame
+	var lower := Cutting.frame(road)
+	for x in MEDIAN_LAMPS:
+		_b.frame = lower.translated_local(Vector3(x, Cutting.level(x), Cutting.median(x)))
+		_lamp(0, true)
+	# The rail terminates in the painted splitter, clear of the two lane edges.
+	_b.frame = road.translated_local(Vector3(0.08, 0, -3.03))
+	_b.box(-0.69, 0.075, 0, 2.9, 0.14, 0.86, IRON, "coping")
+	_b.box(-0.98, 0.36, 0, 2.22, 0.48, 0.58, STEEL, "coping")
+	for j in 5:
+		_b.box(-1.9 + 0.41 * j, 0.37, 0, 0.085, 0.53, 0.68, PALE, "coping")
+	_b.box(0.23, 0.43, 0, 0.94, 0.61, 0.84, Color("cb8727"), "coping")
+	_b.box(0.707, 0.42, 0, 0.03, 0.47, 0.63, IRON)
+	_b.solid(Vector3(-0.69, 0.36, 0), Vector3(2.78, 0.75, 0.82))
+	for z: float in [-0.12, 0.12]:
+		_b.box(0.73, 0.42, z, 0.022, 0.11, 0.335, WHITE, "reflector", signf(z) * 0.66)
 	_b.frame = previous

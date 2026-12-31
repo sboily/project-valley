@@ -147,6 +147,15 @@ func goes_on(lane: int) -> bool:
 	return _list.any(func(one: TurnOff) -> bool: return one.back_lane == lane)
 
 
+## A car beyond the give-way line is committed to the bend. The main lane
+## must see it before the very last sample where the two paths coincide.
+func joining_at(lane: int, car: TrafficCar) -> float:
+	for one in _list:
+		if one.route_lane == lane and one.back_lane == car.lane and car.s + car.half_size.y > one.stop_at + 0.5:
+			return one.back_at
+	return INF
+
+
 ## The car has moved: it may be on another lane now.
 func pass_on(car: TrafficCar) -> void:
 	for one in _list:

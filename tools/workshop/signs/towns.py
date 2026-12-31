@@ -6,6 +6,7 @@ from workshop.signs import panels
 from workshop.signs.site import INWARD, OUTWARD, widened
 
 NAMES = {  # as they are written on the signs
+    "La Salle des Alpes": "La Salle-les-Alpes",
     "Le Péage de Vizille": "Péage-de-Vizille",
     "Le Bourg d'Oisans": "Le Bourg-d'Oisans",
     "Le Freney d'Oisans": "Le Freney-d'Oisans",
@@ -43,15 +44,16 @@ class TownSigns:
         return all(abs(rank - other) * self.traits.route.step >= distance for other, _ in self.entrances)
 
     def _entering(self, rank, name, limits):
-        """Heading of those who enter the town there: towards its centre, or else towards its other limits."""
+        """Two surveyed boundaries outrank a label that may lie on a bypass or a parallel street."""
+        others = [k for k, other in limits if other == name and abs(k - rank) * self.traits.route.step >= 60]
+        if others:
+            return OUTWARD if np.mean(others) > rank else INWARD
         kilometre = self.traits.kilometre(rank)
         centres = {place["name"]: place["km"] for place in self.places}
         centre = next((km for other, km in centres.items() if other in name or name in other), None)
         if centre is not None and abs(centre - kilometre) > 0.12:
             return OUTWARD if centre > kilometre else INWARD
-        step = self.traits.route.step
-        others = [k for k, other in limits if other == name and abs(k - rank) * step > 250]
-        return OUTWARD if others and np.mean(others) > rank else INWARD
+        return INWARD
 
     def plant_mapped(self, mapped):
         """At the town limits recorded in OpenStreetMap. mapped: [MappedSign]."""
@@ -62,7 +64,9 @@ class TownSigns:
             if distance <= 25 and name:
                 limits.append((int(rank), NAMES.get(name, name)))
         for rank, name in sorted(limits):
-            if self._far_from_others(rank, 60):
+            # A second sign inside the same settlement can belong to a side road.
+            same = [k for k, other in limits if other == name]
+            if rank in (min(same), max(same)) and self._far_from_others(rank, 60):
                 self._plant(name, rank, self._entering(rank, name, limits))
 
     def plant_missing(self):

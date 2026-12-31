@@ -30,10 +30,12 @@ var _flowers := Plants.flowers()
 var _rocks := Props.rocks()
 var _objects := Props.objects()
 var _grenoble := Grenoble.new()
+var _route_details := preload("res://src/world/route_details.gd").new()
 
 
 func prepare_city(world: World) -> void:
 	_grenoble.prepare(world, _tree, _shrub, _objects, clearings)
+	_route_details.prepare(world)
 
 
 ## Applies the ranges chosen in the settings to everything already planted.
@@ -54,6 +56,7 @@ func build(scene: PackedScene, files: TileFiles, forest: bool) -> Node3D:
 	_dress(tile, files)
 	_plant_trees(tile, files, forest)
 	_grenoble.build(tile, files.name)
+	_route_details.build(tile, files.name)
 	TileShapes.release(tile)
 	return tile
 
@@ -346,3 +349,16 @@ static func _group(parent: Node3D, mesh: Mesh, buffer: PackedFloat32Array, size:
 	instance.visibility_range_end = reach
 	parent.add_child(instance)
 	return instance
+
+
+static func cells_near(p: Vector3, margin: float) -> Array:
+	var first := Scenery.cell_at(p + Vector3(-margin, 0, margin))
+	var last := Scenery.cell_at(p + Vector3(margin, 0, -margin))
+	var cells := [first]
+	if first.x != last.x:
+		cells.append(Vector2i(last.x, first.y))
+	if first.y != last.y:
+		cells.append(Vector2i(first.x, last.y))
+	if first.x != last.x and first.y != last.y:
+		cells.append(last)
+	return cells

@@ -111,7 +111,10 @@ func _look() -> void:
 func _look_at_lights(car: Variant) -> void:
 	var traffic: Variant = world.traffic
 	var nose: float = car.s + car.half_size.y
-	var previous: float = car.get_meta("nose", INF)
+	# Distances on two lanes have independent origins. At a junction a car
+	# can switch from a branch to the main road between consecutive samples.
+	var same_lane: bool = car.get_meta("nose_lane", -1) == car.lane
+	var previous: float = car.get_meta("nose", INF) if same_lane else INF
 	for line: Vector2 in traffic.lanes.stop_lines[car.lane]:  # place along the lane, offset of the cycle
 		var time: float = fposmod(traffic.clock / traffic.CYCLE + line.y, 1.0) * traffic.CYCLE
 		if previous <= line.x + 0.3 and nose > line.x + 0.3:
@@ -121,6 +124,7 @@ func _look_at_lights(car: Variant) -> void:
 		if remaining > -0.3 and remaining < 6.0 and car.v < 0.2 and not car.has_meta("at_the_lights"):
 			car.set_meta("at_the_lights", true)
 			summary.stops_at_lights += 1
+	car.set_meta("nose_lane", car.lane)
 	car.set_meta("nose", nose)
 
 

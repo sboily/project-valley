@@ -1,5 +1,6 @@
 extends "res://tests/support/game_test.gd"
-## Check the full driving corridor including the left lane and the approaches to bridges.
+## Check the driving corridor including the left lane and the approaches to bridges.
+## Append -- full for the main route to Briançon, without the side roads.
 ## GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot --headless --audio-driver Dummy --path godot --fixed-fps 60 --script res://tests/road_surface.gd
 
 const ACROSS := [-0.74, -0.37, 0.0, 0.37, 0.74]  ## fractions of the half width
@@ -11,7 +12,7 @@ const INWARD := {288: [26, 150], 960: [265, 356], 2664: [808, 905], 4008: [1315,
 	4416: [1460, 1497], 4452: [1534, 1560], 6816: [2294, 2322], 7230: [2440, 2454], 7542: [2538, 2559],
 	12828: [4300, 4345], 17064: [5698, 5758]}
 const OUTWARD := {3834: [1262, 1298], 4182: [1388, 1400], 4530: [1475, 1520], 17064: [5656, 5705]}
-const LANES := {252: [-1.86], 3912: [-1.96, 1.96], 4050: [-2.72, 1.83], 4464: [-3.49, 0.0, 3.49], 4896: [-5.93, -1.96, 1.96],
+const LANES := {252: [-1.86], 3912: [-5.97, -1.96, 1.96], 4050: [-2.72, 1.83], 4464: [-3.49, 0.0, 3.49], 4896: [-5.93, -1.96, 1.96],
 	5358: [1.68, 5.05, 8.40], 6498: [1.68, 5.05, 8.40], 6912: [1.68, 5.05, 8.40],
 	7506: [1.68, 5.05], 7884: [-1.96], 8604: [-3.55, 0, 3.55], 11694: [-2.06, 2.06],
 	12048: [-3.55, 0, 3.55], 12540: [-3.55, 0, 3.55], 12906: [-1.96, 1.96], 13530: [-3.55, 0, 3.55],
@@ -23,6 +24,12 @@ const LANES := {252: [-1.86], 3912: [-1.96, 1.96], 4050: [-2.72, 1.83], 4464: [-
 ## these coordinates follow each branch for 100 m from the tie-in, around the
 ## curve. x is forward, y is height, z is towards the right shoulder.
 const RAMPS := {
+	3900: [Vector3(-69.19, -4.65, -26.42), Vector3(-63.5, -4.63, -24.55), Vector3(-55.9, -4.31, -22.04),
+		Vector3(-50.2, -3.83, -20.16), Vector3(-44.5, -3.23, -18.28), Vector3(-33.1, -1.84, -14.55),
+		Vector3(-27.39, -1.16, -12.71), Vector3(-21.6, -0.58, -11.10), Vector3(-15.79, -0.13, -9.56),
+		Vector3(-9.92, 0.12, -8.18), Vector3(-4.05, 0.14, -6.83), Vector3(2, 0.02, -5.46),
+		Vector3(9, -0.05, -4.37), Vector3(18, -0.04, -3.78), Vector3(24, 0.04, -3.02),
+		Vector3(30, 0.16, -1.82), Vector3(36, 0.28, 0.03), Vector3(48, 0.52, 2.13)],
 	4008: [Vector3(-3, -0.03, 4), Vector3(-3.2, -0.25, 13), Vector3(-3, -0.3, 18),
 		Vector3(-3.8, -0.4, 22), Vector3(-6, -0.4, 25), Vector3(-10, -0.37, 26.4),
 		Vector3(-24, -0.35, 25.8), Vector3(-40, -0.5, 23.2), Vector3(-64, -0.73, 18.1),
@@ -63,13 +70,39 @@ const RAMPS := {
 }
 
 
+const MOUNTAIN_LINES := {
+	18162: [-3.55, 0, 3.55], 22974: [-2.55, 2.55], 27522: [-2.8, 0, 2.8], 37038: [-3.55, 0, 3.55],
+	64740: [-2.95, 0, 2.95], 87564: [-5.25, -1.75, 1.75, 5.25], 89064: [-5.25, -1.75, 1.75, 5.25],
+}
+## Incoming lanes on a ring still need their give-way line. Exits and
+## approaches to parallel carriageways must be free of transverse dashes.
+const GIVE_WAY := [30162, 48597, 50013, 102288, 106959, 110082, 111822, 114276, 115668]
+const THROUGH := [18165, 19814, 19820, 22973, 27521, 30219, 37035, 48498, 49912, 50064, 108261, 110124, 114339]
+## Atlas X coordinates at the lower left of the face, for each direction.
+const BOUNDARIES := {19806: [1206, 0], 25902: [1496, 1711], 30105: [1926, 2101],
+	88041: [309, 584], 106056: [1102, 1420], 108597: [1420, 1102]}
+
+
 func run() -> void:
 	open_world(0.078)
 	_check_style_change()
 	var step := float(world.route.step)
 	_check_turns(step)
 	var last := roundi(21000.0 / step)
-	var crossings: Dictionary = load("res://src/world/grenoble/pedestrian_crossings.gd").KERBS
+	var crossings: Dictionary = load("res://src/world/grenoble/pedestrian_crossings.gd").KERBS.duplicate()
+	var lines := LANES.duplicate()
+	var median := PackedFloat32Array()
+	if "full" in arguments:
+		last = int(world.stretches[0].last) - 1
+		median.resize(last + 1)
+		for strip: Array in world.route.medians:
+			for j in strip[1].size():
+				median[int(strip[0]) + j] = strip[1][j]
+		lines.merge(MOUNTAIN_LINES)
+		var details := load("res://src/world/route_details.gd")
+		for m: int in details.CROSSINGS:
+			var width := float(world.route.width[roundi(m / step)]) * 0.5
+			crossings[m] = details.KERBS.get(m, [-width, width])
 	var defects: Array[String] = []
 	var samples := 0
 	for start in range(roundi(60.0 / step), last + 1, GROUP):
@@ -97,13 +130,23 @@ func run() -> void:
 		for m: int in RAMPS:
 			if start * step <= m and m < end * step:
 				_check_branch(m, roundi(m / step))
+		if start * step <= 3810 and 3810 < end * step:
+			_check_chardonnet(roundi(3810 / step))
+		if start * step <= 3900 and 3900 < end * step:
+			_check_rondeau(roundi(3900 / step))
 		if start * step <= 15822 and 15822 < end * step:
 			_check_signal(roundi(15822 / step))
 		if start * step <= 17064 and 17064 < end * step:
 			_check_bypass(step)
-		for m: int in LANES:
+		for m: int in GIVE_WAY + THROUGH:
 			if start * step <= m and m < end * step:
-				_check_lines(m, roundi(m / step), LANES[m])
+				_check_priority(m, m / step, m in GIVE_WAY)
+		for m: int in BOUNDARIES:
+			if start * step <= m and m < end * step:
+				_check_boundary(m, roundi(m / step))
+		for m: int in lines:
+			if start * step <= m and m < end * step:
+				_check_lines(m, roundi(m / step), lines[m])
 		var space := world.get_world_3d().direct_space_state
 		for i in range(start, end):
 			var right: Vector3 = (world.points[i + 1] - world.points[i - 1]).cross(Vector3.UP).normalized()
@@ -112,6 +155,11 @@ func run() -> void:
 				_check_slip(m, world.points[i] - world.offset, right, space)
 			for fraction: float in ACROSS:
 				var across := float(world.route.width[i]) * 0.5 * fraction
+				if m > 21000:
+					# Probe the driving lanes on either side of any central island.
+					if fraction == 0:
+						continue
+					across = signf(fraction) * lerpf(median[i], float(world.route.width[i]) * 0.5, absf(fraction))
 				var p: Vector3 = world.points[i] - world.offset + right * across
 				var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * HEIGHT, p - Vector3.UP * TOLERANCE, 0xFFFFFFFF, [world.car.get_rid()])
 				var hit := space.intersect_ray(ray)
@@ -120,6 +168,47 @@ func run() -> void:
 					var obstacle := "no ground" if hit.is_empty() else str(hit.collider.get_path())
 					defects.append("km %.3f, offset %.2f m, %s" % [i * step / 1000.0, across, obstacle])
 	verify("%d defects in %d samples %s" % [defects.size(), samples, ", ".join(defects.slice(0, 4))], defects.is_empty())
+
+
+func _check_priority(m: int, at: float, expected: bool) -> void:
+	var i := floori(at)
+	var frame: Transform3D = load("res://src/world/grenoble/street_blocks.gd").road_frame(world.points, i, world.offset)
+	frame.origin = world.points[i].lerp(world.points[i + 1], at - i) - world.offset
+	var count := 0
+	for part: MeshInstance3D in world.find_children("*road_marking", "MeshInstance3D", true, false):
+		if not part.visible:
+			continue
+		var arrays := part.mesh.surface_get_arrays(0)
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var vertices: PackedVector3Array = (frame.inverse() * part.global_transform) * arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for k in range(0, indices.size(), 3):
+			var color := colors[indices[k]]
+			if absf(color.r - 0.5) < 0.01 and absf(color.b - 0.05) < 0.005:
+				var p := (vertices[indices[k]] + vertices[indices[k + 1]] + vertices[indices[k + 2]]) / 3.0
+				if absf(p.x) < 2.2 and absf(p.z) < 3.6 and absf(p.y) < 0.35:
+					count += 1
+	verify("priority at %d m (%d triangles)" % [m, count], count >= 6 if expected else count == 0)
+
+
+func _check_boundary(m: int, i: int) -> void:
+	var road: Transform3D = load("res://src/world/grenoble/street_blocks.gd").road_frame(world.points, i, world.offset)
+	var found := [false, false]
+	for part: MeshInstance3D in world.find_children("*_signs", "MeshInstance3D", true, false):
+		var mesh: ArrayMesh = part.mesh
+		for j in mesh.get_surface_count():
+			if mesh.surface_get_name(j) != "signs":
+				continue
+			var data := mesh.surface_get_arrays(j)
+			var points: PackedVector3Array = (road.inverse() * part.global_transform) * data[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = data[Mesh.ARRAY_TEX_UV]
+			for k in data[Mesh.ARRAY_INDEX]:
+				var p := points[k]
+				if absf(p.x) < 3.5 and absf(p.z) < 7 and absf(p.y - 1.7) < 0.6:
+					var direction := 0 if p.z > 0 else 1
+					if roundi(uv[k].x * 4096) == BOUNDARIES[m][direction]:
+						found[direction] = true
+	verify("town panels at %d m" % m, found[0] and (found[1] or BOUNDARIES[m][1] == 0))
 
 
 func _check_turns(step: float) -> void:
@@ -164,17 +253,70 @@ func _check_branch(m: int, i: int) -> void:
 	for p: Vector3 in RAMPS[m]:
 		ramp.add_point(road * p)
 	var clear := true
-	for distance in range(0, 101, 2):
+	var length := floori(ramp.get_baked_length()) if m == 3900 else 100
+	for distance in range(0, length + 1, 2):
 		var at := ramp.sample_baked(distance)
 		var right := (ramp.sample_baked(distance + 1) - ramp.sample_baked(distance - 1)).cross(Vector3.UP).normalized()
 		for z in [-0.92, 0.92]:
 			var p: Vector3 = at + right * z
 			var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * HEIGHT, p - Vector3.UP * 0.28, 1, [world.car.get_rid()])
 			var hit := space.intersect_ray(ray)
-			if hit.is_empty() or absf(hit.position.y - p.y) > 0.28:
+			var surface := "" if hit.is_empty() else str(hit.collider.get_parent().name)
+			var asphalt := surface.ends_with("_streets") or surface.ends_with("_road") or surface == "SlipRoad"
+			if hit.is_empty() or absf(hit.position.y - p.y) > 0.28 or (m == 3900 and not asphalt):
 				clear = false
 				print("  ramp %d + %d m offset %.2f: %s" % [m, distance, z, "no ground" if hit.is_empty() else hit.collider.get_path()])
-	verify("100 m of clear roadway on branch %d" % m, clear and ramp.get_baked_length() >= 100)
+	verify("%d m of clear roadway on branch %d" % [length, m], clear and ramp.get_baked_length() >= 100)
+
+
+## The playable route turns right. Check the boulevard independently so a
+## misplaced island or a dip at the bridge cannot hide outside the turn.
+func _check_chardonnet(i: int) -> void:
+	var space := world.get_world_3d().direct_space_state
+	var road: Transform3D = load("res://src/world/grenoble/street_blocks.gd").road_frame(world.points, i, world.offset)
+	var lane: PackedVector3Array = world.traffic.lanes.points[0]
+	var approach: Vector3 = road.inverse() * (lane[1276] - world.offset)
+	var exit: Vector3 = road.inverse() * (lane[1282] - world.offset)
+	verify("traffic stays in the right-turn lane before the crossing", absf(approach.z - 3.44) < 0.23)
+	verify("traffic meets the centre of the ramp after the turn", absf(exit.x - 29.30) < 0.30)
+	for z: float in [-3.45, 0, 3.45]:
+		var previous := 0.25
+		var defects := PackedFloat32Array()
+		for half_metre in range(34, 86):
+			var x := half_metre * 0.5
+			var p := road * Vector3(x, 0, z)
+			var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * HEIGHT, p - Vector3.UP, 1, [world.car.get_rid()])
+			var hit := space.intersect_ray(ray)
+			var surface := "" if hit.is_empty() else str(hit.collider.get_parent().name)
+			var y: float = previous if hit.is_empty() else hit.position.y - p.y
+			if not (surface.ends_with("_streets") or surface.ends_with("_road")) or absf(y - previous) > 0.12:
+				defects.append(x)
+			previous = y
+		verify("Chardonnet lane %.2f m, obstructions or steps at %s" % [z, defects], defects.is_empty())
+
+
+## Probe from below the decks. The six lanes of the N87 must stay clear of
+## each pier, and the carriageways on top must still support a vehicle.
+func _check_rondeau(i: int) -> void:
+	var space := world.get_world_3d().direct_space_state
+	var road: Transform3D = load("res://src/world/grenoble/street_blocks.gd").road_frame(world.points, i, world.offset)
+	var lower := road.rotated_local(Vector3.UP, -atan(1.0 / 3.0))
+	for x: float in [-80, -75, -67, -63, -59]:
+		var clear := true
+		for z: float in [-25.4, -22.1, -18.8, -15.4, -12.1, -8.8, -3.2]:
+			var p := lower * Vector3(x, 0, z)
+			var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p - Vector3.UP * 0.8, p - Vector3.UP * 5.0))
+			var deck := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.0, p - Vector3.UP * 0.4))
+			if floor_hit.is_empty() or deck.is_empty() or deck.position.y - floor_hit.position.y < 4.35:
+				clear = false
+				print("  Rondeau clearance at x=%.1f z=%.1f" % [x, z])
+		for z: float in [-17.1, -6.06, -0.5, 0]:
+			var p := lower * Vector3(x, 0, z)
+			var deck := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 2.0, p - Vector3.UP * 0.4))
+			if deck.is_empty() or not str(deck.collider.get_parent().name).ends_with("_streets"):
+				clear = false
+				print("  Rondeau support above deck at x=%.1f z=%.1f" % [x, z])
+		verify("two road levels at the Rondeau, x=%.1f" % x, clear)
 
 
 func _check_signal(i: int) -> void:
@@ -267,6 +409,9 @@ func _check_lines(m: int, i: int, expected: Array) -> void:
 	var old := 0
 	for pattern in ["*road_marking", "LaneMarkings"]:
 		for part: MeshInstance3D in world.find_children(pattern, "MeshInstance3D", true, false):
+			# The original instance is hidden if the replacement covers the whole tile.
+			if not part.visible:
+				continue
 			var faces: PackedVector3Array = (frame.inverse() * part.global_transform) * part.mesh.get_faces()
 			for j in range(0, faces.size(), 3):
 				var p := (faces[j] + faces[j + 1] + faces[j + 2]) / 3.0
@@ -284,6 +429,27 @@ func _check_lines(m: int, i: int, expected: Array) -> void:
 		verify("lane line at %d m offset %.2f m" % [m, z], error < 0.15)
 
 
+## Compare the entire triangle against the crossing, including strokes whose
+## endpoints both lie outside the stripes. Omit the kerbs and raised refuges.
+func _check_crossing_clear(m: int, frame: Transform3D, edges: Array) -> void:
+	var bands: Array[AABB] = []
+	for j in range(0, edges.size(), 2):
+		bands.append(AABB(Vector3(-1.43, -0.5, edges[j] + 0.10), Vector3(2.86, 1, edges[j + 1] - edges[j] - 0.20)))
+	var extra := 0
+	for pattern in ["*road_marking", "LaneMarkings"]:
+		for part: MeshInstance3D in world.find_children(pattern, "MeshInstance3D", true, false):
+			if not part.visible:
+				continue
+			var local := frame.inverse() * part.global_transform
+			var faces: PackedVector3Array = local * part.mesh.get_faces()
+			for j in range(0, faces.size(), 3):
+				var rect := AABB(faces[j], Vector3.ZERO).expand(faces[j + 1]).expand(faces[j + 2])
+				for band in bands:
+					if band.intersects(rect):
+						extra += 1
+	verify("no lane lines across pedestrians at %d m (%d triangles)" % [m, extra], extra == 0)
+
+
 ## Look along the crossing in the loaded meshes, including the next tile and service roads.
 ## Between kerbs a missing band leaves a gap wider than either a stripe or the space between stripes.
 func _check_crossing(m: int, at: float, edges: Array) -> void:
@@ -292,6 +458,15 @@ func _check_crossing(m: int, at: float, edges: Array) -> void:
 	var along: Vector3 = world.points[i + 1] - world.points[i - 1]
 	along = along.lerp(world.points[i + 2] - world.points[i], at - i).slide(Vector3.UP).normalized()
 	var frame := Transform3D(Basis(along, Vector3.UP, along.cross(Vector3.UP)), p)
+	if m in [3829, 3846]:
+		# Use the surveyed kerbs on the two straight streets. The driving
+		# line is already curving as it crosses the first band.
+		var base := roundi(3810.0 / world.route.step)
+		var road: Transform3D = load("res://src/world/grenoble/street_blocks.gd").road_frame(world.points, base, world.offset)
+		frame = road.translated_local(Vector3(19.4, 0.26, 0))
+		if m == 3846:
+			frame = road.translated_local(Vector3(29.3, 0.17, 11.6)).rotated_local(Vector3.UP, -PI / 2)
+		_check_crossing_clear(m, frame, edges)
 	var marks := PackedFloat32Array()
 	for paint: MeshInstance3D in world.find_children("PedestrianCrossings", "MeshInstance3D", true, false):
 		var faces: PackedVector3Array = (frame.inverse() * paint.global_transform) * paint.mesh.get_faces()

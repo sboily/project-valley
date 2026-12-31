@@ -21,6 +21,8 @@ const ACCESS := [
 	Vector4i(13440, 13644, -4, 4), Vector4i(13812, 13986, -4, 4),
 	Vector4i(14886, 15012, -4, 4), Vector4i(16902, 17004, -4, 4),
 ]
+# Outer edge of the lane rising from the N87, every six metres from km 3.900.
+const RONDEAU_EDGE := [-7.70, -6.45, -5.97, -5.72, -5.26, -4.50, -3.54, -2.52, -1.96]
 const INSERT := Vector4i(7446, 7488, 7530, 7590)
 var _line: SurfaceTool
 var _shoulder: SurfaceTool
@@ -34,7 +36,7 @@ var _apron := false
 var _hinge := 5.37
 
 
-func section(axis: PackedVector3Array, i: int, corner: Vector3, m: int) -> void:
+func begin_section(axis: PackedVector3Array, i: int, corner: Vector3, m: int) -> void:
 	_m = m
 	_fall = Vector2.ZERO
 	_apron = false
@@ -43,6 +45,10 @@ func section(axis: PackedVector3Array, i: int, corner: Vector3, m: int) -> void:
 	_end = axis[i + 1] - corner
 	_right = (axis[i + 1] - axis[i - 1]).cross(Vector3.UP).normalized()
 	_next = (axis[i + 2] - axis[i]).cross(Vector3.UP).normalized()
+
+
+func section(axis: PackedVector3Array, i: int, corner: Vector3, m: int) -> void:
+	begin_section(axis, i, corner, m)
 	if m < 2862:
 		_city(m)
 	elif m >= 17004:
@@ -54,11 +60,13 @@ func section(axis: PackedVector3Array, i: int, corner: Vector3, m: int) -> void:
 			if m >= zone.x and m < zone.y:
 				_access(m, zone.x)
 				break
-	if m >= 3828 and m < 3840:
-		# Pick up the turning lane beyond the zebra crossing.
-		var a := smoothstep(3822, 3840, m)
-		var b := smoothstep(3822, 3840, m + 6)
-		_stripe(1.76 - a * 3.72, 1.76 - b * 3.72, 0.14, 1.5, 3.0)
+	if m == Rondeau.Junction.STATION:
+		Rondeau.Junction.paint(StreetBlocks.road_frame(axis, i, corner), _border)
+	if m == 3900:
+		# Match the last pair of vertices of the imported ramp lines.
+		var road := StreetBlocks.road_frame(axis, i, corner)
+		_border(road * PackedVector3Array([Vector3(-1.03, 0.08, -7.91), Vector3(0, 0.07, -7.70)]))
+		_border(road * PackedVector3Array([Vector3(-1.78, 0.05, -4.45), Vector3(0, 0.02, -4.06)]))
 	if m == 4008:
 		_service_road(StreetBlocks.road_frame(axis, i, corner))
 	if m == 4158:
@@ -98,6 +106,7 @@ func section(axis: PackedVector3Array, i: int, corner: Vector3, m: int) -> void:
 		3792, 3816:
 			_arrow(3.49, 1)
 			_arrow(0, 0)
+			_arrow(-3.49, 0)
 		4062, 4122, 4302:
 			_arrow(0, 0)
 		4452, 4482, 4494:
@@ -165,10 +174,42 @@ func _give_way(x: float, z: float, count: int) -> void:
 		_stroke(Vector2(x, z + j), Vector2(x, z + 0.50 + j), 0.42)
 
 
+## The slip road reaches the upper road on its left. Carry the solid edges
+## up to the nose and keep a dashed guide through the usable merging length.
+func _rondeau_merge(m: int) -> void:
+	var j := roundi((m - 3900) / 6.0)
+	var left: float = RONDEAU_EDGE[j]
+	var next_left: float = RONDEAU_EDGE[j + 1]
+	if m == 3900:
+		# Fill just the triangular gap between the two approach surfaces.
+		_pave(-4.04, -2.85, -2.26, -2.26)
+		_stripe(-4.06, -2.85, 0.16, 0, 0, 0.022)
+		_stroke(Vector2(1.42, -3.66), Vector2(2.94, -2.12), 0.30)
+		_stroke(Vector2(4.16, -3.13), Vector2(5.18, -2.12), 0.30)
+		_border(PackedVector3Array([_point(Vector2(0, left)) + Vector3.UP * 0.07, _point(Vector2(6, next_left)) + Vector3.UP * 0.045]))
+	else:
+		_pave(left - 0.32, next_left - 0.32, -2.26, -2.26)
+		_stripe(left, next_left, 0.16, 0, 0, 0.035 if m == 3906 else 0.015)
+	_stripe(1.96, 1.96)
+	if m < 3912:
+		_stripe(-1.96, -1.96)
+		if m == 3906:
+			_stripe(-2.85, -1.96, 0.16, 0, 0, 0.015)
+			_stroke(Vector2(1.17, -2.57), Vector2(1.67, -2.11), 0.25)
+	elif m < 3936:
+		_stripe(-1.96, -1.96, 0.23, 1.5, 3.0)
+	if m == 3918:
+		_arrow(-3.64, 1)
+		_arrow(0, 0)
+
+
 ## At the Rondeau the feeder is a separate, lower strip of asphalt. Carry
 ## its outside edge around the bend and stop the lines at the pedestrian crossing.
 func _rocade(m: int) -> void:
 	if m == 4098:
+		return
+	if m >= 3900 and m < 3948:
+		_rondeau_merge(m)
 		return
 	if m < 3996 or m >= 4206:
 		_stripe(-1.96, -1.96)
@@ -455,17 +496,21 @@ func _insertion_edges(m: int) -> Vector3:
 
 
 func _widen(a: Vector3, b: Vector3) -> void:
+	_pave(5.30, 5.30, a.y + 0.35, b.y + 0.35)
+	_apron = true
+
+
+func _pave(left: float, left_end: float, right: float, right_end: float) -> void:
 	if not _shoulder:
 		_shoulder = SurfaceTool.new()
 		_shoulder.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_shoulder.set_material(Materials.named("roadway"))
 		_shoulder.set_color(Color.BLACK)
-	var corners := [Vector2(0, 5.30), Vector2(6, 5.30), Vector2(0, a.y + 0.35), Vector2(6, b.y + 0.35)]
+	var corners := [Vector2(0, left), Vector2(6, left_end), Vector2(0, right), Vector2(6, right_end)]
 	for k in [0, 1, 2, 2, 1, 3]:
 		var p: Vector2 = corners[k]
 		_shoulder.set_uv(Vector2(p.y, _m + p.x))
 		_shoulder.add_vertex(_point(p) + Vector3.UP * 0.012)
-	_apron = true
 
 
 func _slip_edges(m: int, run: Vector4i, end: Vector3) -> Vector3:
@@ -733,16 +778,19 @@ func _stripe(a: float, b: float, width := 0.16, dash := 0.0, repeat := 0.0, lift
 	_stroke(Vector2(0, a), Vector2(6, b), width, dash, repeat, lift)
 
 
-func _border(points: PackedVector3Array) -> void:
+func _border(points: PackedVector3Array, width := 0.16, dash := 0.0, repeat := 0.0) -> void:
 	_begin()
-	_line.set_color(Color(0.16, 0, 0))
+	_line.set_color(Color(width, dash / 20.0, repeat / 20.0))
+	var distance := 0.0
 	for i in points.size() - 1:
+		var length := points[i].distance_to(points[i + 1])
 		for k: int in [0, 1, 3, 0, 3, 2]:
 			var j := i + k % 2
 			var along := points[mini(j + 1, points.size() - 1)] - points[maxi(0, j - 1)]
-			var offset := 0.135 if k > 1 else -0.135
-			_line.set_uv(Vector2(offset, j))
+			var offset := (width * 0.5 + 0.055) * (1 if k > 1 else -1)
+			_line.set_uv(Vector2(offset, distance + length * (k % 2)))
 			_line.add_vertex(points[j] + along.cross(Vector3.UP).normalized() * offset)
+		distance += length
 
 
 func _stroke(a: Vector2, b: Vector2, width: float, dash := 0.0, repeat := 0.0, lift := 0.0) -> void:
@@ -758,7 +806,7 @@ func _stroke(a: Vector2, b: Vector2, width: float, dash := 0.0, repeat := 0.0, l
 			_line.add_vertex(_point(p + normal * offset) + Vector3.UP * lift)
 
 
-func _arrow(centre: float, turn: int) -> void:
+func _arrow(centre: float, turn: int, reverse := false) -> void:
 	_begin()
 	_line.set_color(Color(1.0, 0.0, 0.0))
 	_line.set_uv(Vector2.ZERO)
@@ -772,6 +820,9 @@ func _arrow(centre: float, turn: int) -> void:
 			Vector2(3.01, -0.31), Vector2(0.35, -0.31)])
 		for j in path.size():
 			path[j].y *= turn
+	if reverse:
+		for j in path.size():
+			path[j] = Vector2(6, 0) - path[j]
 	for k in Geometry2D.triangulate_polygon(path):
 		_line.add_vertex(_point(path[k] + Vector2(0, centre)))
 
@@ -791,6 +842,10 @@ func finish(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 		if first <= 17160 and last >= 3348:
 			for part: MeshInstance3D in tile.find_children("*road_marking", "MeshInstance3D", true, false):
 				_remove_overlap(part, corner, axis, step, nearby)
+	finish_lines(tile)
+
+
+func finish_lines(tile: Node3D) -> void:
 	if _line:
 		var marking := MeshInstance3D.new()
 		marking.name = "LaneMarkings"
@@ -809,12 +864,17 @@ func _remove_overlap(part: MeshInstance3D, corner: Vector3, axis: PackedVector3A
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var kept := PackedInt32Array()
+	var station := roundi(Rondeau.Junction.STATION / step)
+	var junction := nearby.has(station)
+	var local := StreetBlocks.road_frame(axis, station, corner).inverse() if junction else Transform3D.IDENTITY
 	for i in range(0, indices.size(), 3):
 		var a := indices[i]
 		var b := indices[i + 1]
 		var c := indices[i + 2]
-		var p := corner + (vertices[a] + vertices[b] + vertices[c]) / 3.0
-		if _overlaps(p, axis, step, nearby):
+		var p := (vertices[a] + vertices[b] + vertices[c]) / 3.0
+		if junction and Rondeau.Junction.replaces(local * p):
+			continue
+		if _overlaps(corner + p, axis, step, nearby):
 			continue
 		kept.append(a)
 		kept.append(b)
@@ -829,6 +889,10 @@ func _overlaps(p: Vector3, axis: PackedVector3Array, step: float, nearby: Packed
 	for i in nearby:
 		if p.distance_squared_to(axis[i]) > 1200.0:
 			continue
+		if i * step == 3900:
+			var ramp := StreetBlocks.road_frame(axis, i).inverse() * p
+			if ramp.x >= -2 and ramp.x < 25 and ramp.z > -8.6 and ramp.z < -2.35 and absf(ramp.y) < 0.45:
+				return true
 		if i * step == 4500:
 			# The old hairpin doubles back. A projection along its chord misses
 			# paint on the outside of the bend and can hit the motorway below.

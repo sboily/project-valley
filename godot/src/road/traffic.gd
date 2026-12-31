@@ -294,7 +294,7 @@ func _set_off(car: TrafficCar, lane: int, s: float) -> void:
 
 # ------------------------------------------------------------------ driving
 
-## What blocks a lane: first the players, then the opponents and the crashed cars.
+## What blocks a lane: first the players, then the opponents, wrecks and merging traffic.
 func _obstacles(lane: int) -> Array[Obstacle]:
 	var found: Array[Obstacle] = []
 	for n in _cars.size():
@@ -304,6 +304,14 @@ func _obstacles(lane: int) -> Array[Obstacle]:
 		if car.has_crashed():
 			car.lane_points[lane] = _nearest_to_wreck(car, lane)
 			found.append(_obstacle(lane, car.lane_points[lane], car.global_position, car, car.half_size))
+		elif lane < 2 and car.lane >= 2:
+			var merge := _turns.joining_at(lane, car)
+			if is_finite(merge):
+				var entering := Obstacle.new()
+				entering.s = merge
+				entering.half_length = car.half_size.y
+				entering.speed = car.v
+				found.append(entering)
 	return found
 
 

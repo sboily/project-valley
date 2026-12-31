@@ -8,7 +8,9 @@ class_name TileShapes
 
 const KINDS: Array[String] = ["road_marking", "signs", "guardrails", "streets", "road"]  ## end of the names of the pieces kept
 const CITY := 1800  ## the buildings too in the tiles before this column, from Grenoble to Vizille, whose fronts the game completes
-const GROUNDS: Array[String] = ["1780_12601", "1788_12590", "1788_12591", "1789_12590", "1789_12591"]  ## tiles whose terrain the game reshapes
+## Tiles whose terrain or pavements the game reshapes.
+const GROUNDS: Array[String] = [
+	"1780_12601", "1782_12606", "1782_12607", "1783_12606", "1783_12607", "1788_12590", "1788_12591", "1789_12590", "1789_12591"]
 const COPY := "shapes"  ## name under which a mesh carries its copy while the tile is dressed
 
 static var asked := 0  ## times the graphics card had to be asked, for the tests
@@ -38,7 +40,7 @@ static func _is_kept(name: String) -> bool:
 	match parts[2]:
 		"buildings":
 			return int(parts[0]) < CITY
-		"terrain":
+		"terrain", "pavements":
 			return "_".join(parts.slice(0, 2)) in GROUNDS
 	return parts[2] in KINDS
 

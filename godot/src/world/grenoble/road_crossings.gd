@@ -8,28 +8,31 @@ const UNDER := 8268  ## under the dual carriageway
 const FLYOVER := 4662
 const MERGE := 4824
 const ROMANCHE := 15510  ## base of the ramp coming from beneath the N85
+const CHAMBON := 64746
 var _local: Transform3D
 var _station: int
 var _seam := PackedVector3Array()
 
 
 func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float) -> void:
-	for m in [5340, 6492, 7494]:
+	for m in [3894, 5340, 6492, 7494]:
 		var road := StreetBlocks.road_frame(axis, roundi(m / step), corner)
 		if Rect2(-100, -Scenery.TILE - 100, Scenery.TILE + 200, Scenery.TILE + 200).has_point(Vector2(road.origin.x, road.origin.z)):
 			_local = road.inverse()
 			_station = m
 			_move_rail(tile)
-	for m: int in [FLYOVER, MERGE, OVER, PONT_DE_CLAIX, UNDER, ROMANCHE]:
+	for m: int in [Rondeau.Cutting.STATION, FLYOVER, MERGE, OVER, PONT_DE_CLAIX, UNDER, ROMANCHE]:
 		var i := roundi(m / step)
 		if i >= axis.size() - 1:
 			continue
 		var point := axis[i] - corner
 		var margin := 150 if m == ROMANCHE else 50
+		if m == Rondeau.Cutting.STATION:
+			margin = Rondeau.Cutting.REACH
 		if point.x < -margin or point.x > Scenery.TILE + margin or point.z > margin or point.z < -Scenery.TILE - margin:
 			continue
-		var forward := (axis[i + 1] - axis[i - 1]).slide(Vector3.UP).normalized()
-		_local = Transform3D(Basis(forward, Vector3.UP, forward.cross(Vector3.UP)), point).inverse()
+		var road := StreetBlocks.road_frame(axis, i, corner)
+		_local = Rondeau.Cutting.frame(road).inverse() if m == Rondeau.Cutting.STATION else road.inverse()
 		_station = m
 		if m == FLYOVER or m == MERGE:
 			# The other ramp stops short of the driving surface. Join its inner edge to the
@@ -39,11 +42,8 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 				var right := (axis[j + 1] - axis[j - 1]).cross(Vector3.UP).normalized()
 				var offset := 2.32 if m == FLYOVER else -2.32
 				_seam.append(_local * (axis[j] - corner + right * offset))
-		for street: MeshInstance3D in tile.find_children("*streets", "MeshInstance3D", true, false):
-			_surface(street)
-			for shape: CollisionShape3D in street.find_children("*", "CollisionShape3D", true, false):
-				_collision(shape)
-		if m == PONT_DE_CLAIX or m == ROMANCHE:
+		_streets(tile)
+		if m in [Rondeau.Cutting.STATION, PONT_DE_CLAIX, ROMANCHE]:
 			for ground: MeshInstance3D in tile.find_children("*_terrain", "MeshInstance3D", true, false):
 				var original := ground.mesh
 				_surface(ground)
@@ -53,9 +53,34 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 						entry[0] = ground.mesh
 				for shape: CollisionShape3D in ground.find_children("*", "CollisionShape3D", true, false):
 					_collision(shape)
-		if m in [UNDER, PONT_DE_CLAIX, ROMANCHE]:
+		if m in [Rondeau.Cutting.STATION, UNDER, PONT_DE_CLAIX, ROMANCHE]:
 			for paint: MeshInstance3D in tile.find_children("*road_marking", "MeshInstance3D", true, false):
 				_surface(paint)
+
+
+## The crossing bands must be clipped to the corrected kerbs and approach.
+func junction(tile: Node3D, road: Transform3D) -> void:
+	_local = road.inverse()
+	_station = Rondeau.Junction.STATION
+	_streets(tile)
+	for surface: MeshInstance3D in tile.find_children("*_road", "MeshInstance3D", true, false):
+		_surface(surface)
+		for shape: CollisionShape3D in surface.find_children("*", "CollisionShape3D", true, false):
+			_collision(shape)
+	_move_rail(tile)
+
+
+func chambon(tile: Node3D, road: Transform3D) -> void:
+	_local = road.inverse()
+	_station = CHAMBON
+	_streets(tile)
+
+
+func _streets(tile: Node3D) -> void:
+	for street: MeshInstance3D in tile.find_children("*streets", "MeshInstance3D", true, false):
+		_surface(street)
+		for shape: CollisionShape3D in street.find_children("*", "CollisionShape3D", true, false):
+			_collision(shape)
 
 
 ## The imported barrier is split into visible rails and a separate collision
@@ -63,7 +88,8 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 func _move_rail(tile: Node3D) -> void:
 	for part: MeshInstance3D in tile.find_children("*", "MeshInstance3D", true, false):
 		var sign := String(part.name).ends_with("_signs")
-		if not (String(part.name).ends_with("_guardrails") or sign and _station in [5340, 7494]):
+		var kerb := _station == Rondeau.Junction.STATION and String(part.name).ends_with("_pavements")
+		if not (kerb or String(part.name).ends_with("_guardrails") or sign and _station in [5340, 7494]):
 			continue
 		var mesh: ArrayMesh = part.mesh
 		var fresh := ArrayMesh.new()
@@ -71,15 +97,19 @@ func _move_rail(tile: Node3D) -> void:
 		for i in mesh.get_surface_count():
 			var data := TileShapes.arrays(mesh, i)
 			var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
-			if _displace(vertices, sign):
+			var moved := _adjust(vertices) if kerb else _displace(vertices, sign)
+			if moved:
 				changed = true
 				data[Mesh.ARRAY_VERTEX] = vertices
 			TileShapes.add_surface(fresh, data, mesh.surface_get_name(i), mesh.surface_get_material(i))
 		if changed:
 			part.mesh = fresh
+			if kerb:
+				for shape: CollisionShape3D in part.find_children("*", "CollisionShape3D", true, false):
+					_collision(shape)
 	for wall: StaticBody3D in tile.find_children("*_wall", "StaticBody3D", true, false):
 		for shape: CollisionShape3D in wall.find_children("*", "CollisionShape3D", true, false):
-			_collision(shape)
+			_collision(shape, true)
 
 
 func _displace(vertices: PackedVector3Array, sign: bool) -> bool:
@@ -87,6 +117,19 @@ func _displace(vertices: PackedVector3Array, sign: bool) -> bool:
 	var right := _local.basis.transposed().z
 	for i in vertices.size():
 		var p := _local * vertices[i]
+		if _station == Rondeau.Junction.STATION:
+			var end := Rondeau.Junction.rail(p)
+			if end != p:
+				vertices[i] += _local.basis.transposed() * (end - p)
+				changed = true
+			continue
+		if _station == 3894:
+			# Pull the end of the rail and its collision back inside the splitter.
+			if p.x > -1 and p.x < 7 and p.z > -4.8 and p.z < -2.7:
+				var tip := smoothstep(-0.3, 6, p.x)
+				vertices[i] += right * (1.13 * tip) - Vector3.UP * (0.32 * tip)
+				changed = true
+			continue
 		if p.z < 4.7 or p.z > 11.6 or absf(p.y) > 5.0:
 			continue
 		var m := _station + p.x
@@ -158,6 +201,25 @@ func _adjust(vertices: PackedVector3Array, terrain := false) -> bool:
 	var changed := false
 	for i in vertices.size():
 		var p := _local * vertices[i]
+		if _station == Rondeau.Junction.STATION:
+			var end := Rondeau.Junction.fit(p)
+			if end != p:
+				vertices[i] += _local.basis.transposed() * (end - p)
+				changed = true
+			continue
+		if _station == Rondeau.Cutting.STATION:
+			var y := Rondeau.Cutting.height(p, terrain)
+			if y != p.y:
+				vertices[i].y += y - p.y
+				changed = true
+			continue
+		if _station == CHAMBON:
+			# The old cliff road meets the portal from above. Its last triangles
+			# should tuck just below the two consecutive grades of the tunnel deck.
+			if p.x >= -2 and p.x <= 3.1 and p.z >= -3.4 and p.z <= 3.65 and absf(p.y) < 2.5:
+				vertices[i].y += p.x * (0.016 if p.x > 0 else 0.006) - 0.015 - p.y
+				changed = true
+			continue
 		if _station == ROMANCHE:
 			# Below the N85 the imported approach grazes the underside of
 			# the deck. Lower both verges with the road, clear of the abutment.
@@ -244,12 +306,12 @@ static func replace_surface(part: MeshInstance3D, arrays: Array) -> void:
 	part.mesh = fresh
 
 
-func _collision(shape: CollisionShape3D) -> void:
+func _collision(shape: CollisionShape3D, wall := false) -> void:
 	var original := shape.shape as ConcavePolygonShape3D
 	if not original:
 		return
 	var faces := original.get_faces()
-	if _station == 5340 or _station == 6492:
+	if wall:
 		if not _displace(faces, false):
 			return
 	elif _station != UNDER:

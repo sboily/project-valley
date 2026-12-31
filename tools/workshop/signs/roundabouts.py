@@ -71,11 +71,14 @@ def _sign_entrance(roadside, paint, roundabout, rank, heading, name, ends_at_nod
     while 0 < rank < traits.count - 1 and np.hypot(*(route.axis[rank] - roundabout.centre)) < edge:
         rank -= heading
     rank = traits.clamp(rank)
-    half_road = route.full_width[rank] / 2
-    across = np.linspace(-half_road if route.one_way[rank] else 0, half_road + 0.1, 5)[:, None]
-    paint.line(route.axis[rank] - route.left[rank] * heading * across, route.altitude[rank], GIVE_WAY)
-    planted = roadside.plant("yield", rank - heading, heading)
-    roadside.hang_below("priority", planted, rank - heading, heading, 1.66)
+    # The road may already be two-way at the advance diagram, yet still
+    # divided here. The other carriageway gets its own priority line.
+    if heading == OUTWARD or not route.one_way[rank]:
+        half_road = route.full_width[rank] / 2
+        across = np.linspace(-half_road if route.one_way[rank] else 0, half_road + 0.1, 5)[:, None]
+        paint.line(route.axis[rank] - route.left[rank] * heading * across, route.altitude[rank], GIVE_WAY)
+        planted = roadside.plant("yield", rank - heading, heading)
+        roadside.hang_below("priority", planted, rank - heading, heading, 1.66)
     roadside.plant("roundabout", rank - heading * 50, heading)
     exits = _exits(traits, roundabout, rank, heading, ends_at_node)
     diagram = panels.roundabout_diagram(roadside.plates.atlas, name, exits)

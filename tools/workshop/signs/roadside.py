@@ -93,9 +93,15 @@ def announce_speeds(roadside, town_entrances):
                 roadside.plant(sign, rank, heading)
     for k in range(700, traits.count - 200, BETWEEN_SPEED_REMINDERS):
         for heading in traits.headings(k):
-            sign = f"v{limit[k]}"
-            if traits.rural[k] and sign in cells:
-                roadside.plant(sign, k + 40 * heading, heading)
+            rank = k + 40 * heading
+            # A reminder must still apply at its offset post. Avoid repeating a
+            # change at the entrance of a tunnel or just beyond a junction.
+            lo, hi = sorted((k, rank))
+            if np.any(limit[lo : hi + 1] != limit[rank]) or any(lo < s <= hi for s in traits.route.starts):
+                continue
+            sign = f"v{limit[rank]}"
+            if traits.rural[rank] and heading in traits.headings(rank) and sign in cells:
+                roadside.plant(sign, rank, heading)
 
 
 # ---------------------------------------------------------------- bends

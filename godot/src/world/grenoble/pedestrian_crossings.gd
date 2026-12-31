@@ -8,6 +8,7 @@ const KERBS := {
 	117: [-6.7, -3.2, -2.35, 2.35],
 	165: [-5.3, 2.35], 237: [-7.0, 2.35], 288: [-7.0, 2.35],
 	309: [-7.1, 2.35], 369: [-7.2, 2.35], 426: [-6.9, 2.35],
+	516: [-25.2, -20.9, -17.8, -12.9, -2.6, 2.6],
 	645: [-24.7, -20.7, -17.6, -13.1, -2.45, 7.7],
 	741: [-17.7, -13.2, -2.45, 2.45], 765: [-17.8, -13.3, -2.45, 2.45],
 	837: [-25.1, -20.7, -18.8, -13.9, -2.45, 2.7, 4.0, 8.4],
@@ -36,6 +37,8 @@ const KERBS := {
 	3180: [-16.5, -9.0, -3.95, 3.95], 3240: [-15.0, -7.5, -3.95, 3.95],
 	3414: [-19.9, -15.9, -13.5, -6.0, -3.95, 9.8],
 	3603: [-13.1, -5.3, -4.3, 3.95], 3639: [-12.6, 3.95],
+	3829: [-25.54, -21.65, -19.28, -7.67, -4.8, 5.57],
+	3846: [-3.26, 3.34],
 	4100: [-3.6, 7.7], 13251: [-3.95, 5.1], 13347: [-3.95, 5.25],
 	17043: [-4.2, 6.0], 19857: [-8.6, -4.3, -2.65, 5.8],
 	20163: [-7.7, -3.3, -2.35, 2.35], 20244: [-7.1, 2.35],
@@ -46,11 +49,12 @@ const HALF_WIDTH := 0.30  ## includes the 5 cm antialiasing margin of road_paint
 var _paint: SurfaceTool
 var _frames: Dictionary[int, Transform3D]
 var _levels := {}
+var _kerbs: Dictionary
 
 
-static func plan(axis: PackedVector3Array, step: float, corner: Vector3) -> Dictionary[int, Transform3D]:
+static func plan(axis: PackedVector3Array, step: float, corner: Vector3, kerbs := KERBS) -> Dictionary[int, Transform3D]:
 	var crossings: Dictionary[int, Transform3D] = {}
-	for m: int in KERBS:
+	for m: int in kerbs:
 		var at := m / step
 		var i := floori(at)
 		if i >= axis.size() - 2:
@@ -60,7 +64,11 @@ static func plan(axis: PackedVector3Array, step: float, corner: Vector3) -> Dict
 			continue
 		var ahead := axis[i + 1] - axis[i - 1]
 		var along := ahead.lerp(axis[i + 2] - axis[i], at - i).slide(Vector3.UP).normalized()
-		crossings[m] = Transform3D(Basis(along, Vector3.UP, along.cross(Vector3.UP)), p)
+		if m == Rondeau.Junction.ACROSS or m == Rondeau.Junction.EXIT:
+			var road := StreetBlocks.road_frame(axis, roundi(Rondeau.Junction.STATION / step), corner)
+			crossings[m] = Rondeau.Junction.crossing(road, m)
+		else:
+			crossings[m] = Transform3D(Basis(along, Vector3.UP, along.cross(Vector3.UP)), p)
 	return crossings
 
 
@@ -71,11 +79,12 @@ static func near(metres: float, margin: float) -> bool:
 	return false
 
 
-func draw(tile: Node3D, frames: Dictionary[int, Transform3D], blocks: StreetBlocks) -> void:
+func draw(tile: Node3D, frames: Dictionary[int, Transform3D], blocks: StreetBlocks, kerbs := KERBS) -> void:
+	_kerbs = kerbs
 	_frames = frames
 	for m: int in _frames:
 		var levels := PackedFloat32Array()
-		levels.resize(KERBS[m].size())
+		levels.resize(_kerbs[m].size())
 		_levels[m] = levels
 	for part: MeshInstance3D in tile.find_children("*road_marking", "MeshInstance3D", true, false):
 		_erase_bands(part)
@@ -83,12 +92,12 @@ func draw(tile: Node3D, frames: Dictionary[int, Transform3D], blocks: StreetBloc
 		for part: MeshInstance3D in tile.find_children("*" + suffix, "MeshInstance3D", true, false):
 			var faces := TileShapes.faces(part.mesh)
 			for m: int in _frames:
-				_cross(_frames[m], KERBS[m], faces, _levels[m])
+				_cross(_frames[m], _kerbs[m], faces, _levels[m])
 	for m: int in _frames:
 		var p := _frames[m].origin
-		if p.x >= 0 and p.x < Scenery.TILE and p.z <= 0 and p.z > -Scenery.TILE:
+		if blocks and p.x >= 0 and p.x < Scenery.TILE and p.z <= 0 and p.z > -Scenery.TILE:
 			blocks.frame = _frames[m]
-			_refuges(blocks, m, KERBS[m], _levels[m])
+			_refuges(blocks, m, _kerbs[m], _levels[m])
 	if _paint:
 		var lines := MeshInstance3D.new()
 		lines.name = "PedestrianCrossings"
@@ -145,7 +154,7 @@ func _cuts_crossing(p: Vector3, along: Vector3) -> bool:
 		var d := p - frame.origin
 		if d.length_squared() > 1156.0 or absf(d.y) > 0.9:
 			continue
-		var edges: Array = KERBS[m]
+		var edges: Array = _kerbs[m]
 		var z := d.dot(frame.basis.z)
 		if z < edges[0] or z > edges[-1]:
 			continue
@@ -161,7 +170,7 @@ func _replaced(p: Vector3, edge: Vector3) -> bool:
 	for m: int in _frames:
 		var frame := _frames[m]
 		var local := frame.inverse() * p
-		var limits: Array = KERBS[m]
+		var limits: Array = _kerbs[m]
 		if absf(local.x) < 11.0 and local.z > limits[0] - 0.5 and local.z < limits[-1] + 0.5 and absf(edge.dot(frame.basis.x)) > 1.1:
 			return true
 	return false

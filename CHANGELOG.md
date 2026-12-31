@@ -15,6 +15,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   a near view distance simplifies distant objects sooner.
 - The pointer of the mouse only shows when it is of use: in the menus, once the mouse moves. A key, a gamepad or the steering wheel hides it, and it no longer stays
   over the road.
+- Le Rondeau, in Grenoble: the N 87 runs in a real cutting below its two decks, with walls and lights, and the junction before the bridge has its crossings, islands,
+  parapets and road signs.
+- From Vizille to Briançon, the lane markings follow the road at roundabouts, tunnels and climbing lanes, and the pedestrian crossings go from kerb to kerb.
+  Give-way lines and signs that stood where nobody has to give way are gone, speed limits stand before the roundabouts and after the tunnels, and the signs at
+  the entrance and exit of six places are the right way round.
+- A car that joins the road is seen in time by those already on it.
 
 ## [0.13.0] - 2026-12-31
 
