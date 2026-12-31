@@ -15,6 +15,8 @@ const AMBER_END := 20.0
 const ALERT := 3.4  ## facing the player, a driver gets alarmed when less time than this is left before the crash (s)
 
 
+const GRID_ROOM := 35.0  ## before the start of a race, the others stop this much further from the cars on the grid (m)
+
 ## A player or a crashed car, as seen by the cars of a lane.
 class Obstacle:
 	var s: float  ## place along the lane (m)
@@ -297,9 +299,12 @@ func _set_off(car: TrafficCar, lane: int, s: float) -> void:
 ## What blocks a lane: first the players, then the opponents, wrecks and merging traffic.
 func _obstacles(lane: int) -> Array[Obstacle]:
 	var found: Array[Obstacle] = []
+	var on_the_grid := _world.race.state in [Race.GRID, Race.INTRO, Race.COUNTDOWN]
 	for n in _cars.size():
 		var car := _cars[n]
-		found.append(_obstacle(lane, _here[n][lane], car.global_position + car.global_basis.z * car.middle, car, car.half_size))
+		var o := _obstacle(lane, _here[n][lane], car.global_position + car.global_basis.z * car.middle, car, car.half_size)
+		o.half_length += GRID_ROOM if on_the_grid else 0.0
+		found.append(o)
 	for car in traffic_cars:
 		if car.has_crashed():
 			car.lane_points[lane] = _nearest_to_wreck(car, lane)

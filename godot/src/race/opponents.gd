@@ -110,7 +110,8 @@ func _teach(racer: Racer, weakness: float, level: Dictionary, strongest: Car, di
 
 
 ## Rolled over, off the road or stuck: put back on the road, a little further on if in the way. When several of them are
-## wedged together, in a hairpin, the first one slips out of the crowd, then the next.
+## wedged together, in a hairpin, the first one slips out of the crowd, then the next. Not when a car of the traffic is what
+## holds them up: they would drive into it.
 func rescue(racer: Racer, racers: Array[Racer], delta: float, racing: bool) -> void:
 	racer.ghostly = maxf(racer.ghostly - delta, 0.0)
 	var car := racer.car
@@ -126,7 +127,7 @@ func rescue(racer: Racer, racers: Array[Racer], delta: float, racing: bool) -> v
 		restored += 1
 		_pass_through(racer)
 		racer.driver.start_again(7.0)
-	elif not lost and racer.stuck > WEDGED and _leads_a_crowd(racer, racers):
+	elif not lost and racer.stuck > WEDGED and _leads_a_crowd(racer, racers) and not _meets_traffic(racer):
 		_pass_through(racer)
 
 
@@ -142,6 +143,11 @@ func _pass_through(racer: Racer) -> void:
 static func _leads_a_crowd(racer: Racer, racers: Array[Racer]) -> bool:
 	var close := racers.filter(func(other: Racer) -> bool: return other != racer and not other.gone and absf(other.s - racer.s) < WEDGE)
 	return not close.is_empty() and close.all(func(other: Racer) -> bool: return other.s <= racer.s)
+
+
+func _meets_traffic(racer: Racer) -> bool:
+	var here := racer.car.global_position
+	return _world.traffic.traffic_cars.any(func(car: TrafficCar) -> bool: return car.global_position.distance_to(here) < WEDGE)
 
 
 func _is_lost(racer: Racer) -> bool:
