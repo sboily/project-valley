@@ -236,8 +236,8 @@ class CarDrawing:
             return
         if car.rear == "tall":
             top, bottom = tall_lights(self)
-            canvas.fill(shapely.box(*at(end - 0.10, top), *at(end, bottom)), RED_GLASS)
-            canvas.fill(shapely.box(*at(end - 0.05, top - 0.03), *at(end, (top + bottom) / 2)), RED)
+            canvas.fill(shapely.box(*at(end - 0.14, top), *at(end, bottom)), RED_GLASS)
+            canvas.fill(shapely.box(*at(end - 0.10, top - 0.03), *at(end, (top + bottom) / 2)), RED)
             return
         glass = ((0, 0.02), (0.12, -0.02), (0.42, 0.02), (0.30, 0.13), (0, 0.17))
         canvas.fill(rounded(polygon([at(end - s, z - down) for s, down in glass]), 1.5), RED_GLASS)

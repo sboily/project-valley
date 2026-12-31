@@ -19,6 +19,8 @@ extends RefCounted
 ## - engine: where it smokes from, when it is not under the bonnet;
 ## - turn_signals: place of the left lamp, front and rear; lenses: half dimensions of those missing from the lamp
 ## picture (zero: it is there, or it is a separate part);
+## - rear_lamps: middle of the red lamps on the left; lamp_covers: further than this from the middle of the car, the glass is
+## clear: it covers a lamp;
 ## - reversing: place of the left reversing light, its half dimensions, how much the bodywork faces outwards and upwards
 ## there (degrees);
 ## - plates: height of the number plates, distance ahead of or behind the origin, tilt (number_plate.gd), front and rear;
@@ -36,6 +38,7 @@ const MODELS: Array[Dictionary] = [
 		plates = [Vector3(0.44, 2.425, 0), Vector3(0.42, 1.945, 0)],
 		tank = 60.0, fuel_type = "SP98", consumption = 12.0, flap = Vector3(1.076, 0.76, -0.77), flap_faces = Vector2(-1.6, 5),
 		turn_signals = [Vector3(0.71, 0.665, 2.18), Vector3(0.83, 0.80, -1.90)], lenses = [Vector2(0.09, 0.045), Vector2(0.13, 0.011)],
+		rear_lamps = [Vector3(0.52, 0.80, -1.93)],
 		reversing = [Vector3(0.50, 0.40, -1.915), Vector2(0.075, 0.016), Vector2(5, -8)],
 		head = Vector3(0, 0.965, 0.33), headlights = Vector3(0.64, 0.66, 2.25), setback = 6.4, look_height = 1.05, sound = "six",
 		style = "horizon", cluster = Vector2i(1920, 320),
@@ -49,6 +52,7 @@ const MODELS: Array[Dictionary] = [
 		plates = [Vector3(0.335, 1.995, 0), Vector3(0.46, 2.02, 0)],
 		tank = 85.0, fuel_type = "SP98", consumption = 20.0, flap = Vector3(0.977, 0.585, -0.74), flap_faces = Vector2(-5.6, 7.5),
 		turn_signals = [Vector3(0.585, 0.565, 1.88), Vector3(0.70, 0.785, -1.86)], lenses = [Vector2(0.05, 0.05), Vector2(0.065, 0.03)],
+		rear_lamps = [Vector3(0.53, 0.755, -1.88)], lamp_covers = 1.5,
 		reversing = [Vector3(0.62, 0.655, -1.848), Vector2(0.06, 0.016), Vector2(21, 14)],
 		head = Vector3(0.36, 0.955, 0.0), headlights = Vector3(0.52, 0.53, 1.95), setback = 6.2, look_height = 0.95, sound = "v12",
 		style = "track", cluster = Vector2i(1360, 479), cabin = Vector4(0.755, 0.79, 0.985, 2.19), body = Vector4(0.73, 0.93, -0.66, 0.2),
@@ -62,6 +66,7 @@ const MODELS: Array[Dictionary] = [
 		plates = [Vector3(0.48, 2.35, 0), Vector3(0.68, 2.115, 0)],
 		tank = 65.0, fuel_type = "SP98", consumption = 15.0, flap = Vector3(0.859, 0.67, -0.62), flap_faces = Vector2(-5.3, 7.5),
 		turn_signals = [Vector3(0.625, 0.575, 2.08), Vector3(0.62, 0.78, -2.00)], lenses = [Vector2(0.035, 0.045), Vector2.ZERO],
+		rear_lamps = [Vector3(0.56, 0.76, -2.03)],
 		reversing = [Vector3(0.50, 0.735, -2.054), Vector2(0.05, 0.02), Vector2(24, 2)],
 		head = Vector3(0.37, 1.055, 0.03), headlights = Vector3(0.56, 0.58, 2.11), setback = 6.6, look_height = 1.05, sound = "eight",
 		style = "sport", cluster = Vector2i(1280, 480), cabin = Vector4(0.872, 0.915, 1.02, 2.36), body = Vector4(0.76, 0.95, -1.55, 0.3),
@@ -75,6 +80,7 @@ const MODELS: Array[Dictionary] = [
 		plates = [Vector3(0.53, 2.24, 0), Vector3(0.78, 2.098, 0)],
 		tank = 50.0, fuel_type = "SP95-E10", consumption = 11.5, flap = Vector3(0.846, 0.89, -1.5), flap_faces = Vector2(3.5, 28),
 		turn_signals = [Vector3(0.68, 0.73, 1.88), Vector3(0.70, 0.94, -1.90)], lenses = [Vector2(0.04, 0.055), Vector2.ZERO],
+		rear_lamps = [Vector3(0.63, 0.92, -1.98)],
 		reversing = [Vector3(0.60, 0.90, -1.986), Vector2(0.04, 0.02), Vector2(22, 1)],
 		head = Vector3(0.37, 1.185, -0.08), headlights = Vector3(0.55, 0.69, 1.98), setback = 6.4, look_height = 1.1, sound = "four",
 		style = "road", cluster = Vector2i(1360, 512), highest_kmh = 260.0, cabin = Vector4(0.945, 0.98, 0.965, 1.72), body = Vector4(0.785, 0.88, -1.95, 0.33),
@@ -88,6 +94,7 @@ const MODELS: Array[Dictionary] = [
 		plates = [Vector3(0.6, 2.222, 0), Vector3(0.88, 2.06, 0)],
 		tank = 80.0, fuel_type = "Diesel", consumption = 11.5, flap = Vector3(0.832, 1.08, -1.49), flap_faces = Vector2(4.1, 15.4),
 		turn_signals = [Vector3(0.85, 0.85, 1.93), Vector3(0.76, 0.97, -1.95)], lenses = [Vector2.ZERO, Vector2.ZERO],
+		rear_lamps = [Vector3(0.64, 0.97, -2.02), Vector3(0.58, 0.70, -2.09)],
 		reversing = [Vector3(0.44, 0.70, -2.097), Vector2(0.05, 0.022), Vector2(9, -2)],
 		shades = {wheel = 0.42, interior = 0.42}, head = Vector3(0.37, 1.345, -0.02), headlights = Vector3(0.55, 0.82, 2.14), setback = 6.9, look_height = 1.25, sound = "diesel",
 		style = "adventure", cluster = Vector2i(1360, 512), highest_kmh = 200.0, cabin = Vector4(1.11, 1.135, 1.03, 1.72), body = Vector4(0.82, 0.95, -1.98, 0.48),
@@ -101,6 +108,7 @@ const MODELS: Array[Dictionary] = [
 		plates = [Vector3(0.58, 2.095, 0), Vector3(0.83, 3.68, 0)],
 		tank = 120.0, bare_tank = true, fuel_type = "Diesel", consumption = 26.0, flap = Vector3(0.885, 0.795, -0.76), flap_faces = Vector2(0, 45),
 		turn_signals = [Vector3(0.90, 1.13, 1.56), Vector3(0.72, 1.04, -3.49)], lenses = [Vector2.ZERO, Vector2.ZERO],
+		rear_lamps = [Vector3(0.86, 1.04, -3.50)],
 		reversing = [Vector3(0.614, 1.04, -3.49), Vector2(0.046, 0.046), Vector2.ZERO],
 		head = Vector3(0.39, 1.83, -0.10), headlights = Vector3(0.70, 1.05, 1.92), setback = 8.8, look_height = 1.55, sound = "truck",
 		style = "old", paper = 1.0, map = false, cluster = Vector2i(1380, 600), cabin = Vector4(1.60, 1.645, 0.69, 0.51), body = Vector4(0.80, 0.68, -0.38, 0.9),

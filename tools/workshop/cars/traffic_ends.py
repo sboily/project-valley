@@ -297,13 +297,14 @@ def _rear_lights(end):
 def _tall_light(end, side):
     canvas = end.canvas
     high, low = tall_lights(end.drawing)
-    inner, middle = 1 - 0.13 / end.width, low + (high - low) * 0.42
+    # the edge of a van is rounded, and shows the side view: the lamp has to reach further in to be seen from behind
+    inner, middle = 1 - (0.13 if end.car.cover else 0.24) / end.width, low + (high - low) * 0.42
     glass = (inner, high), (1.02, high), (1.02, low), (inner, low)
     canvas.framed(end.shape(side, glass), RED_GLASS, JOINT, 1.5)
     lit = (inner + 0.03, high - 0.03), (1.0, high - 0.03), (1.0, middle), (inner + 0.03, middle)
     canvas.fill(end.shape(side, lit), RED)
-    canvas.fill(end.disc(side, inner + 0.065, middle - 0.055, 0.036), ORANGE)
-    canvas.fill(end.disc(side, inner + 0.065, low + 0.05, 0.034), REVERSING_LIGHT)
+    for z, surface in ((middle - 0.055, ORANGE), (low + 0.05, REVERSING_LIGHT)):
+        canvas.fill(end.disc(side, inner + 0.065, z, 0.035), surface)
 
 
 def _corner_light(end, side, z):

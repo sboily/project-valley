@@ -17,6 +17,7 @@ func run() -> void:
 	car = world.car
 	await wait_for_scenery()
 	await _check_the_plates_of_the_cars()
+	await _check_the_rear_lamps()
 	await _repaint()
 	await _write_a_plate_with_the_keyboard()
 	await _write_a_plate_with_the_gamepad()
@@ -57,6 +58,46 @@ func _check_the_plates_of_the_cars() -> void:
 		verify("%s: both plates lie on the bodywork (%s)" % [key, measured], gaps.min() > CLOSEST and gaps.max() < FURTHEST)
 	car.change_to(0)
 	verify("the plates show the number of the player", car._body._plate_text == settings.value("plate") + settings.value("department"))
+
+
+## Every car brakes with a light on both sides, close to its bodywork; so does the traffic.
+func _check_the_rear_lamps() -> void:
+	car.set_physics_process(false)
+	for i in load("res://src/car/garage.gd").MODELS.size():
+		car.change_to(i)
+		await frames(3)
+		var body: Variant = car._body
+		var bodywork := Bodywork.new(body)
+		var furthest := 0.0
+		for lamp: Vector3 in car.spec.rear_lamps:
+			for side: float in [-1.0, 1.0]:
+				furthest = maxf(furthest, absf(bodywork.distance(lamp * Vector3(side, 1, 1) - Vector3(0, 0, 1.0), Vector3(0, 0, 1)) - 1.0))
+		body.light_up(false, false)
+		var off: bool = not body.rear_lights.visible and _red_surfaces(body).all(func(one: Material) -> bool: return not _shines(one))
+		body.light_up(true, false)
+		var on: bool = body.rear_lights.visible and not _red_surfaces(body).is_empty() and _red_surfaces(body).all(_shines)
+		body.light_up(false, false)
+		verify("%s: its brake lights come on, all of them (%.2f m from the bodywork at most)" % [car.spec.key, furthest], off and on and furthest < 0.25)
+	car.change_to(0)
+	car.set_physics_process(true)
+
+
+## The materials of this car that shine under braking.
+func _red_surfaces(body: Node) -> Array:
+	var found := []
+	var pictured: Variant = body.get("_lamp_units")  # surfaces with a picture of the lamps
+	for part: MeshInstance3D in body.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count() if part.mesh else 0:
+			var source := part.mesh.surface_get_material(i)
+			var material := part.get_surface_override_material(i)
+			if source and source.resource_name in ["stop", "Brakelight"] or pictured and material in pictured:
+				found.append(material)
+	return found
+
+
+static func _shines(material: ShaderMaterial) -> bool:
+	var strength: Variant = material.get_shader_parameter("lamp_strength")
+	return strength > 3.0 if strength != null else material.get_shader_parameter("stop") == 1.0
 
 
 # ------------------------------------------------------------------ garage

@@ -8,7 +8,7 @@ global uniform float lamps_on;
 #include "res://shaders/air.gdshaderinc"
 uniform bool street = false;  // street lighting: follows the general switch-on
 instance uniform float lit = 0.0;
-instance uniform float stop = 0.0;
+instance uniform float stop = 0.0;  // brakes: rear lights only
 instance uniform float flash = 0.0;  // headlight flash: front lights only
 
 varying flat vec3 tint;
@@ -25,7 +25,7 @@ void vertex() {
 	float hidden = fog_bank.x + cloud_bank.x > 0.0 ? air_layers(CAMERA_POSITION_WORLD, m, front).a : 0.0;
 	hidden = 1.0 - (1.0 - hidden) * exp(-d * max(air_haze.a - 1e-4, 0.0));
 	float r = max(UV2.x, 2.4 * point) * (1.0 + 0.13 * glare);
-	float force = (street ? lamps_on : lit * (1.0 + 1.5 * stop * COLOR.a) + glare) * face * pow(UV2.x / r, 0.9) * exp(-d * 1.2e-4);
+	float force = (street ? lamps_on : lit + 1.5 * stop * COLOR.a + glare) * face * pow(UV2.x / r, 0.9) * exp(-d * 1.2e-4);
 	force *= 1.0 - hidden;
 	r *= 1.0 + 1.6 * hidden;  // in the fog, a lamp is a glow
 	tint = COLOR.rgb * force;

@@ -14,6 +14,7 @@ var steering_column: Node3D  ## steering wheel in the cockpit, y axis
 var column_rest: Basis
 
 var reversing_lights: ReversingLights
+var rear_lights: RearLights
 var flap: FuelFlap  ## of a player's car
 var _spec: Dictionary
 var _layer := 1
@@ -59,6 +60,8 @@ func assemble(spec: Dictionary, screen: Texture2D, layer: int, paint: Paint) -> 
 	add_child(_plates)
 	reversing_lights = ReversingLights.new(spec, layer)
 	add_child(reversing_lights)
+	rear_lights = RearLights.new(spec.rear_lamps)
+	add_child(rear_lights)
 
 
 ## Adds the parts of the model, its wheels and its steering column.
@@ -188,8 +191,8 @@ func see_from_inside(yes: bool, seat: int) -> void:
 # ------------------------------------------------------------------ lights
 
 ## Rear lights: dim with the headlights, bright under braking.
-func light_up(_braking: bool, _headlights: bool) -> void:
-	pass
+func light_up(braking: bool, headlights: bool) -> void:
+	rear_lights.update(braking, headlights)
 
 
 ## Turn signal flashes: left, right.

@@ -272,6 +272,15 @@ func _push_air() -> void:
 		apply_torque(up.cross(Vector3.UP) * 2.2 * inertia.x - global_basis * (w * Vector3(0.68, 0.14, 2.1) * inertia))
 
 
+## Moved along the road without physics, at this speed (m/s): its wheels turn all the same.
+func roll_along(delta: float, v: float, braking: bool) -> void:
+	for i in 4:
+		var wheel := running_gear.wheels[i]
+		wheel.turned = fposmod(wheel.turned + v / wheel.radius * delta, TAU)
+		_body.wheels[i].rotation.x = wheel.turned
+	_body.light_up(braking, headlights.lit)
+
+
 func _animate(delta: float) -> void:
 	for i in 4:
 		var wheel := running_gear.wheels[i]

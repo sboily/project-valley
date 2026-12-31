@@ -146,6 +146,7 @@ func _place_in_body(part: Node3D) -> Transform3D:
 
 
 func light_up(braking: bool, headlights: bool) -> void:
+	super(braking, headlights)
 	_rear_lights.set_shader_parameter("lamp_strength", 6.0 if braking else 1.2 if headlights else 0.12)
 	_front_lamps.set_shader_parameter("lamp_strength", 9.0 if headlights else 2.0)
 	_tell_lights(_rear_bar, braking, headlights)

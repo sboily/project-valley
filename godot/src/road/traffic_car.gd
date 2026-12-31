@@ -161,7 +161,7 @@ func _halo_mesh() -> Mesh:
 	for side: float in [1.0, -1.0]:
 		var x: float = spec.track * 0.78 * side
 		lights.append([Vector3(x, spec.lamps.x, half_size.y - 0.10), Vector3(0, 0, 1), Color(1.0, 0.95, 0.84, 0.0) * 1.9, 0.60, 4.0])
-		lights.append([Vector3(x * 1.12, spec.lamps.y, -half_size.y + 0.04), Vector3(0, 0, -1), Color(0.75, 0.02, 0.012, 1.0), 0.34, 2.0])
+		lights.append([Vector3(half_size.x * 0.88 * side, spec.lamps.y, -half_size.y + 0.04), Vector3(0, 0, -1), Color(0.75, 0.02, 0.012, 1.0), 0.34, 2.0])
 	return LampGlow.halos(lights)
 
 
@@ -170,12 +170,14 @@ func set_night(dark: bool, night: bool) -> void:
 	_dark = dark
 	_headlight.visible = night
 	_halo.set_instance_shader_parameter("lit", 1.0 if dark else 0.0)
-	_halo.visible = dark or _alarm > 0.0
+	_show_braking(_braking)
 
 
 func _show_braking(yes: bool) -> void:
 	_braking = yes
 	_body.set_instance_shader_parameter("stop", 1.0 if yes else 0.0)
+	_halo.set_instance_shader_parameter("stop", (1.0 if _dark else RearLights.BY_DAY) if yes else 0.0)
+	_halo.visible = _dark or yes or _alarm > 0.0
 
 
 ## The driver sees a crash coming: they will flash their headlights, then honk, for as long as it threatens.
@@ -195,7 +197,7 @@ func sound_alarm(delta: float) -> void:
 		_halo.set_instance_shader_parameter("flash", 9.0 if flash else 0.0)
 		_body.set_instance_shader_parameter("lights", 4.0 if flash else 1.0)
 		_headlight.light_energy = HEADLIGHT * (3.5 if flash else 1.0)
-	_halo.visible = _dark or _alarm > 0.0
+	_halo.visible = _dark or _braking or _alarm > 0.0
 
 
 # ------------------------------------------------------------------ on the road

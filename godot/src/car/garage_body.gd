@@ -57,7 +57,9 @@ func _dress(part: MeshInstance3D) -> void:
 func _material(surface: String) -> ShaderMaterial:
 	match surface:
 		"glass":
-			return _window_pane()
+			var pane := _window_pane()
+			pane.set_shader_parameter("lamp_covers", _spec.get("lamp_covers", 10.0))
+			return pane
 		"paint":
 			return _varnished()
 		"bed":
@@ -67,7 +69,8 @@ func _material(surface: String) -> ShaderMaterial:
 		"leather":
 			return _plain(Color(0.025, 0.025, 0.027), 0.65)
 		"stop":
-			_rear_lights = _red_glass()
+			if _rear_lights == null:  # one on each side
+				_rear_lights = _red_glass()
 			return _rear_lights
 	return _pictured(surface)
 
@@ -153,6 +156,7 @@ func _add_lamp_part(mesh: Mesh, place: Transform3D) -> MeshInstance3D:
 
 
 func light_up(braking: bool, headlights: bool) -> void:
+	super(braking, headlights)
 	if _rear_lights:
 		_rear_lights.set_shader_parameter("lamp_strength", 6.0 if braking else 1.2 if headlights else 0.12)
 	for material in _lamp_units:
