@@ -113,8 +113,14 @@ JOBS=4
 CHOSEN=()
 for line in $TESTS; do (( $# == 0 || ${@[(Ie)$(script_of $line)]} )) && CHOSEN+=$line; done
 (( $#CHOSEN )) || { print "No such test. There are: $(for line in $TESTS; do script_of $line; done | sort -u | tr '\n' ' ')"; exit 1; }
-export LOGS=$(mktemp -d) GODOT LIMIT
-print -rN -- $CHOSEN | xargs -0 -n 1 -P $JOBS "${0:A}" --one
-FAILED=$?
-(( FAILED )) && print "Something failed ($#CHOSEN tests in $SECONDS s)." || print "All good: $#CHOSEN tests in $SECONDS s."
-exit $(( FAILED != 0 ))
+LOGS=$(mktemp -d "${TMPDIR:-/tmp}/project-valley.XXXXXXXX") || exit 1
+export LOGS GODOT LIMIT
+if ! print -rN -- $CHOSEN | xargs -0 -n 1 -P $JOBS "${0:A}" --one; then
+	print "Something failed ($#CHOSEN tests in $SECONDS s). See $LOGS"
+	exit 1
+fi
+
+# Keep both logs for a failed run. Successful runs only need the summary.
+rm -f -- "$LOGS"/*.txt(N.) "$LOGS"/*.txt.engine(N.)
+rmdir -- "$LOGS"
+print "All good: $#CHOSEN tests in $SECONDS s."

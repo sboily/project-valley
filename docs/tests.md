@@ -10,8 +10,9 @@ tools/test.sh 2              # two at a time
 tools/test.sh 4 fuel packs   # only these
 ```
 
-It prints one line per test (result, command, number of checks, time) and, under a failed one, what went wrong and where to read everything it
-said. The exit code is 0 if all is well, 1 otherwise. `GODOT` gives another path to the Godot program, `LIMIT` another time limit for each test
+It prints one line per test (result, command, number of checks, time). A successful run removes its temporary logs. If a check fails, the
+script keeps the logs for the whole run and prints their location. The exit code is 0 if all is well, 1 otherwise.
+`GODOT` gives another path to the Godot program, `LIMIT` another time limit for each test
 (300 seconds).
 
 The traffic and the opponents of a race are drawn at random: a check of `two_players` or `race_menu` may very rarely fail because of a car that
