@@ -29,7 +29,7 @@ s'arrêter, et la barrière disparaît quand elle est là.
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
 à part, depuis le jeu : « Décor : mise à jour » apparaît dans le menu, seul ce qui a changé est téléchargé, puis un
 bouton redémarre le jeu pour s'en servir.
-Le numéro de version (« Version 0.12.0, décor 15 ») figure en bas à droite de l'accueil, de la pause et de la page du décor,
+Le numéro de version (« Version 0.13.0, décor 15 ») figure en bas à droite de l'accueil, de la pause et de la page du décor,
 ainsi que dans le titre de la fenêtre. L'onglet « À propos » de « Réglages et commandes » regroupe la version, les crédits et les licences.
 
 **Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
@@ -314,7 +314,7 @@ La jauge est au-dessus du compteur, avec les litres et les kilomètres possibles
 elle monte dans les côtes, à grande vitesse et pied au plancher, et tombe à zéro en descente, pied levé. Par défaut le réservoir se vide quatre fois plus vite qu'en vrai,
 pour qu'un trajet complet demande un arrêt ; Menu > Réglages > Conduite > « Le réservoir se vide » : jamais, comme en vrai, 4 ou 8 fois plus vite.
 
-Six stations-service : Vizille (km 18), l'entrée du Bourg-d'Oisans (km 48), La Grave (km 76,5), la sortie du Monêtier-les-Bains (km 102), Villeneuve (km 107) et Le Moulin Baron, juste avant Chantemerle (km 108).
+Huit stations-service : Grenoble (km 3,4), Le Pont-de-Claix (km 10), Vizille (km 18), l'entrée du Bourg-d'Oisans (km 48), La Grave (km 76,5), la sortie du Monêtier-les-Bains (km 102), Villeneuve (km 107) et Le Moulin Baron, juste avant Chantemerle (km 108).
 En venant de Grenoble elles sont à droite, sauf celle de Villeneuve. Elles sont sur la carte et dans la liste des départs.
 S'arrêter le long d'une pompe, d'un côté ou de l'autre, appuyer sur E : la trappe à essence s'ouvre, et le plein s'arrête seul, ou quand on rappuie,
 ou quand on accélère. Le voyant s'allume à 12 % ; sous 30 %, la station où aller s'affiche.

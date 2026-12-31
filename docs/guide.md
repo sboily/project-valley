@@ -50,7 +50,7 @@ scenery is used once the game has restarted: the button of the scenery page does
 
 **Which version do I have?** Open Settings and controls > About to see the installed version, the credits and the licences.
 The version also appears at the bottom right of the home, pause and scenery screens and in the window title. Include the full number,
-such as "Version 0.12.0, scenery 15", when you report a problem.
+such as "Version 0.13.0, scenery 15", when you report a problem.
 
 ## Controls
 
@@ -270,11 +270,10 @@ tunnels. With two players there is one radio, and both can use it.
 ## Fuel
 
 The gauge is above the speed, with the litres and the kilometres left. Consumption follows the power that the engine delivers. By
-default the tank empties four times faster than in reality; Settings > Driving changes that. There are six filling stations: Vizille
-(km 18), Le Bourg-d'Oisans (km 48), La Grave (km 76.5), Le Monêtier-les-Bains (km 102), Villeneuve (km 107) and Le Moulin
-Baron, just before Chantemerle (km 108). Coming from Grenoble they are on the right, except the one in Villeneuve. Stop next to a pump
-and press E. Out of fuel, E calls the breakdown
-lorry, which brings 10 litres (see below).
+default the tank empties four times faster than in reality; Settings > Driving changes that. There are eight filling stations: Grenoble
+(km 3.4), Le Pont-de-Claix (km 10), Vizille (km 18), Le Bourg-d'Oisans (km 48), La Grave (km 76.5), Le Monêtier-les-Bains
+(km 102), Villeneuve (km 107) and Le Moulin Baron, just before Chantemerle (km 108). Coming from Grenoble they are on the right,
+except the one in Villeneuve. Stop next to a pump, on either side, and press E: the filler flap opens and the tank fills up. Out of fuel, E calls the breakdown lorry, which brings 10 litres (see below).
 
 ## Damage and breakdowns
 

@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-31
+
 ### Added
 
 - A new first start. Three journeys instead of a list of packs: Serre Chevalier (Villar-d'Arêne to Briançon), Leaving Grenoble (to Vizille) or the whole route, each
@@ -19,6 +21,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Out of fuel, the breakdown lorry stops behind the car, its beacons on: someone gets out with a jerrycan, pours it into the tank and waves goodbye.
 - Every car has a filler flap on each side, whose seam can be seen in the bodywork. It opens onto the filler neck when the jerrycan is poured and at the pumps, whose nozzle
   now looks like one. The old truck has a cap on its tank.
+- Two filling stations before Vizille: in Grenoble (km 3.4) and in Le Pont-de-Claix (km 10).
+- The chemical works of Jarrie have their galleries, pipes, tanks and weathered walls.
 
 ### Changed
 
@@ -28,10 +32,14 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The game window and startup log now show Project Valley and its version. Existing settings, logbooks and scenery packs stay in place.
 - The road out of Grenoble has new lighting, kerbs, barriers and signs. Lane arrows on the Rondeau bridge guide the turn towards Sisteron.
   The A480 exits for Comboire and Le Pont-de-Claix and the fork towards Vizille have separate direction signs and splitter markers.
+- From Grenoble to Vizille, the junctions of the Rondeau, of the A480 and of the N85 are drawn again, and so is the roundabout of Vizille: the lanes lead where their arrows
+  and their signs say, and the traffic and the assisted driving follow them.
 
 ### Fixed
 
 - The beacons of the breakdown lorry light the road in amber, no longer in red.
+- A traffic signal stood at the end of an acceleration lane, in Jarrie.
+- The garage of Grenoble stands along the new road, and a repaired car leaves it in its lane.
 
 ## [0.12.0] - 2026-12-31
 
