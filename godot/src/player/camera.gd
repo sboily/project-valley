@@ -136,7 +136,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 			_held = event.pressed
-			grab_mouse(_held)
+			Settings.pointer.grab(_held)
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			_move_away(0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.14)
 	elif event is InputEventMouseMotion and _held:
@@ -145,12 +145,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rotate_view(event.delta * 0.05)
 	elif event is InputEventMagnifyGesture:
 		_move_away(1.0 / event.factor)
-
-
-## The pointer disappears while the camera is being turned, then comes back where it was. Tests never grab the mouse.
-func grab_mouse(yes: bool) -> void:
-	if not OS.has_environment("GAME_TEST"):
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if yes else Input.MOUSE_MODE_VISIBLE
 
 
 func _rotate_view(turn: Vector2) -> void:
@@ -191,7 +185,7 @@ func _process(delta: float) -> void:
 		return
 	if _held and get_tree().paused:
 		_held = false
-		grab_mouse(false)
+		Settings.pointer.grab(false)
 	var is_filmed := (_world.race.film < 1.0 or _world.towing.films(player)) and not home  # always seen from outside
 	var shown := View.EXTERIOR if home or is_filmed and _is_onboard(view) else view
 	if shown != _applied:

@@ -42,6 +42,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/picture_trial.gd` | the settings of the picture chosen behind the loading screen: a fast computer keeps them, a slow one lowers them step by step, nothing goes up |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/packs.gd` | download of the scenery from a small local server; nothing goes out |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/saved_settings.gd` | saved files that are damaged or come from another version |
+| `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/mouse_pointer.gd` | the pointer of the mouse: shown in the menus by the mouse, hidden by a key, a gamepad or the steering wheel, and on the road |
 | `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/tile_shapes.gd` | nothing asks the graphics card for the triangles of a tile while it is dressed, and the copies read instead are right; the lighter versions of a village only lose what is too thin |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/memory.gd` | what is left behind leaves the memory |
 | `GAME_TEST=1 TRAFFIC=3 Godot HEADLESS --script res://tests/closures.gd` | barrier where the scenery is missing or damaged, notice and download before it |

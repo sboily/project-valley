@@ -27,7 +27,7 @@ func launch() -> void:
 	_camera.take_off()
 	get_tree().paused = true
 	_camera.player.hud.visible = false
-	_camera.grab_mouse(true)
+	Settings.pointer.grab(true)
 	_momentum = Vector3.ZERO
 	_heading = Vector2(_camera.global_rotation.y, _camera.global_rotation.x)
 	_show_controls()
@@ -43,7 +43,7 @@ func land() -> void:
 	_camera.reposition()
 	get_tree().paused = false
 	_camera.player.hud.visible = true
-	_camera.grab_mouse(false)
+	Settings.pointer.grab(false)
 
 
 # ---------------------------------------------------------------- controls

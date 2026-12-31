@@ -107,6 +107,7 @@ func click(place: Vector2, double := false) -> void:
 		var event := _mouse_event(MOUSE_BUTTON_LEFT, pressed, place)
 		event.global_position = place
 		event.double_click = double and pressed
+		_test.root.window_input.emit(event)  # as when a real one comes in; push_input() leaves it out
 		_test.root.push_input(event, true)
 		await _test.frames(2)
 

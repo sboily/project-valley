@@ -76,7 +76,7 @@ func open(which: String) -> void:
 		get_tree().paused = true
 		for j in world.players:
 			j.hud.visible = false
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		Settings.pointer.grab(false)
 	world.camera.home = at_home
 	world.logbook.save_under_way()
 	show_page(which)
@@ -210,6 +210,7 @@ func show_page(which: String) -> void:
 	if which == "standings" and page_name != which:
 		_before_standings = page_name
 	page_name = which
+	Settings.pointer.useful = which != ""
 	if page:
 		page.hide()
 		if page != map:

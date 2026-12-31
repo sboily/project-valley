@@ -57,6 +57,7 @@ var testing := OS.has_environment("GAME_TEST")
 var devices := Devices.new()
 var controls := Controls.new(devices)
 var window := GameWindow.new()
+var pointer := MousePointer.new()
 var last_position: Array = []  ## where the game stopped: position, direction, half width of the road, name of the place
 var tanks := {}  ## car -> litres left, see fuel.gd
 var points := {}  ## overall standings: name -> [points, races, wins]
@@ -73,6 +74,7 @@ func _ready() -> void:
 	L10n.apply(OS.get_environment("GAME_LANGUAGE") if OS.has_environment("GAME_LANGUAGE") else "en" if testing else _values.language)
 	add_child(window)
 	add_child(devices)
+	add_child(pointer)
 	_install_controls()
 	controls.install_menus()
 	window.apply_picture()

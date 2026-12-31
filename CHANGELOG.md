@@ -13,6 +13,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   Le Monêtier-les-Bains and Briançon, with the same update.
 - With the lightest settings, for the most modest computers, the picture takes up to a third less time to draw: low shadows no longer darken the corners, and
   a near view distance simplifies distant objects sooner.
+- The pointer of the mouse only shows when it is of use: in the menus, once the mouse moves. A key, a gamepad or the steering wheel hides it, and it no longer stays
+  over the road.
 
 ## [0.13.0] - 2026-12-31
 
