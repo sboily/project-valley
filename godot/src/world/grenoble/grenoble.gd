@@ -1,26 +1,29 @@
 class_name Grenoble
 extends RefCounted
-## The town centre, from Place Victor Hugo down the boulevard. Use the actual wall panels of the installed
+## From Place Victor Hugo to the end of Péage-de-Vizille. Use the actual wall panels of the installed
 ## scenery: the drawings follow the shape, height and window grid of each building, even across tile edges.
 
-const LENGTH := 3800.0
+const LENGTH := 21000.0
 const SHOPS := ["CAFÉ  LAFONTAINE", "BOULANGERIE", "LIBRAIRIE", "LES  CIMES", "BRASSERIE", "FLEURS", "PHARMACIE", "VÉLOS", "LE  COMPTOIR", "HÔTEL", "ÉPICERIE"]
-const PLAQUES := ["GRENOBLE", "COURS  LAFONTAINE", "SISTERON", "BRIANÇON"]
+const PLAQUES := ["GRENOBLE", "COURS  LAFONTAINE", "SISTERON", "BRIANÇON", "VIZILLE", "A 480", "N 85", "D 1091"]
 var _meshes := {}
 var _tiles := {}  ## name -> offset of the tile relative to the beginning of the route
 var _axis := PackedVector3Array()
 var _step: float
+var _materials := {}
+var _width := PackedFloat32Array()
 
 
 ## On the main thread. Tile workers share the meshes and never create materials.
 func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings: Dictionary) -> void:
 	_step = world.route.step
 	var origin := world.points[0]
-	for k in mini(world.points.size(), ceili(LENGTH / _step)):
+	for k in mini(world.points.size(), ceili(LENGTH / _step) + 1):
 		var p := world.points[k]
 		_axis.append(p - origin)
-		for dx: float in [-72.0, 72.0]:
-			for dz: float in [-72.0, 72.0]:
+		_width.append(world.route.width[k] * 0.5)
+		for dx: float in [-88.0, 88.0]:
+			for dz: float in [-88.0, 88.0]:
 				var c := Scenery.cell_at(p + Vector3(dx, 0, dz))
 				var name: String = world.scenery.names.get(c, "")
 				if name != "":
@@ -33,6 +36,15 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 		if frame.origin.length() < 800:
 			var bounds: Array[Rect2] = [Rect2(0, 2, 60, 6.5), Rect2(0, -13.6, 60, 6)]
 			clearings.get_or_add(name, []).append(Clearing.new(frame, bounds))
+	# Keep these materials local to the approach. Other scenery packs share the original shaders.
+	for key: String in ["facade_house", "facade_old", "facade_modern", "roadway"]:
+		var look: ShaderMaterial = Materials.named(key).duplicate()
+		if key == "roadway":
+			look.set_shader_parameter("repairs", true)
+		else:
+			look.set_shader_parameter("patina", load(Materials.PHOTOS + "tun_sprayed_c.jpg"))
+			look.set_shader_parameter("exposure", 0.74 if key == "facade_modern" else 0.91)
+		_materials[key] = look
 	_meshes = {"tree": tree, "bush": bush}
 	for i in 4:
 		_meshes["car%d" % i] = cars[i]
@@ -50,6 +62,10 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 			shape = pole
 		shape.material = {"glass": glass, "slab": paving, "stone": Materials.named("v_plaster")}.get(kind, Materials.named("v_lacquer"))
 		_meshes[kind] = shape
+	_meshes["coping"] = StreetShapes.slab(0.13, Materials.named("v_plaster"))
+	_meshes["bow"] = StreetShapes.slab(0.30, Materials.named("v_plaster"))
+	_meshes["rim"] = StreetShapes.slab(0.30, Materials.named("v_lacquer"), true)
+	_meshes["island"] = StreetShapes.slab(0.46, paving)
 	for title: String in SHOPS + PLAQUES:
 		var letters := TextMesh.new()
 		letters.font = Look.bold(800)
@@ -59,6 +75,12 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 		letters.material = Materials.named("v_lacquer")
 		letters.get_aabb()
 		_meshes[title] = letters
+
+
+func material(tile: String, kind: String) -> Material:
+	if _tiles.has(tile) and _materials.has(kind):
+		return _materials[kind]
+	return Materials.named(kind)
 
 
 func build(tile: Node3D, name: String) -> void:
@@ -74,9 +96,11 @@ func build(tile: Node3D, name: String) -> void:
 	for part: MeshInstance3D in tile.find_children("*buildings", "MeshInstance3D", true, false):
 		var mesh: ArrayMesh = part.mesh
 		for surface in mesh.get_surface_count():
-			if mesh.surface_get_name(surface) in ["facade_old", "facade_modern", "facade_house"]:
+			var kind := mesh.surface_get_name(surface)
+			if kind.begins_with("facade_"):
+				fronts.kind = kind
 				_walls(mesh.surface_get_arrays(surface), corner, nearby, fronts)
-	GrenobleRoad.new(blocks).draw(_axis, _step, corner)
+	GrenobleRoad.new(blocks).draw(tile, _axis, _width, _step, corner, nearby)
 	blocks.finish()
 
 
@@ -100,32 +124,33 @@ func _walls(arrays: Array, corner: Vector3, nearby: PackedInt32Array, fronts: Ci
 		var a := indices[i]
 		var b := indices[i + 1]
 		var c := indices[i + 2]
-		if vertices[a].y > vertices[b].y + 4.8 and absf(vertices[b].y - vertices[c].y) < 0.02:
+		if vertices[a].y > vertices[b].y + 2.25 and absf(vertices[b].y - vertices[c].y) < 0.02:
 			_front(fronts, vertices[b], vertices[c], vertices[a].y, uv[b], uv[c], uv[a], corner, nearby)
-		elif vertices[b].y > vertices[c].y + 4.8 and absf(vertices[c].y - vertices[a].y) < 0.02:
+		elif vertices[b].y > vertices[c].y + 2.25 and absf(vertices[c].y - vertices[a].y) < 0.02:
 			_front(fronts, vertices[c], vertices[a], vertices[b].y, uv[c], uv[a], uv[b], corner, nearby)
-		elif vertices[c].y > vertices[a].y + 4.8 and absf(vertices[a].y - vertices[b].y) < 0.02:
+		elif vertices[c].y > vertices[a].y + 2.25 and absf(vertices[a].y - vertices[b].y) < 0.02:
 			_front(fronts, vertices[a], vertices[b], vertices[c].y, uv[a], uv[b], uv[c], corner, nearby)
 
 
 func _front(fronts: CityFronts, a: Vector3, b: Vector3, top: float, u: Vector2, v: Vector2, high: Vector2, corner: Vector3, nearby: PackedInt32Array) -> void:
 	var floors := roundi((u.y - high.y) * 4)
 	var bays := roundi(absf(v.x - u.x) * 4)
-	if floors < 2 or bays < 1:
+	# Ignore the mirrored plain parts of the texture under a window, or up in a gable.
+	if floors < 1 or bays < 1 or absf((u.y - high.y) * 4 - floors) > 0.035 or absf(u.y * 4 - roundf(u.y * 4)) > 0.035:
 		return
 	var left := a if u.x < v.x else b
 	var edge := (b - a) if u.x < v.x else (a - b)
 	var out := edge.normalized().cross(Vector3.UP)
 	var middle := (a + b) * 0.5 + corner
-	middle.y = 0
-	var distance := 34.0
+	var distance := 58.0
 	var street := -1
 	for k in nearby:
 		var towards := Geometry3D.get_closest_point_to_segment(middle, _axis[k], _axis[k + 5]) - middle
+		towards.y = 0.0
 		if towards.length_squared() < distance * distance:
 			street = k
 			distance = towards.length()
-	if street < 0 or out.dot((_axis[street] + _axis[street + 5]) * 0.5 - middle) < 1.0:
+	if street < 0 or distance < 3.2 or out.dot((_axis[street] + _axis[street + 5]) * 0.5 - middle) < 1.0:
 		return
 	var storey := (top - a.y) / floors
 	var skip := roundi((1.0 - u.y) * 4)
@@ -133,4 +158,10 @@ func _front(fronts: CityFronts, a: Vector3, b: Vector3, top: float, u: Vector2, 
 		return
 	var foot := left - Vector3.UP * storey * skip
 	var frame := Transform3D(Basis(edge.normalized(), Vector3.UP, out), foot)
-	fronts.draw(frame, middle, edge.length(), bays, floors + skip, storey, skip == 1, street * _step)
+	var metres := street * _step
+	if metres < 1500 and floors == 1 and skip == 0:
+		return
+	if metres >= 1500 or distance > 34.0:
+		fronts.outskirts(frame, middle, edge.length(), bays, floors + skip, storey, skip == 1, metres, distance)
+	else:
+		fronts.draw(frame, middle, edge.length(), bays, floors + skip, storey, skip == 1, metres)

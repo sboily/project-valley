@@ -11,6 +11,7 @@ uniform sampler2D new_a : source_color, filter_linear_mipmap_anisotropic, repeat
 uniform sampler2D new_n : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D worn_a : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D worn_n : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool repairs = false;
 
 global uniform vec2 tunnel_background;  // see tunnel.gdshader
 #define MY_TUNNEL ((CAMERA_VISIBLE_LAYERS & 0x80000u) != 0u && (CAMERA_VISIBLE_LAYERS & 0x40000u) == 0u ? tunnel_background.y : tunnel_background.x)  // each player has their own layer, see camera.gd
@@ -34,6 +35,32 @@ float noise(vec2 p, float period) {
 	return mix(mix(c.x, c.y, f.x), mix(c.z, c.w, f.x), f.y);
 }
 
+// Resurfacing and narrow bitumen joints follow the road through bends. UV.y restarts at multiples
+// of 512 m on tile boundaries. Fade sub-pixel seams before they would shimmer at driving speed.
+void mend(vec2 road, float side, float broad, float mottled, inout vec3 pigment, inout float rug) {
+	float across = max(fwidth(road.x), 0.004);
+	float along = max(fwidth(road.y), 0.01);
+	float grit = noise(pos.xz * 4.0, 2048.0) - 0.5;
+	float dust = smoothstep(0.0, 0.35, 0.31 - side + grit * 0.16 + 0.19 * (mottled - 0.5));
+	pigment = mix(pigment, pigment * vec3(1.34, 1.21, 1.03), dust);
+	float cell = mod(floor(road.y / 16.0), 32.0);
+	float w = hash(vec2(cell, 17.0));
+	float local = mod(road.y, 16.0) - 8.0;
+	float offset = (hash(vec2(cell, 61.0)) - 0.5) * 3.2;
+	float dx = abs(road.x - offset + grit * 0.13 + (mottled - 0.5) * 0.28) - (0.25 + 0.73 * w);
+	float dy = abs(local + (road.x - offset) * (w - 0.5) + grit * 0.18) - (0.45 + 4.8 * w);
+	// Rounded corners disintegrate first, the binder survives longer down the sides.
+	float radius = 0.18 + 0.24 * mottled;
+	vec2 corner = max(vec2(dx, dy) + radius, vec2(0.0));
+	float seam = min(max(dx, dy) + radius, 0.0) + length(corner) - radius;
+	float edge = seam / mix(across, along, smoothstep(-0.15, 0.15, dy - dx));
+	float coverage = (1.0 - smoothstep(-0.75, 0.75, edge)) * smoothstep(0.47, 0.68, broad);
+	float joint = 1.0 - smoothstep(0.01, 0.05 + across, abs(seam));
+	joint *= min(1.0, 0.035 / across) * min(1.0, 0.12 / along) * smoothstep(0.47, 0.68, broad);
+	pigment *= 1.0 - coverage * (0.16 + w * 0.15) - joint * 0.22;
+	rug = mix(rug, 0.77, coverage * 0.6);
+}
+
 void fragment() {
 	vec3 n = normalize(nor);
 	float wide_scale = noise(pos.xz / 16.0, 32.0);
@@ -47,7 +74,8 @@ void fragment() {
 		float roads = max(1.0, round(COLOR.g * 4.0));
 		float l = (2.0 * half_size - 0.9) / roads;
 		float d = (fract((UV.x + half_size - 0.45) / l) - 0.5) * l;
-		traces = exp(-pow((abs(d) - 0.76) / 0.3, 2.0));
+		float axle = (abs(d) - 0.76) / 0.3;
+		traces = exp(-axle * axle);
 		roadside = half_size - abs(UV.x);
 		edge = smoothstep(0.0, 0.38, roadside);
 	}
@@ -72,6 +100,9 @@ void fragment() {
 		t.z = mix(t.z, 0.85, fm.a);
 	}
 	float rug = clamp(t.z * mix(1.0, 0.84, traces), 0.35, 1.0);
+	if (repairs && trip > 0.5 && COLOR.b < 0.01) {
+		mend(UV, roadside, wide_scale, mean, c, rug);
+	}
 	vec3 grain = vec3(t.x * 2.0 - 1.0, 0.0, 1.0 - t.y * 2.0);
 	if (snow_cover.x > 0.0) {
 		float r = road_snow(pos);

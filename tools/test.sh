@@ -10,6 +10,8 @@ LIMIT=${LIMIT:-300}
 # The longest ones come first, so that they do not end up running alone.
 TESTS=(
 	'route 0 12'
+	'route 12 21'
+	'TRAFFIC=0 PASSERS_BY=0 road_surface'
 	'route 5 8.7 galibier'
 	'route 0 6 granon'
 	'route 6 11.6 granon'
@@ -23,7 +25,7 @@ TESTS=(
 	'TRAFFIC=2 assisted_driving 57 1 120'
 	'TRAFFIC=2 traffic 12 107.6 109.6'
 	'TRAFFIC=0 bridges 4.46 23.09 47.29 69.32 106.78 106.925 107.63'
-	'TRAFFIC=0 guardrails 57.5L 60.25L 62.3L 68.2R 78.5R 86.0R 90.75L 99.7R'
+	'TRAFFIC=0 guardrails 5.65L 7.24L 57.5L 60.25L 62.3L 68.2R 78.5R 86.0R 90.75L 99.7R'
 	'TRAFFIC=0 waterfalls'
 	'TRAFFIC=0 ski_lifts'
 	'TRAFFIC=0 ski_runs'

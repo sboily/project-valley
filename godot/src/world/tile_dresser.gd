@@ -107,7 +107,7 @@ func _dress(tile: Node3D, files: TileFiles) -> void:
 			elif material == "signs" and files.signs:
 				mesh.surface_set_material(s, files.signs)
 			else:
-				mesh.surface_set_material(s, Materials.named(material))
+				mesh.surface_set_material(s, _grenoble.material(files.name, material))
 	tile.set_meta("to_finish", to_finish)
 
 

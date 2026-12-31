@@ -28,14 +28,16 @@ func post(x: float, y: float, z: float, width: float, height: float, colour: Col
 	box(x, y, z, width, height, width, colour, "post")
 
 
-func sign(text: String, x: float, y: float, z: float, width: float, height: float) -> void:
+func sign(text: String, x: float, y: float, z: float, width: float, height: float, dark := false) -> void:
 	var letters: TextMesh = _meshes[text]
 	var size := letters.get_aabb().size
 	var scale := minf(width / size.x, height / size.y)
 	var instance := MeshInstance3D.new()
 	instance.mesh = letters
+	if dark:
+		instance.material_override = Materials.named("dark")
 	instance.transform = frame * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale), Vector3(x, y, z))
-	instance.visibility_range_end = 105.0
+	instance.visibility_range_end = 190.0 if text in Grenoble.PLAQUES else 105.0
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root.add_child(instance)
 
@@ -52,13 +54,23 @@ func place(kind: String, local: Transform3D, tint: Color) -> void:
 		tint.r, tint.g, tint.b, tint.a]))
 
 
-func solid(centre: Vector3, size: Vector3) -> void:
+func solid(centre: Vector3, size: Vector3, slope := 0.0) -> void:
 	var body := StaticBody3D.new()
 	body.transform = frame.translated_local(centre)
-	var obstacle := BoxShape3D.new()
-	obstacle.size = size
 	var shape := CollisionShape3D.new()
-	shape.shape = obstacle
+	if slope == 0:
+		var obstacle := BoxShape3D.new()
+		obstacle.size = size
+		shape.shape = obstacle
+	else:
+		var wedge := ConvexPolygonShape3D.new()
+		var points := PackedVector3Array()
+		for x: float in [-size.x / 2, size.x / 2]:
+			for z: float in [-size.z / 2, size.z / 2]:
+				points.append(Vector3(x, -size.y / 2, z))
+				points.append(Vector3(x, size.y / 2 + slope * x, z))
+		wedge.points = points
+		shape.shape = wedge
 	body.add_child(shape)
 	_root.add_child(body)
 

@@ -29,7 +29,8 @@ script counts as a failure. A test that does not print this last line did not go
 | Command | What it checks |
 | --- | --- |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/languages.gd` | every text is translated, the language changes while playing |
-| `GAME_TEST=1 Godot HEADLESS --script res://tests/route.gd -- 0 12` | an automatic driver from km 0 to km 12 (`-- 5 8.7 galibier`: the top of the Galibier) |
+| `GAME_TEST=1 Godot HEADLESS --script res://tests/route.gd -- 0 12` | an automatic driver from km 0 to km 12. Use `-- 12 21` to continue through Péage-de-Vizille or `-- 5 8.7 galibier` for the Galibier |
+| `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/road_surface.gd` | the height of the road at five points across each section from Grenoble to km 21 |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/measures.gd` | speed, acceleration and braking of the six cars (with `--fixed-fps 120`) |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/reversing.gd` | reversing and turning round on a dry, a wet and a white road, white lamps of the six cars (with `--fixed-fps 120`) |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/way_back.gd` | return to the road, small map |
@@ -45,7 +46,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/old_town.gd` | streets of the old town of Briançon, a car goes down the Grande Rue |
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/traffic.gd -- 12 107.6 109.6` | traffic around km 12, beside the turning lane of Villeneuve and the islands of km 109.6 |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/bridges.gd -- 106.78 107.63` | no gap between the road and the railings of these bridges |
-| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/guardrails.gd -- 57.5L 68.2R` | above the drops, on the left or on the right, a car that leaves the road is stopped |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/guardrails.gd -- 5.65L 7.24L 57.5L 68.2R` | the A480 median and the guardrails above drops stop a car leaving its lane |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/waterfalls.gd` | the waterfalls lie on the rock, are seen and heard from the road, freeze in winter |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_lifts.gd` | the ski lifts stand on the ground, their cables clear it, they are seen from the road and run when they should |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_runs.gd` | the ski runs lie on the ground and are groomed; skiers and snow groomers are there when they should |

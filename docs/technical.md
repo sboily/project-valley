@@ -140,7 +140,12 @@ the scenery goes under the `Scenery` node.
 The opening street uses the installed scenery. In `world/grenoble/`, the tile dresser reads the lower edges and UVs of the wall panels
 from `workshop/buildings/walls.py` to place balconies and shutters on the existing window grid. Details are grouped by material in 96 m
 cells. The pavement, terrace and parking bays use distances along the route. The two pedestrian paths follow the same centre line.
-The first 3.8 km have extra frontage detail, with the most detail near the start. No additional scenery download is needed.
+The first 21 km have extra frontage detail, with the most detail near the start. Shared rounded meshes from `street_shapes.gd` form
+balconies, coping and traffic islands. The tile dresser uses local variants of the road and wall materials for repairs and weathering.
+
+On the A480, `motorway.gd` places the central barrier and replaces overlapping paint along the median. At two crossings,
+`road_crossings.gd` corrects the side roads and their collision shapes together so the decks stay separate. These changes apply
+to the loaded instances. They need no new scenery download.
 
 The Grenoble start button keeps the car paused while `departure_film.gd` runs the captions, city traffic, pedestrians and sounds.
 `departure_shots.gd` moves the player's camera. Skipping and reaching the last shot both return control through `Menu.close()`.

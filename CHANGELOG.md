@@ -9,6 +9,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - A skippable opening sequence for the holiday drive from Grenoble to Serre Chevalier, filmed in the game with the chosen car.
 - Balconies, shutters, cafés and shops in Grenoble, with a terrace, paving, parking spaces, trees and pedestrians on Cours Lafontaine.
+- Direction signs, traffic islands, planting and a central barrier on the drive from Grenoble to Péage-de-Vizille.
 
 ### Changed
 
@@ -21,8 +22,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The version number appears at the bottom right of the home screen. A new release is still announced at the top right.
 - The car starts in the middle of the one-way lane beyond the crossing on Cours Lafontaine. A first game starts at 9 am.
 - Cars turning left towards Place Victor Hugo give way to traffic leaving Grenoble.
+- Along the first 21 km, the asphalt shows patches and worn seams. The houses have weathered plaster, curved balconies, shutters and window boxes.
 
 ### Fixed
+
+- The opposite carriageway no longer intrudes into the left lane on the A480. The road markings follow the median and stay off the banks under the next overpass.
 
 - The car parks that a bank or a wall crosses, such as the one of the hospital of Briançon, no longer climb it like a ramp: about 80 of them, from Grenoble to
   Briançon, are now flat, and stop at the foot or at the top of the slope.
