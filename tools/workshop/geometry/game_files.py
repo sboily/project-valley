@@ -28,7 +28,7 @@ class Tiles(NamedTuple):
         return Tiles(*([tile for tile in tiles if tile in some] for tiles in self))
 
 
-def write_route(route, places, tiles, stations, message_boards):
+def write_route(route, places, tiles, stations, message_boards, town=None):
     """places: towns and passes; stations: petrol stations; message_boards: the electronic ones."""
     ranks = np.arange(0, len(route.axis), EVERY)
     content = dict(
@@ -53,6 +53,8 @@ def write_route(route, places, tiles, stations, message_boards):
         stations=stations,
         message_boards=message_boards,
     )
+    if town:
+        content["briancon"] = town
     with open(ROUTE, "w") as file:
         json.dump(content, file, ensure_ascii=False, separators=(",", ":"))
 

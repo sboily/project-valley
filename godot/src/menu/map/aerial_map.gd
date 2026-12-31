@@ -20,6 +20,14 @@ const HAMLETS_FROM := 0.09
 const PLACE_SIZES: Array[int] = [16, 14, 12]  ## of the names, from the most to the least important
 const LANDMARKS: Array[String] = ["Le Bourg-d'Oisans", "La Grave", "Le Monêtier-les-Bains", "Vizille", "Col du Lautaret", "Briançon"]
 
+## Public streets, with enough room to set down a car before the next junction.
+const BRIANCON := {
+	"Gare de Briançon": Vector3(49828, 1203.5, 15184),
+	"Place de l’Europe": Vector3(49866, 1214.8, 14441),
+	"Le Prorel": Vector3(49615, 1205.4, 14543),
+	"Pont de Cervières": Vector3(49863, 1208.0, 15540),
+}
+
 var center := Vector2.ZERO  ## point of the world at the centre of the screen: east, south (m)
 var zoom := 0.02  ## pixels per metre
 var choice: StartChoice
@@ -280,6 +288,9 @@ func _draw_places() -> void:
 		for place: Dictionary in _world.route.places:
 			if _rank(place) == rank and (rank < 2 or zoom >= HAMLETS_FROM):
 				_draw_place(place, PLACE_SIZES[rank], taken)
+	if _world.route.has("briancon") and zoom >= 0.18:
+		for title: String in BRIANCON:
+			_label_at(BRIANCON[title], title, 13, taken)
 
 
 static func _rank(place: Dictionary) -> int:
@@ -289,19 +300,22 @@ static func _rank(place: Dictionary) -> int:
 
 
 func _draw_place(place: Dictionary, font_size: int, taken: Array[Rect2]) -> void:
-	var p := _world.points[mini(int(place.point), _world.points.size() - 1)]
+	_label_at(_world.points[mini(int(place.point), _world.points.size() - 1)], place.name, font_size, taken)
+
+
+func _label_at(p: Vector3, title: String, font_size: int, taken: Array[Rect2]) -> void:
 	var q := to_screen(Vector2(p.x, p.z))
 	if not Rect2(Vector2.ZERO, size).grow(60.0).has_point(q):
 		return
 	var font := Look.bold()
-	var extent := font.get_string_size(place.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var extent := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	var box := Rect2(q + Vector2(-extent.x / 2.0 - 8.0, -46.0 - extent.y / 2.0), Vector2(extent.x + 16.0, extent.y + 6.0))
 	if taken.any(func(other: Rect2) -> bool: return other.intersects(box.grow(3.0))):
 		return
 	taken.append(box)
 	draw_line(Vector2(q.x, box.end.y), q, Color(0.1, 0.1, 0.1, 0.8), 2.0)
 	draw_style_box(_plate, box)
-	draw_string(font, box.position + Vector2(8.0, 3.0 + font.get_ascent(font_size)), place.name, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.BLACK)
+	draw_string(font, box.position + Vector2(8.0, 3.0 + font.get_ascent(font_size)), title, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Look.BLACK)
 
 
 ## The players' cars, the chosen start and the crosshair.

@@ -12,6 +12,7 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
+from workshop.download import briancon
 from workshop.download.corridor import in_window
 from workshop.road.model import Roundabout, Street
 from workshop.shapes.polylines import distances_along, resample, runs, smoothed, tangents, to_the_left
@@ -125,6 +126,8 @@ def _pieces_nearby(segments, route_segments, axis_tree, town):
         points = resample(segment.points, ROUNDABOUT_STEP if segment.roundabout else STREET_STEP)
         distance = axis_tree.query(points[:, :2])[0]
         distance[shapely.contains_xy(town, *points[:, :2].T)] = 0
+        if segment.municipality == briancon.TOWN:
+            distance[shapely.contains_xy(briancon.STREETS, *points[:, :2].T)] = 0
         if distance.min() > REACH:
             continue
         degree[segment.start] += 1
@@ -230,7 +233,17 @@ def join_streets(segments, route_segments, axis_tree, town):
     """
     pieces, degree = _pieces_nearby(segments, route_segments, axis_tree, town)
     streets = _Joiner(pieces, degree).streets()
+    rings = {
+        node: s.points[end, :2]
+        for s in streets
+        if s.roundabout and s.municipality == briancon.TOWN
+        for node, end in ((s.start, 0), (s.end, -1))
+    }
     for street in streets:
+        # Circular fitting moves the ring. Keep the centre lines on the same node for routing and lane markings.
+        for node, end in ((street.start, 0), (street.end, -1)):
+            if node in rings:
+                street.points[end, :2] = rings[node]
         if not street.roundabout and len(street.points) > 5:
             _soften(street.points)
         street.tangent = tangents(street.points)

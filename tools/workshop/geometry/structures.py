@@ -137,9 +137,12 @@ def _bridge_street(street, relief, route, others, ends, shared, tiles):
     distance, k = route.axis_tree.query(axis[:, :2])
     on_route = (distance < route.half_width[k] - 0.3) & (np.abs(route.altitude[k] - axis[:, 2]) < 1.2)
     i = np.flatnonzero(~(on_route[:-1] & on_route[1:]))  # the rest is already covered by the main road
-    if len(i) < 2:
+    if not len(i):
         return
     _roadway(tiles[tile]["streets"], axis, street.left, street.half_width, i)
+    # Even a culvert only one interval long needs its deck. The paving stops at both ends.
+    if len(i) == 1:
+        return
     line = resample(axis, 1.0)
     if not is_a_bridge(line, relief) or shapely.contains_xy(shared, *line[:, :2].T).mean() > 0.5:
         return  # nothing to carry, or carried by the bridge of the route

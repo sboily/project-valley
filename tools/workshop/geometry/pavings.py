@@ -61,10 +61,14 @@ class Paver:
                 cut = shapely.intersection(pieces[found], square)
                 yield tile, shapely.MultiPolygon([p for c in cut for p in polygons_of(c) if p.area > 0.02])
 
-    def _triangles_by_tile(self, shape, spacing=4.0, inner=0.0):
+    def _triangles_by_tile(self, shape, spacing=4.0, inner=0.0, roadway=False):
         """Tile, vertices seen from above and faces of each piece; inner: spacing of the points added inside, if any."""
         for tile, piece in self._by_tile(shape):
-            vertices, faces = triangulate(piece, spacing, inner)
+            # Avenue de Provence and its steep parallel access road need interior samples.
+            if tile == (1926, 12555) and roadway:
+                vertices, faces = triangulate(piece, 2.0, 2.0)
+            else:
+                vertices, faces = triangulate(piece, spacing, inner)
             if len(faces):
                 yield tile, vertices, faces
 
@@ -73,7 +77,7 @@ class Paver:
         all_vertices, all_faces, count = [], [], 0
         asphalt = change_within(streets, old_town, lambda shape: shape.difference(old_town))
         for material, shape in (("roadway", asphalt), ("setts", streets.intersection(old_town))):
-            for tile, places, faces in self._triangles_by_tile(shape):
+            for tile, places, faces in self._triangles_by_tile(shape, roadway=True):
                 vertices = np.c_[places, self.altitude(places)]
                 if material == "roadway":  # 50 m from the axis: no marking
                     uv, colour = np.c_[np.full(len(places), 50.0), places[:, 1] - tile[1] * TILE], (0.0, 0.0, 0.0)

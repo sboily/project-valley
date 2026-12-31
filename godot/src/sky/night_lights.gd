@@ -29,6 +29,7 @@ func install(world: World) -> void:
 	var t := FileAccess.get_file_as_bytes("res://assets/street_lamps.bin").to_float32_array()
 	Rondeau.add_lamps(world, t)
 	Grenoble.Forecourts.add_lamps(world, t)
+	preload("res://src/world/briancon/briancon.gd").add_lamps(world, t)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true

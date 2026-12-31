@@ -95,6 +95,11 @@ func _ready() -> void:
 	garages.install(self)
 	scenery.add_child(bus_stops)
 	bus_stops.install(self)
+	if route.has("briancon"):
+		var shuttle := preload("res://src/world/briancon/shuttle.gd").new()
+		shuttle.name = "BrianconShuttle"
+		scenery.add_child(shuttle)
+		shuttle.install(self)
 	scenery.add_child(message_boards)
 	message_boards.install(self)
 	add_child(passers_by)

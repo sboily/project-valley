@@ -60,6 +60,7 @@ ZONES = [
     Zone("villeneuve", Area(979440, 6432700, 982000, 6434748), 1500.0),
     Zone("chantemerle", Area(981976, 6431700, 983512, 6433748), 1500.0),
     Zone("saint_chaffrey", Area(983488, 6429672, 986560, 6432744), 1500.0),
+    Zone("sainte_catherine", Area(986112, 6426136, 988160, 6428184), 1200.0),
     Zone("briancon", Area(986112, 6428160, 988160, 6429696), 1300.0, fortified=True),
     # the hamlets of Le Monêtier on the way down from the Lautaret: Le Lauzet and Les Boussardes, then Le Casset
     Zone("lauzet", Area(972288, 6440000, 973824, 6441536), 1700.0),

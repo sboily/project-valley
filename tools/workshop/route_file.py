@@ -24,6 +24,7 @@ class RouteFile:
         for first, half in content["medians"]:
             self.half_median[first : first + len(half)] = half
         self.detailed_mountains = [tuple(c) for c in content["massif"]]
+        self.briancon = content.get("briancon", {})
 
     @property
     def plan(self):

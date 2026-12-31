@@ -5,6 +5,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.spatial import Delaunay
 
+from workshop.download.briancon import TOWN
 from workshop.frame import STEP, TILE, photo_uv
 from workshop.geometry.footprints import Footprints, nearest
 from workshop.geometry.steady_triangles import go_back, previous_triangles
@@ -127,6 +128,15 @@ def _clear_roads(mesh, route, say):
     on_route = mesh.blocking(places, np.repeat(route.altitude, 5), -0.05, 4.6)
     places = np.vstack([_across_street(street) for street in route.streets])
     in_streets = mesh.blocking(places, np.concatenate([np.repeat(s.altitude, 3) for s in route.streets]), 0.02, 4.0)
+    # Short triangles between two parallel streets on a slope can cross a lane between samples.
+    # In Briançon, also check halfway between successive cross sections, notably on the D902.
+    town = [s for s in route.streets if s.municipality == TOWN and not s.level]
+    if town:
+        sections = [_across_street(s).reshape(-1, 3, 2) for s in town]
+        midpoints = np.vstack([(p[1:] + p[:-1]) / 2 for p in sections]).reshape(-1, 2)
+        height = np.concatenate([(s.altitude[1:] + s.altitude[:-1]) / 2 for s in town])
+        blocked = mesh.blocking(midpoints, np.repeat(height, 3), 0.02, 4.0)
+        mesh.kept[blocked] = False
     inside = route.car_parks.inner_points(3.0, 1.2)
     in_car_parks = mesh.blocking(inside, route.street_height(*inside.T), 0.02, 4.0)
     say(f"   car parks: {len(in_car_parks)} blocked points out of {len(inside)}")

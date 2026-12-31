@@ -39,7 +39,8 @@ func _init(menu: Menu) -> void:
 
 func open() -> void:
 	for b in _list.get_children():
-		b.modulate.a = 1.0 if _world.closures.point_open(b.get_meta("point")) else 0.45
+		var open_here := _world.closures.is_open(b.get_meta("street")) if b.has_meta("street") else _world.closures.point_open(b.get_meta("point"))
+		b.modulate.a = 1.0 if open_here else 0.45
 	var p := _world.world_position()
 	view.jump_to(Vector2(p.x, p.z), 0.05)
 	view.crosshair = Settings.devices.gamepad_active
@@ -84,16 +85,25 @@ func _places() -> Array:
 		var point := roundi((float(station.km) - BEFORE_STATION) * 1000.0 / float(_world.route.step))
 		places.append({name = tr("Fuel station: ") + station.name, type = "station", km = station.km, point = point})
 	places.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.km < b.km)
+	if _world.route.has("briancon"):
+		for title: String in AerialMap.BRIANCON:
+			var heading := Vector3.BACK if title == "Gare de Briançon" else Vector3.ZERO
+			var start := _world.network.nearest(AerialMap.BRIANCON[title], 24.0, false, heading)
+			if not start.is_empty():
+				places.append({name = title, type = "street", start = start})
 	return places
 
 
 func _place_button(place: Dictionary) -> Button:
-	var small: bool = place.type in ["hamlet", "station"]
+	var small: bool = place.type in ["hamlet", "station", "street"]
 	var b := Look.button(place.name, go_to_place.bind(place), 14 if small else 17, 5)
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
 	b.custom_minimum_size.y = 26 if small else 32
+	if place.type == "street":
+		b.set_meta("street", place.start.position)
+		return b
 	b.set_meta("point", int(place.point))
 	var km := Look.label("%d" % roundi(place.km), 13, Look.MUTED)
 	km.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
@@ -145,8 +155,12 @@ func _add_help_banner() -> void:
 # ------------------------------------------------------------------ choosing
 
 func go_to_place(place: Dictionary) -> void:
-	var start := _world.placement.on_route(int(place.point))
-	start.road = 0
+	var start: Dictionary
+	if place.has("start"):
+		start = place.start
+	else:
+		start = _world.placement.on_route(int(place.point))
+		start.road = 0
 	_choose(start)
 	var zoom := maxf(view.zoom, 0.35)
 	var beside_list := Vector2.ZERO if view.crosshair else Vector2(140.0 / zoom, 0)

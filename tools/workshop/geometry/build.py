@@ -17,7 +17,7 @@ from workshop.buildings.along_route import add_buildings, footprints, outside_vi
 from workshop.buildings.backdrop import Backdrop
 from workshop.download import corridor
 from workshop.frame import ORIGIN_EAST, ORIGIN_NORTH, TILE, tile_of
-from workshop.geometry import open_street_map, overlay
+from workshop.geometry import briancon, open_street_map, overlay
 from workshop.geometry.game_files import Tiles, write_road_network, write_route
 from workshop.geometry.guardrails import add_guardrails
 from workshop.geometry.journal import Journal
@@ -86,7 +86,11 @@ def main():
     furnish_road(route, paving, streets, places, tiles, say)
     gardens = lay_villages(route, paving, villages, tiles, say)
     # laying the villages has moved some of their buildings: their outlines are read afterwards
-    outlines = add_buildings(relief, route, paving, buildings, villages.footprints, backdrop, tiles, say)
+    # Hand-built landmarks must not reappear as simplified BD TOPO blocks.
+    reserved = [
+        outline for area in villages.areas if area.name in ("briancon", "sainte_catherine") for outline in area.left_out
+    ]
+    outlines = add_buildings(relief, route, paving, buildings, villages.footprints + reserved, backdrop, tiles, say)
     surroundings = Surroundings(route, paving, waters, villages.clearings)
     plant_all(Scenery(relief, route, mountains, surroundings, gardens, outlines, flower_beds), say)
 
@@ -101,7 +105,8 @@ def main():
     described = route.alone(route.stretches()[-1])  # the branch, or the route
     places = places_along(described, osm.places)
     stations, boards = (find(route, ORIGIN_EAST, ORIGIN_NORTH) for find in (villages.stations, villages.message_boards))
-    write_route(described, places, tiles_of_game, stations, boards)
+    town = None if BRANCH else briancon.describe(route, villages)
+    write_route(described, places, tiles_of_game, stations, boards, town)
     write_road_network(described)
     itinerary = described.axis if BRANCH else corridor.axis()  # a branch leaves aside the junction where it starts
     write_traffic(described, itinerary, ASSETS / "traffic.bin", (ORIGIN_EAST, ORIGIN_NORTH), say)

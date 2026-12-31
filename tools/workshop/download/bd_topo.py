@@ -10,7 +10,7 @@ from functools import partial
 import numpy as np
 from scipy.spatial import cKDTree
 
-from workshop.download import client, ign
+from workshop.download import briancon, client, ign
 from workshop.download.corridor import SURVEYED, Area, axis, distances_along, file_of, points_at, to_lambert93
 from workshop.download.files import whole_file
 
@@ -76,6 +76,7 @@ def _objects_near(layer, line, start):
 def download_layers():
     for leg in SURVEYED:
         _layers_along(leg)
+    briancon.download(PROPERTIES)
 
 
 def _layers_along(leg):

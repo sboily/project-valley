@@ -1,0 +1,21 @@
+# Station square and the short stay car park on Rue Oronce Fine, from the orthophoto.
+origin 986700 6427700
+place 16 54 74 31 79 42 57 53 73 91 89 128 47 131
+forecourt 0 78 46 128 30 145 33 145 88 135 97 91 95 76 85
+stripe 91 52 93 86
+stripe 118 46 120 86
+stripe 123 46 125 86
+parked 89 60 93 compact navy
+parked 89 66 93 suv white
+parked 89 69 93 estate grey
+parked 90 75 93 runabout red
+parked 115 56 93 city_car white
+parked 115 59 93 compact sand
+parked 116 68 93 suv black
+parked 116 71 93 saloon steel
+parked 117 80 93 compact blue
+parked 126 60 273 estate dark
+parked 126 63 273 van white
+parked 126 72 273 runabout grey
+parked 127 78 273 city_car blue
+parked 127 81 273 estate white

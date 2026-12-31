@@ -29,6 +29,7 @@ AREAS = (
     ("monetier", "Le Monêtier", Character.OLD_VILLAGE),
     ("bourg", "Entrance of Le Bourg-d'Oisans", Character.BUSINESS),
     ("stations", "Petrol stations", Character.BUSINESS),
+    ("sainte_catherine", "Briançon – Sainte-Catherine", Character.OLD_VILLAGE),
     ("briancon", "Briançon", Character.FORTIFIED_TOWN),
     ("guibertes", "Les Guibertes", Character.VALLEY),
     ("villeneuve", "Villeneuve", Character.VALLEY),

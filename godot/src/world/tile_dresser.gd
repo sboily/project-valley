@@ -30,11 +30,13 @@ var _flowers := Plants.flowers()
 var _rocks := Props.rocks()
 var _objects := Props.objects()
 var _grenoble := Grenoble.new()
+var _briancon := preload("res://src/world/briancon/briancon.gd").new()
 var _route_details := preload("res://src/world/route_details.gd").new()
 
 
 func prepare_city(world: World) -> void:
 	_grenoble.prepare(world, _tree, _shrub, _objects, clearings)
+	_briancon.prepare(world, _tree, _shrub, _objects)
 	_route_details.prepare(world)
 
 
@@ -56,6 +58,7 @@ func build(scene: PackedScene, files: TileFiles, forest: bool) -> Node3D:
 	_dress(tile, files)
 	_plant_trees(tile, files, forest)
 	_grenoble.build(tile, files.name)
+	_briancon.build(tile, files.name)
 	_route_details.build(tile, files.name)
 	TileShapes.release(tile)
 	return tile

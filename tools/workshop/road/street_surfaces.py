@@ -6,6 +6,7 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
+from workshop.download.briancon import TOWN
 from workshop.road.aerial_photo import PAVEMENTS
 from workshop.road.model import StreetSurfaces
 from workshop.road.twin_carriageways import roadway_of_bridge, shared_bridges
@@ -137,7 +138,13 @@ def _built_up_zones(route, houses):
 
     zones = []
     for street in route.streets:
-        if street.level or street.private or not street.urban or street.importance > 5 or len(street.points) < 6:
+        if street.level or street.private:
+            continue
+        if street.municipality == TOWN and street.urban and (street.half_width >= 2.45 or street.one_way):
+            # In the lower town, pavements follow short streets and continue around junctions too.
+            zones.append(shapely.LineString(street.points[:, :2]).buffer(street.half_width + 3.2, quad_segs=3))
+            continue
+        if not street.urban or street.importance > 5 or len(street.points) < 6:
             continue
         points = street.points[:, :2]
         zones += [

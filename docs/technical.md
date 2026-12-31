@@ -347,6 +347,13 @@ To keep the game smooth:
   (`workshop/village/ramparts/`); streets, gates, outline and height of the houses are real. The collegiate church and the statue of the fort are
   drawn one by one (`workshop/village/landmarks/`), the squares, the stream and the lanterns placed by hand (`briancon_furniture.txt`). The façades
   are made up, in the colours and with the arches, shutters and shops of the town.
+- **Briançon beyond the ramparts.** `workshop/download/briancon.py` extends the detailed tiles around the town and the
+  BD TOPO survey of streets and waterways. Sainte-Catherine has its own building and elevation survey. The optional
+  `briancon` entry in `route.json` holds street-facing shop fronts matched to OpenStreetMap trades, stop positions
+  from AltiGo and the local shuttle path sampled at one-metre intervals. The workshop routes it along public streets
+  in the permitted direction. The two buses follow a game schedule. The station, train, shelters and shop windows
+  are built with their tiles in `src/world/briancon/`. For a local rebuild, run the downstream `street-lamps`,
+  `walkways` and `gardens` steps with the new meshes and trees, as in `tools/build.sh`.
 - **Valley of Serre Chevalier**: the fourth one, from Le Freyssinet to Briançon. Outlines, heights and years come from BD TOPO, which also has the
   balconies of many buildings as light constructions; roofs, dormers and bell towers are read from the LiDAR at 50 cm. The kind, the colours, the
   boards and the railings of about a hundred buildings along the road were noted from street photos (`tables/building_styles.txt`); the others get those of

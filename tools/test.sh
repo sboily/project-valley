@@ -68,6 +68,7 @@ TESTS=(
 	'TRAFFIC=0 side_road galibier'
 	'TRAFFIC=0 side_road granon'
 	'TRAFFIC=0 old_town'
+	'TRAFFIC=0 PASSERS_BY=0 briancon'
 	'TRAFFIC=0 radio'
 	'TRAFFIC=1 SEASON=2 HOUR=9 buses'
 	'TRAFFIC=0 SEASON=0 gardens'

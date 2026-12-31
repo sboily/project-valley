@@ -19,7 +19,7 @@ import numpy as np
 from pyproj import Transformer
 from scipy.spatial import cKDTree
 
-from workshop.download import client
+from workshop.download import briancon, client
 from workshop.download.files import whole_file
 from workshop.paths import BRANCH, DATA
 
@@ -241,4 +241,7 @@ def tiles():
             distance = tree.query(np.c_[x + i * TILE, y + j * TILE])[0].min()
             if distance < NEAR:
                 found[(i, j)] = float(distance)
+    if not BRANCH:
+        for tile in briancon.town_tiles():
+            found[tile] = 0.0
     return found

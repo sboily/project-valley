@@ -48,6 +48,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=3 Godot HEADLESS --script res://tests/closures.gd` | barrier where the scenery is missing or damaged, notice and download before it |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/side_road.gd -- granon` | a side road (`galibier` without argument): its junction, its kilometres, the barrier of the winter, the traffic that turns off, the race, its pack that arrives while playing |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/old_town.gd` | streets of the old town of Briançon, a car goes down the Grande Rue |
+| `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/briancon.gd` | drive from Briançon station into town and back, check the map destinations and the local shuttle service |
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/traffic.gd -- 12 107.6 109.6` | traffic around km 12, beside the turning lane of Villeneuve and the islands of km 109.6 |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/bridges.gd -- 106.78 107.63` | no gap between the road and the railings of these bridges |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/guardrails.gd -- 4.46R 4.58L 4.9R 5.65L 7.24L 7.91R 8.04L 57.5L 68.2R` | the Rondeau bridge and ramps, the A480 median and the guardrails above drops stop a car crossing the tested edge |

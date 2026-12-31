@@ -251,7 +251,12 @@ class Area:
             house.detailed |= house.in_old_town
             if (house.block or self.character == Character.VALLEY) and house.footprint.area > FLATS_AREA:
                 house.detailed = bool(shapely.distance(house.moved_footprint, axis) < FLATS_DETAILED_WITHIN)
-        streets = self._streets(route) if self.character == Character.FORTIFIED_TOWN else []
+        streets = self._streets(route) if self.name in ("briancon", "sainte_catherine") else []
+        if streets:
+            # Beyond the itinerary the player can still drive right up to a facade.
+            frontages = shapely.STRtree([shapely.LineString(s.points[:, :2]) for s in streets if not s.private])
+            for house in self.houses:
+                house.detailed |= bool(len(frontages.query(house.moved_footprint, "dwithin", distance=18)))
         site = Site(self.houses, self.laser, route.soil, axis, signs, self.character, streets)
         with multiprocessing.get_context("fork").Pool(PROCESSES, _share, (site,)) as pool:
             built = pool.map(_build_house, range(len(self.houses)), chunksize=6)

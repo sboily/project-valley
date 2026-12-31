@@ -7,6 +7,7 @@ const CELL := 96.0
 const IRON := Color("293437")
 const STONE := Color("d7c6a9")
 const IVORY := Color("ede3cd")
+const KERB := Color("b9b3a5")
 
 var frame := Transform3D.IDENTITY  ## x along the frontage, y up, z towards the street
 var _root: Node3D
@@ -46,6 +47,13 @@ func sign(text: String, x: float, y: float, z: float, width: float, height: floa
 	instance.visibility_range_end = 105.0 if text in Grenoble.SHOPS else 240.0
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root.add_child(instance)
+
+
+func bollard(x: float, z: float) -> void:
+	post(x, 0.49, z, 0.094, 1.04, IRON)
+	post(x, 0.92, z, 0.102, 0.07, IVORY)
+	post(x, 1.02, z, 0.127, 0.055, IRON)
+	post(x, 0.155, z, 0.16, 0.16, IRON)
 
 
 func place(kind: String, local: Transform3D, tint: Color) -> void:

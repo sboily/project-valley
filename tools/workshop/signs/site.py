@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import shapely
 
-from workshop.download import corridor
+from workshop.download import briancon, corridor
 from workshop.road.model import Route, Street, StreetSurfaces
 from workshop.shapes.polylines import distances_along
 
@@ -183,7 +183,7 @@ def _kind_of(tags):
 def read_mapped_signs(to_lambert93):
     """{kind: [MappedSign]}: stop, give_way, traffic_signals, crossing, town_limits…"""
     signs, seen = defaultdict(list), set()
-    for file in corridor.files_of("signs"):
+    for file in [*corridor.files_of("signs"), briancon.SHOPS]:
         for element in json.loads(file.read_text(encoding="utf-8"))["elements"]:
             if element["type"] != "node" or element["id"] in seen:
                 continue
