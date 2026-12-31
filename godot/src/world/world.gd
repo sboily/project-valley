@@ -148,10 +148,12 @@ func _welcome_pack(_key: String) -> void:
 
 func _apply_settings() -> void:
 	scenery.apply_settings()
-	var shadow_range := float(Settings.SHADOWS[Settings.value("shadows")][2])
+	var shadows: Array = Settings.SHADOWS[Settings.value("shadows")]
+	var shadow_range: float = shadows[2]
 	RenderingServer.global_shader_parameter_set("shadow_range", shadow_range)
 	for j in players:
 		j.sun.directional_shadow_max_distance = shadow_range
+		j.ambience.ssao_enabled = shadows[4]
 		j.car.stability = Settings.value("stability")
 		_assist(j)
 		if not race.active():  # otherwise, at the end of the race

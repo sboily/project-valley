@@ -69,14 +69,12 @@ func _move_rail(tile: Node3D) -> void:
 		var fresh := ArrayMesh.new()
 		var changed := false
 		for i in mesh.get_surface_count():
-			var data := mesh.surface_get_arrays(i)
+			var data := TileShapes.arrays(mesh, i)
 			var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
 			if _displace(vertices, sign):
 				changed = true
 				data[Mesh.ARRAY_VERTEX] = vertices
-			fresh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
-			fresh.surface_set_material(i, mesh.surface_get_material(i))
-			fresh.surface_set_name(i, mesh.surface_get_name(i))
+			TileShapes.add_surface(fresh, data, mesh.surface_get_name(i), mesh.surface_get_material(i))
 		if changed:
 			part.mesh = fresh
 	for wall: StaticBody3D in tile.find_children("*_wall", "StaticBody3D", true, false):
@@ -219,7 +217,7 @@ func _surface(part: MeshInstance3D) -> void:
 	var mesh: ArrayMesh = part.mesh
 	if mesh.get_surface_count() != 1:
 		return
-	var arrays := mesh.surface_get_arrays(0)
+	var arrays := TileShapes.arrays(mesh, 0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	if _station != UNDER:
 		if not _adjust(vertices, String(part.name).ends_with("_terrain")):
@@ -242,9 +240,7 @@ static func replace_surface(part: MeshInstance3D, arrays: Array) -> void:
 		part.hide()
 		return
 	var fresh := ArrayMesh.new()
-	fresh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	fresh.surface_set_material(0, part.mesh.surface_get_material(0))
-	fresh.surface_set_name(0, part.mesh.surface_get_name(0))
+	TileShapes.add_surface(fresh, arrays, part.mesh.surface_get_name(0), part.mesh.surface_get_material(0))
 	part.mesh = fresh
 
 

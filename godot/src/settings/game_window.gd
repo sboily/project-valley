@@ -4,6 +4,7 @@ extends Node
 ## Tests (GAME_TEST) and runs without a screen leave the window alone.
 
 const TIME_TO_GROW := 1.0  ## for the window to finish changing size (s)
+const LARGE_SCREEN := 3024.0  ## width for which Settings.DISTANCES gives the size of the details (dots)
 
 var _left_alone := DisplayServer.get_name() == "headless" or OS.has_environment("GAME_TEST")
 
@@ -16,7 +17,7 @@ func _ready() -> void:
 	timer.wait_time = TIME_TO_GROW
 	add_child(timer)
 	get_tree().root.size_changed.connect(timer.start)
-	timer.timeout.connect(func() -> void: adopt(DisplayServer.window_get_mode()))
+	timer.timeout.connect(_settle)
 
 
 ## F11, Alt + Enter, or Ctrl + Cmd + F on a Mac.
@@ -24,6 +25,18 @@ static func is_full_screen_shortcut(e: InputEvent) -> bool:
 	if not (e is InputEventKey and e.pressed and not e.echo):
 		return false
 	return e.keycode == KEY_F11 or e.keycode in [KEY_ENTER, KEY_KP_ENTER] and e.alt_pressed or e.keycode == KEY_F and e.ctrl_pressed and e.meta_pressed
+
+
+## The window has finished changing size.
+func _settle() -> void:
+	adopt(DisplayServer.window_get_mode())
+	if not _left_alone:
+		get_viewport().mesh_lod_threshold = smallest_detail(get_tree().root.size.x)
+
+
+## Size of what distant objects may lose, in a picture of this width (dots): never less than one, nothing smaller shows.
+static func smallest_detail(width: float) -> float:
+	return maxf(1.0, Settings.DISTANCES[Settings.value("distance")][3] * width / LARGE_SCREEN)
 
 
 func toggle_full_screen() -> void:
@@ -53,6 +66,7 @@ func apply_picture() -> void:
 	var sharpness := float(Settings.value("sharpness"))
 	get_viewport().scaling_3d_scale = sharpness
 	get_viewport().msaa_3d = Settings.SMOOTHINGS[Settings.value("smoothing")][1]
+	get_viewport().mesh_lod_threshold = smallest_detail(get_tree().root.size.x)
 	# picture computed smaller than the screen: enlarged sharply by the graphics card (MetalFX on a Mac, FSR elsewhere)
 	# instead of being blurred
 	var card := RenderingServer.get_rendering_device()  # null with OpenGL

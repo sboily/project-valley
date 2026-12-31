@@ -5,6 +5,15 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- A smoother drive. The picture no longer freezes for an instant when a new piece of landscape arrives. This needs the next update
+  of the scenery.
+- The villages of the valley of Serre Chevalier are drawn with fewer details from afar, where they could not be seen: about half as many triangles between
+  Le Monêtier-les-Bains and Briançon, with the same update.
+- With the lightest settings, for the most modest computers, the picture takes up to a third less time to draw: low shadows no longer darken the corners, and
+  a near view distance simplifies distant objects sooner.
+
 ## [0.13.0] - 2026-12-31
 
 ### Added

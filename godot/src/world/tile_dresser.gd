@@ -50,9 +50,11 @@ func apply_ranges(tree: SceneTree) -> void:
 func build(scene: PackedScene, files: TileFiles, forest: bool) -> Node3D:
 	var tile: Node3D = scene.instantiate()
 	tile.name = "tile_" + files.name
+	TileShapes.attach(tile, files.things("shapes"))
 	_dress(tile, files)
 	_plant_trees(tile, files, forest)
 	_grenoble.build(tile, files.name)
+	TileShapes.release(tile)
 	return tile
 
 

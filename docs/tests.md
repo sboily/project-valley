@@ -42,6 +42,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/picture_trial.gd` | the settings of the picture chosen behind the loading screen: a fast computer keeps them, a slow one lowers them step by step, nothing goes up |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/packs.gd` | download of the scenery from a small local server; nothing goes out |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/saved_settings.gd` | saved files that are damaged or come from another version |
+| `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/tile_shapes.gd` | nothing asks the graphics card for the triangles of a tile while it is dressed, and the copies read instead are right; the lighter versions of a village only lose what is too thin |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/memory.gd` | what is left behind leaves the memory |
 | `GAME_TEST=1 TRAFFIC=3 Godot HEADLESS --script res://tests/closures.gd` | barrier where the scenery is missing or damaged, notice and download before it |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/side_road.gd -- granon` | a side road (`galibier` without argument): its junction, its kilometres, the barrier of the winter, the traffic that turns off, the race, its pack that arrives while playing |
@@ -86,6 +87,10 @@ script counts as a failure. A test that does not print this last line did not go
 `camera.gd`, `time_of_day.gd`, `two_players.gd`, `race_menu.gd`, `fuel.gd`, `looks.gd`, `steering_wheel.gd`, `horn.gd` (after the kilometre: `92 FOLDER`),
 `radio.gd`, `photos.gd` (followed by kilometres, `63.3 88.9i`; `i` for the inside view) and `cockpit.gd` (followed by `coupe,truck 92 ahead,left`).
 `thumbnails.gd` makes the pictures of the garage again, at 1160x632, in `godot/images/cars/`.
+
+`fluidity.gd` checks nothing either: it times the picture, with nothing else running. `-- places 2.5,48,107` says for each place what the graphics card and
+the processor take; `-- drive 94 20` drives for twenty seconds and lists the pictures that came late, with what happened then. Settings may follow
+(`shadows=0 smoothing=1`), and `SCREEN=2560x1600` draws as many dots as another screen. It needs `--disable-vsync`.
 
 `time_of_day.gd` only passes with a window: it measures the brightness of the picture and the shadow of the mountains.
 

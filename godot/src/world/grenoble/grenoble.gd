@@ -153,7 +153,7 @@ func build(tile: Node3D, name: String) -> void:
 			var kind := mesh.surface_get_name(surface)
 			if kind.begins_with("facade_"):
 				fronts.kind = kind
-				_walls(mesh.surface_get_arrays(surface), corner, nearby, fronts)
+				_walls(TileShapes.arrays(mesh, surface), corner, nearby, fronts)
 	if _crossings.has(name):
 		PedestrianCrossings.new().draw(tile, _crossings[name], blocks)
 	GrenobleRoad.new(blocks).draw(tile, _axis, _width, _step, corner, nearby)

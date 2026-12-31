@@ -8,7 +8,7 @@ static func join_styles(part: MeshInstance3D) -> void:
 	var mesh: ArrayMesh = part.mesh
 	if mesh.get_surface_count() != 1 or mesh.surface_get_name(0) != "paint":
 		return
-	var arrays := mesh.surface_get_arrays(0)
+	var arrays := TileShapes.arrays(mesh, 0)
 	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
 	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]

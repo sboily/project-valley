@@ -49,6 +49,7 @@ TILE_FILES = (
     ("grass", "grass"),
     ("rocks", "rocks"),
     ("objects", "objects"),
+    ("shapes", "shapes"),
     ("snow", "snow"),
 )
 BRANCH_TITLES = {"galibier": "Climb of the Col du Galibier", "granon": "Climb of the Col du Granon"}

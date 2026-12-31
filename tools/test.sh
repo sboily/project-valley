@@ -51,6 +51,7 @@ TESTS=(
 	'packs'
 	'TRAFFIC=1 first_start -'
 	'TRAFFIC=0 picture_trial'
+	'TRAFFIC=0 PASSERS_BY=0 tile_shapes'
 	'TRAFFIC=0 windscreen'
 	'TRAFFIC=0 storm'
 	'TRAFFIC=0 live_weather'

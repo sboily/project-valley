@@ -81,7 +81,7 @@ func draw(tile: Node3D, frames: Dictionary[int, Transform3D], blocks: StreetBloc
 		_erase_bands(part)
 	for suffix in ["_road", "_streets"]:
 		for part: MeshInstance3D in tile.find_children("*" + suffix, "MeshInstance3D", true, false):
-			var faces := part.mesh.get_faces()
+			var faces := TileShapes.faces(part.mesh)
 			for m: int in _frames:
 				_cross(_frames[m], KERBS[m], faces, _levels[m])
 	for m: int in _frames:
@@ -104,7 +104,7 @@ func _erase_bands(part: MeshInstance3D) -> void:
 	var mesh: ArrayMesh = part.mesh
 	if mesh.get_surface_count() != 1 or mesh.surface_get_name(0) != "paint":
 		return
-	var arrays := mesh.surface_get_arrays(0)
+	var arrays := TileShapes.arrays(mesh, 0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
 	var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]

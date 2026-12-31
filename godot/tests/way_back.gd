@@ -201,7 +201,7 @@ func _show_and_hide_the_small_map() -> void:
 	var area := small_map.get_rect()
 	var in_corner: bool = area.position.x < 30.0 and area.end.y < small_map.get_viewport_rect().size.y
 	var below_text: bool = player.hud.get_node("Trip").get_rect().end.y <= area.position.y
-	verify("small map: shown, in the corner", small_map.is_visible_in_tree() and small_map._plan._lines.size() > 2 and in_corner and below_text)
+	verify("small map: shown, in the corner", small_map.is_visible_in_tree() and small_map._plan._drawn.points.size() > 20 and in_corner and below_text)
 	await gestures.tap_key(KEY_I)
 	verify("hidden by its key", not small_map.visible and not settings.value("mini_map"))
 	settings.adjust("mini_map", true)

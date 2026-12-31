@@ -15,6 +15,7 @@ var types := PackedInt32Array()
 var half_widths := PackedFloat32Array()
 var points := PackedVector3Array()
 var names := PackedStringArray()
+var in_use := Mutex.new()  ## held by a background task that reads all this, and while a side road is added
 var _roads := PackedInt32Array()  ## road of each point
 var _grid := {}  ## 128 m cell -> numbers of the segments that start there
 
@@ -27,6 +28,7 @@ func read(file_path: String) -> void:
 	var road_count := file.get_32()
 	var point_count := file.get_32()
 	var lengths := file.get_buffer(road_count * 4).to_int32_array()
+	in_use.lock()
 	var before := types.size()
 	var first := points.size()
 	types.append_array(file.get_buffer(road_count * 4).to_int32_array())
@@ -47,6 +49,7 @@ func read(file_path: String) -> void:
 			_grid[c].append(i)
 		first = after
 	starts.append(first)
+	in_use.unlock()
 
 
 func _slot(p: Vector3) -> Vector2i:

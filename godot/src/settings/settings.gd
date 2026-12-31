@@ -23,7 +23,8 @@ const VALUES := {
 	first_drive = false,  # a journey has been chosen at the first start, and its first drive is still to come: see first_start.gd
 }
 const SPLITS: Array[String] = ["Side by side", "Top and bottom"]  ## layout of the two pictures
-const DISTANCES: Array[Array] = [["Near", 1500.0, 1100.0], ["Standard", 2300.0, 1900.0], ["Far", 3200.0, 2800.0]]  ## name, terrain and villages (m), trees (m)
+## Name, terrain and villages (m), trees (m), size of the details that distant objects may lose (dots of a screen 3,024 dots wide).
+const DISTANCES: Array[Array] = [["Near", 1500.0, 1100.0, 2.4], ["Standard", 2300.0, 1900.0, 1.6], ["Far", 3200.0, 2800.0, 1.0]]
 const GRASSES: Array[Array] = [["Off", 0.0], ["Near", 70.0], ["Standard", 130.0], ["Far", 200.0]]
 const TRAFFICS: Array[Array] = [["None", 0], ["Light", 9], ["Normal", 18], ["Heavy", 32]]  ## cars driving within 900 m
 const PASSERS_BY: Array[Array] = [["None", 0.0], ["Few", 0.45], ["Normal", 1.0], ["Many", 1.8]]  ## share of the usual number of people in the streets
@@ -42,7 +43,8 @@ const WEATHERS: Array[String] = [  ## in the order of weather.gd
 ]
 const FUEL_RATES: Array[Array] = [["Never", 0.0], ["As in real life", 1.0], ["4 times faster", 4.0], ["8 times faster", 8.0]]  ## fuel use: name, multiplier
 const DAMAGES: Array[Array] = [["None", 0.0], ["Light damage", 0.35], ["As in real life", 1.0]]  ## to the car, in collisions: share of what they really do
-const SHADOWS: Array[Array] = [["Low", 2048, 220.0, 1], ["Medium", 4096, 380.0, 3], ["Fine", 8192, 600.0, 3]]  ## name, size of the map, distance (m), softness of the edges
+## Name, size of the map, distance (m), softness of the edges, darker corners where the sky hardly reaches (true or false).
+const SHADOWS: Array[Array] = [["Low", 2048, 220.0, 1, false], ["Medium", 4096, 380.0, 3, true], ["Fine", 8192, 600.0, 3, true]]
 const SMOOTHINGS: Array[Array] = [["None", Viewport.MSAA_DISABLED], ["Light", Viewport.MSAA_2X], ["Maximum", Viewport.MSAA_4X]]  ## of the edges of what is drawn
 
 ## Settings kept as an index in a table.

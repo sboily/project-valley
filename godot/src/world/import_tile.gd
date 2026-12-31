@@ -6,8 +6,11 @@ extends EditorScenePostImport
 ## corrupts its list of materials and starts looping forever ("p_elem->_root" error).
 ##
 ## Also prepares what would be expensive while driving: lighter versions of what is seen from afar, collisions in small
-## pieces.
+## pieces, and next to the tile a copy of the triangles that the game reworks (tile_shapes.gd).
 
+const LIGHTENED: Array[String] = ["village", "pavements", "structures"]  ## made of many separate pieces
+const LARGE := 80000  ## triangles beyond which such a piece is cut into squares
+const SQUARE := 256.0  ## (m)
 const CHUNK := 1400  ## triangles per collision piece: beyond this, the physics engine takes more than a millisecond to store it
 
 
@@ -20,14 +23,35 @@ func _post_import(scene: Node) -> Object:
 				if m:
 					n.mesh.surface_set_name(s, m.resource_name)
 					n.mesh.surface_set_material(s, null)
-			if String(n.name).ends_with("mountain_terrain"):
+			if String(n.name).ends_with("terrain"):
 				n.mesh = _lighten(n.mesh)
+			elif LIGHTENED.any(func(kind: String) -> bool: return String(n.name).ends_with(kind)):
+				_split(n, scene)
+		TileShapes.save(scene, f.replace("/tiles/", "/shapes/").replace(".gltf", ".shapes"))
 		for b: StaticBody3D in scene.find_children("*", "StaticBody3D", true, false):
 			_cut_up(b, scene)
 	elif f.ends_with("/rocks.gltf") or f.ends_with("/objects.gltf") or "/garage/" in f:
 		for n: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 			n.mesh = _lighten(n.mesh)
 	return scene
+
+
+## Cuts a village into squares if it is a large one, and gives each part its lighter versions.
+func _split(whole: MeshInstance3D, scene: Node) -> void:
+	var triangles := 0
+	for s in whole.mesh.get_surface_count():
+		triangles += whole.mesh.surface_get_array_index_len(s) / 3
+	var parts: Array[ArrayMesh] = [whole.mesh]
+	if triangles > LARGE:
+		parts = LighterMesh.split(whole.mesh, SQUARE)
+	for k in range(1, parts.size()):
+		var part := MeshInstance3D.new()
+		part.name = String(whole.name).insert(String(whole.name).rfind("_"), "_part%d" % k)
+		part.transform = whole.transform
+		part.mesh = LighterMesh.of(parts[k])
+		whole.get_parent().add_child(part)
+		part.owner = scene
+	whole.mesh = LighterMesh.of(parts[0])
 
 
 ## The same mesh with simpler and simpler versions, which Godot picks by distance (less than one pixel of difference on

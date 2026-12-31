@@ -114,6 +114,7 @@ func _fill_the_screen() -> void:
 	var share := sqrt(float(whole.x) * whole.y / maxf(float(window.size.x) * window.size.y, 1.0))
 	window.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	window.scaling_3d_scale = clampf(share, 1.0, 4.0) * float(Settings.value("sharpness"))
+	window.mesh_lod_threshold = GameWindow.smallest_detail(whole.x) * window.size.x / maxf(whole.x, 1.0)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # changing a setting has put it back
 
 
@@ -121,5 +122,6 @@ func _put_back() -> void:
 	RenderingServer.viewport_set_measure_render_time(_screen(), false)
 	_world.get_tree().root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	_world.get_tree().root.scaling_3d_scale = Settings.value("sharpness")
+	_world.get_tree().root.mesh_lod_threshold = GameWindow.smallest_detail(_world.get_tree().root.size.x)
 	Settings.window.apply_picture()
 	print("Picture: %s ms, step %d of %d" % [costs.map(func(cost: float) -> String: return "%.1f" % cost), step + 1, STEPS.size()])

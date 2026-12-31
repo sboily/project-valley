@@ -168,6 +168,16 @@ pictures counts too, and the faster of the two is right; and the runs with `GAME
 To keep the game smooth:
 
 - Collisions are cut into pieces of 1,400 triangles at import (`import_tile.gd`): in one block, each tile froze the picture for up to 40 ms.
+- While a tile is dressed, never ask a mesh for its triangles (`surface_get_arrays()`, `get_faces()`): the graphics card finishes the picture under way
+  first, and one picture is lost, 10 ms or more, even when a background task asks. `import_tile.gd` keeps a copy of what the game reworks (paint, signs,
+  guardrails, streets, fronts of Grenoble) in `assets/shapes/`, and `TileShapes` reads it: `arrays()`, `faces()`, and `add_surface()` for a mesh that
+  replaces another one. `tests/tile_shapes.gd` checks that nobody asks.
+- A village has up to 600,000 triangles, and shows from 7 km away. `lighter_mesh.gd` prepares four lighter versions at import, without what would be
+  thinner than a quarter of a dot, and cuts the largest villages into squares of 256 m, which are chosen one by one. Godot picks the version by distance:
+  `Settings.DISTANCES` says how large the details lost may be on the screen.
+- The roads of the small map are gathered by a background task (`road_plan.gd`), and drawn as one list of triangles: in a town, that took 5 ms every 170 m.
+- To find what is slow: `tests/fluidity.gd` times places, or a drive, picture by picture. Compare two versions by turns, with pauses: a laptop that
+  heats up draws the same picture up to twice as slowly after a few minutes.
 - After a change in `import_tile.gd`, Godot does not import anything again by itself: delete `godot/.godot/imported/*.gltf-*.md5` and
   `*.glb-*.md5`, `touch godot/assets/{tiles,scenery}/*.gltf godot/assets/garage/*.glb`, then open the project again.
 - Never call `load()` in a background task (`WorkerThreadPool`): Godot 4.8 then keeps the file in memory until the game ends. `_picture()`

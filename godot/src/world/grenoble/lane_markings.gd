@@ -805,7 +805,7 @@ func _remove_overlap(part: MeshInstance3D, corner: Vector3, axis: PackedVector3A
 	var mesh: ArrayMesh = part.mesh
 	if mesh.get_surface_count() != 1 or mesh.surface_get_name(0) != "paint":
 		return
-	var arrays := mesh.surface_get_arrays(0)
+	var arrays := TileShapes.arrays(mesh, 0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var kept := PackedInt32Array()

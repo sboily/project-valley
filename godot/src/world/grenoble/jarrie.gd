@@ -51,7 +51,7 @@ static func clad(mesh: ArrayMesh, site: Transform3D) -> ArrayMesh:
 	var local := site.inverse()
 	for i in mesh.get_surface_count():
 		var kind := mesh.surface_get_name(i)
-		var arrays := mesh.surface_get_arrays(i)
+		var arrays := TileShapes.arrays(mesh, i)
 		if kind.begins_with("facade_") or kind in ["roof_tile", "roof_slate"]:
 			var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -68,13 +68,11 @@ static func clad(mesh: ArrayMesh, site: Transform3D) -> ArrayMesh:
 				target.append(c)
 			if not works.is_empty():
 				arrays[Mesh.ARRAY_INDEX] = works
-				fresh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-				fresh.surface_set_name(fresh.get_surface_count() - 1, "works")
+				TileShapes.add_surface(fresh, arrays.duplicate(), "works", null)
 			if town.is_empty():
 				continue
 			arrays[Mesh.ARRAY_INDEX] = town
-		fresh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		fresh.surface_set_name(fresh.get_surface_count() - 1, kind)
+		TileShapes.add_surface(fresh, arrays, kind, null)
 	return fresh
 
 
@@ -358,7 +356,7 @@ static func clear_signal(tile: Node3D, road: Transform3D) -> void:
 		var copy := ArrayMesh.new()
 		for i in mesh.get_surface_count():
 			var kind := mesh.surface_get_name(i)
-			var arrays := mesh.surface_get_arrays(i)
+			var arrays := TileShapes.arrays(mesh, i)
 			if kind in ["light_pole", "lights"]:
 				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
@@ -369,8 +367,5 @@ static func clear_signal(tile: Node3D, road: Transform3D) -> void:
 				if kept.is_empty():
 					continue
 				arrays[Mesh.ARRAY_INDEX] = kept
-			copy.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-			var k := copy.get_surface_count() - 1
-			copy.surface_set_material(k, mesh.surface_get_material(i))
-			copy.surface_set_name(k, kind)
+			TileShapes.add_surface(copy, arrays, kind, mesh.surface_get_material(i))
 		part.mesh = copy
