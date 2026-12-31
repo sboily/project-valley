@@ -8,9 +8,9 @@ The game first asks where to go. Each journey says how much it downloads and how
 
 | Journey | Road | To download | On the disk |
 | --- | --- | --- | --- |
-| Serre Chevalier | Villar-d'Arêne → Briançon, over the Col du Lautaret | 3.0 GB | 4.4 GB |
-| Leaving Grenoble | Grenoble → Vizille | 2.3 GB | 3.6 GB |
-| The whole route | Grenoble → Briançon, 116 km | 6.8 GB | 8.9 GB |
+| Serre Chevalier | Villar-d'Arêne → Briançon, over the Col du Lautaret | 3.1 GB | 4.5 GB |
+| Leaving Grenoble | Grenoble → Vizille | 2.0 GB | 3.3 GB |
+| The whole route | Grenoble → Briançon, 116 km | 6.5 GB | 8.6 GB |
 
 “Choose the stretches one by one” shows the list instead. Then get ready while the scenery comes: car, paint, number plate, season and time of the
 departure. The Drive button lights up as soon as the first stretch is there; the rest joins the game while you drive. If you close the game, the download
@@ -50,7 +50,7 @@ scenery is used once the game has restarted: the button of the scenery page does
 
 **Which version do I have?** Open Settings and controls > About to see the installed version, the credits and the licences.
 The version also appears at the bottom right of the home, pause and scenery screens and in the window title. Include the full number,
-such as "Version 0.13.0, scenery 15", when you report a problem.
+such as "Version 0.14.0, scenery 16", when you report a problem.
 
 ## Controls
 
@@ -193,7 +193,7 @@ in the way. It is offered in the race page, in the two players page and in Setti
 
 ## The Col du Galibier
 
-At the Col du Lautaret, the D 902 leaves the route for the Col du Galibier: 8.9 km of hairpins up to 2642 m. It is a scenery of its own (225 MB), which
+At the Col du Lautaret, the D 902 leaves the route for the Col du Galibier: 8.9 km of hairpins up to 2642 m. It is a scenery of its own (230 MB), which
 nobody has to download: Menu > Scenery > "Climb of the Col du Galibier". It needs the stretch from La Grave to Le Monêtier.
 
 Turn off at the Lautaret, pick a start on the map (the road is yellow), or run the race "Climb of the Col du Galibier": 8.3 km and 570 m of climb. The
@@ -205,7 +205,7 @@ In winter the road is closed, as it is every year: a barrier stops it at the Lau
 ## The Col du Granon
 
 At the roundabout of Chantemerle, follow Saint-Chaffrey: the small road of the Granon climbs through Villard-Laté up to 2413 m, 11.7 km at 9 % on average, and
-ends at the car park of the pass, among its barracks. It is another scenery of its own (205 MB): Menu > Scenery > "Climb of the Col du Granon". It needs the
+ends at the car park of the pass, among its barracks. It is another scenery of its own (275 MB): Menu > Scenery > "Climb of the Col du Granon". It needs the
 stretch from Le Monêtier to Briançon.
 
 The real road is narrow, without a single painted line. It is 5 metres wide in the game, one more than in reality, so that cars can pass each other. The real one

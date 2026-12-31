@@ -12,14 +12,14 @@ Briançon et sa vieille ville dans les remparts de Vauban), prêts pour Godot 4.
 
 | Voyage | Route | À télécharger | Sur le disque |
 | --- | --- | --- | --- |
-| Serre Chevalier | Villar-d'Arêne → Briançon, par le col du Lautaret | 3,0 Go | 4,4 Go |
-| Au départ de Grenoble | Grenoble → Vizille | 2,3 Go | 3,6 Go |
-| Le trajet entier | Grenoble → Briançon, 116 km | 6,8 Go | 8,9 Go |
+| Serre Chevalier | Villar-d'Arêne → Briançon, par le col du Lautaret | 3,1 Go | 4,5 Go |
+| Au départ de Grenoble | Grenoble → Vizille | 2,0 Go | 3,3 Go |
+| Le trajet entier | Grenoble → Briançon, 116 km | 6,5 Go | 8,6 Go |
 
 « Choisir les tronçons un par un » montre la liste à la place. Pendant que le décor arrive, on se prépare : voiture, peinture, plaque, saison
 et heure du départ. Le bouton « Rouler » s'allume dès que le premier tronçon est là, et la suite s'ajoute pendant qu'on roule. Si on ferme le jeu, le
 téléchargement reprend au lancement suivant. Le jeu cherche ensuite, en quelques secondes, les réglages de l'image que l'ordinateur tient à 60 images par
-seconde, et le voyage commence par un film. La radio (0,2 Go) et les montées du col du Galibier (225 Mo) et du col du Granon (205 Mo) s'ajoutent à
+seconde, et le voyage commence par un film. La radio (0,2 Go) et les montées du col du Galibier (230 Mo) et du col du Granon (275 Mo) s'ajoutent à
 part, si on veut : Menu > Décor.
 
 Là où le décor manque, une barrière ferme la route. Le jeu prévient trois kilomètres avant : la touche E (B à la manette) télécharge la suite sans
@@ -29,7 +29,7 @@ s'arrêter, et la barrière disparaît quand elle est là.
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
 à part, depuis le jeu : « Décor : mise à jour » apparaît dans le menu, seul ce qui a changé est téléchargé, puis un
 bouton redémarre le jeu pour s'en servir.
-Le numéro de version (« Version 0.13.0, décor 15 ») figure en bas à droite de l'accueil, de la pause et de la page du décor,
+Le numéro de version (« Version 0.14.0, décor 16 ») figure en bas à droite de l'accueil, de la pause et de la page du décor,
 ainsi que dans le titre de la fenêtre. L'onglet « À propos » de « Réglages et commandes » regroupe la version, les crédits et les licences.
 
 **Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
@@ -194,7 +194,7 @@ route, juste derrière le joueur 1 et à la même allure. La distance de l'autre
 
 ## Le col du Galibier
 
-Au col du Lautaret, la D 902 part vers le col du Galibier : 8,9 km de lacets jusqu'à 2 642 m. C'est un décor à part (225 Mo), que personne n'est obligé de
+Au col du Lautaret, la D 902 part vers le col du Galibier : 8,9 km de lacets jusqu'à 2 642 m. C'est un décor à part (230 Mo), que personne n'est obligé de
 télécharger : Menu > Décor > « Montée du col du Galibier ». Il lui faut le tronçon de La Grave au Monêtier.
 
 - **Y aller** : tourner au Lautaret, choisir un départ sur la carte (la route est en jaune), ou faire la course « Montée du col du Galibier ». Le tableau de
@@ -206,7 +206,7 @@ télécharger : Menu > Décor > « Montée du col du Galibier ». Il lui faut le
 ## Le col du Granon
 
 Au rond-point de Chantemerle, prendre la direction de Saint-Chaffrey : la petite route du Granon monte par Villard-Laté jusqu'à 2 413 m, 11,7 km à 9 % de
-moyenne, et s'arrête au parking du col, au milieu des casernes. C'est aussi un décor à part (205 Mo) : Menu > Décor > « Montée du col du Granon ». Il lui faut le
+moyenne, et s'arrête au parking du col, au milieu des casernes. C'est aussi un décor à part (275 Mo) : Menu > Décor > « Montée du col du Granon ». Il lui faut le
 tronçon du Monêtier à Briançon.
 
 - La vraie route est étroite, sans aucune ligne peinte. Elle fait 5 mètres de large dans le jeu, un mètre de plus qu'en vrai, pour qu'on puisse se croiser.

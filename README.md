@@ -39,9 +39,9 @@ town of Briançon inside the ramparts of Vauban.
 1. Download **[Project Valley for Mac](https://github.com/sboily/project-valley/releases/latest)** (`.dmg`, 30 MB). It needs a Mac with an
    Apple processor (M1 or later). It has only been tried on an M5 Max so far: tell us how it runs on yours.
 2. Open it, drag the game into Applications, and start it.
-3. Choose a journey: Serre Chevalier (3.0 GB to download), Leaving Grenoble (2.3 GB) or the whole route (6.8 GB, 8.9 GB on the disk). Pick your car while
+3. Choose a journey: Serre Chevalier (3.1 GB to download), Leaving Grenoble (2.0 GB) or the whole route (6.5 GB, 8.6 GB on the disk). Pick your car while
    the scenery comes: you can drive as soon as the first stretch is there, and the rest follows while you play. The radio (0.2 GB) and two side roads are optional.
-   The climbs of the Col du Galibier (225 MB) and of the Col du Granon (205 MB) are side roads that you can add or not.
+   The climbs of the Col du Galibier (230 MB) and of the Col du Granon (275 MB) are side roads that you can add or not.
 
 ### On Linux or Windows, or from the code
 

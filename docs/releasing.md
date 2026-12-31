@@ -5,7 +5,7 @@ The program and the scenery live their own lives, each with its own releases of 
 | Release | Content | When | What players see |
 | --- | --- | --- | --- |
 | `v0.1.0`, `v0.1.1`… | the program: a disk image for the Mac, about 30 MB | the game changes | "New version available" on the home screen, which opens the download page |
-| `scenery-1`, `scenery-2`… | what changed in each pack: from a few kilobytes to 900 MB | the scenery changes | "Scenery: update" on the home screen; the game downloads and installs it |
+| `scenery-1`, `scenery-2`… | what changed in each pack: from a few kilobytes to 1 GB | the scenery changes | "Scenery: update" on the home screen; the game downloads and installs it |
 
 Both notices come from one file of this repository, `packs/5.json`, which the game reads at every start: the latest version of the program, and
 the list of the packs, with the release where each of their files is. Nothing changes for the players until that file is pushed, so it always comes

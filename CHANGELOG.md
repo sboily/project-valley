@@ -3,13 +3,13 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.14.0] - 2026-12-31
 
 ### Added
 
-- **The whole town of Briançon**, below the ramparts, to drive around freely: its streets, more than a hundred shops with their windows and signs, Sainte-Catherine, and the
+- **The whole town of Briançon** (scenery 16), below the ramparts, to drive around freely: its streets, more than a hundred shops with their windows and signs, Sainte-Catherine, and the
   station with its forecourt, its platforms and its train. The railway crosses the town, with its level crossing and its bridges. Two local buses go round from
-  stop to stop. Four places of the town are on the map (M), to start from. This needs the next update of the scenery.
+  stop to stop. Four places of the town are on the map (M), to start from.
 - Two more kinds of race, on every course, alone or with two players: Menu > Race > Kind of race.
 - **Elimination**: up to 24 cars at the start, and checkpoints along the road. At each one, as soon as enough cars have gone through, those still behind are out; the last
   four race for the win. How many start (12 to 24) and how many go out each time (2 to 6) can be chosen. The number of the place turns red when it is not enough to go on.
@@ -33,10 +33,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - The times from 0 to 100 km/h shown for the cars were too long: they counted the moment it took to come out of reverse.
 - The brake lights are bright, with a glow that shows by day too, on the cars of the players, their opponents and the traffic.
 - In the race page, a race whose scenery is missing says so, and its start button leads to the download.
-- A smoother drive. The picture no longer freezes for an instant when a new piece of landscape arrives. This needs the next update
-  of the scenery.
+- A smoother drive. The picture no longer freezes for an instant when a new piece of landscape arrives. This needs
+  scenery 16.
 - The villages of the valley of Serre Chevalier are drawn with fewer details from afar, where they could not be seen: about half as many triangles between
-  Le Monêtier-les-Bains and Briançon, with the same update.
+  Le Monêtier-les-Bains and Briançon, with scenery 16 too.
 - With the lightest settings, for the most modest computers, the picture takes up to a third less time to draw: low shadows no longer darken the corners, and
   a near view distance simplifies distant objects sooner.
 - The pointer of the mouse only shows when it is of use: in the menus, once the mouse moves. A key, a gamepad or the steering wheel hides it, and it no longer stays
@@ -54,8 +54,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   ahead of them, the opponents in between come closer in the same order, and in a race against the clock the road that was skipped is counted in their time. A race in which
   someone was brought back gives them no best time.
 - Split screen: the news of a race, the messages and the names of the buttons fit in the half of each player, on two lines if need be, and no longer cover the small map.
-- A flower tub stood in the middle of the road in Le Monêtier-les-Bains, in front of the post office. It is on the pavement with the next update of the scenery.
+- A flower tub stood in the middle of the road in Le Monêtier-les-Bains, in front of the post office. It is on the pavement with scenery 16.
 - In a race, opponents who were wedged together in a hairpin stood there for several seconds. The first one now slips out of the crowd, and the others follow.
+- In a race with traffic, an oncoming car could stop nose to nose with the first car of the starting grid, which stayed behind it. The others now keep their distance from the grid.
+- An opponent who is out of an elimination race no longer vanishes in front of the player: they pull over first.
+- Quitting during a flight in the microlight could turn the car round: "Continue" now finds it facing the way it was left.
 - The V12 supercar had no rear light to be seen, and the old truck only the left one. Those of the vans and of the minibus were hidden at the edge of the bodywork.
 - The last trip before quitting was written down twice in the logbook, and counted twice in its totals. Those already doubled are put right.
 
