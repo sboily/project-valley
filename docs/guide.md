@@ -218,6 +218,10 @@ The main road ends at the Champ de Mars, in front of the ramparts. To visit the 
 Pignerol gate and drive down the Grande Rue, with its stream in the middle, or choose a start in its streets on the map. Every street wide
 enough for a car is open: Place d'Armes, the collegiate church, Rue du Temple, the Embrun gate, and the Asfeld bridge high above the Durance.
 
+The rest of the town, below, is open too: Sainte-Catherine with its shops, the station with its platforms and its train, the railway, its level crossing and
+its bridges. Two local buses go round from the station to the centre and back. On the map, zoom in on the town to start from the station (Gare de Briançon),
+Place de l'Europe, the gondola of Le Prorel or the bridge of Cervières.
+
 ## Waterfalls
 
 Two waterfalls can be seen, and heard, from the road. Le Voile de la Mariée ("the bridal veil"), also called Cascade de la Pisse, falls 230 m from the

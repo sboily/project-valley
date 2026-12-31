@@ -265,6 +265,9 @@ La route principale se termine au Champ de Mars, devant les remparts. Pour visit
 et descendre la Grande Rue, « la Grande Gargouille », avec son ruisseau au milieu ; ou choisir un départ dans ses rues sur la carte. Toutes les rues
 où une voiture passe sont ouvertes : place d'Armes, collégiale, rue du Temple, porte d'Embrun, pont d'Asfeld au-dessus des gorges de la Durance.
 
+Le reste de la ville, en bas, est ouvert aussi : Sainte-Catherine et ses commerces, la gare avec ses quais et son train, la voie ferrée, son passage à niveau et ses ponts. Deux bus de ville tournent de la gare au centre.
+Sur la carte, en zoomant sur la ville, on peut partir de la gare, de la place de l'Europe, du télécabine du Prorel ou du pont de Cervières.
+
 ## Les cascades
 
 Deux cascades se voient, et s'entendent, depuis la route. Le Voile de la Mariée, ou cascade de la Pisse, tombe de 230 m de la falaise de Mizoën, peu après

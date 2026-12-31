@@ -7,6 +7,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Added
 
+- **The whole town of Briançon**, below the ramparts, to drive around freely: its streets, more than a hundred shops with their windows and signs, Sainte-Catherine, and the
+  station with its forecourt, its platforms and its train. The railway crosses the town, with its level crossing and its bridges. Two local buses go round from
+  stop to stop. Four places of the town are on the map (M), to start from. This needs the next update of the scenery.
 - Two more kinds of race, on every course, alone or with two players: Menu > Race > Kind of race.
 - **Elimination**: up to 24 cars at the start, and checkpoints along the road. At each one, as soon as enough cars have gone through, those still behind are out; the last
   four race for the win. How many start (12 to 24) and how many go out each time (2 to 6) can be chosen. The number of the place turns red when it is not enough to go on.
@@ -52,6 +55,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   someone was brought back gives them no best time.
 - Split screen: the news of a race, the messages and the names of the buttons fit in the half of each player, on two lines if need be, and no longer cover the small map.
 - A flower tub stood in the middle of the road in Le Monêtier-les-Bains, in front of the post office. It is on the pavement with the next update of the scenery.
+- In a race, opponents who were wedged together in a hairpin stood there for several seconds. The first one now slips out of the crowd, and the others follow.
 - The V12 supercar had no rear light to be seen, and the old truck only the left one. Those of the vans and of the minibus were hidden at the edge of the bodywork.
 - The last trip before quitting was written down twice in the logbook, and counted twice in its totals. Those already doubled are put right.
 
