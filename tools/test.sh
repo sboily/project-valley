@@ -48,6 +48,8 @@ TESTS=(
 	'menus -'
 	'TRAFFIC=2 PASSERS_BY=2 HOUR=9 departure'
 	'packs'
+	'TRAFFIC=1 first_start -'
+	'TRAFFIC=0 picture_trial'
 	'TRAFFIC=0 windscreen'
 	'TRAFFIC=0 storm'
 	'TRAFFIC=0 live_weather'

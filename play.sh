@@ -12,7 +12,7 @@ if [ -z "$engine" ]; then
     exit 1
 fi
 # First start, or files changed since the last one (git pull): Godot has to prepare them.
-if [ ! -e .godot/prepared ] || [ -n "$(find project.godot src shaders locale fonts assets/tiles assets/scenery -type f -newer .godot/prepared 2>/dev/null | head -1)" ]; then
+if [ ! -e .godot/prepared ] || [ -n "$(find project.godot src shaders locale fonts images assets/tiles assets/scenery -type f -newer .godot/prepared 2>/dev/null | head -1)" ]; then
     echo "Preparing the game files. The first time, this can take a while…"
     log=$("$engine" --headless --path "$PWD" --import 2>&1) || { echo "$log" >&2; exit 1; }
     touch .godot/prepared

@@ -8,10 +8,22 @@ Briançon et sa vieille ville dans les remparts de Vauban), prêts pour Godot 4.
 ## Jouer
 
 **Sur un Mac** (processeur Apple, M1 ou plus récent) : télécharger [Project Valley pour Mac](https://github.com/sboily/project-valley/releases/latest)
-(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il propose alors de télécharger le décor, tronçon par tronçon : 960 Mo
-pour les voitures et les montagnes lointaines, puis de 720 à 1 330 Mo par tronçon. Un seul suffit pour rouler. Tout le décor : 6,8 Go à
-télécharger, 8,7 Go sur le disque, plus 0,2 Go pour la radio. Les montées du col du Galibier (225 Mo) et du col
-du Granon (205 Mo) s'ajoutent à part, si on veut.
+(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il demande d'abord où partir :
+
+| Voyage | Route | À télécharger | Sur le disque |
+| --- | --- | --- | --- |
+| Serre Chevalier | Villar-d'Arêne → Briançon, par le col du Lautaret | 3,0 Go | 4,4 Go |
+| Au départ de Grenoble | Grenoble → Vizille | 2,3 Go | 3,6 Go |
+| Le trajet entier | Grenoble → Briançon, 116 km | 6,8 Go | 8,9 Go |
+
+« Choisir les tronçons un par un » montre la liste à la place. Pendant que le décor arrive, on se prépare : voiture, peinture, plaque, saison
+et heure du départ. Le bouton « Rouler » s'allume dès que le premier tronçon est là, et la suite s'ajoute pendant qu'on roule. Si on ferme le jeu, le
+téléchargement reprend au lancement suivant. Le jeu cherche ensuite, en quelques secondes, les réglages de l'image que l'ordinateur tient à 60 images par
+seconde, et le voyage commence par un film. La radio (0,2 Go) et les montées du col du Galibier (225 Mo) et du col du Granon (205 Mo) s'ajoutent à
+part, si on veut : Menu > Décor.
+
+Là où le décor manque, une barrière ferme la route. Le jeu prévient trois kilomètres avant : la touche E (B à la manette) télécharge la suite sans
+s'arrêter, et la barrière disparaît quand elle est là.
 
 **Mises à jour** : quand une nouvelle version du jeu est sortie, l'accueil le dit en haut à droite, et le bouton ouvre la page de téléchargement.
 Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
@@ -29,7 +41,8 @@ tout de suite. La liste de gauche mène directement aux villes et villages.
 « Départ — Grenoble » ouvre le voyage vers Serre Chevalier par une cinématique de 34 secondes. La voiture vous attend
 sur le cours Lafontaine. Pour prendre le volant tout de suite, cliquez sur « Passer », appuyez sur Entrée ou Échap,
 ou utilisez A ou B à la manette (Croix ou Rond sur PlayStation). Une reprise de partie ou un départ depuis la carte
-vous donne directement le volant. Le premier départ est réglé à 9 h. Vous pouvez choisir une autre heure avant de partir.
+vous donne directement le volant. Si le décor de Grenoble n'est pas installé, le départ se fait au premier endroit ouvert, par exemple
+Villar-d'Arêne, qui a son propre film. Le premier départ est réglé à 9 h. Vous pouvez choisir une autre heure avant de partir.
 
 Depuis le bouton jaune, appuyez sur la flèche droite du clavier ou de la croix directionnelle pour accéder au carnet de route,
 puis à « Changer de voiture » et à « Heure et météo ». Dans les réglages, les flèches gauche et droite changent la valeur sélectionnée.
@@ -52,7 +65,7 @@ Ctrl + Cmd + F et le bouton vert de la fenêtre agrandissent aussi l'image. Le j
 | Clignotant gauche, droit (encore une fois : éteint) | B, N | croix directionnelle gauche, droite, appui bref |
 | Feux de détresse | J | croix directionnelle haut, appui bref |
 | Avancer, reculer l'heure : dix minutes, ou en continu si on maintient | H, G | à choisir dans les réglages |
-| Faire le plein à une pompe, appeler l'assistance en panne sèche, appeler la dépanneuse | E | B / rond |
+| Faire le plein à une pompe, appeler l'assistance en panne sèche, appeler la dépanneuse, télécharger la suite avant une route fermée | E | B / rond |
 | Remettre sur la route, là où on l'a quittée et dans le sens où l'on roulait | R | croix directionnelle bas |
 | Afficher ou cacher la petite carte ronde | I | à choisir dans les réglages |
 | Carte | M | Select / Back |
@@ -360,7 +373,8 @@ changent le caractère, gauche et droite la place. À deux joueurs, chacun a la 
 
 ## Si l'image ralentit
 
-Menu > Réglages > Affichage : baisser d'abord la finesse de l'image et la distance d'affichage, puis les ombres, l'herbe et les rétroviseurs.
+Menu > Réglages > Affichage > « Régler l'image pour cet ordinateur » : le jeu chronomètre le paysage là où l'on est et baisse ce qu'il faut pour tenir 60 images
+par seconde en plein écran. À la main : baisser d'abord le lissage des contours, puis les ombres, la finesse de l'image, l'herbe et les rétroviseurs.
 Sous la finesse maximale, l'image est calculée plus petite, puis agrandie avec netteté.
 
 ## Pour aller plus loin

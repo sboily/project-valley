@@ -4,7 +4,6 @@ extends MenuPage
 
 const LEFT := 62
 const WIDTH := 395
-const BACK_TO_START := 0.07  ## closer than this to the start, the car stays where it is (km)
 
 var _full_screen: Button
 var _scenery: Button  ## only when the scenery is downloaded
@@ -120,14 +119,14 @@ func _driving_buttons() -> Array[Button]:
 func _start_buttons() -> Array[Button]:
 	var buttons: Array[Button] = []
 	var last: Array = Settings.last_position
-	var start := _world.placement.first_open_km()
+	var start := _world.placement.departure_km()
 	var place := _world.place_name_at(_world.points[roundi(start * 1000.0 / float(_world.route.step))])
 	var depart := tr("Start from %s") % place
 	if last.is_empty():
-		buttons.append(_drive(depart, _start_at.bind(start)))
+		buttons.append(_drive(depart, _menu.depart.bind(start)))
 	else:
 		buttons.append(_drive(tr("Continue at %s") % last[3] if last[3] != "" else tr("Continue"), _menu.close))
-		buttons.append(_action(depart, _start_at.bind(start), MenuIcons.START))
+		buttons.append(_action(depart, _menu.depart.bind(start), MenuIcons.START))
 	return buttons
 
 
@@ -171,15 +170,6 @@ func _scenery_text() -> String:
 		var key: String = Packs.missing()[0]
 		return tr("%s: download, %s") % [tr(str(Packs.find(key).title)), PackRow.bytes(Packs.remaining([key]))]
 	return tr("Scenery (%d of %d installed)") % [there, Packs.sections().size()]
-
-
-func _start_at(km: float) -> void:
-	if is_equal_approx(km, Placement.GRENOBLE):
-		_menu.leave_grenoble()
-		return
-	_menu.close()
-	if absf(_world.players[0].km() - km) > BACK_TO_START or _world.players[0].gap > 30.0:
-		_menu.skip(_world.placement.go_to.bind(km))
 
 
 func _put_back() -> void:

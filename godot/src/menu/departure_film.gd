@@ -1,11 +1,12 @@
 class_name DepartureFilm
 extends Control
-## Opening sequence for an explicit Grenoble departure. The car stays parked while the city moves.
+## Opening sequence of a departure, as its story tells it. The car stays parked while everything around it moves.
 ## Use the player's actual vehicle, sound buses, weather and light. Nothing in this sequence is saved.
 
+var story: DepartureStory
 var elapsed := 0.0
 var _menu: Menu
-var _city: Array[Node]
+var _surroundings: Array[Node]
 var _started := false
 var _starter: AudioStreamPlayer
 var _idle: AudioStreamPlayer
@@ -21,7 +22,7 @@ func _init(menu: Menu) -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 	hide()
 	var world := menu.world
-	_city = [world.passers_by, world.traffic, world.road_sounds]
+	_surroundings = [world.passers_by, world.traffic, world.road_sounds]
 	_wind = Voice.create("wind", "Ambience")
 	_starter = Voice.create("starter", "Engine")
 	var engine: String = world.car.spec.sound
@@ -35,7 +36,8 @@ func _init(menu: Menu) -> void:
 		label.add_theme_color_override("font_shadow_color", Color.BLACK)
 		label.add_theme_constant_override("shadow_offset_y", 2)
 		add_child(label)
-	_title = MainPage.Heading.new(true, "Grenoble   →   Serre Chevalier")
+	story = DepartureStory.at(world)
+	_title = MainPage.Heading.new(true, story.goal)
 	add_child(_title)
 	_skip = Look.button(tr("Skip"), menu.close, 16, 8)
 	_skip.icon = MenuIcons.icon(MenuIcons.START)
@@ -48,27 +50,29 @@ func _process(delta: float) -> void:
 		return
 	if not _started:
 		_started = true
-		for part in _city:
+		for part in _surroundings:
 			part.process_mode = PROCESS_MODE_ALWAYS
-		_location.text = "GRENOBLE     /     " + _menu.world.day_cycle.text()
+		_menu.world.traffic.held_back = true
+		_location.text = "     /     ".join([story.place.to_upper(), _menu.world.day_cycle.text()].filter(func(x: String) -> bool: return x != ""))
 		show()
 	var before := elapsed
 	elapsed += delta
-	if elapsed >= DepartureShots.END:
+	if elapsed >= story.end:
 		_menu.close()
 		return
-	if before < DepartureShots.IGNITION and elapsed >= DepartureShots.IGNITION:
+	if before < story.ignition and elapsed >= story.ignition:
 		_starter.play()
 	Voice.hold(_wind, 0.115 * (1.0 - smoothstep(5, 14, elapsed)), 0.68)
-	var firing := elapsed - DepartureShots.IGNITION
+	var firing := elapsed - story.ignition
 	Voice.hold(_idle, smoothstep(0.5, 0.88, firing) * 0.72, 1.0 + 0.74 * (1.0 - smoothstep(0.9, 2.8, firing)))
 	_captions()
 	queue_redraw()
 
 
 func stop() -> void:
-	for part in _city:
+	for part in _surroundings:
 		part.process_mode = PROCESS_MODE_PAUSABLE
+	_menu.world.traffic.held_back = false
 	_wind.stop()
 	_starter.stop()
 	_idle.stop()
@@ -76,35 +80,27 @@ func stop() -> void:
 	queue_free()
 
 
-func _fade(start: float, end: float) -> float:
-	return smoothstep(start, start + 0.6, elapsed) * (1.0 - smoothstep(end - 0.6, end, elapsed))
+func _fade(shown: Vector2) -> float:
+	return smoothstep(shown.x, shown.x + 0.6, elapsed) * (1.0 - smoothstep(shown.y - 0.6, shown.y, elapsed))
 
 
 func _captions() -> void:
 	_location.position = Vector2(64, size.y - 153)
-	_location.modulate.a = _fade(0.9, 6.6)
+	_location.modulate.a = _fade(story.place_shown)
 	_title.position = Vector2(64, 112)
-	_title.modulate.a = _fade(21.0, 25.9)
+	_title.modulate.a = _fade(story.title_shown)
 	_skip.position = size - _skip.size - Vector2(32, 10)
-	_skip.visible = elapsed < 32.5
-	if elapsed < 7:
-		_caption(tr("The boot barely closed. Our holiday starts here."), 1.6, 6.6)
-	elif elapsed < 14:
-		_caption(tr("The keys to the chalet are waiting for us in Serre Chevalier."), 7.35, 13.55)
-	elif elapsed < 20:
-		_caption(tr("First the Oisans valley, then over the Col du Lautaret."), 14.25, 19.8)
-	else:
-		_caption(tr("Next stop, the mountains."), 28.1, 32.35)
-
-
-func _caption(words: String, start: float, end: float) -> void:
-	_line.text = words
+	_skip.visible = elapsed < story.end - 1.5
 	_line.position = Vector2(64, size.y - 116)
-	_line.modulate.a = _fade(start, end)
+	_line.modulate.a = 0.0
+	for line in story.lines:
+		if elapsed >= line[1] and elapsed < line[2]:
+			_line.text = line[0]
+			_line.modulate.a = _fade(Vector2(line[1], line[2]))
 
 
 func _draw() -> void:
-	var bars := 1.0 - smoothstep(32.4, DepartureShots.END, elapsed)
+	var bars := 1.0 - smoothstep(story.end - 1.6, story.end, elapsed)
 	var h := 58.0 * bars
 	draw_rect(Rect2(0, 0, size.x, h), Color.BLACK)
 	draw_rect(Rect2(0, size.y - h, size.x, h), Color.BLACK)

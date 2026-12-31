@@ -2,6 +2,26 @@
 
 [Version française](../LISEZ-MOI.md)
 
+## The first start
+
+The game first asks where to go. Each journey says how much it downloads and how much room it takes on the disk:
+
+| Journey | Road | To download | On the disk |
+| --- | --- | --- | --- |
+| Serre Chevalier | Villar-d'Arêne → Briançon, over the Col du Lautaret | 3.0 GB | 4.4 GB |
+| Leaving Grenoble | Grenoble → Vizille | 2.3 GB | 3.6 GB |
+| The whole route | Grenoble → Briançon, 116 km | 6.8 GB | 8.9 GB |
+
+“Choose the stretches one by one” shows the list instead. Then get ready while the scenery comes: car, paint, number plate, season and time of the
+departure. The Drive button lights up as soon as the first stretch is there; the rest joins the game while you drive. If you close the game, the download
+goes on at the next start.
+
+The game then looks for the settings of the picture that this computer can draw at 60 pictures per second, which takes a few seconds, and the journey
+begins with a film. More scenery can be downloaded at any time: Menu > Scenery.
+
+Where the scenery is missing, a barrier closes the road. The game tells you three kilometres before: press E (B on the gamepad) to download what follows
+without stopping. The barrier goes when it is there.
+
 ## Starting
 
 The home menu offers to resume where you stopped, or to choose a start on the map: click anywhere on a road (the wheel
@@ -10,7 +30,8 @@ straight to the towns and villages.
 
 Choose “Start from Grenoble” to begin the holiday drive to Serre Chevalier with a 34-second opening film. The car is waiting on
 Cours Lafontaine. To drive straight away, click Skip, press Enter or Escape, or use A or B on the gamepad (Cross or Circle on PlayStation).
-Continuing a drive or starting on the map skips the film. The first game starts at 9 am. You can pick another time before setting off.
+Continuing a drive or starting on the map skips the film. If the scenery of Grenoble is not there, the button starts from the first place that is: from
+Villar-d'Arêne, for instance, with a film of its own. The first game starts at 9 am. You can pick another time before setting off.
 
 From the yellow button, press Right on the keyboard or D-pad to reach the logbook, then the car and the time and weather.
 Press Up from the yellow button to reach Full screen. In the settings, Left and Right change the selected value.
@@ -49,7 +70,7 @@ They can all be changed in Menu > Settings > Controls.
 | Left, right turn signal (again: off) | B, N | D-pad left, right, short press |
 | Hazard lights | J | D-pad up, short press |
 | Time forward, back: ten minutes, or continuously when held | H, G | to be chosen in the settings |
-| Fill up at a pump, call for assistance when out of fuel, call the breakdown lorry | E | B / circle |
+| Fill up at a pump, call for assistance when out of fuel, call the breakdown lorry, download what follows before a closed road | E | B / circle |
 | Back on the road, where you left it and the way you were going | R | D-pad down |
 | Show or hide the small round map | I | to be chosen in the settings |
 | Map | M | Select / Back |
@@ -301,4 +322,5 @@ it anew, without touching the best times.
 
 ## If the picture is slow
 
-Settings > Display: lower the image sharpness and the view distance first, then the shadows, the grass and the mirrors.
+Settings > Display > “Adjust the picture to this computer”: the game times the landscape where you are and lowers what it must, for 60 pictures per second at
+full screen. By hand: lower the smoothing of the edges first, then the shadows, the sharpness of the image, the grass and the mirrors.

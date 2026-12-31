@@ -1,8 +1,9 @@
 class_name SceneryPage
 extends MenuPage
-## The scenery to download, stretch by stretch: shown at the first start (boot.gd), then from the menu.
+## The scenery to download, stretch by stretch: from the menu, or at the first start for those who prefer it to a journey (first_start.gd).
 
-signal left  ## "Drive" or "Back"
+signal left  ## "Back", or "Continue" at the first start
+signal back  ## at the first start: to the journeys
 signal restart  ## an update has arrived: the game is to start again to use it
 
 const TEXT_WIDTH := 900.0
@@ -84,15 +85,15 @@ func _add_buttons() -> void:
 	_all.name = "all"
 	if Packs.error != "" or not Packs.busy():
 		Look.primary(_all)
-	_leave = Look.button(tr("Drive") if _first_start else tr("Back"), left.emit)
+	_leave = Look.button(tr("Continue") if _first_start else tr("Back"), left.emit)
 	_leave.name = "leave"
 	for b: Button in [_all, _leave]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(b)
 	if _first_start:
-		var quit := Look.button(tr("Quit the game"), func() -> void: get_tree().quit())
-		quit.name = "quit"
-		row.add_child(quit)
+		var journeys := Look.button(tr("Back to the journeys"), back.emit)
+		journeys.name = "back"
+		row.add_child(journeys)
 
 
 func _process(_delta: float) -> void:
@@ -117,7 +118,7 @@ func _show_state() -> void:
 	else:
 		var offer := tr("Download everything, %s") if Packs.outdated().is_empty() else tr("Update, %s")
 		_all.text = offer % PackRow.bytes(Packs.remaining(to_come))
-	_leave.disabled = _first_start and not Packs.playable()
+	_leave.disabled = _first_start and not Packs.playable() and not Packs.busy()
 	_detail.text = _situation()
 
 
@@ -129,36 +130,24 @@ static func _next_ones() -> Array:
 
 func _situation() -> String:
 	if Packs.error != "":
-		return tr("Download stopped. %s") % Packs.error
+		return DownloadBar.situation()
 	if Packs.list.is_empty():
 		return tr("Reading the list of the scenery…")
 	if Packs.busy():
-		var remaining := Packs.remaining(_queued())
-		var speed := Packs.job.speed if Packs.job else 0.0
-		var pace := tr(", at %s per second, about %s") % [PackRow.bytes(int(speed)), _duration(remaining / speed)] if speed > 1000.0 else ""
-		return tr("Still to download: %s") % PackRow.bytes(remaining) + pace
+		return DownloadBar.situation()
 	if Packs.to_restart():
 		return tr("The new version of the scenery is ready: the game has to restart to use it.")
 	if Packs.missing().is_empty():
 		return tr("Everything is installed.")
-	return tr("Free space on this disk: %s.") % PackRow.bytes(DirAccess.open(Packs.folder).get_space_left())
-
-
-static func _queued() -> Array:
-	var keys := Packs.list.map(func(pack: Dictionary) -> String: return pack.key)
-	return keys.filter(func(key: String) -> bool: return Packs.state_of(key) in [Packs.BUSY, Packs.WAITING])
+	return tr("Free space on this disk: %s.") % PackRow.bytes(Packs.free_space())
 
 
 func _on_all() -> void:
 	if Packs.error != "":
 		Packs.retry()
 	elif Packs.busy():
-		Packs.cancel(_queued())
+		Packs.cancel(Packs.queued())
 	elif Packs.to_restart():
 		restart.emit()
 	else:
 		Packs.fetch(_next_ones())
-
-
-static func _duration(s: float) -> String:
-	return L10n.text("%d min") % ceili(s / 60.0) if s > 90.0 else L10n.text("%d s") % ceili(s)

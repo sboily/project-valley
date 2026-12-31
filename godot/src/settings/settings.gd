@@ -7,7 +7,7 @@ signal change
 const FILE_PATH := "user://settings.cfg"
 const VALUES := {
 	language = "",  # the system's; see l10n.gd
-	full_screen = false, vsync = true, distance = 1, shadows = 1, grass = 2, sharpness = 1.0, frame_counter = false,
+	full_screen = false, vsync = true, distance = 1, shadows = 1, grass = 2, sharpness = 1.0, smoothing = 2, frame_counter = false,
 	steering_sensitivity = 1.0, vibrations = 0.7, stability = true, dead_zone = 0.12, traffic = 2, passers_by = 2, car = "concept", engine_volume = 0.8, ambience_volume = 0.8,
 	radio = false, station = "", radio_volume = 0.8, radio_muffled = false, radio_tunnels = true, music_folder = "",  # see radio.gd
 	hour = 9.0, time_rate = 2, moon = 2, weather = 1, season = 1, snow = 2, view = 0, fuel_use = 2,
@@ -20,6 +20,7 @@ const VALUES := {
 	paint = 0, paint2 = 0, plate = "GR-091-LM", plate2 = "BR-094-MB", department = "38", department2 = "05",  # each player's paint and number plate, see paint.gd and number_plate.gd
 	race_id = "monetier", opponents = 5, level = 1, opponents_wait = false, race_traffic = false,  # see race.gd
 	custom_from = "La Grave", custom_to = "Villar-d'Arêne",
+	first_drive = false,  # a journey has been chosen at the first start, and its first drive is still to come: see first_start.gd
 }
 const SPLITS: Array[String] = ["Side by side", "Top and bottom"]  ## layout of the two pictures
 const DISTANCES: Array[Array] = [["Near", 1500.0, 1100.0], ["Standard", 2300.0, 1900.0], ["Far", 3200.0, 2800.0]]  ## name, terrain and villages (m), trees (m)
@@ -41,11 +42,12 @@ const WEATHERS: Array[String] = [  ## in the order of weather.gd
 ]
 const FUEL_RATES: Array[Array] = [["Never", 0.0], ["As in real life", 1.0], ["4 times faster", 4.0], ["8 times faster", 8.0]]  ## fuel use: name, multiplier
 const DAMAGES: Array[Array] = [["None", 0.0], ["Light damage", 0.35], ["As in real life", 1.0]]  ## to the car, in collisions: share of what they really do
-const SHADOWS: Array[Array] = [["Low", 2048, 220.0], ["Medium", 4096, 380.0], ["Fine", 8192, 600.0]]
+const SHADOWS: Array[Array] = [["Low", 2048, 220.0, 1], ["Medium", 4096, 380.0, 3], ["Fine", 8192, 600.0, 3]]  ## name, size of the map, distance (m), softness of the edges
+const SMOOTHINGS: Array[Array] = [["None", Viewport.MSAA_DISABLED], ["Light", Viewport.MSAA_2X], ["Maximum", Viewport.MSAA_4X]]  ## of the edges of what is drawn
 
 ## Settings kept as an index in a table.
 const CHOICES := {
-	distance = DISTANCES, shadows = SHADOWS, grass = GRASSES, traffic = TRAFFICS, passers_by = PASSERS_BY, time_rate = TIME_RATES, moon = MOONS, season = SEASONS, snow = SNOWS,
+	distance = DISTANCES, shadows = SHADOWS, smoothing = SMOOTHINGS, grass = GRASSES, traffic = TRAFFICS, passers_by = PASSERS_BY, time_rate = TIME_RATES, moon = MOONS, season = SEASONS, snow = SNOWS,
 	fuel_use = FUEL_RATES, damage = DAMAGES, split = SPLITS, weather = WEATHERS, paint = Paint.LIST, paint2 = Paint.LIST,
 }
 

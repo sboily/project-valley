@@ -8,6 +8,7 @@ const FADE := 2.5  ## per second
 const SETTLING := 0.7  ## time for the cars to come down onto their wheels (s)
 
 var active := false
+var trial: PictureTrial  ## to be made behind this screen before it goes, if any
 var text_shown := true:  ## false while a page of the menu covers it
 	set(yes):
 		text_shown = yes
@@ -51,7 +52,7 @@ func cover(settle := false) -> void:
 	if _settling > 0.0:
 		_let_settle(false)
 	_settling = SETTLING if settle else 0.0
-	if settle or _world.progress() < 1.0 or _world.still():
+	if settle or trial or _world.progress() < 1.0 or _world.still():
 		active = true
 		get_tree().paused = true
 		modulate.a = 1.0
@@ -67,6 +68,12 @@ func _process(delta: float) -> void:
 		if _settling > 0.0:
 			_settling -= delta
 			_let_settle(_settling > 0.0)
+			return
+		if trial:
+			_text.text = tr("Adjusting the picture to this computer")
+			_gauge.value = trial.progress() * 100.0
+			if trial.advance():
+				trial = null
 			return
 		active = false
 		over.emit()

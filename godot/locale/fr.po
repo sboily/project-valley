@@ -653,8 +653,8 @@ msgid "Shown"
 msgstr "Affiché"
 
 #: menu.gd
-msgid "Full screen: also with F11, Alt + Enter or Ctrl + Cmd + F. The game reopens the way you left it.\nIf the game stutters: lower the image sharpness, then the shadows and the grass."
-msgstr "Plein écran : aussi avec F11, Alt + Entrée ou Ctrl + Cmd + F. Le jeu rouvre comme on l'a laissé.\nSi le jeu saccade : baisser la finesse de l'image, puis les ombres et l'herbe."
+msgid "Full screen: also with F11, Alt + Enter or Ctrl + Cmd + F. The game reopens the way you left it.\nIf the game stutters, let it adjust the picture by itself, or lower the smoothing of the edges, the shadows, then the sharpness."
+msgstr "Plein écran : aussi avec F11, Alt + Entrée ou Ctrl + Cmd + F. Le jeu rouvre comme on l'a laissé.\nSi le jeu saccade, laissez-le régler l'image tout seul, ou baissez le lissage des contours, les ombres, puis la finesse."
 
 #: menu.gd
 msgid " Last button: %s."
@@ -2367,3 +2367,163 @@ msgstr "Pas de bus en cette saison"
 #: bus_notice.gd
 msgid "now"
 msgstr "à l’approche"
+
+#: departure_story.gd
+msgid "One last stop, facing the glaciers of La Meije."
+msgstr "Dernier arrêt, face aux glaciers de la Meije."
+
+#: departure_story.gd
+msgid "Only the Col du Lautaret is left before the valley."
+msgstr "Il ne reste que le col du Lautaret avant la vallée."
+
+#: journeys.gd
+msgid "Leaving Grenoble"
+msgstr "Au départ de Grenoble"
+
+#: journeys.gd
+msgid "The glaciers of La Meije, the Col du Lautaret, then the villages of the valley."
+msgstr "Les glaciers de la Meije, le col du Lautaret, puis les villages de la vallée."
+
+#: journeys.gd
+msgid "The streets of the city, the motorway, then Vizille at the foot of the mountains."
+msgstr "Les rues de la ville, l’autoroute, puis Vizille au pied des montagnes."
+
+#: journeys.gd
+msgid "116 km: the gorges of the Romanche, the lake of Le Chambon, La Grave and the Lautaret."
+msgstr "116 km : les gorges de la Romanche, le lac du Chambon, La Grave et le Lautaret."
+
+#: journey_page.gd
+msgid "Where shall we go?"
+msgstr "On part où ?"
+
+#: journey_page.gd
+msgid "The real road and its mountains are downloaded once, then stay on this computer. Take the journey you like: the others can join it later, from the menu."
+msgstr "La vraie route et ses montagnes se téléchargent une fois, puis restent sur cet ordinateur. Prenez le voyage qui vous plaît : les autres pourront s’y ajouter plus tard, depuis le menu."
+
+#: journey_page.gd
+msgid "Choose the stretches one by one"
+msgstr "Choisir les tronçons un par un"
+
+#: journey_page.gd
+msgid "You can drive as soon as the first stretch is there. Free space on this disk: %s."
+msgstr "On peut rouler dès que le premier tronçon est là. Place libre sur ce disque : %s."
+
+#: journey_card.gd
+msgid "Download: %s"
+msgstr "Téléchargement : %s"
+
+#: journey_card.gd
+msgid "Already there"
+msgstr "Déjà installé"
+
+#: journey_card.gd
+msgid "%s on the disk"
+msgstr "%s sur le disque"
+
+#: journey_card.gd
+msgid "Not enough room: %s needed on the disk"
+msgstr "Pas assez de place : il faut %s sur le disque"
+
+#: scenery_page.gd
+msgid "Back to the journeys"
+msgstr "Retour aux voyages"
+
+#: prepare_page.gd
+msgid "Getting ready"
+msgstr "Les préparatifs"
+
+#: prepare_page.gd
+msgid "Time of the departure"
+msgstr "Heure du départ"
+
+#: prepare_page.gd
+msgid "Another journey"
+msgstr "Un autre voyage"
+
+#: prepare_page.gd
+msgid "Early morning, 7:00"
+msgstr "Tôt le matin, 7 h"
+
+#: prepare_page.gd
+msgid "Morning, 9:00"
+msgstr "Le matin, 9 h"
+
+#: prepare_page.gd
+msgid "Afternoon, 16:00"
+msgstr "L’après-midi, 16 h"
+
+#: prepare_page.gd
+msgid "Evening, 19:00"
+msgstr "Le soir, 19 h"
+
+#: prepare_page.gd
+msgid "Night, 22:30"
+msgstr "La nuit, 22 h 30"
+
+#: download_bar.gd
+msgid "The road is ready."
+msgstr "La route est prête."
+
+#: download_bar.gd
+msgid "The road is ready; the rest of the journey joins it while you drive."
+msgstr "La route est prête ; la suite du voyage arrive pendant que vous roulez."
+
+#: download_bar.gd
+msgid "The download has stopped."
+msgstr "Le téléchargement s’est arrêté."
+
+#: download_bar.gd
+msgid "No journey has been chosen."
+msgstr "Aucun voyage n’est choisi."
+
+#: download_bar.gd
+msgid "Installing the scenery…"
+msgstr "Installation du décor…"
+
+#: download_bar.gd
+msgid "The scenery is on its way."
+msgstr "Le décor arrive."
+
+#: download_bar.gd
+msgid "You can set off in about %s."
+msgstr "Départ possible dans %s environ."
+
+#: loading_screen.gd
+msgid "Adjusting the picture to this computer"
+msgstr "Réglage de l’image pour cet ordinateur"
+
+#: display_tab.gd
+msgid "Adjust the picture to this computer"
+msgstr "Régler l’image pour cet ordinateur"
+
+#: closed_road_notice.gd
+msgid "Road closed in %s"
+msgstr "Route fermée dans %s"
+
+#: closed_road_notice.gd
+msgid "Road closed in %s. The download has stopped: try again"
+msgstr "Route fermée dans %s. Le téléchargement s’est arrêté : réessayer"
+
+#: closed_road_notice.gd
+msgid "Road closed in %s. Download: %d %%"
+msgstr "Route fermée dans %s. Téléchargement : %d %%"
+
+#: closed_road_notice.gd
+msgid "Road closed in %s. It opens when the game restarts"
+msgstr "Route fermée dans %s. Elle s’ouvrira au redémarrage du jeu"
+
+#: closed_road_notice.gd
+msgid "Road closed in %s. Download what follows: %s"
+msgstr "Route fermée dans %s. Télécharger la suite : %s"
+
+#: closed_road_notice.gd
+msgid "The road is open: %s"
+msgstr "La route est ouverte : %s"
+
+#: display_tab.gd
+msgid "Smooth edges"
+msgstr "Lissage des contours"
+
+#: settings.gd
+msgid "Maximum"
+msgstr "Maximal"

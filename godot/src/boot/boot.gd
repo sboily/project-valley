@@ -1,19 +1,18 @@
 extends Control
-## First scene: goes straight to the game when the scenery is there, otherwise offers to download it.
+## First scene: goes straight to the game when the scenery is there; otherwise the first start chooses a journey and downloads it.
 
 
 func _ready() -> void:
 	_tell_the_version()
-	if Packs.playable():
+	if Packs.local or Packs.playable() and not Settings.value("first_drive"):
 		_drive.call_deferred()
 		return
 	add_child(Look.backdrop())
-	var page := SceneryPage.new(true)
-	page.left.connect(_drive)
-	page.restart.connect(func() -> void:
-		OS.set_restart_on_exit(true)
-		get_tree().quit())
-	add_child(page)
+	var start := FirstStart.new()
+	start.over.connect(func() -> void:
+		Menu.leaves_at_once = true
+		_drive())
+	add_child(start)
 
 
 ## In the title of the window, and at the head of the messages that players join to a report.

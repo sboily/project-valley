@@ -10,6 +10,7 @@ var camera: Camera
 var hud: Hud
 var fuel: Fuel
 var repairs: Repairs
+var closed_road: ClosedRoadNotice
 var recorder: TripRecorder
 var sounds: CarSounds
 var sun: DirectionalLight3D  ## the sun as they see it: its shadows are tuned to their view
@@ -132,6 +133,13 @@ func focus() -> Vector3:
 	return camera.global_position if camera.drone.flying else car.global_position
 
 
+## A place of the centre line, this far ahead of their car on the way to the last kilometre (m), as the picture sees it.
+func road_ahead_of(distance: float) -> Vector3:
+	var u := index + distance / float(_world.route.step)
+	var i := clampi(floori(u), road().first, road().last - 1)
+	return _world.points[i].lerp(_world.points[i + 1], clampf(u - i, 0.0, 1.0)) - _world.offset
+
+
 ## Ambient light, depending on whether their camera is outside or deep in a tunnel, and automatic headlights.
 func adapt_light(delta: float) -> void:
 	var depth := _world.tunnels.depth(camera.global_position + _world.offset)
@@ -161,7 +169,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif _is_pressed(e, "hazard"):
 		car.signals.hazard = not car.signals.hazard
 	elif _is_pressed(e, "refuel"):
-		if not repairs.act():
+		if not repairs.act() and not closed_road.act():
 			fuel.act()
 	elif seat == 0 and e.is_action_pressed("mini_map"):
 		Settings.adjust("mini_map", not Settings.value("mini_map"))

@@ -33,12 +33,19 @@ static func film(camera: Camera, car: Transform3D, time: float) -> void:
 		target = car * Vector3(0.0, 0.78, lerpf(0.99, -0.78, t))
 		lens = 36.0
 	else:
-		var t := smoothstep(25.0, 33.65, time)
-		var rear := (-car.basis.z * Vector3(1, 0, 1)).normalized()
-		var up := float(spec.look_height) + 0.85
-		var boom := rear.rotated(Vector3.UP, -1.02 * (1.0 - t)) * float(spec.setback)
-		place = car.origin + boom + Vector3.UP * lerpf(0.91, up, t)
-		lens = lerpf(42, 60, t)
+		take_the_wheel(camera, car, smoothstep(25.0, 33.65, time))
+		return
 	camera.near = 0.10
 	camera.fov = lens
 	camera.look_at_from_position(place, target)
+
+
+## The end of every departure: from beside the car to the usual place behind it. t: from 0 to 1.
+static func take_the_wheel(camera: Camera, car: Transform3D, t: float) -> void:
+	var spec: Dictionary = camera.player.car.spec
+	var rear := (-car.basis.z * Vector3(1, 0, 1)).normalized()
+	var up := float(spec.look_height) + 0.85
+	var boom := rear.rotated(Vector3.UP, -1.02 * (1.0 - t)) * float(spec.setback)
+	camera.near = 0.10
+	camera.fov = lerpf(42, 60, t)
+	camera.look_at_from_position(car.origin + boom + Vector3.UP * lerpf(0.91, up, t), car.origin + Vector3.UP * float(spec.look_height))

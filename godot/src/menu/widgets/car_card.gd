@@ -28,7 +28,7 @@ func _init(model: Dictionary, lower := 0) -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(column)
 	var picture := TextureRect.new()
-	picture.texture = load("res://assets/garage/%s.jpg" % model.key)
+	picture.texture = load("res://images/cars/%s.jpg" % model.key)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.custom_minimum_size.y = PICTURE - lower

@@ -1,7 +1,7 @@
 extends "res://tests/support/game_test.gd"
 ## A stretch of the route whose scenery is missing: barrier, starts, race, traffic, car brought back, then the stretch
 ## that arrives while the game is running, and a tile that cannot be read.
-## GAME_TEST=1 TRAFFIC=3 Godot --headless --audio-driver Dummy --path godot --fixed-fps 60 --script res://tests/closures.gd
+## GAME_TEST=1 TRAFFIC=3 Godot --headless --audio-driver Dummy --path godot --fixed-fps 60 --script res://tests/closures.gd -- FOLDER
 
 const EAST := 1890  ## only the tiles from this column on are there: from La Grave to Briançon
 
@@ -13,6 +13,7 @@ var edge := 0.0  ## the same place, in kilometres
 
 
 func run() -> void:
+	folder = picture_folder()
 	_install_tiles(EAST)
 	open_world(0.05)
 	closures = world.closures
@@ -21,6 +22,7 @@ func run() -> void:
 	await _settle()
 	_check_start()
 	_check_races_and_traffic()
+	await _warn_before_the_barrier()
 	await _run_into_the_barrier()
 	await _go_round_the_barrier()
 	await _go_round_it_with_two_players()
@@ -63,6 +65,9 @@ func _check_start() -> void:
 	verify("the car stands on the ground", world.car.global_position.y > -50.0 and absf(height) < 1.5)
 	var first_km: float = world.placement.first_open_km()
 	verify("the first start offered is there too: km %.2f" % first_km, absf(first_km - player.km()) < 0.05)
+	var journeys: GDScript = load("res://src/packs/journeys.gd")
+	verify("so is the departure, no journey starting near there", absf(world.placement.departure_km() - first_km) < 0.01)
+	verify("otherwise it is the start of the journey", journeys.start_after(78.63) == 80.88 and journeys.start_after(0.078) == 0.078)
 
 
 func _check_races_and_traffic() -> void:
@@ -75,10 +80,67 @@ func _check_races_and_traffic() -> void:
 	verify("%d cars around, none on the closed road" % cars.size(), cars.size() > 3 and cars.all(on_open_road))
 
 
-## Straight into it, at 70 km/h, on an empty road.
-func _run_into_the_barrier() -> void:
+## Well before the barrier, the driver learns that the road is closed, and can download what follows without stopping.
+func _warn_before_the_barrier() -> void:
 	settings._values.traffic = 0
 	world.traffic.restart()
+	var folder_in_use := _offer_a_stretch()
+	var notice: Control = player.closed_road
+	world.placement.set_down(world.placement.on_route(point_at(edge + 6.0), -1.0))
+	await _settle()
+	verify("6 km before the barrier: nothing is said", is_inf(notice.distance) and notice.instruction().is_empty())
+	world.placement.set_down(world.placement.on_route(point_at(edge + 2.0), 1.0))
+	await _settle()
+	verify("nor when it is behind the car", notice.instruction().is_empty())
+	world.placement.set_down(world.placement.on_route(point_at(edge + 2.0), -1.0))
+	await _settle()
+	verify("2 km before it: %s" % [notice.instruction()],
+		absf(notice.distance - 2000.0) < 60.0 and notice.section.key == "before" and "700 MB" in str(notice.instruction()))
+	await gestures.tap_key(KEY_E)
+	verify("the key of the filling stations downloads what follows: %s" % [notice.instruction()],
+		packs.queued() == ["before"] and "0 %" in str(notice.instruction()))
+	packs.error = "No network."
+	verify("the download stops: %s" % [notice.instruction()], "try again" in str(notice.instruction()))
+	await gestures.tap_key(KEY_E)
+	verify("the same key tries again", packs.error == "" and packs.queued() == ["before"])
+	packs.cancel(["before"])
+	notice._shown = 100.0
+	await steps(60)
+	verify("once read, the notice goes away", notice.instruction().is_empty())
+	world.placement.set_down(world.placement.on_route(point_at(edge + 0.6), -1.0))
+	await _settle()
+	verify("and comes back near the barrier: %s" % [notice.instruction()], "600 m" in str(notice.instruction()))
+	await photo("closed_road")
+	_take_the_offer_back(folder_in_use)
+
+
+## The part of the route before the barrier becomes a pack to download, in a folder of this test. Returns the usual folder.
+func _offer_a_stretch() -> String:
+	var usual: String = packs.folder
+	packs.folder = OS.get_cache_dir().path_join("project-valley-closures-%d/" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(packs.folder)
+	for key: String in ["core", "map", "before", "after"]:
+		var part := {version = "222222222222", size = 700000000.0}
+		packs.list.append({key = key, title = key, version = part.version, from = edge, to = 200.0, parts = [part]})
+		if key != "before":
+			FileAccess.open(packs.folder + key + "-222222222222.pck", FileAccess.WRITE).close()
+			packs._in_use[key] = packs.list[-1]
+		else:
+			packs.list[-1].merge({from = 0.0, to = edge}, true)
+	return usual
+
+
+func _take_the_offer_back(usual: String) -> void:
+	packs.list.clear()
+	packs._in_use.clear()
+	for file in DirAccess.get_files_at(packs.folder):
+		DirAccess.remove_absolute(packs.folder + file)
+	DirAccess.remove_absolute(packs.folder)
+	packs.folder = usual
+
+
+## Straight into it, at 70 km/h, on an empty road.
+func _run_into_the_barrier() -> void:
 	world.placement.set_down(world.placement.on_route(barrier + 12, -1.0))
 	await _settle()
 	var car: RigidBody3D = world.car

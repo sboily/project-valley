@@ -1,5 +1,5 @@
 extends "res://tests/support/game_test.gd"
-## The first drive, the skip controls and the return to Grenoble from a saved position.
+## The first drive, the skip controls, the return to Grenoble from a saved position, and the films of the other departures.
 ## GAME_TEST=1 TRAFFIC=2 PASSERS_BY=2 Godot --headless --path godot --fixed-fps 60 --script res://tests/departure.gd
 
 var menu: Node
@@ -33,6 +33,7 @@ func run() -> void:
 	await photo("driving")
 	await _skip()
 	await _saved_game()
+	await _other_departures()
 
 
 func _check_street() -> void:
@@ -107,3 +108,41 @@ func _saved_game() -> void:
 	verify("explicit new departure returns to the café", menu.departure != null and absf(world.players[0].km() - 0.078) < 0.005)
 	await gestures.tap_key(KEY_ENTER)
 	_driving()
+
+
+## The foot of the Lautaret has a film of its own; any other place, a short one.
+func _other_departures() -> void:
+	await _film_from(80.88, "Villar-d'Arêne   →   Serre Chevalier", 28.0)
+	await _film_from(35.5, "Les Roberts   →   Briançon", 12.0)
+
+
+func _film_from(km: float, title: String, length: float) -> void:
+	await _home()
+	menu.depart(km)
+	await wait_for_scenery()
+	var film: Control = menu.departure
+	verify("film from km %.2f: %s" % [world.players[0].km(), film.story.goal], absf(world.players[0].km() - km) < 0.01 and film.story.goal == title)
+	var lowest := INF
+	var closest := INF
+	var behind := 0
+	while is_instance_valid(film) and film.elapsed < length - 0.2:
+		await physics_frame
+		var eye: Vector3 = world.camera.global_position
+		lowest = minf(lowest, eye.y + world.offset.y - _ground_under(eye))
+		closest = minf(closest, eye.distance_to(world.car.global_position))
+		behind = maxi(behind, world.traffic.traffic_cars.filter(_is_right_behind).size())
+	verify("the camera stays above the ground (%.1f m) and off the car (%.1f m)" % [lowest, closest], lowest > 0.35 and closest > 3.0)
+	verify("nobody waits behind the car", behind == 0)
+	verify("then one drives", await happens_within(2.0, func() -> bool: return menu.departure == null))
+	_driving()
+
+
+func _is_right_behind(car: Node3D) -> bool:
+	var there: Vector3 = world.car.global_transform.affine_inverse() * car.global_position
+	return car.lane == 0 and there.z < 0.0 and there.z > -60.0
+
+
+func _ground_under(eye: Vector3) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(eye + Vector3.UP * 60.0, eye + Vector3.DOWN * 200.0, 1)
+	var hit := world.get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit.position.y + world.offset.y if not hit.is_empty() else -INF

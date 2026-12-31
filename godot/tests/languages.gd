@@ -4,7 +4,7 @@ extends "res://tests/support/game_test.gd"
 
 ## The texts given to tr(), tr_n() and L10n.text(): the text itself, then its context or its plural.
 const CALLS := "(?:\\btr|\\btr_n|L10n\\.text)\\(\"((?:[^\"\\\\]|\\\\.)*)\"(?:, \"((?:[^\"\\\\]|\\\\.)*)\")?"
-const SAME_IN_FRENCH: Array[String] = ["Share", "PS", "Options", "L2", "R2", "L3", "R3", "Concept", "360°", "540°", "720°"]
+const SAME_IN_FRENCH: Array[String] = ["Serre Chevalier", "Share", "PS", "Options", "L2", "R2", "L3", "R3", "Concept", "360°", "540°", "720°"]
 
 var french: Translation
 
@@ -77,13 +77,16 @@ func _names_in_tables() -> Array:
 	names.append_array(garage.map(func(model: Dictionary) -> String: return model.kind))
 	var named_first: Array[Array] = [
 		settings.DISTANCES, settings.GRASSES, settings.TRAFFICS, settings.TIME_RATES, settings.MOONS, settings.SEASONS, settings.SNOWS,
-		settings.FUEL_RATES, settings.SHADOWS, _game_script("race/opponents").LEVELS, _game_script("race/courses").RACES,
+		settings.FUEL_RATES, settings.SHADOWS, settings.SMOOTHINGS, _game_script("race/opponents").LEVELS, _game_script("race/courses").RACES,
 		_game_script("menu/pages/time_tab").MOMENTS, garage]
 	for table in named_first:
 		names.append_array(table.map(first))
 	var named_second: Array[Array] = [_game_script("player/camera").VIEWS, wheel.STRENGTHS, wheel.AMPLITUDES]
 	for table in named_second:
 		names.append_array(table.map(second))
+	for journey: Dictionary in _game_script("packs/journeys").LIST:
+		names.append_array([journey.title, journey.about])
+	names.append_array(_game_script("menu/pages/prepare_page").HOURS.map(first))
 	var lists: Array[Array] = [
 		settings.SPLITS, settings.WEATHERS, wheel.NAMES, choices.NO_YES, choices.DRIVING, choices.GEARBOXES, _game_script("menu/map/start_choice").COMPASS,
 		_game_script("menu/pages/settings_page").TABS]

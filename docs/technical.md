@@ -19,7 +19,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 
 | Folder | Role | Start reading at |
 | --- | --- | --- |
-| `boot/` | first scene: goes straight to the world, unless scenery must be downloaded first | `boot.gd` |
+| `boot/` | first scene: goes straight to the world, or to the pages of the first start | `boot.gd`, `first_start.gd` |
 | `world/` | the landscape: tiles loaded around the players, materials, plants, tunnels, seasons and snow, barriers | `world.gd`, `scenery.gd` |
 | `sky/` | time of day, sun, Moon and stars, shadow of the mountains, street lamps | `day_cycle.gd` |
 | `weather/` | overcast sky, rain, snowfall, fog and low clouds, thunderstorms, the real weather of the moment, wet road, what keeps the rain off, spray behind the cars | `weather.gd` |
@@ -37,7 +37,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `race/` | events, opponents, grid, standings | `race.gd` |
 | `menu/` | home, pause and settings (`pages/`), map (`map/`), controls shared by the pages (`widgets/`) | `menu.gd` |
 | `settings/` | settings and their file, controls, gamepads, steering wheel, languages | `settings.gd` |
-| `packs/` | downloadable scenery, updates | `packs.gd` |
+| `packs/` | downloadable scenery, updates, the journeys of the first start | `packs.gd`, `journeys.gd` |
 | `drawing/` | text, pictograms and road plan drawn by hand on several screens | |
 
 Beside it, `godot/shaders/`, `godot/locale/` (French texts), `godot/fonts/`, `godot/tests/` (see [tests.md](tests.md)) and
@@ -99,9 +99,11 @@ The program weighs a few megabytes, the scenery several gigabytes. It is cut int
 | `granon` | another one, the climb of the Col du Granon: needs `km-103-116` |
 | `music` | the stations of the car radio: optional, and under `extras` in the list, where games before version 0.5.0 do not look |
 
-At first start a page offers the stretches. You can drive as soon as `core`, `map` and one stretch are there; the others join the game
+At first start a page offers the journeys of `journeys.gd`, or the stretches one by one. You can drive as soon as `core`, `map` and one stretch are there; the others join the game
 while it runs. An interrupted download resumes where it stopped. Where the scenery is missing, a "Road closed" barrier stops the
-road: no start, no race and no traffic beyond it.
+road: no start, no race and no traffic beyond it. `closed_road_notice.gd` tells the driver three kilometres before, and downloads what follows if asked to.
+
+To see the first start again without touching what is installed: `PACKS=/some/empty/folder ./play.sh`. The packs then go to that folder; the settings are the usual ones.
 
 **In a copy of the project where `tools/build.sh` has run** (`godot/assets/route.json` exists), none of this is used: the game reads the files
 of the project and downloads nothing.
@@ -156,8 +158,12 @@ even where the route joins or leaves the motorway. `lane_markings.gd` replaces o
 markings on the road underneath intact. `road_crossings.gd` adjusts the side roads and their collision shapes together at
 the two ramp joins and two crossings. These changes apply to loaded instances and need no new scenery download.
 
-The Grenoble start button keeps the car paused while `departure_film.gd` runs the captions, city traffic, pedestrians and sounds.
-`departure_shots.gd` moves the player's camera. Skipping and reaching the last shot both return control through `Menu.close()`.
+The start button keeps the car paused while `departure_film.gd` runs the captions, traffic, pedestrians and sounds. `departure_story.gd` says
+what is told and which camera goes with the place: `departure_shots.gd` in Grenoble, `valley_shots.gd` at Villar-d'Arêne, `road_shots.gd` anywhere else. Skipping and reaching the last shot both return control through `Menu.close()`.
+
+Before the very first drive, `picture_trial.gd` times the landscape behind the loading screen, as many dots as at full screen, and goes down its list of
+settings until a picture takes 11 ms. Two traps for any measure: the time announced by the graphics card grows when pictures overlap, so the time between two
+pictures counts too, and the faster of the two is right; and the runs with `GAME_TEST` leave the window alone, sharpness, smoothing and shadow map included.
 
 To keep the game smooth:
 

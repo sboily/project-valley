@@ -44,6 +44,12 @@ func first_open_km() -> float:
 	return maxf(_world.closures.nearest_open(1).x * float(_world.route.step) / 1000.0, GRENOBLE)
 
 
+## Where a drive begins: at the start of a journey (journeys.gd) if one is close to the first open place.
+func departure_km() -> float:
+	var km := Journeys.start_after(first_open_km())
+	return km if _world.closures.point_open(roundi(km * 1000.0 / float(_world.route.step))) else first_open_km()
+
+
 ## A point of the road, this far back.
 func _behind(place: Dictionary, distance: float) -> Dictionary:
 	var here := place

@@ -160,6 +160,55 @@ func busy() -> bool:
 	return not _queue.is_empty() and error == ""
 
 
+## What is still to come, in order.
+func queued() -> Array:
+	return _queue.duplicate()
+
+
+## Those among the packs to come without which one cannot drive: the ones always needed, then the first stretch.
+func awaited() -> Array:
+	if playable():
+		return []
+	var stretches := _queue.filter(func(k: String) -> bool: return not k in BASE and not k in _extras)
+	return BASE + stretches.slice(0, 1)
+
+
+## Size on the disk of what is still missing of these packs (bytes).
+func size_unpacked(keys: Array) -> int:
+	return _parts_to_come(keys).reduce(func(sum: int, part: Dictionary) -> int: return sum + int(part.get("unpacked", 0)), 0)
+
+
+## Disk space needed to install these packs: all of them once unpacked, and the largest file received (bytes).
+func room_for(keys: Array) -> int:
+	return MARGIN + size_unpacked(keys) + _parts_to_come(keys).reduce(func(largest: int, part: Dictionary) -> int: return maxi(largest, int(part.size)), 0)
+
+
+func _parts_to_come(keys: Array) -> Array:
+	var parts := []
+	for key: String in keys:
+		var p := find(key)
+		parts.append_array(_missing_parts(p) if p else [])
+	return parts
+
+
+func free_space() -> int:
+	return DirAccess.open(folder).get_space_left()
+
+
+## The stretch without which the road is closed at this kilometre: the nearest of those that the game does not have; {} if it has them all
+## around there, and the road is closed for another reason.
+func missing_section(km: float) -> Dictionary:
+	const REACH := 6.0  # tiles do not stop exactly at the kilometres of the list (km)
+	var nearest := {}
+	var shortest := REACH
+	for p: Dictionary in sections():
+		var apart := maxf(maxf(float(p.get("from", INF)) - km, km - float(p.get("to", -INF))), 0.0)
+		if apart < shortest and not in_use(p.key):
+			shortest = apart
+			nearest = p
+	return nearest
+
+
 ## The packs of which a newer version is out.
 func outdated() -> Array:
 	return missing().filter(func(k: String) -> bool: return state_of(k) == OUTDATED)
@@ -369,7 +418,7 @@ func _process(_delta: float) -> void:
 
 func _download(key: String, part: Dictionary) -> void:
 	var needed := int(part.size) - PackDownload.size_of(_path(key, part) + ".part") + int(part.unpacked) + MARGIN
-	if DirAccess.open(folder).get_space_left() < needed:
+	if free_space() < needed:
 		error = tr("The disk is full.")
 	else:
 		job = PackDownload.new()

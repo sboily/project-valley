@@ -75,12 +75,13 @@ static func column(table: Array, index: int) -> Array:
 	return table.map(func(row: Array) -> Variant: return row[index])
 
 
+## The value of the setting, or the nearest one: the time may be any.
 func _index() -> int:
 	var current: Variant = Settings.value(_key)
-	for i in _values.size():
-		if _values[i] == current if current is String else is_equal_approx(float(_values[i]), float(current)):
-			return i
-	return 0
+	if current is String:
+		return maxi(_values.find(current), 0)
+	var gaps := _values.map(func(value: Variant) -> float: return absf(float(value) - float(current)))
+	return gaps.find(gaps.min())
 
 
 func _show_value() -> void:

@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Home screen, pause, map and settings: opens and closes the pages, and pauses the game meanwhile. Everything works with
 ## the mouse, the keyboard or a gamepad. Each page has its own file in pages/.
 
+static var leaves_at_once := false  ## the first start has just ended: no home screen, the journey begins (boot.gd)
+
 var is_open := false
 var at_home := false  ## first screen (true) or pause during a drive (false)
 var page_name := ""  ## empty while driving
@@ -44,8 +46,12 @@ func _ready() -> void:
 
 func _show_home() -> void:
 	at_home = true
-	open("pause")
+	open("" if leaves_at_once else "pause")
 	loading.cover(true)
+	if leaves_at_once:
+		leaves_at_once = false
+		loading.trial = PictureTrial.new(world)
+		depart(world.placement.departure_km())
 
 
 ## Pauses when the gamepad being used is unplugged.
@@ -76,11 +82,12 @@ func open(which: String) -> void:
 	show_page(which)
 
 
-## Only the explicit start button in Grenoble plays the opening. Continue, the map and races go straight to driving.
-func leave_grenoble() -> void:
+## The start button of the home screen: the journey begins with a film. Continue, the map and races go straight to driving.
+func depart(km: float) -> void:
 	show_page("")
-	if not Settings.last_position.is_empty() or absf(world.players[0].km() - Placement.GRENOBLE) > 0.004:
-		world.placement.go_to(Placement.GRENOBLE)
+	loading.text_shown = true
+	if not Settings.last_position.is_empty() or absf(world.players[0].km() - km) > 0.004:
+		world.placement.go_to(km)
 		loading.cover(true)
 	departure = DepartureFilm.new(self)
 	_pages.add_child(departure)
@@ -129,6 +136,19 @@ func quit_race() -> void:
 func play_together(yes: bool) -> void:
 	close()
 	world.play_together(yes)
+
+
+## Looks for the settings of the picture that suit this computer, from the usual ones, then shows them.
+func adjust_picture() -> void:
+	for key: String in PictureTrial.STEPS[-1]:
+		Settings.adjust(key, Settings.VALUES[key])
+	loading.trial = PictureTrial.new(world)
+	show_page("")
+	loading.text_shown = true
+	loading.over.connect(func() -> void:
+		loading.text_shown = false
+		show_settings("Display"), CONNECT_ONE_SHOT)
+	loading.cover()
 
 
 func launch_drone() -> void:

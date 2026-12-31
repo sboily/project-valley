@@ -13,6 +13,7 @@ var _department_key: String
 var _text := ""  ## as long as the longest plate, with spaces at the end
 var _department := ""
 var _place := 0
+var _picture := NumberPlate.picture()  ## kept: before the first drive, no car holds it
 
 
 func _init(seat: int) -> void:
@@ -125,14 +126,13 @@ func _draw() -> void:
 	var width := HEIGHT * NumberPlate.SIZE.x / NumberPlate.SIZE.y
 	var corner := (size - Vector2(width, HEIGHT)) / 2.0
 	var scale_up := HEIGHT / NumberPlate.SIZE.y
-	var picture := NumberPlate.picture()
 	draw_rect(Rect2(corner - Vector2(2, 2), Vector2(width, HEIGHT) + Vector2(4, 4)), Look.BLACK)
 	var characters: Array[Rect2] = []
 	for cell in NumberPlate.cells(_text, _department):
 		var area: Rect2 = cell[0]
 		var place := Rect2(corner + Vector2(area.position.x, NumberPlate.SIZE.y - area.end.y) * scale_up, area.size * scale_up)
 		var part: Rect2 = cell[1]
-		draw_texture_rect_region(picture, place, Rect2(part.position * picture.get_size(), part.size * picture.get_size()))
+		draw_texture_rect_region(_picture, place, Rect2(part.position * _picture.get_size(), part.size * _picture.get_size()))
 		characters.append(place)
 	if typing == self:  # the first two cells are the band and the margin, those of the department are the last two
 		var current := characters[_place + 2 if _place < DEPARTMENT else characters.size() - 2 + _place - DEPARTMENT]

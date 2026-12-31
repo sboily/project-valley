@@ -4,16 +4,17 @@ extends "res://tests/support/game_test.gd"
 ## GAME_TEST=1 Godot --headless --audio-driver Dummy --path godot --script res://tests/packs.gd
 
 const WebServer := preload("res://tests/support/web_server.gd")
+const PackShop := preload("res://tests/support/pack_shop.gd")
 const PORT := 8765
 const FIRST_VERSION := "0123456789ab"
-const SECOND_VERSION := "ba9876543210"
-const UPDATED := "c0ffee000000"  ## version of the packs that received one more part
+const SECOND_VERSION := PackShop.UPDATE
+const UPDATED := PackShop.UPDATED
 const INTRUDER_VERSION := "bad000000bad"
 const IMAGE := "uid://b3r0jf4dbvuz"  ## identifier that the first pack brings along
-const BLOCK := 100000  ## (bytes)
 const LONGEST := 40.0  ## wait for a download (s); a few seconds are enough, unless the computer is very busy
 
 var server := WebServer.new()
+var shop: PackShop
 var packs: Node  ## the "Packs" singleton under test, not the one of the game
 var large := PackedByteArray()  ## a content that does not compress
 var core: Dictionary  ## the packs on the server, as the list describes them
@@ -27,6 +28,7 @@ var program := "0.0.1"  ## the latest version of the program, according to the s
 func run() -> void:
 	folder = OS.get_cache_dir().path_join("project-valley-test-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(folder.path_join("packs"))
+	shop = PackShop.new(server, folder)
 	verify("web server of the test", server.start(PORT))
 	_publish_first_version()
 	await _refuse_a_suspicious_list()
@@ -65,52 +67,8 @@ func _until_list_read() -> void:
 
 # ------------------------------------------------------------------ on the server
 
-## A pack holding these files (path -> content), in the format of "workshop packs".
-func _pack(content: Dictionary) -> Dictionary:
-	var raw_file := folder.path_join("raw.pck")
-	var packer := PCKPacker.new()
-	packer.pck_start(raw_file)
-	for path: String in content:
-		packer.add_file_from_buffer(path, content[path])
-	packer.flush()
-	var raw := FileAccess.get_file_as_bytes(raw_file)
-	var packed := "PVP1".to_ascii_buffer()
-	for start in range(0, raw.size(), BLOCK):
-		var block := raw.slice(start, start + BLOCK)
-		var compressed := block.compress(FileAccess.COMPRESSION_ZSTD)
-		var sizes := PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0])
-		sizes.encode_u32(0, block.size())
-		sizes.encode_u32(4, compressed.size())
-		packed.append_array(sizes)
-		packed.append_array(compressed)
-	return {bytes = packed, unpacked_size = raw.size()}
-
-
-## Puts a pack on the server and returns its line in the list. description: what it says of itself.
-func _publish(key: String, version: String, content: Dictionary, description := {}) -> Dictionary:
-	return {key = key, title = key, version = version, parts = [_publish_part(key, version, content, description)]}
-
-
-## The same pack after an update that only brings these files.
-func _publish_update(pack: Dictionary, content: Dictionary, description := {}) -> Dictionary:
-	return pack.merged({version = UPDATED, parts = pack.parts + [_publish_part(pack.key, SECOND_VERSION, content, description)]}, true)
-
-
-func _publish_part(key: String, version: String, content: Dictionary, description: Dictionary) -> Dictionary:
-	content["res://packs/%s-%s.json" % [key, version]] = JSON.stringify(description).to_utf8_buffer()
-	var pack := _pack(content)
-	var release := "scenery-%s" % version.left(2)
-	var file := "%s-%s.pvp" % [key, version]
-	server.files["/%s/%s" % [release, file]] = pack.bytes
-	var hashing := HashingContext.new()
-	hashing.start(HashingContext.HASH_SHA256)
-	hashing.update(pack.bytes)
-	return {release = release, version = version, file = file, size = pack.bytes.size(), unpacked = pack.unpacked_size, sha256 = hashing.finish().hex_encode()}
-
-
 func _publish_list(lines: Array, base := "", extras: Array = [], branches: Array = []) -> void:
-	var content := {format = packs.FORMAT, program = program, base = base, packs = lines, extras = extras, branches = branches}
-	server.files["/list.json"] = JSON.stringify(content).to_utf8_buffer()
+	shop.publish_list(lines, {program = program, base = base, extras = extras, branches = branches})
 
 
 func _publish_first_version() -> void:
@@ -120,12 +78,12 @@ func _publish_first_version() -> void:
 	for i in 200000:
 		noise.append(random.randi())
 	large = noise.to_byte_array()
-	core = _publish("core", FIRST_VERSION,
+	core = shop.publish("core", FIRST_VERSION,
 		{"res://assets/packs_test/core.txt": "core 1".to_utf8_buffer()},
 		{identifiers = {IMAGE: "res://assets/packs_test/core.txt"}})
-	map = _publish("map", FIRST_VERSION, {"res://assets/packs_test/map.bin": large})
-	first_stretch = _publish("km-000-010", FIRST_VERSION, {"res://assets/packs_test/a.bin": large}, {tiles = ["1_1", "1_2"]})
-	second_stretch = _publish("km-010-020", FIRST_VERSION, {"res://assets/packs_test/b.bin": large}, {tiles = ["2_1"]})
+	map = shop.publish("map", FIRST_VERSION, {"res://assets/packs_test/map.bin": large})
+	first_stretch = shop.publish("km-000-010", FIRST_VERSION, {"res://assets/packs_test/a.bin": large}, {tiles = ["1_1", "1_2"]})
+	second_stretch = shop.publish("km-010-020", FIRST_VERSION, {"res://assets/packs_test/b.bin": large}, {tiles = ["2_1"]})
 
 
 # ------------------------------------------------------------------ the first download
@@ -215,7 +173,7 @@ func _check_what_is_mounted() -> void:
 
 ## Whatever Godot would accept from it, a pack may only bring scenery.
 func _refuse_a_pack_with_a_script() -> void:
-	var intruder := _publish(second_stretch.key, INTRUDER_VERSION,
+	var intruder := shop.publish(second_stretch.key, INTRUDER_VERSION,
 		{"res://assets/packs_test/b.bin": large, "res://src/world/world.gd": "stolen".to_utf8_buffer()}, {tiles = ["2_1"]})
 	_publish_list([core, map, first_stretch, intruder])
 	packs.refresh()
@@ -269,8 +227,8 @@ func _write(file: String, text: String) -> void:
 
 ## A new version is used only once every pack in use has its own. The map gets one more part, the stretch is replaced.
 func _update() -> void:
-	var new_map := _publish_update(map, {"res://assets/packs_test/more.txt": "more".to_utf8_buffer()})
-	var new_stretch := _publish("km-000-010", SECOND_VERSION, {"res://assets/packs_test/a.bin": large}, {tiles = ["1_1", "1_3"]})
+	var new_map := shop.publish_update(map, {"res://assets/packs_test/more.txt": "more".to_utf8_buffer()})
+	var new_stretch := shop.publish("km-000-010", SECOND_VERSION, {"res://assets/packs_test/a.bin": large}, {tiles = ["1_1", "1_3"]})
 	_publish_list([core, new_map, new_stretch, second_stretch])
 	_start_game()
 	await _until_list_read()
@@ -299,8 +257,8 @@ func _update() -> void:
 func _install_a_pack_in_two_parts() -> void:
 	var c := "res://assets/packs_test/c.txt"
 	var d := "res://assets/packs_test/d.txt"
-	var whole := _publish("km-020-030", FIRST_VERSION, {c: "old".to_utf8_buffer(), d: "same".to_utf8_buffer()}, {tiles = ["3_1", "3_2"]})
-	var updated := _publish_update(whole, {c: "new".to_utf8_buffer()}, {tiles = ["3_1", "3_3"]})
+	var whole := shop.publish("km-020-030", FIRST_VERSION, {c: "old".to_utf8_buffer(), d: "same".to_utf8_buffer()}, {tiles = ["3_1", "3_2"]})
+	var updated := shop.publish_update(whole, {c: "new".to_utf8_buffer()}, {tiles = ["3_1", "3_3"]})
 	_publish_list(packs.list + [updated])
 	packs.refresh()
 	await _until_list_read()
@@ -314,7 +272,7 @@ func _install_a_pack_in_two_parts() -> void:
 
 ## The music of the radio: offered with the rest, but neither a stretch of the route nor an update.
 func _install_an_extra() -> void:
-	music = _publish("music", FIRST_VERSION, {"res://assets/packs_test/music.txt": "tune".to_utf8_buffer()}, {identifiers = {}})
+	music = shop.publish("music", FIRST_VERSION, {"res://assets/packs_test/music.txt": "tune".to_utf8_buffer()}, {identifiers = {}})
 	var sections: int = packs.sections().size()
 	_publish_list(packs.list, "", [_with_part(music, {file = "../music.pvp"})])
 	packs.refresh()
@@ -326,7 +284,7 @@ func _install_an_extra() -> void:
 	verify("an extra is offered, apart from the stretches", packs.missing() == ["music"] and packs.outdated().is_empty()
 		and packs.sections().size() == sections and packs.extras().size() == 1 and packs.playable() and not packs.to_restart())
 	var scenery: Array = packs.list.slice(0, -1)
-	_publish_list([_publish_update(core, {"res://assets/packs_test/late.txt": "late".to_utf8_buffer()})] + scenery.slice(1), "", [music])
+	_publish_list([shop.publish_update(core, {"res://assets/packs_test/late.txt": "late".to_utf8_buffer()})] + scenery.slice(1), "", [music])
 	packs.refresh()
 	await _until_list_read()
 	var arrived := {}
@@ -346,8 +304,8 @@ func _install_an_extra() -> void:
 
 ## A side road is an extra that brings along the stretch of the route it leaves from.
 func _install_a_side_road() -> void:
-	var stretch := _publish("km-030-040", FIRST_VERSION, {"res://assets/packs_test/e.txt": "e".to_utf8_buffer()}, {tiles = ["4_1"]})
-	var climb := _publish("climb", FIRST_VERSION, {"res://assets/packs_test/f.txt": "f".to_utf8_buffer()})
+	var stretch := shop.publish("km-030-040", FIRST_VERSION, {"res://assets/packs_test/e.txt": "e".to_utf8_buffer()}, {tiles = ["4_1"]})
+	var climb := shop.publish("climb", FIRST_VERSION, {"res://assets/packs_test/f.txt": "f".to_utf8_buffer()})
 	var scenery: Array = packs.list.slice(0, -1) + [stretch]
 	_publish_list(scenery, "", [music], [climb.merged({needs = ["../km"]})])
 	packs.refresh()

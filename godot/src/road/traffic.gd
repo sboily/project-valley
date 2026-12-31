@@ -27,6 +27,12 @@ class Obstacle:
 
 var traffic_cars: Array[TrafficCar] = []
 var clock := 0.0  ## of the traffic lights (s)
+var held_back := false:  ## nobody comes up behind the first player, parked in the lane for the film of a departure
+	set(yes):
+		held_back = yes
+		for car: TrafficCar in traffic_cars.duplicate() if yes else []:
+			if _is_held_back(car.lane, car.s):
+				_remove(car)
 var lanes := TrafficLanes.new()
 var buses: BusService
 var _turns: TurnOffs
@@ -227,7 +233,7 @@ func _add_cars(wanted: int) -> void:
 func _may_appear(lane: int, s: float) -> bool:
 	if s < 30.0 or s > (lanes.points[lane].size() - 10) * TrafficLanes.SPACING:
 		return false
-	if _turns.in_first_junction(lane, s):
+	if _turns.in_first_junction(lane, s) or held_back and _is_held_back(lane, s):
 		return false
 	if not _filling and _distance_to_players(lane, s) < APPEAR - 1.0:  # nor in full view of the other player
 		return false
@@ -237,6 +243,11 @@ func _may_appear(lane: int, s: float) -> bool:
 	if not _world.closures.is_open(lanes.points[lane][int(s / TrafficLanes.SPACING)]):
 		return false
 	return traffic_cars.all(func(car: TrafficCar) -> bool: return car.lane != lane or absf(car.s - s) >= 38.0)
+
+
+## In the lane that leads to the last kilometre, before the first player.
+func _is_held_back(lane: int, s: float) -> bool:
+	return lane == 0 and not _here.is_empty() and s < _here[0][0] * TrafficLanes.SPACING
 
 
 ## The buses come over and above the number of cars that the player has chosen.

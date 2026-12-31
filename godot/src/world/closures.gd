@@ -75,6 +75,19 @@ func point_open(i: int) -> bool:
 	return all_open or _open[clampi(i, 0, _open.size() - 1)] == 1
 
 
+## The point of the first barrier met from an open one, going towards the last kilometre (1) or the first (-1) of the same road; -1 if there is none.
+func next_barrier(i: int, direction: int) -> int:
+	var road := _world.stretch_at(i)
+	var nearest := -1
+	for closed in closed_stretches:
+		var barrier := closed.x if direction > 0 else closed.y
+		if not road.holds(barrier) or (barrier - i) * direction < 0:
+			continue
+		if nearest < 0 or absi(barrier - i) < absi(nearest - i):
+			nearest = barrier
+	return nearest
+
+
 ## The whole route is open between these two places (km), in either order. The route of an older scenery may be shorter.
 func stretch_open(a: float, b: float) -> bool:
 	var steps := float(_world.route.step) / 1000.0

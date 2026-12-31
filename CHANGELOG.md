@@ -5,7 +5,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- A new first start. Three journeys instead of a list of packs: Serre Chevalier (Villar-d'Arêne to Briançon), Leaving Grenoble (to Vizille) or the whole route, each
+  with its picture, what it weighs and the room it takes. The list, stretch by stretch, is still there for those who prefer it.
+- While the scenery downloads, one gets ready: the car, its paint and its number plate, the season and the time of the departure. The page says how long there is to wait,
+  and the journey begins as soon as the first stretch is there. If the game is closed meanwhile, it goes on from there at the next start.
+- Every departure has its film: one of its own at Villar-d'Arêne, facing the glaciers of La Meije, and a short one anywhere else.
+- The game chooses the settings of the picture that suit the computer, behind the loading screen, before the very first drive. Settings > Display does it again on demand.
+- Settings > Display > Smooth edges: one of the heaviest tasks of the graphics card can now be lightened.
+- Three kilometres before a road that is closed because its scenery is missing, the driver is told how far the barrier is. The key of the filling stations (E, or B on the
+  gamepad) downloads what follows without stopping, and the barrier goes when it is there.
+
 ### Changed
+
+- Low shadows have simpler edges, and are faster to draw.
 
 - The game window and startup log now show Project Valley and its version. Existing settings, logbooks and scenery packs stay in place.
 - The road out of Grenoble has new lighting, kerbs, barriers and signs. Lane arrows on the Rondeau bridge guide the turn towards Sisteron.

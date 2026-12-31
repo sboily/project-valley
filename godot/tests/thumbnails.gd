@@ -1,5 +1,5 @@
 extends "res://tests/support/game_test.gd"
-## Pictures of the garage, taken in the game at the foot of the mountains: writes godot/assets/garage/<car>.jpg.
+## Pictures of the garage, taken in the game at the foot of the mountains: writes godot/images/cars/<car>.jpg.
 ## GAME_TEST=1 Godot --path godot --resolution 1160x632 --script res://tests/thumbnails.gd
 
 const KM := 92.0
@@ -45,4 +45,4 @@ func _picture(model: int, camera: Camera3D) -> void:
 	await RenderingServer.frame_post_draw
 	var picture := root.get_texture().get_image()
 	picture.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_LANCZOS)
-	picture.save_jpg("res://assets/garage/%s.jpg" % car.spec.key, 0.9)
+	picture.save_jpg("res://images/cars/%s.jpg" % car.spec.key, 0.9)
