@@ -143,6 +143,11 @@ func parked_at() -> Vector3:
 	return _parked.origin if flying else _world.world_position()
 
 
+## The way it faces there. In flight, the hidden car turns with the microlight.
+func parked_facing() -> Vector3:
+	return _parked.basis.z if flying else _world.car.global_basis.z
+
+
 # ------------------------------------------------------------------ controls
 
 ## What the player presses during the flight. Returns false if it means nothing here.

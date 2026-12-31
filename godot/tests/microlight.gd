@@ -20,6 +20,7 @@ func run() -> void:
 	await seconds(1.0)
 	await _leave_by_the_menu()
 	await _fly()
+	_remember_the_car()
 	await _change_views()
 	await _come_back()
 	await _leave_from_the_free_camera()
@@ -49,6 +50,16 @@ func _leave_by_the_menu() -> void:
 	verify("it flies, %.0f m above the ground" % flight.height, flight.flying and flight.visible and flight.height > 35.0)
 	verify("the car is out of sight", not car.visible and car.freeze)
 	verify("the game goes on", not paused and not world.still())
+
+
+## What is saved for the next game is the car as it was left, not the way the microlight goes.
+func _remember_the_car() -> void:
+	var facing: Vector3 = flight.parked_facing()
+	car.global_basis = Basis(Vector3.UP, PI) * Basis.looking_at(facing, Vector3.UP, true)
+	world.menu._remember_position()
+	var saved: Array = settings.last_position
+	verify("the car is remembered where it was left, %.0f m away" % saved[0].distance_to(left_at), saved[0].distance_to(left_at) < 10.0)
+	verify("facing the same way", saved[1].dot(facing) > 0.7)
 
 
 func _fly() -> void:

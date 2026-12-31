@@ -164,7 +164,7 @@ func launch_microlight() -> void:
 
 
 func _remember_position() -> void:
-	var r := world.network.nearest(world.microlight.parked_at(), 60.0, true, world.car.global_basis.z)
+	var r := world.network.nearest(world.microlight.parked_at(), 60.0, true, world.microlight.parked_facing())
 	Settings.note_time(world.day_cycle.hour)
 	if not r.is_empty():
 		Settings.save_position([r.position, r.heading, r.half_width, world.place_name_at(r.position)])
