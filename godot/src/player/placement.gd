@@ -112,6 +112,7 @@ func _set_all_down(place: Dictionary) -> void:
 
 ## Moves everyone: the scenery reloads around that place, and place_at arranges the cars there.
 func set_around(p: Vector3, place_at: Callable) -> void:
+	_world.microlight.end()
 	for j in _world.players:
 		j.car.freeze = true
 	_world.recenter_on(p)

@@ -12,6 +12,7 @@ var _world: World
 var _map: MiniMap
 
 
+var _aloft := false  ## in the microlight: nothing about the car is shown
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 
@@ -55,7 +56,10 @@ func _process(delta: float) -> void:
 		x.visible = not film and not (dials and player.on_map())
 	_map.visible = $Trip.visible and Settings.value("mini_map")
 	_make_room()
-	$Speed.text = "%d km/h" % (0 if player.car.retained else roundi(player.car.linear_velocity.length() * 3.6))
+	if player.aloft() != _aloft:
+		_aloft = not _aloft
+		_show_the_car(not _aloft)
+	$Speed.text = "%d km/h" % (0 if player.car.retained else roundi(player.speed() * 3.6))
 	$Clock.text = _world.day_cycle.text()
 	_wait -= delta
 	if _wait <= 0.0:
@@ -66,6 +70,12 @@ func _process(delta: float) -> void:
 
 ## The place is written above the small map, or beside it in a low picture.
 func _make_room() -> void:
+func _show_the_car(yes: bool) -> void:
+	for part in get_children():
+		if part is FuelDisplay or part is DamageDisplay or part is Assistance or part is BusNotice or part is ClosedRoadNotice or part is SignalArrows:
+			(part as Control).modulate.a = 1.0 if yes else 0.0
+
+
 	var beside := _map.picture.y < 500.0
 	var here := Vector2(MiniMap.MARGIN, -20.0)
 	if _map.visible:
@@ -82,6 +92,9 @@ func _locate() -> void:
 	$Fps.text = tr("%d fps") % Engine.get_frames_per_second()
 	var l := player.place()
 	if l.off:
+	if player.aloft():
+		$Trip.text = _describe_flight(player.world_position())
+		return
 		$Trip.text = tr("%s\nOff the route · altitude %d m") % [l.road_name, l.altitude]
 		return
 	var next: String = l.next_village if l.finish else tr("%s in %s km") % [l.next_village, L10n.number(l.remaining, 1)]
@@ -90,6 +103,13 @@ func _locate() -> void:
 
 ## To be read again at once, without waiting for the next turn.
 func reread() -> void:
+## Nearest village, altitude, height above the ground and rate of climb.
+func _describe_flight(here: Vector3) -> String:
+	var flight := _world.microlight
+	var above := tr("%d m above the ground") % roundi(flight.height) if not flight.model.rolling else tr("on the ground")
+	return tr("%s\nAltitude %d m · %s\nClimb: %s m/s") % [_world.place_name_at(here), roundi(here.y), above, L10n.number(flight.climb_rate, 1)]
+
+
 	_wait = 0.0
 
 
@@ -163,7 +183,7 @@ class GearDisplay extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _process(_delta: float) -> void:
-		visible = car.drivetrain.manual and not (car.player and car.player.reads_dials())
+		visible = car.drivetrain.manual and not (car.player and (car.player.reads_dials() or car.player.aloft()))
 		if visible:
 			queue_redraw()
 

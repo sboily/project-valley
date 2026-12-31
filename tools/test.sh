@@ -37,6 +37,7 @@ TESTS=(
 	'TRAFFIC=0 PASSERS_BY=2 HOUR=11 passers_by'
 	'TRAFFIC=2 PASSERS_BY=2 HOUR=11 people_and_cars'
 	'way_back'
+	'TRAFFIC=1 microlight'
 	'TRAFFIC=2 FUEL=1 towing'
 	'TRAFFIC=2 fuel_delivery'
 	'TRAFFIC=0 DAMAGE=2 FUEL=1 damage'

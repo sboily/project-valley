@@ -97,7 +97,26 @@ En caméra libre, le jeu est en pause et on vole où l'on veut, le paysage se ch
 | Monter, descendre | E ou Espace, Q (A en AZERTY) | gâchettes RT / LT (R2 / L2) |
 | Plus vite | Maj | |
 | Vitesse de croisière | molette ou pincement | RB / LB (R1 / L1) |
+| Partir en ULM, de l'endroit où l'on est | C | Y / triangle |
 | Revenir à la voiture | F ou Échap | clic du stick droit ou B / rond |
+
+En ULM, on visite pendant que la vallée vit : la circulation, les télécabines, les skieurs. On part de la caméra libre (touche C), ou de Menu > « Voler en ULM », au-dessus de la voiture :
+
+| Action | Clavier et souris | Manette |
+| --- | --- | --- |
+| Tourner | ← → ou A D (Q D en AZERTY) | stick gauche |
+| Monter, descendre | E ou Espace, Q (A en AZERTY) | stick gauche : tirer, pousser (ou RB / LB, R1 / L1) |
+| Plus vite, moins vite | ↑ ↓ ou W S (Z S en AZERTY) | gâchettes RT / LT (R2 / L2) |
+| Regarder autour de soi | souris, bouton enfoncé | stick droit |
+| Rapprocher, éloigner la caméra | molette ou pincement | |
+| Changer de vue : derrière, place du pilote, aile | C | Y / triangle |
+| Revenir à la voiture | F | clic du stick droit |
+
+Au volant : le tourner pour s'incliner, les pédales pour la vitesse, les palettes pour monter et descendre.
+
+Sans rien toucher, il va tout droit, à plat, à 80 km/h. Il vole de 50 à 150 km/h, jusqu'à 4 900 m d'altitude, au-dessus de tout le trajet et jusqu'à 8 km de part et d'autre. Il ne décroche pas et ne casse pas :
+contre une pente ou un toit, il s'écarte. On peut se poser dans un pré ou sur la route, rouler et repartir. Le lieu, l'altitude, la hauteur au-dessus du sol et la montée s'affichent en bas à gauche.
+La voiture attend là où on l'a laissée. Pour un seul joueur, hors des courses.
 
 **Langue** : le jeu suit celle du système, français ou anglais ; Menu > Réglages > Affichage > « Langue » la change tout de suite. Les noms de lieux et les panneaux restent en français, comme en vrai.
 

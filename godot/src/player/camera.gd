@@ -2,6 +2,7 @@ class_name Camera
 extends Camera3D
 ## Four views while driving: at the front of the car (which is not visible), in the driver's seat, behind, and behind
 ## from higher and further away.
+## In the microlight, the views are those of flight_views.gd.
 ## The mouse (button held), two fingers on the trackpad or the right stick turn around the car; the wheel or a pinch
 ## moves away. The camera returns by itself behind a moving car.
 ## In the home menu, the camera turns slowly around the car. The free camera is in drone.gd, the presentation of a race
@@ -117,7 +118,7 @@ func _apply(v: View) -> void:
 ## The drone leaves from here: from behind the car if the camera was inside.
 func take_off() -> void:
 	_held = false
-	if _is_onboard(view):
+	if _is_onboard(view) and not player.aloft():
 		var car := _car.get_global_transform_interpolated()
 		look_at_from_position(clear_way(car.origin + Vector3.UP * 1.3, car.origin - car.basis.z * 7.0 + Vector3.UP * 2.6), car.origin + Vector3.UP)
 	_apply(View.EXTERIOR)
@@ -130,7 +131,7 @@ func take_off() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if drone.flying or home or get_tree().paused or _world.towing.busy() or Settings.devices.to_ignore(event) or not Settings.devices.with_mouse(seat):
 		return
-	if event.is_action_pressed("free_camera") and not event.is_echo() and not _world.two_players():
+	if event.is_action_pressed("free_camera") and not event.is_echo() and not _world.two_players() and not player.aloft():
 		get_viewport().set_input_as_handled()
 		drone.launch()
 	elif event is InputEventMouseButton:
@@ -149,7 +150,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _rotate_view(turn: Vector2) -> void:
 	_rest = 0.0
-	if _is_onboard(view):
+	if player.aloft():
+		_orbit = Vector2(wrapf(_orbit.x - turn.x, -PI, PI), clampf(_orbit.y - turn.y, -1.3, 1.0))
+	elif _is_onboard(view):
 		_orbit = Vector2(clampf(_orbit.x - turn.x, -2.5, 2.5), clampf(_orbit.y - turn.y, -0.7, 0.8))
 	else:
 		_orbit = Vector2(wrapf(_orbit.x - turn.x, -PI, PI), clampf(_orbit.y + turn.y, -0.25, 1.25))
@@ -186,6 +189,9 @@ func _process(delta: float) -> void:
 	if _held and get_tree().paused:
 		_held = false
 		Settings.pointer.grab(false)
+	if player.aloft():
+		_fly(delta)
+		return
 	var is_filmed := (_world.race.film < 1.0 or _world.towing.films(player)) and not home  # always seen from outside
 	var shown := View.EXTERIOR if home or is_filmed and _is_onboard(view) else view
 	if shown != _applied:
@@ -214,6 +220,18 @@ func _process(delta: float) -> void:
 			_world.towing.film(self, point)
 		else:
 			GridTour.film(self, _world.race, player, point)
+
+
+## From the microlight, or behind it.
+func _fly(delta: float) -> void:
+	if _applied != View.EXTERIOR:
+		_apply(View.EXTERIOR)
+	_read_stick(delta)
+	_rest = 0.0 if _held else _rest + delta
+	if _rest > RETURN_DELAY:
+		_orbit *= exp(-2.2 * delta)
+	_zoom = lerpf(_zoom, _wanted_zoom, 1.0 - exp(-10.0 * delta))
+	_world.microlight.views.film(self, _free_look + _orbit, _zoom, delta)
 
 
 ## Home menu: slowly around the car.

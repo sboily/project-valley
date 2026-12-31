@@ -157,8 +157,14 @@ func launch_drone() -> void:
 		world.camera.drone.launch()
 
 
+func launch_microlight() -> void:
+	close()
+	if not loading.active:
+		world.microlight.take_off()
+
+
 func _remember_position() -> void:
-	var r := world.network.nearest(world.world_position(), 60.0, true, world.car.global_basis.z)
+	var r := world.network.nearest(world.microlight.parked_at(), 60.0, true, world.car.global_basis.z)
 	Settings.note_time(world.day_cycle.hour)
 	if not r.is_empty():
 		Settings.save_position([r.position, r.heading, r.half_width, world.place_name_at(r.position)])

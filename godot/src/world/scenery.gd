@@ -237,7 +237,7 @@ func review() -> void:
 
 ## One tile at a time: freeing them takes a while. All at once behind the waiting screen.
 func _remove_distant_tiles() -> void:
-	var waiting := _world.players[0].car.freeze
+	var waiting := _world.still()
 	for c: Vector2i in tiles.keys():
 		if _distance(c) <= _reach(c) + HYSTERESIS or _kept_for_car(c):
 			continue

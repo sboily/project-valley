@@ -4,6 +4,7 @@ extends Node
 ## two next to the current speed are tuned to it and blended into each other.
 
 var inside := 0.0  ## 1 in the cockpit, where the gearbox is heard better
+var silent := false  ## the player has left the car
 var _car: Car
 var _bus: String
 var _engine := ""  ## the one whose loops are loaded, see "sound" in garage.gd
@@ -49,7 +50,7 @@ func update(delta: float) -> void:
 	if drivetrain.is_shifting() or _car.damage.is_coughing():  # the throttle cuts out during the gear change
 		push = 0.0
 	_load = lerpf(_load, push, 1.0 - exp(-(22.0 if push < _load else 12.0) * delta))
-	_running = move_toward(_running, float(drivetrain.is_turning()), delta * 5.0)
+	_running = move_toward(_running, float(drivetrain.is_turning() and not silent), delta * 5.0)
 	_blend(maxf(drivetrain.rpm, 1.0))
 	if drivetrain.gear != _gear:
 		if drivetrain.gear > 0 and _gear > 0:

@@ -89,6 +89,28 @@ screen. The small round map hides when the dashboard already shows one.
 With the free camera the game is paused and you fly where you like: mouse or right stick to look, driving controls to move,
 E / Q or the triggers to go up and down, Shift to go faster, wheel to set the speed, F or Esc to return to the car.
 
+## Microlight
+
+To see the valley from above while it lives its life, with its traffic, its gondolas and its skiers: press C (Y / triangle) in the free
+camera, and the microlight leaves from where you are. Or choose Menu > Fly a microlight, to leave from above the car.
+
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Turn | ← → or A D | left stick |
+| Climb, descend | E or Space, Q | left stick: pull, push (or RB / LB) |
+| Faster, slower | ↑ ↓ or W S | triggers RT / LT (R2 / L2) |
+| Look around | mouse, button held | right stick |
+| Closer, further away | wheel or pinch | |
+| Change view: behind, pilot's seat, wing | C | Y / triangle |
+| Back to the car | F | right stick click |
+
+With a steering wheel: turn it to bank, the pedals for the speed, the paddles to climb and descend.
+
+Hands off, it flies straight on and level at 80 km/h. It goes from 50 to 150 km/h and up to 4,900 m, over the whole route and 8 km on either side. It
+cannot stall or break: against a slope or a roof, it swings away. You can land in a field or on the road, roll, and take off again. The
+place, the altitude, the height above the ground and the rate of climb are written at the bottom left. The car waits where you left it.
+It is for one player, outside races.
+
 The game follows the language of the system, English or French; Settings > Display changes it at once. Place names and road
 signs stay in French, as on the real road.
 

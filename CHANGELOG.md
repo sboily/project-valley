@@ -1,3 +1,6 @@
+- **A microlight** to visit the valley from above, while the traffic, the ski lifts and the skiers go on: press C (Y on the gamepad) in the free camera, or
+  Menu > Fly a microlight. It flies by itself when nothing is touched, turns, climbs up to 4,900 m, lands in the fields and leaves again. Three views: from behind,
+  from the pilot's seat and from the wing. The car waits where it was left.
 # Changelog
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow

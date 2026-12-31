@@ -97,6 +97,7 @@ func _process(delta: float) -> void:
 	_inside = move_toward(_inside, 1.0 if _player.in_cabin() else 0.0, delta * 6.0)
 	_mixer.place_ear(_inside, _player.tunnel)
 	_engine.inside = _inside
+	_engine.silent = _player.aloft()
 	_engine.update(delta)
 	_play_rolling()
 	_play_rain(delta)

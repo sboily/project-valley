@@ -1,7 +1,8 @@
 class_name Drone
 extends Node
 ## The free camera, which flies like a drone: the game is paused, you go wherever you like and the scenery loads on the
-## way. It moves the player's camera, its parent, and gives it back when it lands.
+## way. It moves the player's camera, its parent, and gives it back when it lands. From there one can also leave in the
+## microlight (src/flight/).
 
 const SPEEDS := Vector2(2.0, 400.0)  ## slowest and fastest cruising speeds (m/s)
 const LEASH := 9000.0  ## furthest distance from the road (m)
@@ -59,6 +60,8 @@ func _input(event: InputEvent) -> void:
 		_set_cruise(cruise * event.factor)
 	elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		_set_cruise(cruise * (1.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8))
+	elif event.is_action_pressed("view") and _world.microlight.possible():
+		_world.microlight.take_off()
 	elif event.is_action_pressed("free_camera") or event.is_action_pressed("pause") or event.is_action_pressed("ui_cancel"):
 		land()
 	else:
@@ -78,15 +81,15 @@ func _set_cruise(speed: float) -> void:
 func _show_controls() -> void:
 	var key := func(action: String) -> String: return Settings.controls.label(action, Controls.KEY_1)
 	if Settings.devices.gamepad_active:
-		var buttons := [ControlNames.gamepad("b9"), ControlNames.gamepad("b10"), ControlNames.gamepad("b1"), Settings.controls.hint("free_camera")]
-		_camera.caption.announce(tr("Left stick: fly · right stick: look · triggers: up, down · %s, %s: speed · %s or %s: back to the car") % buttons)
+		var buttons := [ControlNames.gamepad("b9"), ControlNames.gamepad("b10"), Settings.controls.hint("view"), ControlNames.gamepad("b1"), Settings.controls.hint("free_camera")]
+		_camera.caption.announce(tr("Left stick: fly · right stick: look · triggers: up, down · %s, %s: speed · %s: microlight · %s or %s: back to the car") % buttons)
 	else:
-		var keys := ["accelerate", "brake", "steer_left", "steer_right"].map(key) + [_letter(KEY_E), _letter(KEY_Q), key.call("free_camera")]
-		_camera.caption.announce(tr("Mouse: look · %s %s %s %s: fly · %s / %s: up, down · Shift: faster · wheel: speed · %s or Esc: back to the car") % keys)
+		var keys := ["accelerate", "brake", "steer_left", "steer_right"].map(key) + [letter(KEY_E), letter(KEY_Q), key.call("view"), key.call("free_camera")]
+		_camera.caption.announce(tr("Mouse: look · %s %s %s %s: fly · %s / %s: up, down · Shift: faster · wheel: speed · %s: microlight · %s or Esc: back to the car") % keys)
 
 
 ## What is written on a key, on the player's own keyboard.
-static func _letter(key: Key) -> String:
+static func letter(key: Key) -> String:
 	var label := DisplayServer.keyboard_get_label_from_physical(key) if DisplayServer.get_name() != "headless" else key
 	return OS.get_keycode_string(label if label else key)
 

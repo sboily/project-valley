@@ -92,7 +92,7 @@ func film(camera: Camera, point: Vector3) -> void:
 
 ## Nobody is left behind, and a garage can be reached; a car that only lacks fuel does not need one.
 func possible() -> bool:
-	if _world.two_players() or _world.race.active():
+	if _world.two_players() or _world.race.active() or _world.players[0].aloft():
 		return false
 	return _only_lacks_fuel(_world.players[0]) or _world.garages.nearest(_world.world_position()) >= 0
 

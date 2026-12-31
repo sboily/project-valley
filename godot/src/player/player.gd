@@ -44,7 +44,17 @@ func world_position() -> Vector3:
 
 ## True when looking from the driver's seat.
 func in_cabin() -> bool:
-	return camera.view == Camera.View.INTERIOR and not camera.home and not camera.drone.flying
+	return camera.view == Camera.View.INTERIOR and not camera.home and not camera.drone.flying and not aloft()
+
+
+## In the microlight, which carries their car along, out of sight.
+func aloft() -> bool:
+	return _world.microlight.holds(car)
+
+
+## What they travel at (m/s).
+func speed() -> float:
+	return _world.microlight.model.speed if aloft() else car.linear_velocity.length()
 
 
 ## The dashboard already gives the speed, the time and the place: nothing to write on top.
@@ -156,6 +166,12 @@ func adapt_light(delta: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_echo() or _world == null or _world.towing.busy():
 		return
+	if aloft():
+		if _world.microlight.obey(e):
+			get_viewport().set_input_as_handled()
+		elif e.is_action_pressed("mini_map"):
+			_show_mini_map()
+		return
 	if _is_pressed(e, "view"):
 		camera.change_view()
 	elif _is_pressed(e, "headlights"):
@@ -172,13 +188,17 @@ func _unhandled_input(e: InputEvent) -> void:
 		if not assistance.act() and not closed_road.act():
 			fuel.act()
 	elif seat == 0 and e.is_action_pressed("mini_map"):
-		Settings.adjust("mini_map", not Settings.value("mini_map"))
+		_show_mini_map()
 	elif _is_pressed(e, "recenter"):
 		_world.placement.put_back(self)
 	elif seat == 0 and _is_pressed(e, "next_village"):
 		_world.placement.change_village(1)
 	elif seat == 0 and _is_pressed(e, "previous_village"):
 		_world.placement.change_village(-1)
+
+
+func _show_mini_map() -> void:
+	Settings.adjust("mini_map", not Settings.value("mini_map"))
 
 
 ## The d-pad has two uses: a short press switches a turn signal on, a long press changes village.
@@ -192,6 +212,9 @@ func _watch_for(e: InputEvent, action: String, direction: int) -> void:
 
 func _process(delta: float) -> void:
 	if _held == "":
+		return
+	if aloft():
+		_held = ""
 		return
 	if not Input.is_action_pressed(_held):
 		_held = ""

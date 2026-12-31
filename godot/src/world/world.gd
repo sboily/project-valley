@@ -41,6 +41,7 @@ var garages := Garages.new()
 var bus_stops := BusStops.new()
 var message_boards := MessageBoards.new()
 var towing := Towing.new()
+var microlight := Microlight.new()
 var logbook := Logbook.new()
 var traffic := Traffic.new()
 var passers_by := PassersBy.new()
@@ -108,6 +109,8 @@ func _ready() -> void:
 	Settings.change.connect(_apply_settings)
 	_apply_settings()
 	_add_followers(players[0])
+	add_child(microlight)
+	microlight.install(self)
 	add_child(logbook)
 	logbook.install(self)
 	var last: Array = Settings.last_position
@@ -255,6 +258,7 @@ func play_together(yes: bool) -> void:
 
 func _welcome_second_player() -> void:
 	camera.drone.land()
+	microlight.come_back()
 	var j := Player.new()
 	j.seat = 1
 	var its_car: Car = preload("res://src/car/car.tscn").instantiate()
@@ -385,7 +389,7 @@ func _physics_process(delta: float) -> void:
 			if j.gap > LOST:
 				j.find_axis()
 			placement.watch(j, BETWEEN_REVIEWS)
-		if j.car.freeze and not towing.holds(j.car) and ground_ready(j):
+		if j.car.freeze and not towing.holds(j.car) and not j.aloft() and ground_ready(j):
 			j.car.freeze = false
 		j.adapt_light(delta)
 	var depths := Vector2(players[0].tunnel, players[-1].tunnel)
@@ -416,7 +420,7 @@ func recenter_on(p: Vector3) -> void:
 
 ## A car is still waiting for its ground.
 func still() -> bool:
-	return players.any(func(j: Player) -> bool: return j.car.freeze)
+	return players.any(func(j: Player) -> bool: return j.car.freeze and not j.aloft())
 
 
 func ground_ready(j: Player) -> bool:

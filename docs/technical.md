@@ -29,6 +29,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors, rain on the windscreen and wipers | `cockpit.gd` |
 | `fuel/` | tank, filling stations, pump | `fuel.gd` |
 | `damage/` | what collisions do to a car: blows, dents, cracks, smoke, breakdowns | `damage.gd` |
+| `flight/` | the microlight: how it flies, what it looks like, its views and its sounds | `microlight.gd` |
 | `towing/` | help for a stranded player, broken down or out of fuel: the breakdown lorry, the garages, the jerrycan and the scenes they are seen in | `towing.gd` |
 | `logbook/` | what the players have driven: the trip under way, the last ones, the totals | `logbook.gd` |
 | `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
@@ -292,6 +293,10 @@ To keep the game smooth:
   `tests/garages.gd` (see [tests.md](tests.md)): measure again after a change of the scenery there. `Garages.clearings` takes away the plants and the snowbanks in the way
   while a tile is being dressed. `tow_loading.gd` and `garage_exit.gd` are two scenes in which the car is moved by hand (`Towing.holds`); the way out is a curve
   that ends in the lane of the road (`road_path.gd`), at the speed with which the player takes over.
+- **Microlight.** `flight_model.gd` works out the flight, without knowing the world: speed, bank, slope, rolling on the ground. `microlight.gd` reads the
+  controls, moves it, and finds the ground and the walls with rays. Unlike the free camera, it does not pause the game. The car is hidden, frozen and
+  carried along: the traffic, the landscape, the weather, the people and the small map, which all follow the car of the player, follow the flight
+  without knowing it. `Player.aloft()` tells the few places that must know. What sets the car down elsewhere (`placement.set_around`) ends the flight.
 - **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`, the thunder from the shape of the lightning; the rain is the only recording. The sounds in
   `godot/sounds/` come with the program (`Voice.SHIPPED`), the others with the scenery.
 - **Radio.** `programme.json` (`workshop/radio/`) lists the pieces, with their source and their fingerprint: only music that its author offers under CC0 or

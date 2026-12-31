@@ -55,7 +55,7 @@ func _process(delta: float) -> void:
 	_plan.network = player.network()
 	_plan.recenter(here)
 	_heading = atan2(-frame.basis.z.x, -frame.basis.z.z)  # north is towards -z
-	_reach = lerpf(_reach, lerpf(RANGE.x, RANGE.y, clampf(car.linear_velocity.length() / 36.0, 0.0, 1.0)), 1.0 - exp(-1.5 * delta))
+	_reach = lerpf(_reach, lerpf(RANGE.x, RANGE.y, clampf(player.speed() / 36.0, 0.0, 1.0)), 1.0 - exp(-1.5 * delta))
 	var zoom := radius / _reach
 	var t := Transform2D(_heading, Vector2.ZERO).scaled(Vector2(zoom, zoom))
 	t.origin = _car_place() + t.basis_xform(_plan.center - here)

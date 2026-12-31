@@ -90,11 +90,12 @@ func _race_buttons() -> Array[Button]:
 
 func _driving_buttons() -> Array[Button]:
 	var two := _world.two_players()
+	var aloft := _world.players[0].aloft()
 	var buttons: Array[Button] = []
 	if _menu.at_home:
 		buttons.append_array(_start_buttons())
 	else:
-		buttons.append(_drive(tr("Back to the road"), _menu.close))
+		buttons.append(_drive(tr("Back to the flight") if aloft else tr("Back to the road"), _menu.close))
 	var map := tr("Choose the start on the map") if _menu.at_home else tr("Map")
 	buttons.append(_action(map, _menu.show_page.bind("map"), MenuIcons.MAP))
 	buttons.append(_action(tr("Race"), _menu.show_page.bind("race"), MenuIcons.FLAG))
@@ -102,8 +103,13 @@ func _driving_buttons() -> Array[Button]:
 	if not _menu.at_home:
 		if not two:
 			buttons.append(_action(tr("Enjoy the view (free camera)"), _menu.launch_drone, MenuIcons.CAMERA))
-		var reset := tr("Put the cars back on the road") if two else tr("Put the car back on the road")
-		buttons.append(_action(reset, _put_back, MenuIcons.RESET))
+		if aloft:
+			buttons.append(_action(tr("Back to the car"), _land, MenuIcons.CAR))
+		else:
+			if not two:
+				buttons.append(_action(tr("Fly a microlight"), _menu.launch_microlight, MenuIcons.WING))
+			var reset := tr("Put the cars back on the road") if two else tr("Put the car back on the road")
+			buttons.append(_action(reset, _put_back, MenuIcons.RESET))
 		if two and _world.players.any(func(player: Player) -> bool: return not player.car.damage.is_new()):
 			buttons.append(_action(tr("Repair the cars"), _repair_all, MenuIcons.REPAIR))
 		if _world.towing.possible():
@@ -170,6 +176,11 @@ func _scenery_text() -> String:
 		var key: String = Packs.missing()[0]
 		return tr("%s: download, %s") % [tr(str(Packs.find(key).title)), PackRow.bytes(Packs.remaining([key]))]
 	return tr("Scenery (%d of %d installed)") % [there, Packs.sections().size()]
+
+
+func _land() -> void:
+	_menu.close()
+	_world.microlight.come_back()
 
 
 func _put_back() -> void:

@@ -43,7 +43,7 @@ func _physics_process(delta: float) -> void:
 		_last = now
 		_player.car.signals.hazard = now != NONE
 		remaining = IN_RACE if _world.race.active() else ON_THE_SPOT
-	if now == NONE or _world.towing.busy() or _world.towing.possible() or not is_stopped():
+	if now == NONE or _player.aloft() or _world.towing.busy() or _world.towing.possible() or not is_stopped():
 		return
 	remaining -= delta
 	if remaining > 0.0:

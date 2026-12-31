@@ -88,7 +88,8 @@ func _names_in_tables() -> Array:
 		names.append_array([journey.title, journey.about])
 	names.append_array(_game_script("menu/pages/prepare_page").HOURS.map(first))
 	var lists: Array[Array] = [
-		settings.SPLITS, settings.WEATHERS, _game_script("race/race_rules").NAMES, wheel.NAMES, choices.NO_YES, choices.DRIVING, choices.GEARBOXES, _game_script("menu/map/start_choice").COMPASS,
+		settings.SPLITS, settings.WEATHERS, _game_script("race/race_rules").NAMES, _game_script("flight/flight_views").NAMES,
+		 wheel.NAMES, choices.NO_YES, choices.DRIVING, choices.GEARBOXES, _game_script("menu/map/start_choice").COMPASS,
 		_game_script("menu/pages/settings_page").TABS]
 	for list in lists:
 		names.append_array(list)

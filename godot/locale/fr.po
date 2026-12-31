@@ -1483,12 +1483,12 @@ msgid "View: "
 msgstr "Vue : "
 
 #: camera.gd
-msgid "Left stick: fly · right stick: look · triggers: up, down · %s, %s: speed · %s or %s: back to the car"
-msgstr "Stick gauche : voler · stick droit : regarder · gâchettes : monter, descendre · %s, %s : vitesse · %s ou %s : revenir à la voiture"
+msgid "Left stick: fly · right stick: look · triggers: up, down · %s, %s: speed · %s: microlight · %s or %s: back to the car"
+msgstr "Stick gauche : voler · stick droit : regarder · gâchettes : monter, descendre · %s, %s : vitesse · %s : ULM · %s ou %s : revenir à la voiture"
 
 #: camera.gd
-msgid "Mouse: look · %s %s %s %s: fly · %s / %s: up, down · Shift: faster · wheel: speed · %s or Esc: back to the car"
-msgstr "Souris : regarder · %s %s %s %s : voler · %s / %s : monter, descendre · Maj : plus vite · molette : vitesse · %s ou Échap : revenir à la voiture"
+msgid "Mouse: look · %s %s %s %s: fly · %s / %s: up, down · Shift: faster · wheel: speed · %s: microlight · %s or Esc: back to the car"
+msgstr "Souris : regarder · %s %s %s %s : voler · %s / %s : monter, descendre · Maj : plus vite · molette : vitesse · %s : ULM · %s ou Échap : revenir à la voiture"
 
 #: camera.gd
 msgid "Flying speed: %d km/h"
@@ -2669,3 +2669,51 @@ msgstr "Lissage des contours"
 #: settings.gd
 msgid "Maximum"
 msgstr "Maximal"
+
+#: main_page.gd
+msgid "Fly a microlight"
+msgstr "Voler en ULM"
+
+#: main_page.gd
+msgid "Back to the flight"
+msgstr "Reprendre le vol"
+
+#: main_page.gd
+msgid "Back to the car"
+msgstr "Revenir à la voiture"
+
+#: microlight.gd
+msgid "Left stick: turn, climb, descend · triggers: faster, slower · right stick: look · %s: view · %s: back to the car"
+msgstr "Stick gauche : tourner, monter, descendre · gâchettes : plus vite, moins vite · stick droit : regarder · %s : vue · %s : revenir à la voiture"
+
+#: microlight.gd
+msgid "%s %s: turn · %s / %s: faster, slower · %s / %s: climb, descend · mouse, button held: look · %s: view · %s: back to the car"
+msgstr "%s %s : tourner · %s / %s : plus vite, moins vite · %s / %s : monter, descendre · souris, bouton enfoncé : regarder · %s : vue · %s : revenir à la voiture"
+
+#: microlight.gd
+msgid "This is the edge of the map."
+msgstr "C’est le bord de la carte."
+
+#: flight_views.gd
+msgid "behind the microlight"
+msgstr "derrière l’ULM"
+
+#: flight_views.gd
+msgid "in the pilot's seat"
+msgstr "à la place du pilote"
+
+#: flight_views.gd
+msgid "from the wing"
+msgstr "depuis l’aile"
+
+#: hud.gd
+msgid "%d m above the ground"
+msgstr "%d m au-dessus du sol"
+
+#: hud.gd
+msgid "on the ground"
+msgstr "au sol"
+
+#: hud.gd
+msgid "%s\nAltitude %d m · %s\nClimb: %s m/s"
+msgstr "%s\nAltitude %d m · %s\nMontée : %s m/s"
