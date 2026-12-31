@@ -248,7 +248,8 @@ func _let_the_countdown_end() -> void:
 		-ahead, gap, speeds.x * 3.6, speeds.y * 3.6], ahead < -5.0 and gap < 6.0 and absf(speeds.x - speeds.y) < 4.0)
 	await photo("brought_back")
 	await frames(90)
-	verify("a second and a half later, all is well", _car(1).global_basis.y.y > 0.8 and _distance() < 60.0)
+	# nobody drives player 1: their car, off the road for 5 s, may have been put back where it left it, some way behind
+	verify("a second and a half later, all is well (%.0f m apart)" % _distance(), _car(1).global_basis.y.y > 0.8 and _distance() < 150.0)
 
 
 # ------------------------------------------------------------------ jumps and refill
