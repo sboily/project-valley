@@ -1,1 +1,8 @@
 # saint_chaffrey: nothing yet. Lines: see table_reader.py.
+# Bus shelters, drawn with the furniture
+remove BATIMENT0000000315089150
+remove BATIMENT0000000315090080
+remove BATIMENT0000000315090081
+remove BATIMENT0000002494003085
+remove BATIMENT0000000314797461
+remove BATIMENT0000000314797462

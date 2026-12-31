@@ -28,6 +28,7 @@ class Obstacle:
 var traffic_cars: Array[TrafficCar] = []
 var clock := 0.0  ## of the traffic lights (s)
 var lanes := TrafficLanes.new()
+var buses: BusService
 var _turns: TurnOffs
 var _zebras := ZebraStops.new()
 var _world: World
@@ -45,6 +46,7 @@ var _random := RandomNumberGenerator.new()
 func install(world: World) -> void:
 	_world = world
 	_turns = TurnOffs.new(lanes, _may_take)
+	buses = BusService.new(world, lanes)
 	for stretch in world.stretches:
 		if stretch.is_branch():
 			_add_lanes(stretch)
@@ -121,6 +123,9 @@ func _physics_process(delta: float) -> void:
 	if review:
 		_wait = BETWEEN_REVIEWS
 		_remove_lost_cars(wanted)
+		buses.tell_time(BETWEEN_REVIEWS)
+		if wanted > 0:
+			_add_buses()
 		_add_cars(wanted)
 		_zebras.review(lanes, _world.passers_by.crossings_in_use())
 	var obstacles := []
@@ -177,10 +182,11 @@ func _closest_player(lane: int, s: float) -> int:
 
 ## Those too far away, at the end of the road, on a closed section, too many, or crashed long ago.
 func _remove_lost_cars(wanted: int) -> void:
+	var too_many := _count_cars() > wanted
 	for car: TrafficCar in traffic_cars.duplicate():
 		var gap := _distance_to_players(car.lane, car.s)
 		var at_end := car.s > (lanes.points[car.lane].size() - 6) * TrafficLanes.SPACING and not _turns.goes_on(car.lane)
-		var gone := gap > FAR or at_end or _is_away(car.global_position + _world.offset) or traffic_cars.size() > wanted and gap > 300.0
+		var gone := gap > FAR or at_end or _is_away(car.global_position + _world.offset) or gap > 300.0 and ((wanted == 0 or (car as TrafficBus).has_finished()) if car is TrafficBus else too_many)
 		if car.has_crashed():
 			gone = gone or car.crashed_for() > 25.0 and gap > 120.0 or car.global_position.y < -500.0
 		else:
@@ -203,7 +209,7 @@ func _pick_lane(n: int) -> int:
 
 func _add_cars(wanted: int) -> void:
 	for trial in 60 if _filling else 3:
-		if traffic_cars.size() >= wanted:
+		if _count_cars() >= wanted:
 			break
 		var player := _random.randi_range(0, _players - 1)
 		var lane := _pick_lane(player)
@@ -232,8 +238,25 @@ func _may_appear(lane: int, s: float) -> bool:
 	return traffic_cars.all(func(car: TrafficCar) -> bool: return car.lane != lane or absf(car.s - s) >= 38.0)
 
 
+## The buses come over and above the number of cars that the player has chosen.
+func _count_cars() -> int:
+	return traffic_cars.reduce(func(sum: int, car: TrafficCar) -> int: return sum + int(not car is TrafficBus), 0)
+
+
+## Those whose timetable brings them near a player.
+func _add_buses() -> void:
+	var due := buses.due()
+	for run in due:
+		if _distance_to_players(run.lane, due[run]) < FAR - 60.0 and _may_appear(run.lane, due[run]) \
+				and not _is_away(lanes.position_at(run.lane, due[run])):
+			_set_off(buses.create(run, _random), run.lane, due[run])
+
+
 func _create(lane: int, s: float) -> void:
-	var car := TrafficCar.new(TrafficModels.pick(_random), _random)
+	_set_off(TrafficCar.new(TrafficModels.pick(_random), _random), lane, s)
+
+
+func _set_off(car: TrafficCar, lane: int, s: float) -> void:
 	car.lane = lane
 	car.s = s
 	car.v = lanes.pace_at(lane, s) * car.temper
@@ -324,7 +347,7 @@ func _advance(car: TrafficCar, ahead: TrafficCar, obstacles: Array[Obstacle], de
 	for o in obstacles:
 		if o.on_lane and o.s > car.s and o.s - car.s < 160.0:
 			acceleration = minf(acceleration, _follow(car.v, free_speed, o.s - o.half_length - nose, o.speed))
-	var free_road := _zebras.headway(car.lane, nose, car.v)
+	var free_road := minf(_zebras.headway(car.lane, nose, car.v), car.headway())
 	if is_finite(free_road):
 		acceleration = minf(acceleration, _follow(car.v, free_speed, free_road + 1.8, 0.0))
 	var limits := _turns.limits(car, _random, _route_users)

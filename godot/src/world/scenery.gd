@@ -173,6 +173,8 @@ func cover_with_snow() -> void:
 
 
 func _set_snow(layer: Node3D, c: Vector2i) -> void:
+	if layer.has_node("flowers"):
+		(layer.get_node("flowers") as Node3D).visible = not _world.season.winter
 	if _world.season.winter:
 		SnowBanks.pile_up(layer, installed[c], _dresser.clearings_of(installed[c]))
 	else:

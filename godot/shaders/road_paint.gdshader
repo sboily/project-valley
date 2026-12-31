@@ -7,6 +7,7 @@ varying float reflector;
 #include "res://shaders/lighting.gdshaderinc"
 #include "res://shaders/snow.gdshaderinc"
 #include "res://shaders/wet.gdshaderinc"
+uniform vec3 colour = vec3(0.60, 0.59, 0.55);
 varying vec3 pos;
 
 void vertex() {
@@ -47,7 +48,7 @@ void fragment() {
 		float g = 0.45 * noise_n(pos.xz * 2.0, 1024.0) + 0.55 * noise_n(pos.xz * 0.25, 128.0);
 		ALPHA *= 1.0 - smoothstep(0.0, 0.17, r * 1.22 - 0.25 + (g - 0.5) * 0.4) * smoothstep(0.0, 0.05, r);
 	}
-	ALBEDO = vec3(0.60, 0.59, 0.55) * (0.85 + 0.2 * use);
+	ALBEDO = colour * (0.85 + 0.2 * use);
 	ROUGHNESS = 0.62;
 	SPECULAR = 0.4;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);

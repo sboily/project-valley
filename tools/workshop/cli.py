@@ -26,6 +26,8 @@ STEPS = {
     "seasons": ("workshop.vegetation.seasons", "where leaves fall and where snow cannot reach"),
     "snowbanks": ("workshop.road.snowbanks", "snow pushed to the side of the road, marker poles"),
     "driving-lines": ("workshop.road.driving_lines", "lines followed by the automatic drivers"),
+    "gardens": ("workshop.gardens.build", "ornamental trees and flowers of the valley of Serre Chevalier"),
+    "buses": ("workshop.buses.build", "bus stops, timetables and buses of the valley of Serre Chevalier"),
     "packs": ("workshop.packs.build", "the scenery cut into files to download"),
 }
 

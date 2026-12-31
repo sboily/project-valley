@@ -36,11 +36,12 @@ LEAF, DOME = 0.45, 0.55  # weights in the normals: a crown is lit more as a roun
 
 @dataclass(frozen=True)
 class Turn:
-    """How a plant is photographed: number of angles, size of each picture (pixels)."""
+    """How a plant is photographed: number of angles, size of each picture (pixels), reach of the shade (m)."""
 
     angles: int
     width: int
     height: int
+    shade: float = 1.2  # m
 
 
 TREE_TURN = Turn(16, 512, 1024)
@@ -127,6 +128,7 @@ def turn_around(bounds, turn, name, snow):
     """One picture per angle, taken by turning around the plant. `snow`: with the light that the materials emit."""
     studio = Studio(turn.width, turn.height, SAMPLES, emission=snow)
     studio.camera.data.ortho_scale = 2 * bounds.half_width
+    studio.scene.world.light_settings.distance = turn.shade
     for k in range(turn.angles):
         angle = k * 2 * math.pi / turn.angles
         _aim(studio.camera, bounds, angle)

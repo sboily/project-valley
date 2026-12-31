@@ -10,6 +10,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - A skippable opening sequence for the holiday drive from Grenoble to Serre Chevalier, filmed in the game with the chosen car.
 - Balconies, shutters, cafés and shops in Grenoble, with a terrace, paving, parking spaces, trees and pedestrians on Cours Lafontaine.
 - Direction signs, traffic islands, planting and a central barrier on the drive from Grenoble to Péage-de-Vizille.
+- The roundabouts of the valley of Serre Chevalier, from Le Monêtier-les-Bains to Briançon (scenery 15), look like the real ones: the wooden ibex horns with the name of the
+  valley, the gondola cabin among the flowers of Pré Long, the coloured ribbons, the bouquet of metal, the statues, the stone walls and the flower beds of the others.
+- The buses of the valley, line by line, with their real timetable: 127 runs a day in winter, 79 the rest of the year. They stop at 50 bus stops, whose posts bear
+  the real name and the real hours, and wait for their time. The name of the local company, Resalp, is written on them.
+- The bus shelters of the valley, each like the real one: glazed or closed timber huts, A-frames, plastered walls, and the only glass one.
+- Garden trees and flowers in the valley: birches, poplars, maples, blue spruces, thujas and clipped shrubs instead of some of the trees that were all alike, flowers
+  along the walls of the houses and on the roundabouts, meadows in flower and willowherb beside the road. Winter hides the flowers.
+- The hamlets of Le Monêtier-les-Bains are surveyed like the villages: Le Casset, Le Lauzet, Les Boussardes and Le Serre-Barbin join Les Guibertes and Le Freyssinet.
+- The old red gondola cabin that welcomes the drivers who come down from the Col du Lautaret, before Le Monêtier-les-Bains.
+- The electronic board at the way out of Le Monêtier-les-Bains, which tells the state of the passes, the weather and what the season asks for.
 
 ### Changed
 

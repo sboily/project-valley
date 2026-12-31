@@ -1,1 +1,10 @@
 # villeneuve: nothing yet. Lines: see table_reader.py.
+# Bus shelters, by the names of their stops
+a_frame_shelter 980359.8 6434160.8 43 7a4a2c  # Le Pontillas, towards Briançon
+hut_shelter 980463.3 6434091.3 224 hip b98a5a  # Le Pontillas, towards Grenoble
+timber_shelter 980697.7 6433759.8 42 7a4c2c  # Pré Long, towards Briançon
+a_frame_shelter 980720.2 6433773.2 223 6e452a  # Pré Long, towards Grenoble
+a_frame_shelter 981011.6 6433573.0 33 6a4128  # L'Aravet
+a_frame_shelter 981498.9 6433225.8 48 70462a  # Moulin Baron
+geranium_tub 980354.0 6434166.5 35
+geranium_tub 980364.5 6434155.0 35

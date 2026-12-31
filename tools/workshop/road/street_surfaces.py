@@ -9,6 +9,7 @@ from scipy.spatial import cKDTree
 from workshop.road.aerial_photo import PAVEMENTS
 from workshop.road.model import StreetSurfaces
 from workshop.road.twin_carriageways import roadway_of_bridge, shared_bridges
+from workshop.roundabouts.designs import design_at
 from workshop.shapes.polygons import change_within, polygons_of
 from workshop.shapes.polylines import runs
 
@@ -115,6 +116,9 @@ def _fill_holes(paved, roundabouts, buildings):
             continue
         rounded = hole.buffer(-0.8, quad_segs=6).buffer(0.45, quad_segs=6)
         island = max(polygons_of(rounded), key=lambda q: q.area, default=None)
+        design = roundabout and design_at(roundabout.centre)
+        if design and design.radius:
+            island = shapely.Point(roundabout.centre).buffer(design.radius)
         if island is None or island.area < 2.5:
             paving.append(hole)
         else:

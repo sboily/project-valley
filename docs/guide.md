@@ -168,6 +168,17 @@ From Le Monêtier-les-Bains to Briançon, the slopes on the right carry the fift
 see them are the way out of Le Monêtier (km 102), the way into Villeneuve (km 105.4 to 107) and Chantemerle (km 109.7). In winter they all run from 9
 to 16:45; in summer a few gondolas and chairlifts do. At night, in autumn and in a storm, nothing moves.
 
+## Serre Chevalier
+
+The valley starts at the Col du Lautaret. After Le Lauzet and Le Casset, the old red cabin on the right says that Le Monêtier-les-Bains is there. On the way
+back, the electronic board at the way out of the village tells whether the passes are open, and what the weather is like up there. From there to Briançon, each
+of the eleven roundabouts of the route is modelled on the real one, with its sculpture, its flowers and its walls.
+
+**Buses.** The buses of the valley run at their real hours, those of the winter season when it is winter in the game. The post of each stop bears its timetable:
+stop in front of it to read it, and wait for the next one. They need the traffic (Menu > Settings).
+
+**Flowers and trees.** The flowers are there in summer and in autumn. The snow hides them in winter.
+
 ## People in the streets
 
 In the towns and villages, people walk along the pavements, stop to talk, look at the mountains or make a call. The liveliest places are the main street of

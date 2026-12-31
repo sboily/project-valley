@@ -11,7 +11,9 @@ from workshop.village import grounds
 from workshop.village.along_road import SIDES, RoadLine
 from workshop.village.character import WITH_BLOCKS, Character
 from workshop.village.drawing.mesh import Piece
+from workshop.village.drawing.panel import axes
 from workshop.village.furniture import banners, street
+from workshop.village.furniture.catalogue import SEEN_FROM_ROAD
 from workshop.village.furniture.furnisher import Furnisher
 from workshop.village.houses.alpine.galleries import attach_galleries
 from workshop.village.houses.alpine.scheme import FLATS_AREA, date_houses, is_block
@@ -56,7 +58,7 @@ class Area:
         self.ramparts = None
         self.entries = read_furniture(name)
         self.forecourts = grounds.read_forecourts(self.entries)
-        self.stations = []
+        self.stations, self.message_boards = [], []
         self.facades, self.houses, self.left_out = {}, [], []
         self.balconies = []  # light constructions drawn with the block that they touch
         self.laser, self.zone = None, shapely.Polygon()
@@ -197,6 +199,17 @@ class Area:
     def paved_grounds(self, route, with_squares=True):
         return grounds.paved_grounds(self.entries, RoadLine(route), with_squares)
 
+    @property
+    def clearings(self):
+        """Ground around the bus shelters and what must be seen from the road."""
+        shapes = []
+        for kind, (east, north, *rest) in (entry for entry in self.entries if entry.kind in SEEN_FROM_ROAD):
+            aside, behind, ahead = SEEN_FROM_ROAD[kind]
+            along, outward = axes(rest[0])
+            corners = ((-aside, -behind), (aside, -behind), (aside, ahead), (-aside, ahead))
+            shapes.append(shapely.Polygon([(east, north) + along * u + outward * d for u, d in corners]))
+        return shapes
+
     def log_rails(self, route):
         """{side: points of the route where a log rail replaces the metal guardrail}"""
         road = RoadLine(route)
@@ -214,8 +227,9 @@ class Area:
             return np.zeros((0, 4)), np.zeros((0, 3))
         axis = axis.intersection(self.zone.buffer(400))
         trees, hedges = read_plants(self.laser, self.footprints + self.left_out, axis, reach, fronts)
-        town = self.old_town  # there, the echoes come from blinds, lamps and terraces
-        return tuple(plants[~shapely.contains_xy(town, *plants[:, :2].T)] for plants in (trees, hedges))
+        # in the old town, the echoes come from blinds, lamps and terraces; elsewhere, from bus shelters
+        no_plant = shapely.union_all([self.old_town, *self.clearings])
+        return tuple(plants[~shapely.contains_xy(no_plant, *plants[:, :2].T)] for plants in (trees, hedges))
 
     # ------------------------------------------------ meshes
     def build(self, route, surfaces, signs, say=print):
@@ -265,7 +279,7 @@ class Area:
             near = shapely.union_all([forecourt.outline for forecourt in self.forecourts]).buffer(60)
         furnisher = Furnisher(route, surfaces, near.intersection(axis.buffer(60)), self.footprints, signs, say)
         furnisher.furnish(self.entries)
-        self.stations = furnisher.stations
+        self.stations, self.message_boards = furnisher.stations, furnisher.message_boards
         pieces, length = furnisher.pieces, furnisher.fence_length
         say(f"{self.title}, street furniture: {len(pieces)} items, {length:.0f} m of fences and low walls")
         return pieces

@@ -11,12 +11,14 @@ licences. Anyone who distributes the game or its packs has to keep these mention
 | Roads, buildings, car parks, junctions, places | © OpenStreetMap contributors, [openstreetmap.org/copyright](https://www.openstreetmap.org/copyright) | ODbL 1.0 |
 | Relief (LiDAR HD), aerial photos, BD TOPO, BD Forêt | © IGN, [geoservices.ign.fr](https://geoservices.ign.fr) | Licence Ouverte 2.0 (Etalab) |
 | Itinerary | computed by OSRM from OpenStreetMap | ODbL 1.0 |
+| Timetables and bus stops of the valley of Serre Chevalier | [AltiGo](https://transport.data.gouv.fr/datasets/donnees-de-transport-en-commun-reseau-altigo-communaute-de-communes-du-brianconnais-format-gtfs), Communauté de communes du Briançonnais; [ZOU ! Express](https://transport.data.gouv.fr/datasets/lignes-des-reseaux-transport-zou-provence-alpes-cote-d-azur-express-3-3), Région Provence-Alpes-Côte d'Azur | Licence Ouverte 2.0 (Etalab) |
 
 The files that hold positions drawn from OpenStreetMap (`route.json`, `road_network.bin`, `traffic.bin`, `driving_lines.bin`,
 `street_lamps.bin`, `walkways.bin`) are themselves offered under the ODbL 1.0; the way they are made is in `tools/`.
 
 Street photos of Panoramax (authors "Eric S", "Matthieu F4FNE", "Lejun", "benoitdd" and IGN, CC BY-SA 4.0) were looked at to
-describe façades in Le Monêtier-les-Bains and Le Bourg-d'Oisans. No photo, nor any part of one, is in the project.
+describe façades in Le Monêtier-les-Bains and Le Bourg-d'Oisans, and those of its other contributors to
+describe the roundabouts and the bus shelters of the valley of Serre Chevalier. No photo, nor any part of one, is in the project.
 
 ## Cars
 
@@ -43,6 +45,9 @@ The shapes of some cars recall real ones: keep it in mind before any commercial 
 | Bright stars | Bright Star Catalogue, 5th edition, Hoffleit and Warren, Yale University | free use with mention |
 | Materials, trees, bushes, grass, rocks, clouds | [Poly Haven](https://polyhaven.com) | CC0 |
 | Font Overpass | Red Hat, `godot/fonts/OFL.txt` | SIL Open Font License 1.1 |
+
+The name of the bus company Resalp, those of the bus stops and those of the resort are written in plain letters, as seen along the road; no logo of theirs is in the
+game, which has no link with them.
 
 Other sounds, dashboards, façades, road signs, race banners and shop signs are made by the tools of this project (MIT). Shops carry invented,
 generic names.

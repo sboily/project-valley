@@ -214,6 +214,21 @@ To keep the game smooth:
   far each place is from the edge of a run, which `snow.gdshaderinc` turns into groomed snow). In the game, `src/world/ski_runs/` draws the skiers of each
   route in two calls, and the graphics card moves them: `skier.gdshader` reads the borders of the route and weaves between them. The game only tells it how
   long they have been skiing and how much of a crowd there is. The skiers on the chairs hang from the cable like the chairs (`lift_rider.gdshader`).
+- **Roundabouts of the valley.** `workshop/roundabouts/designs.py` describes them one by one, from street photos and aerial ones: ring of the island, height and
+  shape of the lawn, wall, beds, trees, sculptures. `sculptures.py` draws the latter from a few shapes (`solids.py`: lofts, limbs, letters), `lay.py` puts them on the
+  island that `geometry/pavings.py` has raised. A roundabout without a design keeps its plain lawn. One more entry of `DESIGNS` does one more.
+- **Gardens.** The step `gardens` (`workshop/gardens/`) comes after those that cut trees. `ground.py` reads from the meshes of a tile what is free and how high it is,
+  `planting.py` chooses the places: beds of the roundabouts, foot of the walls, verges, and other species for some of the trees of the forests. It never touches the
+  `.trees` files, which older games also read: a `.gardens` file gives the ranks of those to leave out. The plants are modelled by
+  `workshop/vegetation/garden_plants.py` and photographed in Blender like the shrubs (`uv run workshop textures gardens` puts their sheets together).
+  Rows of the sheets: `gardens/species.py` and `plants.gd`, change them together.
+- **Buses.** `workshop/download/timetables.py` fetches the timetables that the region publishes (GTFS), and the step `buses` (`workshop/buses/`) lays the lines on
+  the route: `stops.txt` says where the posts are, `posters.py` prints the timetables, `buses.json` holds the runs of a day in winter and of one in the low
+  season. In the game, `bus_service.gd` brings a bus of the timetable into the traffic before it can be seen, `traffic_bus.gd` makes it halt and wait for its time,
+  `bus_stops.gd` sets the posts. The shelters are street furniture (`village/furniture/shelters.py`, tables of each village); no plant grows in front of them (`SEEN_FROM_ROAD` in
+  `village/furniture/catalogue.py`).
+- **Electronic boards.** Their panels are street furniture (`village/furniture/landmarks.py`) and their places are in `route.json` (`message_boards`).
+  `message_boards.gd` chooses what they say; `dot_letters.gd` holds the letters, lamp by lamp.
 - **People in the streets.** The step `walkways` (`workshop/walkways/`) draws the pavements, the paved streets and the squares of each tile on a grid of 25 cm,
   takes away what is less than 32 cm from a wall, a pole or a trunk, and keeps the middle line of what is left (`skeleton.py`). `links.py` joins these lines
   at the zebra crossings, across the side streets and where a pavement stops and goes on. `walkways.bin` holds the ways, the room on each side, and how

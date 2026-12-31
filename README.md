@@ -24,6 +24,7 @@ town of Briançon inside the ramparts of Vauban.
 - A logbook of your trips: distances, speeds, fuel, climbs, impacts and best times, kept on your computer
 - Fifteen models of cars, vans, lorries and buses on the road, filling stations, races against one to seven opponents, assisted driving for children
 - People in the streets of the towns and villages, more or fewer according to the hour and the weather, who cross at the zebra crossings and keep clear of your car
+- The valley of Serre Chevalier as one knows it: its roundabouts with their sculptures and flowers, its bus shelters, and its buses at their real hours
 - The fifty ski lifts of Serre Chevalier at work, and in winter its 240 km of ski runs with their skiers; waterfalls that freeze
 - Two side roads to add or not: the climb of the Col du Galibier, 8.9 km of hairpins up to 2642 m, and that of the Col du Granon, 11.7 km at 9 % up to 2413 m
 - A car radio: four stations of free music, jazz, blues, rock and techno, and your own music

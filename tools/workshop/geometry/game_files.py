@@ -28,8 +28,8 @@ class Tiles(NamedTuple):
         return Tiles(*([tile for tile in tiles if tile in some] for tiles in self))
 
 
-def write_route(route, places, tiles, stations):
-    """places: towns and passes; stations: petrol stations."""
+def write_route(route, places, tiles, stations, message_boards):
+    """places: towns and passes; stations: petrol stations; message_boards: the electronic ones."""
     ranks = np.arange(0, len(route.axis), EVERY)
     content = dict(
         step=STEP * EVERY,
@@ -51,6 +51,7 @@ def write_route(route, places, tiles, stations):
         massif=[list(tile) for tile in tiles.mountains],
         off_corridor=[list(tile) for tile in tiles.outside],
         stations=stations,
+        message_boards=message_boards,
     )
     with open(ROUTE, "w") as file:
         json.dump(content, file, ensure_ascii=False, separators=(",", ":"))

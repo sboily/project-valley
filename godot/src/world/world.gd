@@ -38,6 +38,8 @@ var waterfalls := Waterfalls.new()
 var ski_lifts := SkiLifts.new()
 var ski_runs := SkiRuns.new()
 var garages := Garages.new()
+var bus_stops := BusStops.new()
+var message_boards := MessageBoards.new()
 var towing := Towing.new()
 var logbook := Logbook.new()
 var traffic := Traffic.new()
@@ -91,6 +93,10 @@ func _ready() -> void:
 	ski_runs.install(self)
 	scenery.add_child(garages)
 	garages.install(self)
+	scenery.add_child(bus_stops)
+	bus_stops.install(self)
+	scenery.add_child(message_boards)
+	message_boards.install(self)
 	add_child(passers_by)
 	passers_by.install(self)
 	Packs.mounted.connect(_welcome_pack)
@@ -219,6 +225,7 @@ func _add_followers(j: Player) -> void:
 	j.recorder = TripRecorder.new()
 	add_child(j.recorder)
 	j.recorder.install(self, j)
+	j.hud.add_child(BusNotice.new(self, j))
 
 
 ## Switches to split screen, or back. Player 1's car does not move; player 2's lines up behind it.

@@ -1,1 +1,7 @@
 # saint_chaffrey: nothing yet. Lines: see table_reader.py.
+# Bus shelters, by the names of their stops
+hut_shelter 984886.6 6431357.1 203 gable 7c5232  # Rond-point sud
+hut_shelter 985571.4 6430946.2 216 gable 80552f  # Chantoiseau
+glass_shelter 985821.7 6430487.2 75  # Mas de Blais
+hut_shelter 985932.8 6430111.6 55 gable 4a3626  # Forville, towards Briançon
+hut_shelter 986111.1 6429946.5 240 shed plaster c9c2b2  # Forville, towards Grenoble

@@ -37,17 +37,18 @@ class Surroundings:
     """Layers to paint.
 
     `streets`, `paths` and `car_parks`: those that the game does not build; `streams`; `lakes`: the rivers too; `hard`:
-    every paved surface that the game builds.
+    every paved surface that the game builds, and the clearings.
     """
 
-    def __init__(self, route, paving, waters):
+    def __init__(self, route, paving, waters, clearings=()):
+        """clearings: other outlines where nothing grows."""
         (streets, street_widths), (paths, path_widths) = _distant_ways(route)
         self.streets, self.paths = Layer(streets, street_widths), Layer(paths, path_widths)
         self.car_parks = Layer(_distant_car_parks(route.car_parks.processed))
         self.lakes = Layer(polygons_of(waters.surface))
         beds = [float(2 * stream.half_width.mean()) + 0.8 for stream in waters.streams]
         self.streams = Layer([shapely.LineString(stream.points) for stream in waters.streams], beds)
-        self.hard = Layer(_paved(route, paving))
+        self.hard = Layer([*_paved(route, paving), *clearings])
 
     def __str__(self):
         return ", ".join(f"{len(layer)} {name.replace('_', ' ')}" for name, layer in vars(self).items())

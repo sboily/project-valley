@@ -10,8 +10,8 @@ from workshop.paths import ROUTE
 class RouteFile:
     """Frame of the game: metres, x = east, y = up, z = south, counted from the origin tile."""
 
-    def __init__(self):
-        content = json.loads(ROUTE.read_text())
+    def __init__(self, file=ROUTE):
+        content = json.loads(file.read_text())
         self.step = content["step"]  # between two points of the axis (m)
         self.tile = content["tile"]  # side of a tile (m)
         self.tile_origin = content["tile_origin"]

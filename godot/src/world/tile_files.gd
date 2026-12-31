@@ -30,7 +30,7 @@ func picture(kind: String) -> String:
 	return _folder + "textures/%s/%s.png" % [kind, name]
 
 
-## What stands on the tile: "trees", "bushes", "grass", "rocks" or "objects". The file may not exist.
+## What stands on the tile: "trees", "gardens", "flowers", "bushes", "grass", "rocks" or "objects". The file may not exist.
 func things(kind: String) -> String:
 	return _folder + "%s/%s.%s" % [kind, name, kind]
 

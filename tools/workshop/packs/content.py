@@ -20,7 +20,7 @@ CUTS = {
     116: "Briançon",
 }
 CORE = ("garage", "car", "cockpit", "people", "sounds", "sky", "textures/materials", "textures/surfaces")
-MAP = ("scenery", "seasons", "textures/far", "textures/far_relief")
+MAP = ("scenery", "seasons", "textures/far", "textures/far_relief", "textures/timetables")
 MAP_FILES = (
     "route.json",
     "road_network.bin",
@@ -33,6 +33,7 @@ MAP_FILES = (
     "ski_runs.json",
     "ski_runs.bin",
     "ski_runs.png",
+    "buses.json",
     "textures/control/neutral.png",
 )
 # folder, extension: a tile has at most one file in each
@@ -42,6 +43,8 @@ TILE_FILES = (
     ("textures/relief", "png"),
     ("textures/control", "png"),
     ("trees", "trees"),
+    ("gardens", "gardens"),
+    ("flowers", "flowers"),
     ("bushes", "bushes"),
     ("grass", "grass"),
     ("rocks", "rocks"),

@@ -5,6 +5,9 @@ class_name Plants
 ## sheet.
 const TREES: Array[float] = [0.515, 0.615, 0.5511, 0.515, 0.515, 1.2701, 1.0188, 1.8064, 0.515, 0.515]
 const BUSHES: Array[float] = [0.9467, 0.7557, 1.2368, 1.2713, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+## Trees of the gardens, and clumps of flowers: see "workshop gardens".
+const GARDEN: Array[float] = [0.5151, 0.515, 1.1194, 0.608, 1.6141, 0.515, 0.5658, 0.515, 0.7736, 1.0]
+const FLOWERS: Array[float] = [3.3451, 2.4855, 3.2841, 1.6017, 1.0263, 1.4331, 1.4117, 3.4653, 1.094, 2.5538]
 const PANEL: Array[Vector2] = [Vector2(-0.5, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(-0.5, 1)]
 ## Strips: angle, distance from the centre (m).
 const TUFT: Array[Vector2] = [
@@ -26,6 +29,23 @@ static func far_tree() -> Mesh:
 
 static func shrub() -> Mesh:
 	return _panel("bushes", BUSHES, {cells = Vector2(8, 4), size = Vector2(2048, 2048), share = TileDresser.SHRUB_SHARE, bush = 1.0})
+
+
+## Birches, poplars, maples, garden firs and clipped shrubs. Null with a scenery that does not have them yet.
+static func garden_tree() -> Mesh:
+	if not ResourceLoader.exists(Materials.SURFACES + "garden_a.png"):
+		return null
+	return _panel("garden", GARDEN, {cells = Vector2(16, 9), size = Vector2(4096, 4608), kinds = 9.0, first_broadleaf = 6.0})
+
+
+## Null with a scenery that does not have any yet.
+static func flowers() -> Mesh:
+	if not ResourceLoader.exists(Materials.SURFACES + "flowers_a.png"):
+		return null
+	return _panel("flowers", FLOWERS, {
+		cells = Vector2(8, 10), size = Vector2(2048, 5120), kinds = 10.0,
+		share = TileDresser.FLOWER_SHARE, bush = 1.0, first_wild = 7.0,
+	})
 
 
 ## A vertical panel of 1 m x 1 m, turned towards the camera by its shader.
@@ -57,7 +77,7 @@ static func drop_leaves(winter: bool) -> void:
 
 
 static func _leaf_out(sheet: String, material: ShaderMaterial) -> void:
-	var picture := Materials.SURFACES + sheet + ("_winter" if _winter else "")
+	var picture := Materials.SURFACES + sheet + ("_winter" if _winter and sheet != "flowers" else "")
 	material.set_shader_parameter("foliage", load(picture + "_a.png"))
 	material.set_shader_parameter("normals", load(picture + "_n.png"))
 	if sheet == "trees":

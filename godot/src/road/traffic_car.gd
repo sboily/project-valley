@@ -40,7 +40,7 @@ var _headlight := SpotLight3D.new()
 
 func _init(which: int, random: RandomNumberGenerator) -> void:
 	model = which
-	spec = TrafficModels.LIST[which]
+	spec = _find_spec()
 	half_size = Vector2(spec.half_width, spec.length / 2.0)
 	temper = random.randf_range(0.86, 1.04) * (0.9 if spec.mass > 5000.0 else 1.0)
 	mass = spec.mass
@@ -61,6 +61,14 @@ func _init(which: int, random: RandomNumberGenerator) -> void:
 	_build_lights()
 
 
+func _find_spec() -> Dictionary:
+	return TrafficModels.LIST[model]
+
+
+func _body_mesh() -> Mesh:
+	return Props.car_part("body_%d" % model)
+
+
 ## The road it is on ends here, or it turns off. place: along the new lane (m).
 func change_lane(new_lane: int, place: float) -> void:
 	lane = new_lane
@@ -78,11 +86,11 @@ func _build_collision() -> void:
 
 
 func _build_body(tint: Color) -> void:
-	_body = _part("body_%d" % model)
+	_body = _part(_body_mesh())
 	_body.set_instance_shader_parameter("tint", tint)
 	_body.set_instance_shader_parameter("lights", 1.0)
 	for i in 4:
-		var wheel := _part("wheel_%d" % spec.wheel_design)
+		var wheel := _part(Props.car_part("wheel_%d" % spec.wheel_design))
 		var side := 1.0 if i % 2 == 0 else -1.0
 		wheel.position = Vector3(side * spec.track, spec.wheel, _axle_z(i < 2))
 		wheel.set_instance_shader_parameter("height", spec.wheel)
@@ -100,15 +108,15 @@ func _add_plates(random: RandomNumberGenerator) -> void:
 
 
 func _add_ski_box(random: RandomNumberGenerator) -> void:
-	var box := _part("ski_box")
+	var box := _part(Props.car_part("ski_box"))
 	box.reparent(_body, false)
 	box.position = Vector3(0, spec.height + 0.02, -0.09 * spec.length)
 	box.set_instance_shader_parameter("tint", [Color(0.05, 0.05, 0.055), Color(0.30, 0.31, 0.33), Color(0.8, 0.8, 0.79)][random.randi() % 3])
 
 
-func _part(part_name: String) -> MeshInstance3D:
+func _part(mesh: Mesh) -> MeshInstance3D:
 	var part := MeshInstance3D.new()
-	part.mesh = Props.car_part(part_name)
+	part.mesh = mesh
 	part.visibility_range_end = 1000.0
 	part.layers = Car.CARS_VISUAL_LAYER
 	part.set_instance_shader_parameter("rolling", 1.0)
@@ -195,8 +203,8 @@ func sound_alarm(delta: float) -> void:
 ## Places the car on its lane: both axles follow the road, and the body dips a little under braking. offset: see
 ## World.offset.
 func set_down(lanes: TrafficLanes, offset: Vector3, dip := 0.0) -> void:
-	var front := lanes.position_at(lane, s + _axle_z(true)) - offset
-	var rear := lanes.position_at(lane, s + _axle_z(false)) - offset
+	var front := _on_lane(lanes, s + _axle_z(true)) - offset
+	var rear := _on_lane(lanes, s + _axle_z(false)) - offset
 	var z := (front - rear).normalized()
 	var x := Vector3.UP.cross(z).normalized()
 	global_transform = Transform3D(Basis(x, z.cross(x), z), rear - z * _axle_z(false))
@@ -204,6 +212,16 @@ func set_down(lanes: TrafficLanes, offset: Vector3, dip := 0.0) -> void:
 	_body.transform = Transform3D(Basis(Vector3.RIGHT, _pitch), Vector3.ZERO)
 	var ahead := lanes.position_at(lane, s + half_size.y + 1.5) - offset - front
 	_steering = clampf(x.dot(ahead) / maxf(z.dot(ahead), 0.5), -0.5, 0.5)
+
+
+## Where an axle rolls, this far along the lane.
+func _on_lane(lanes: TrafficLanes, place: float) -> Vector3:
+	return lanes.position_at(lane, place)
+
+
+## Free road before the next place where it halts by itself (m); INF without any.
+func headway() -> float:
+	return INF
 
 
 func animate(delta: float, acceleration: float) -> void:

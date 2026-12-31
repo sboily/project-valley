@@ -21,7 +21,7 @@ FULL_SNOW = 0.55  # a point whose sky is clear this far up holds all the snow it
 
 
 # ---------------------------------------------------------------- snow
-def _shine_with_snow(material):
+def shine_with_snow(material):
     """The material emits light according to the share of the sky seen upwards and very close: snow settles on the top
     of the branches."""
     surface = surface_node(material)
@@ -53,7 +53,7 @@ def render_snow(k):
     tree = import_alone(*TREES[k])
     cut_out_leaves(0.2)
     for material in bpy.data.materials:
-        _shine_with_snow(material)
+        shine_with_snow(material)
     bounds, name = Bounds.of(tree), f"snowy_tree_{k}"
     snow = np.stack([snow_share(picture) for _, picture in turn_around(bounds, TREE_TURN, name, snow=True)])
     render_files.save_snow(name, snow, bounds.size)

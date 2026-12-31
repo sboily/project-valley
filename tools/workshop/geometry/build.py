@@ -87,7 +87,7 @@ def main():
     gardens = lay_villages(route, paving, villages, tiles, say)
     # laying the villages has moved some of their buildings: their outlines are read afterwards
     outlines = add_buildings(relief, route, paving, buildings, villages.footprints, backdrop, tiles, say)
-    surroundings = Surroundings(route, paving, waters)
+    surroundings = Surroundings(route, paving, waters, villages.clearings)
     plant_all(Scenery(relief, route, mountains, surroundings, gardens, outlines, flower_beds), say)
 
     write_tiles(relief, terrain, tiles)
@@ -100,7 +100,8 @@ def main():
         write_waterfalls(route.soil, say)
     described = route.alone(route.stretches()[-1])  # the branch, or the route
     places = places_along(described, osm.places)
-    write_route(described, places, tiles_of_game, villages.stations(route, ORIGIN_EAST, ORIGIN_NORTH))
+    stations, boards = (find(route, ORIGIN_EAST, ORIGIN_NORTH) for find in (villages.stations, villages.message_boards))
+    write_route(described, places, tiles_of_game, stations, boards)
     write_road_network(described)
     itinerary = described.axis if BRANCH else corridor.axis()  # a branch leaves aside the junction where it starts
     write_traffic(described, itinerary, ASSETS / "traffic.bin", (ORIGIN_EAST, ORIGIN_NORTH), say)

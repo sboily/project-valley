@@ -35,9 +35,16 @@ class Canvas:
 
     def fill(self, shape, holes=True):
         for polygon in polygons_of(shape):
-            self.pen.polygon(self._pixels(polygon.exterior), fill=1)
-            for hole in polygon.interiors if holes else ():
-                self.pen.polygon(self._pixels(hole), fill=0)
+            if not holes or not polygon.interiors:
+                self.pen.polygon(self._pixels(polygon.exterior), fill=1)
+                continue
+            # painted apart: its holes must not erase what other shapes cover there
+            apart = Image.new("1", self.image.size)
+            pen = ImageDraw.Draw(apart)
+            pen.polygon(self._pixels(polygon.exterior), fill=1)
+            for hole in polygon.interiors:
+                pen.polygon(self._pixels(hole), fill=0)
+            self.image.paste(1, (0, 0), apart)
 
     def stroke(self, line, width):
         """Line with round ends; width: in metres."""

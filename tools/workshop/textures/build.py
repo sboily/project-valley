@@ -1,6 +1,6 @@
 """Step "textures": photos of materials, drawings and images computed by Blender become textures ready for Godot.
 
-With the word "winter", only the plants in winter.
+With the word "winter", only the plants in winter; with "gardens", only the trees of the gardens and the flowers.
 """
 
 import sys
@@ -38,6 +38,7 @@ def _build_all(pool):
     jobs += [pool.submit(job) for job in (drawn.save_ripples, cars.save_cars)]
     rendered.save_summer_plants(pool)
     rendered.save_winter_plants(pool)
+    rendered.save_garden_trees(pool)
     for job in jobs:
         job.result()  # an error stops the step
     photos.save_neutral_materials()
@@ -53,6 +54,9 @@ def main():
     with ProcessPoolExecutor(PROCESSES) as pool:
         if "winter" in sys.argv:
             rendered.save_winter_plants(pool)
+        elif "gardens" in sys.argv:
+            rendered.save_flowers(pool)
+            rendered.save_garden_trees(pool)
         else:
             _build_all(pool)
     print("textures assembled")

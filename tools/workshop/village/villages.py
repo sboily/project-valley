@@ -21,7 +21,9 @@ import shapely
 
 from workshop.village.area import Area
 from workshop.village.character import Character
+from workshop.village.drawing.panel import axes
 from workshop.village.drawing.sign_sheet import SignSheet
+from workshop.village.furniture import landmarks
 
 AREAS = (
     ("monetier", "Le Monêtier", Character.OLD_VILLAGE),
@@ -32,7 +34,11 @@ AREAS = (
     ("villeneuve", "Villeneuve", Character.VALLEY),
     ("chantemerle", "Chantemerle", Character.VALLEY),
     ("saint_chaffrey", "Saint-Chaffrey", Character.VALLEY),
+    ("serre_barbin", "Le Serre-Barbin", Character.VALLEY),
+    ("lauzet", "Le Lauzet and Les Boussardes", Character.VALLEY),
+    ("casset", "Le Casset", Character.VALLEY),
 )
+OPEN_ROAD = 26.0  # length of road without a guardrail on each side of the old cabin (m)
 
 
 class Villages:
@@ -103,15 +109,23 @@ class Villages:
         return shapely.union_all([area.paved_grounds(route, with_squares) for area in self.areas])
 
     def without_guardrails(self, route):
-        """{1 (left) or -1 (right): mask of the route} beside the log rails, and the forecourts where one drives in."""
+        """{1 (left) or -1 (right): mask of the route} beside the log rails, the forecourts where one drives in,
+        and the old cabin of Le Monêtier, that no rail hides."""
         rails = [area.log_rails(route) for area in self.areas]
         forecourts = shapely.union_all([forecourt.outline for forecourt in self.forecourts]).buffer(1.6)
-        shapely.prepare(forecourts)
+        cabins = [(values[0], values[1]) for area in self.areas for kind, values in area.entries if kind == "old_cabin"]
+        open_ground = shapely.union_all([forecourts, shapely.MultiPoint(cabins).buffer(OPEN_ROAD)])
+        shapely.prepare(open_ground)
         sides = {}
         for side in (1, -1):
             edge = route.axis + route.left * (side * (route.half_width + 1.0))[:, None]
-            sides[side] = np.any([rail[side] for rail in rails], 0) | shapely.contains_xy(forecourts, *edge.T)
+            sides[side] = np.any([rail[side] for rail in rails], 0) | shapely.contains_xy(open_ground, *edge.T)
         return sides
+
+    @property
+    def clearings(self):
+        """Outlines of the ground where no plant hides the bus shelters."""
+        return [shape for area in self.areas for shape in area.clearings]
 
     def plants(self, axis, bridges, reach=300.0, fronts=None):
         """Trees (x, y, height, radius) and hedges (x, y, height).
@@ -148,3 +162,15 @@ class Villages:
             places = [[round(float(x - east), 2), round(float(z), 2), round(float(north - y), 2)] for x, y, z in pumps]
             records.append({"name": station.name, "km": round(k * route.step / 1000, 2), "pumps": places})
         return sorted(records, key=lambda record: record["km"])
+
+    def message_boards(self, route, east, north):
+        """What the game lights up of the electronic boards: middle of the screen, in the frame of the game, heading in
+        degrees from the north, width and height."""
+        records = []
+        for spot in (spot for area in self.areas for spot in area.message_boards):
+            x, y = spot.centre + axes(spot.heading)[1] * landmarks.SCREEN_AHEAD
+            level = spot.base + landmarks.SCREEN_LEVEL + landmarks.SCREEN[1] / 2
+            place = [round(float(value), 2) for value in (x - east, level, north - y)]
+            km = round(int(route.axis_tree.query(spot.centre)[1]) * route.step / 1000, 2)
+            records.append({"km": km, "place": place, "heading": round(spot.heading, 1), "size": landmarks.SCREEN})
+        return records

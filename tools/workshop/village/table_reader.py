@@ -2,7 +2,7 @@
 
 FACADES, <area>_facades.txt: "building x y length | style | parts". building: number of BD TOPO; x y: middle of the foot
 of the wall (Lambert-93); style: wall, shutters, wood = colours, mat = stone, wood or ribbed, plinth = height:colour,
-terrace = 1. A line "remove building" leaves out a building drawn in another way (station canopy); a line "cut building
+terrace = 1. A line "remove BATIMENT…" leaves out a building drawn in another way (station canopy); a line "cut building
 x y x y…" takes this outline off a building.
 Parts, separated by ";", in metres from the bottom left corner of the wall seen from outside: "letter u,v,width,height".
   f window · F window with open shutters · S closed shutters · P door · p glazed door · a arched door
@@ -70,7 +70,10 @@ COORDINATES = {  # where the coordinates are among the values; for an object: th
     "canopy": slice(0, 2),
     **dict.fromkeys([*STREET_OBJECTS, *ROADSIDE_OBJECTS], slice(0, 2)),
 }
-WITH_COLOURS = ("banner", "truck", "stack", "mast", "kiosk", "shopfront")  # after their heading
+WITH_COLOURS = (  # after their heading
+    *("banner", "truck", "stack", "mast", "kiosk", "shopfront"),
+    *("a_frame_shelter", "timber_shelter", "hut_shelter"),
+)
 
 
 def _lines(file):

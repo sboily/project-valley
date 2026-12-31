@@ -16,6 +16,7 @@ from workshop.download import (
     openstreetmap,
     ski_lifts,
     ski_runs,
+    timetables,
     villages,
 )
 from workshop.download.corridor import itinerary, tiles
@@ -34,6 +35,7 @@ DATA_SETS = {
     "villages": villages.survey_villages,
     "ski_lifts": ski_lifts.download_ski_lifts,
     "ski_runs": ski_runs.download_ski_runs,
+    "timetables": timetables.download_timetables,
     "massif": mountains.survey_mountains,  # after "fine_distant", which tells which mountains can be seen
 }
 

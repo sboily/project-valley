@@ -33,3 +33,6 @@ basin 486.4 766.0 98
 well 479.7 823.4 10
 table 472 829.5 5
 table 486 829.0 5
+# Bus shelters, by the names of their stops
+hut_shelter -728.9 1555.5 241 gable 7a5034  # La Bérard
+hut_shelter 515.6 1097.8 36 gable 7a3f2a  # Champ de Mars

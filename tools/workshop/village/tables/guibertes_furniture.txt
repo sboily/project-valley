@@ -1,1 +1,4 @@
 # guibertes: nothing yet. Lines: see table_reader.py.
+# Bus shelters, by the names of their stops
+a_frame_shelter 978468.7 6435886.9 39 6a4128  # Les Guibertes
+hut_shelter 978786.9 6435581.5 60 gable 7a4e2e  # Le Freyssinet

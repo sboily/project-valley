@@ -8,17 +8,24 @@ from scipy.ndimage import map_coordinates
 
 from workshop.frame import TILE, tile_corner
 from workshop.paths import DATA
+from workshop.route_file import RouteFile
 
 MARGIN = 16  # the survey of a tile goes beyond it by this much on each side (m)
 GROUND_STEPS, HEIGHT_STEPS = 50, 5  # per metre
 
 
 @cache
+def _seen_from_route():
+    """Tiles of the mountains around the route. Those that only a side road shows are surveyed too, but most players do
+    not have them."""
+    return set(RouteFile().detailed_mountains)
+
+
+@cache
 def _survey(tile):
-    """Ground and vegetation, first row to the south; None where the mountain cannot be seen from the road: nobody
-    surveyed it."""
+    """Ground and vegetation, first row to the south; None where the mountain cannot be seen from the route."""
     file = DATA / "massif" / f"{tile[0]}_{tile[1]}.npz"
-    if not file.exists():
+    if tile not in _seen_from_route() or not file.exists():
         return None
     with np.load(file) as grids:
         return grids["ground"][::-1] / GROUND_STEPS + float(grids["z0"]), grids["high"][::-1]

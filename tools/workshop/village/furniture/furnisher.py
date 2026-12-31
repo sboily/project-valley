@@ -67,6 +67,7 @@ class Furnisher:
         self.taken_or_road = shapely.union_all([self.taken, shapely.intersection(surfaces.main_road, near)])
         self.ground = PavedGround(route, surfaces, streets)
         self.pieces, self.stations = [], []
+        self.message_boards = []  # Spots
         self.fence_length = 0.0
 
     def furnish(self, entries):
@@ -176,7 +177,7 @@ class Furnisher:
     def _street_object(self, kind, values):
         """With a fourth number, the object stands at this distance from the edge of the road, and faces it."""
         centre, heading = np.array(values[:2]), values[2]
-        if len(values) > 3:
+        if len(values) > 3 and isinstance(values[3], float):
             route, k = self.route, self.road.nearest(centre)
             side = np.sign((centre - route.axis[k]) @ route.left[k])
             centre = route.axis[k] + route.left[k] * side * (route.half_width[k] + values[3])
@@ -188,6 +189,8 @@ class Furnisher:
                 return
         spot = self._spot(centre, heading, float(self.route.ground(centre[:1], centre[1:])[0]))
         spot.mesh.obstacles = spot.obstacles(STREET_OBJECTS[kind](spot, values[3:], self.rng))
+        if kind == "message_board":
+            self.message_boards.append(spot)
         self._add(centre, spot.mesh)
 
     def _free_place(self, wanted):

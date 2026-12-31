@@ -5,6 +5,7 @@ extends RefCounted
 
 const FOREST_SHARE := 2.4  ## range of the trees on the detailed mountains, as a share of the other trees' range
 const SHRUB_SHARE := 0.32  ## the same for the shrubs
+const FLOWER_SHARE := 0.11  ## the same for the flowers
 const HALF_TILE := 380.0  ## added to the ranges, which Godot counts from the middle of each group (m)
 const HALF_CELL := 50.0  ## the same for the grass
 const MAX_GROUP := 24000  ## triangles in a group of rocks or parked cars; beyond this it is split in four
@@ -24,6 +25,8 @@ var _tree := Plants.tree()
 var _far_tree := Plants.far_tree()
 var _tuft := Plants.tuft()
 var _shrub := Plants.shrub()
+var _garden_tree := Plants.garden_tree()
+var _flowers := Plants.flowers()
 var _rocks := Props.rocks()
 var _objects := Props.objects()
 var _grenoble := Grenoble.new()
@@ -38,6 +41,7 @@ func apply_ranges(tree: SceneTree) -> void:
 	tree.set_group("trees", "visibility_range_end", tree_range + HALF_TILE)
 	tree.set_group("far_trees", "visibility_range_end", tree_range * FOREST_SHARE + HALF_TILE)
 	tree.set_group("shrubs", "visibility_range_end", tree_range * SHRUB_SHARE + HALF_TILE)
+	tree.set_group("flowers", "visibility_range_end", tree_range * FLOWER_SHARE + HALF_TILE)
 	tree.set_group("grass", "visibility_range_end", grass_range + HALF_CELL)
 	tree.set_group("grass", "visible", grass_range > 0.0)
 
@@ -73,6 +77,7 @@ func build_details(files: TileFiles, winter: bool) -> Node3D:
 	_park(layer, files)
 	if winter:
 		SnowBanks.pile_up(layer, files, clearings_of(files))
+	_plant_flowers(layer, files, not winter)
 	return layer
 
 
@@ -126,11 +131,46 @@ func _set_display(piece: MeshInstance3D) -> void:
 ## .trees and .bushes files: raw MultiMesh buffer, 16 floats per plant (transform, tint, species).
 func _plant_trees(tile: Node3D, files: TileFiles, forest: bool) -> void:
 	var file := files.things("trees")
-	if FileAccess.file_exists(file):
+	var trees := _floats(file) if FileAccess.file_exists(file) else PackedFloat32Array()
+	var garden := files.things("gardens")
+	if _garden_tree and FileAccess.file_exists(garden):
+		trees = _plant_garden(tile, garden, trees, clearings_of(files))
+	if not trees.is_empty():
 		var reach := tree_range * (FOREST_SHARE if forest else 1.0) + HALF_TILE
-		var there := Clearing.thin(_floats(file), FLOATS, clearings_of(files), Garages.CROWN)
+		var there := Clearing.thin(trees, FLOATS, clearings_of(files), Garages.CROWN)
 		var plants := _group(tile, _far_tree if forest else _tree, there, FLOATS, reach)
 		plants.add_to_group("far_trees" if forest else "trees")
+
+
+## .gardens file: how many trees the .trees file has, how many of them it replaces, their ranks in order, then its own
+## trees. Returns the trees that are left.
+func _plant_garden(tile: Node3D, file: String, trees: PackedFloat32Array, cleared: Array) -> PackedFloat32Array:
+	var raw := FileAccess.get_file_as_bytes(file)
+	var head := 8 + raw.decode_s32(4) * 4
+	var there := Clearing.thin(raw.slice(head).to_float32_array(), FLOATS, cleared, Garages.CROWN)
+	if not there.is_empty():
+		_group(tile, _garden_tree, there, FLOATS, tree_range + HALF_TILE).add_to_group("trees")
+	if raw.decode_s32(0) * FLOATS != trees.size():
+		return trees  # made for another version of the .trees file
+	var left := PackedFloat32Array()
+	var start := 0
+	for rank in raw.slice(8, head).to_int32_array():
+		left.append_array(trees.slice(start, rank * FLOATS))
+		start = (rank + 1) * FLOATS
+	left.append_array(trees.slice(start))
+	return left
+
+
+## .flowers file: same instances as the .bushes ones. shown: not under the snow.
+func _plant_flowers(layer: Node3D, files: TileFiles, shown: bool) -> void:
+	var file := files.things("flowers")
+	if _flowers and FileAccess.file_exists(file):
+		var there := Clearing.thin(_floats(file), FLOATS, clearings_of(files), 0.5)
+		var clumps := _group(layer, _flowers, there, FLOATS, tree_range * FLOWER_SHARE + HALF_TILE)
+		clumps.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		clumps.visible = shown
+		clumps.name = "flowers"
+		clumps.add_to_group("flowers")
 
 
 func _grow_shrubs(layer: Node3D, files: TileFiles) -> void:

@@ -5,6 +5,8 @@ brake; front towards +Z, left towards +X, ground at y = 0. The pieces of photos 
 underbody, tyres and brakes) are drawn again.
 
     uv run workshop garage [car ...]
+
+Also writes the two buses of the valley, body only: <bus>.glb, <bus>_a.png and <bus>_f.png.
 """
 
 import sys
@@ -16,7 +18,9 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 from workshop import godot_import
-from workshop.cars import glb, truck_bed
+from workshop.cars import bus_shape, glb, truck_bed
+from workshop.cars.bus_drawing import BusDrawing
+from workshop.cars.bus_models import BUSES
 from workshop.cars.car_images import write_images
 from workshop.cars.ogre import read_meshes
 from workshop.cars.player_cars import COUPE, PLAYER_CARS
@@ -129,11 +133,23 @@ def write_model(name, car):
     print(name, triangles, "triangles, from", points.min(0).round(2), "to", points.max(0).round(2))
 
 
+def write_bus(name):
+    glb.write(DESTINATION / f"{name}.glb", [glb.Node("body", [bus_shape.body(BUSES[name])])])
+    colour, finish = BusDrawing(BUSES[name]).draw()
+    colour.save(DESTINATION / f"{name}_a.png", compress_level=6)
+    finish.resize((finish.width // 2, finish.height // 2), Image.BOX).save(DESTINATION / f"{name}_f.png")
+    for image in ("a", "f"):
+        godot_import.compressed_texture(DESTINATION / f"{name}_{image}.png")
+
+
 def main():
     DESTINATION.mkdir(exist_ok=True)
     planks = DESTINATION / "planks.jpg"  # bed of the truck
     Image.open(PLANKS).resize((1024, 1024), Image.LANCZOS).save(planks, quality=90)
-    for name in sys.argv[1:] or PLAYER_CARS:
+    for name in sys.argv[1:] or [*PLAYER_CARS, *BUSES]:
+        if name in BUSES:
+            write_bus(name)
+            continue
         car = PLAYER_CARS[name]
         write_model(name, car)
         write_images(name, car, SOURCE / car.model, DESTINATION)

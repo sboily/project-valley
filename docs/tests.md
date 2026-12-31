@@ -49,6 +49,8 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/guardrails.gd -- 5.65L 7.24L 57.5L 68.2R` | the A480 median and the guardrails above drops stop a car leaving its lane |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/waterfalls.gd` | the waterfalls lie on the rock, are seen and heard from the road, freeze in winter |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_lifts.gd` | the ski lifts stand on the ground, their cables clear it, they are seen from the road and run when they should |
+| `GAME_TEST=1 TRAFFIC=1 SEASON=2 HOUR=9 Godot HEADLESS --script res://tests/buses.gd` | the timetables are in order; a bus comes on time in each direction, halts in front of the post, waits and leaves; what is said to a player at the stop |
+| `GAME_TEST=1 TRAFFIC=0 SEASON=0 Godot HEADLESS --script res://tests/gardens.gd` | the garden trees replace the right ones, nothing grows on the road, winter hides the flowers, the electronic board tells the season |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_runs.gd` | the ski runs lie on the ground and are groomed; skiers and snow groomers are there when they should |
 | `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=2 HOUR=11 Godot HEADLESS --script res://tests/passers_by.gd` | how many people are in the streets, on the pavements and on the ground; umbrellas, winter clothes |
 | `GAME_TEST=1 TRAFFIC=2 PASSERS_BY=2 HOUR=11 Godot HEADLESS --script res://tests/people_and_cars.gd` | they run out of the way of a car, wait before crossing, and the traffic lets them cross |

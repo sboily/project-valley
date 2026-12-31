@@ -225,6 +225,18 @@ Deux cascades se voient, et s'entendent, depuis la route. Le Voile de la Mariée
 le lac du Chambon : regarder derrière soi à gauche au km 67,8, ou à droite en descendant. Le Saut de la Pucelle se cache au fond de sa gorge au-dessus
 des Fréaux, à gauche au km 75,6, juste avant La Grave. L'hiver, elles sont gelées.
 
+## Serre Chevalier
+
+La vallée commence au col du Lautaret. Après Le Lauzet et Le Casset, la vieille télécabine rouge, à droite, annonce Le Monêtier-les-Bains. Dans l'autre
+sens, le panneau lumineux à la sortie du village dit si les cols sont ouverts et quel temps il y fait. De là à Briançon, les onze ronds-points de la route
+ressemblent aux vrais : sculptures, fleurs, murets. Chaque arrêt a son abribus, là où il y en a un en réalité.
+
+**Les navettes** passent à leurs vraies heures : celles de la saison d'hiver quand c'est l'hiver dans le jeu, celles de l'intersaison sinon. Chaque arrêt
+porte son nom et ses horaires : s'arrêter devant pour les lire, et attendre la prochaine. Il faut de la circulation (réglages > Conduite).
+
+**Les fleurs et les arbres.** Massifs des ronds-points, fleurs au pied des maisons, prés fleuris et épilobes au bord de la route : l'hiver, la neige les cache.
+Bouleaux, peupliers, érables, épicéas bleus et thuyas poussent dans les jardins.
+
 ## Les passants
 
 Dans les villes et les villages, des gens marchent sur les trottoirs, s'arrêtent pour discuter, regardent la montagne ou téléphonent. Les endroits les plus animés

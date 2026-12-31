@@ -4,6 +4,7 @@ Grouped in squares of 64 m, for the short-range display of the game.
 """
 
 import numpy as np
+import shapely
 
 from workshop.frame import TILE, tile_of
 from workshop.vegetation.photo import greenish
@@ -12,6 +13,7 @@ from workshop.vegetation.plot import Grid, Planted, patches
 GRIDS = Grid(0.72, 0, 16), Grid(0.95, 16, 32), Grid(1.5, 32, 60)
 SHOULDER = 1.15  # width without grass along the roads (m)
 MOWN = 1.7  # distance to the road up to which the grass is mown (m)
+MOWN_LAWN = 0.45  # height of the tufts on the island of a roundabout that is looked after
 FARTHEST = 36  # distance to the road up to which grass is shown (m)
 SQUARE = 64  # m
 SQUARES = TILE // SQUARE  # along one side of a tile
@@ -78,8 +80,15 @@ def _lawn(plot, bed):
     places = bed.centre + np.c_[np.cos(angle), np.sin(angle)] * away[:, None]
     inside = bed.radius - np.hypot(*(places - bed.centre).T)
     places = plot.kept_inside(places)
+    heights, widths = draws.uniform(0.4, 0.8, n), draws.uniform(0.8, 1.1, n)
+    if bed.lawn is None:
+        altitudes = bed.altitude(plot.route.street_height(*places.T), inside)
+        return places, altitudes, heights, widths, np.zeros((n, 2))
+    on_lawn = shapely.contains_xy(bed.lawn, *places.T)
+    places, heights, widths = places[on_lawn], heights[on_lawn] * MOWN_LAWN, widths[on_lawn]
+    inside = shapely.distance(bed.heart.exterior, shapely.points(places))
     altitudes = bed.altitude(plot.route.street_height(*places.T), inside)
-    return places, altitudes, draws.uniform(0.4, 0.8, n), draws.uniform(0.8, 1.1, n), np.zeros((n, 2))
+    return places, altitudes, heights, widths, np.zeros((len(places), 2))
 
 
 def _content(plot, places, altitudes, heights, widths, slopes):

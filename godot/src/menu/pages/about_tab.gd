@@ -45,6 +45,7 @@ func _add_credits() -> void:
 	var credits := _add_grid(2, 36, 16)
 	_credit(credits, tr("Roads and buildings"), tr("© OpenStreetMap contributors (ODbL) and IGN"))
 	_credit(credits, tr("Terrain and photos"), "© IGN (Licence Ouverte 2.0)")
+	_credit(credits, tr("Bus timetables"), "AltiGo · ZOU ! (Licence Ouverte 2.0)")
 	_credit(credits, tr("Cars (modified)"), "Car Concept, Eric Chadwick / DGG (CC BY 4.0)")
 	_credit(credits, tr("Via Stunt Rally 3"), tr("ollitei (CC BY), lubomircenovsky (CC BY-SA 3.0), Neubi, clarabox and irokrhus (CC0)"))
 	_credit(credits, tr("Passers-by"), "Microsoft Rocketbox (MIT)")

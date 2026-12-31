@@ -1,13 +1,14 @@
 """Streets, pavements, islands and roundabouts: one sheet per tile, laid at the altitude of the roads."""
 
-from dataclasses import dataclass
-from typing import NamedTuple
+from dataclasses import dataclass, replace
 
 import numpy as np
 import shapely
 
 from workshop.frame import TILE, tile_corner, tile_square
 from workshop.road.aerial_photo import LAWN, PAVED
+from workshop.roundabouts.designs import design_at
+from workshop.roundabouts.lay import decorate
 from workshop.shapes.polygons import SurfaceAltitude, change_within, largest, polygons_of, triangulate
 from workshop.shapes.polylines import distances_along
 
@@ -16,12 +17,15 @@ SETTS = 2.0  # what the image of the paving of an old town covers (m)
 PAVED_ISLAND = 14  # an island smaller than this is paved, a larger one is a lawn (m²)
 
 
-class FlowerBed(NamedTuple):
+@dataclass
+class FlowerBed:
     """Grassy mound in the middle of a roundabout."""
 
     centre: np.ndarray
     radius: float  # m
     height: float  # m
+    heart: shapely.Polygon  # the whole mound
+    lawn: shapely.Geometry | None = None  # what is left of it between the flowers of a design; None without a design
 
     def altitude(self, road, inside):
         """Altitude of the lawn, `inside` metres from its edge; road: altitude of the road there."""
@@ -123,24 +127,37 @@ class Paver:
             )
 
     def lay_roundabout(self, island, roundabout):
-        """Cobbled ring, then grassy mound; returns the latter, if there is room for one."""
+        """Paved ring, then grassy mound and what stands on it; returns the mound, if there is room for one."""
         centre = shapely.Point(roundabout.centre)
         if not island.contains(centre):
             centre = island.representative_point()
-        ring = min(1.6, np.sqrt(island.area / np.pi) * 0.3)
-        heart = largest(polygons_of(island.buffer(-ring)))
+        design = design_at(roundabout.centre)
+        ring = design.ring if design else min(1.6, np.sqrt(island.area / np.pi) * 0.3)
+        heart = largest(polygons_of(island.buffer(-ring))) if design is None or design.mound else None
+        middle = np.array(centre.coords[0])
+        if heart is not None and design and design.lawn is not None:
+            heart = largest(polygons_of(heart.intersection(shapely.affinity.translate(design.lawn, *middle))))
         if heart is None:
             self.lay_with_kerb(Raised(island, 0.14, "pavement"))
+            if design:
+                decorate(design, middle, lambda places: self.altitude(places) + 0.14, self.tiles, TILE)
             return None
-        self.lay_with_kerb(Raised(island.difference(heart), 0.14, "pavement"))
+        self.lay_with_kerb(Raised(island.difference(heart), 0.14, design.paving if design else "pavement"))
         radius = np.sqrt(heart.area / np.pi)
-        bed = FlowerBed(np.array(centre.coords[0]), radius, min(1.3, 0.11 * radius))
+        height = design.mound if design else min(1.3, 0.11 * radius)
+        bed = FlowerBed(middle, radius, height, heart)
         shapely.prepare(heart)
+
+        def ground(places):
+            return bed.altitude(self.altitude(places), shapely.distance(heart.exterior, shapely.points(places)))
+
         for tile, places, faces in self._triangles_by_tile(heart, 2.5, 2.0):
-            inside = shapely.distance(heart.exterior, shapely.points(places))
-            vertices = np.c_[places, bed.altitude(self.altitude(places), inside)]
             uv = (places - np.array(tile_corner(tile))) / 3.0
-            self.tiles[tile]["pavements"].triangles("lawn", vertices, faces, uv)
+            self.tiles[tile]["pavements"].triangles("lawn", np.c_[places, ground(places)], faces, uv)
+        if design:
+            decorate(replace(design, heart=heart), middle, ground, self.tiles, TILE)
+            planted = [shapely.affinity.translate(flowers.outline, *middle) for flowers in design.beds]
+            bed.lawn = heart.difference(shapely.union_all(planted))
         return bed
 
 

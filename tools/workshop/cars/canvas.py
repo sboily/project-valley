@@ -63,8 +63,9 @@ PLAIN = {
 class Canvas:
     """The images of a cell; coordinates in pixels of the finished cell. What is drawn last covers the rest."""
 
-    def __init__(self):
-        size = CELL * OVERSAMPLING, CELL * OVERSAMPLING
+    def __init__(self, side=CELL):
+        self.side = side
+        size = side * OVERSAMPLING, side * OVERSAMPLING
         self._images = {
             "colour": Image.new("RGB", size, PAINT.colour),
             "paint": Image.new("L", size, PAINT.paint),
@@ -108,12 +109,18 @@ class Canvas:
         place = tuple(v * OVERSAMPLING for v in place)
         self._draws["colour"].text(place, text, font=font, fill=(20, 20, 22), anchor="mm")
 
+    def write(self, place, text, font, colour, anchor="mm"):
+        """font: at the size of the drawing in progress, OVERSAMPLING times larger than the finished one."""
+        place = tuple(v * OVERSAMPLING for v in place)
+        self._draws["colour"].text(place, text, font=font, fill=colour, anchor=anchor)
+        self._draws["paint"].text(place, text, font=font, fill=0, anchor=anchor)
+
     def finish(self):
         """Colour with the share of paint, then roughness, metal, relief and what does not light up."""
         for rank, name in enumerate(SWATCHES):
-            right = CELL - rank * SWATCH
-            self.fill(shapely.box(right - SWATCH, CELL - SWATCH, right, CELL), PLAIN[name])
-        size = CELL, CELL
+            right = self.side - rank * SWATCH
+            self.fill(shapely.box(right - SWATCH, self.side - SWATCH, right, self.side), PLAIN[name])
+        size = self.side, self.side
         images = {name: image.resize(size, Image.BOX) for name, image in self._images.items()}
         colour, finish = images["colour"], images["finish"]
         colour.putalpha(images["paint"])  # after the reduction: the colours stay under a transparency of zero

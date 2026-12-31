@@ -1,0 +1,3 @@
+# lauzet: nothing yet. Lines: see table_reader.py.
+# Bus shelters, by the names of their stops
+hut_shelter 973042.9 6440993.4 64 gable 7a5232  # Le Lauzet

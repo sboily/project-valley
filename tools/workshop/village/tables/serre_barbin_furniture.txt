@@ -1,0 +1,3 @@
+# serre_barbin: nothing yet. Lines: see table_reader.py.
+# Bus shelters, by the names of their stops
+hut_shelter 979759.8 6434759.6 56 gable 4e3826  # Le Serre-Barbin

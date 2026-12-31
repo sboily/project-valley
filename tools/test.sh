@@ -59,6 +59,8 @@ TESTS=(
 	'TRAFFIC=0 side_road granon'
 	'TRAFFIC=0 old_town'
 	'TRAFFIC=0 radio'
+	'TRAFFIC=1 SEASON=2 HOUR=9 buses'
+	'TRAFFIC=0 SEASON=0 gardens'
 	'TRAFFIC=2 horn 92'
 	'cockpit -'
 	'TRAFFIC=2 looks -'

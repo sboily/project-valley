@@ -1,1 +1,4 @@
 # chantemerle: nothing yet. Lines: see table_reader.py.
+# Bus shelters, drawn with the furniture
+remove BATIMENT0000000314507817
+remove BATIMENT0000002494002634

@@ -11,8 +11,10 @@ from scipy.ndimage import distance_transform_edt, gaussian_filter
 from workshop import godot_import
 from workshop.blender import render_files
 from workshop.blender.render_files import FRAME, GLASS, SHUTTER, GrassBand, PlantViews
+from workshop.gardens.species import PINE, ROWS
 from workshop.textures.colours import grey, srgb, to_bytes
 from workshop.textures.photos import MATERIALS, SIDE, SURFACES, grid
+from workshop.vegetation.garden_plants import FLOWERS, TREES
 
 WALL_ROUGHNESS = 0.92
 ROUGHNESS = {GLASS: 0.07, FRAME: 0.5, SHUTTER: 0.75}
@@ -91,6 +93,32 @@ def _save_sheet(name, rows):
 def save_summer_plants(pool):
     _save_sheet("trees", pool.map(_summer_row, [f"tree_{k}" for k in range(render_files.TREES)]))
     _save_sheet("bushes", pool.map(_summer_row, [f"bush_{k}" for k in range(render_files.BUSHES)]))
+    save_flowers(pool)
+
+
+def save_flowers(pool):
+    _save_sheet("flowers", pool.map(_summer_row, [f"flower_{k}" for k in range(len(FLOWERS))]))
+
+
+def save_garden_trees(pool):
+    """Trees of workshop/vegetation/garden_plants.py, with a pine of Poly Haven among them: see gardens/species.py."""
+    for season, end in (("garden", ""), ("garden_winter", "_winter")):
+        names = [f"garden_tree{end}_{TREES.index(name)}" if name in TREES else name for name in ROWS]
+        for file in _save_sheet(season, pool.map(_garden_row, names, [bool(end)] * len(names))):
+            godot_import.compressed_texture(file, process__fix_alpha_border="false")
+
+
+def _garden_row(name, winter):
+    if name != PINE:
+        return _winter_row((name, name)) if winter else _summer_row(name)
+    # it was photographed twice as large as the others
+    colours, normals, proportion = _winter_row((name, f"snowy_{name}")) if winter else _summer_row(name)
+    return _halved(colours), _halved(normals) if winter else normals, proportion
+
+
+def _halved(picture):
+    height, width = picture.shape[:2]
+    return np.asarray(Image.fromarray(picture).resize((width // 2, height // 2), Image.BOX))
 
 
 def save_winter_plants(pool):

@@ -1,1 +1,5 @@
 # chantemerle: nothing yet. Lines: see table_reader.py.
+# Bus shelters, by the names of their stops
+hut_shelter 982902.4 6432586.2 218 gable b0703a  # Crocus, towards Grenoble
+hut_shelter 982994.7 6432482.7 42 gable a8693a  # Crocus, towards Briançon
+geranium_tub 982899.0 6432591.5 220

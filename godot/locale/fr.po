@@ -129,6 +129,10 @@ msgid "© OpenStreetMap contributors (ODbL) and IGN"
 msgstr "© les contributeurs d’OpenStreetMap (ODbL) et IGN"
 
 #: about_tab.gd
+msgid "Bus timetables"
+msgstr "Horaires des bus"
+
+#: about_tab.gd
 msgid "Terrain and photos"
 msgstr "Relief et photos"
 
@@ -2355,3 +2359,11 @@ msgstr "On remonte l’Oisans, puis on passe le col du Lautaret."
 #: departure_film.gd
 msgid "Next stop, the mountains."
 msgstr "Allez, cap sur les sommets !"
+
+#: bus_notice.gd
+msgid "No bus in this season"
+msgstr "Pas de bus en cette saison"
+
+#: bus_notice.gd
+msgid "now"
+msgstr "à l’approche"
