@@ -47,6 +47,16 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 		if square.grow(14).has_point(Vector2(garden.origin.x, garden.origin.z)):
 			var bed: Array[Rect2] = [Rect2(-11, -11, 22, 22)]
 			clearings.get_or_add(name, []).append(Clearing.new(garden, bed))
+		for run: Vector4i in LaneMarkings.SLIPS:
+			var middle := roundi((run.x + run.w) * 0.5 / _step)
+			var ramp := StreetBlocks.road_frame(_axis, middle, _tiles[name])
+			if square.grow(110).has_point(Vector2(ramp.origin.x, ramp.origin.z)):
+				var strip: Array[Rect2] = [Rect2(run.x - middle * _step, 4.8, run.w - run.x, 6.6)]
+				clearings.get_or_add(name, []).append(Clearing.new(ramp, strip))
+		var turn := StreetBlocks.road_frame(_axis, roundi(4506 / _step), _tiles[name])
+		if square.grow(30).has_point(Vector2(turn.origin.x, turn.origin.z)):
+			var apron: Array[Rect2] = [Rect2(12, -16, 11, 9)]
+			clearings.get_or_add(name, []).append(Clearing.new(turn, apron))
 		var crossings := PedestrianCrossings.plan(_axis, _step, _tiles[name])
 		if not crossings.is_empty():
 			_crossings[name] = crossings

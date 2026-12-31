@@ -9,13 +9,18 @@ const GROUP := 60  ## route points checked at each stop
 ## Lane samples counted from the Grenoble end of each traffic path, grouped by the nearest road marker.
 const INWARD := {288: [26, 150], 960: [265, 356], 2664: [808, 905], 4008: [1315, 1335],
 	4416: [1460, 1497], 4452: [1534, 1560], 12828: [4300, 4325], 17064: [5698, 5758]}
-const LANES := {252: [-1.86], 4464: [-3.49, 0.0, 3.49], 4896: [-5.93, -1.96, 1.96], 7884: [-1.96], 17016: [0.0, 3.53]}  ## distances to the right (m)
+const OUTWARD := {3834: [1262, 1298], 4182: [1388, 1400], 4530: [1475, 1520], 17064: [5656, 5705]}
+const LANES := {252: [-1.86], 4464: [-3.49, 0.0, 3.49], 4896: [-5.93, -1.96, 1.96],
+	5358: [1.68, 5.05, 8.40], 6498: [1.68, 5.05, 8.40], 6912: [1.68, 5.05, 8.40],
+	7884: [-1.96], 15420: [-3.53, 0.0, 3.53], 15720: [-3.53, -0.45, 0.45, 3.53],
+	15834: [-3.53, 3.53], 17016: [0.0, 3.53]}  ## distances to the right (m)
 
 
 func run() -> void:
 	open_world(0.078)
 	_check_style_change()
 	var step := float(world.route.step)
+	_check_turns(step)
 	var last := roundi(21000.0 / step)
 	var crossings: Dictionary = load("res://src/world/grenoble/pedestrian_crossings.gd").KERBS
 	var defects: Array[String] = []
@@ -36,8 +41,9 @@ func run() -> void:
 		for m: int in INWARD:
 			if start * step <= m and m < end * step:
 				_traffic(m, 1, INWARD[m][0], INWARD[m][1])
-				if m == 17064:
-					_traffic(m, 0, 5656, 5705)
+		for m: int in OUTWARD:
+			if start * step <= m and m < end * step:
+				_traffic(m, 0, OUTWARD[m][0], OUTWARD[m][1])
 		for m: int in crossings:
 			if start * step <= m and m < end * step:
 				_check_crossing(m, m / step, crossings[m])
@@ -47,6 +53,9 @@ func run() -> void:
 		var space := world.get_world_3d().direct_space_state
 		for i in range(start, end):
 			var right: Vector3 = (world.points[i + 1] - world.points[i - 1]).cross(Vector3.UP).normalized()
+			var m := roundi(i * step)
+			if m >= 5346 and m <= 5376 or m >= 6468 and m <= 6558 or m >= 6900 and m <= 6942:
+				_check_slip(m, world.points[i] - world.offset, right, space)
 			for fraction: float in ACROSS:
 				var across := float(world.route.width[i]) * 0.5 * fraction
 				var p: Vector3 = world.points[i] - world.offset + right * across
@@ -57,6 +66,41 @@ func run() -> void:
 					var obstacle := "no ground" if hit.is_empty() else str(hit.collider.get_path())
 					defects.append("km %.3f, offset %.2f m, %s" % [i * step / 1000.0, across, obstacle])
 	verify("%d defects in %d samples %s" % [defects.size(), samples, ", ".join(defects.slice(0, 4))], defects.is_empty())
+
+
+func _check_turns(step: float) -> void:
+	var largest := 0.0
+	for i in range(roundi(3780 / step), roundi(4572 / step)):
+		var before: Vector3 = world.points[i] - world.points[i - 1]
+		var after: Vector3 = world.points[i + 1] - world.points[i]
+		largest = maxf(largest, rad_to_deg(before.angle_to(after)))
+	verify("largest change of heading at the Rondeau %.1f degrees" % largest, largest < 30.0)
+	for m in [3810, 4470]:
+		var i := roundi(m / step)
+		var point: Vector3 = world.points[i]
+		var k: int = world.traffic.lanes.nearest(0, 0, point, 1600)
+		var car: Vector3 = world.traffic.lanes.points[0][k]
+		var right: Vector3 = world.road_path.right(i)
+		var expected := 3.38 if m == 3810 else -1.73
+		var start: Dictionary = world.placement.on_route(i)
+		verify("traffic in turn lane at %d m" % m, absf(right.dot(car - point) - expected) < 0.35)
+		verify("player in turn lane at %d m" % m, absf(right.dot(start.position - point) - expected) < 0.35 and start.half_width == 0)
+		verify("assisted turn at %d m" % m, absf(world.road_path.offset_at(world.road_path.OUTBOUND, i) - expected) < 0.35)
+
+
+## Both wheel tracks need asphalt. A horizontal ray also catches the old
+## guardrail, which used to stand in the middle of the added lane.
+func _check_slip(m: int, centre: Vector3, right: Vector3, space: PhysicsDirectSpaceState3D) -> void:
+	var from := centre + Vector3.UP * 0.52
+	var ray := PhysicsRayQueryParameters3D.create(from, from + right * 8.28, 0xFFFFFFFF, [world.car.get_rid()])
+	var clear := space.intersect_ray(ray).is_empty()
+	for offset: float in [5.92, 7.64]:
+		var point := centre + right * offset
+		ray.from = point + Vector3.UP * 1.0
+		ray.to = point - Vector3.UP * 0.18
+		var hit := space.intersect_ray(ray)
+		clear = clear and not hit.is_empty() and hit.collider.get_parent().name == "SlipRoad"
+	verify("clear exit lane at %d m" % m, clear)
 
 
 ## Two transitions and one intentional opening between identical stripes. The latter
@@ -103,7 +147,7 @@ func _traffic(m: int, lane: int, first: int, end: int) -> void:
 			var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * HEIGHT, p - Vector3.UP * TOLERANCE, 0xFFFFFFFF, [world.car.get_rid()])
 			var hit := space.intersect_ray(ray)
 			var ground := "missing" if hit.is_empty() else str(hit.collider.get_parent().name)
-			if not (ground.ends_with("_streets") or ground.ends_with("_road") or ground == "ServiceRoad") or hit.position.y - p.y > TOLERANCE:
+			if not (ground.ends_with("_streets") or ground.ends_with("_road") or ground in ["ServiceRoad", "SisteronRamp"]) or hit.position.y - p.y > TOLERANCE:
 				defects.append("sample %d, %.1f m, %s" % [k, z, ground])
 	verify("traffic near %d m lane %d, %d defects %s" % [m, lane, defects.size(), ", ".join(defects.slice(0, 4))], defects.is_empty())
 

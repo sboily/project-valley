@@ -46,6 +46,11 @@ static func align(lanes: TrafficLanes, axis: PackedVector3Array, step: float) ->
 		Vector3(-6, -0.23, 4.1), Vector3(-23.2, -1.11, 7.1), Vector3(-33.8, -1.89, 12.5),
 	])
 	_under_bridge(lanes, axis, step)
+	for run: Vector2i in Rondeau.APPROACHES:
+		var path := PackedVector3Array()
+		for m in range(run.x, run.y + 1, 6):
+			path.append(_at(axis, step, Vector3(m, Rondeau.lane(m), 0)))
+		_fit(lanes, lanes.points[0], path, 0)
 	# Through traffic takes the right-hand slip past the island at Vizille.
 	var outward := lanes.points[0]
 	var first := lanes.nearest(0, roundi(Vizille.STATION / TrafficLanes.SPACING), axis[roundi(Vizille.STATION / step)], 60)
@@ -88,21 +93,22 @@ static func _at(axis: PackedVector3Array, step: float, q: Vector3) -> Vector3:
 
 ## Keep both endpoints and the number of samples. Buses, junctions and signals use distances
 ## in the original file. Sample by arc length so tighter turns do not introduce a speed jump.
-static func _fit(lanes: TrafficLanes, inward: PackedVector3Array, path: PackedVector3Array) -> void:
-	var start := lanes.nearest(1, inward.size() - 1, path[0], 4500)
-	var end := lanes.nearest(1, start, path[-1], 200)
-	if end >= start or start == inward.size() - 1 or end == 0:
+static func _fit(lanes: TrafficLanes, points: PackedVector3Array, path: PackedVector3Array, lane := 1) -> void:
+	var direction := 1 if lane == 0 else -1
+	var start := lanes.nearest(lane, 0 if lane == 0 else points.size() - 1, path[0], 4500)
+	var end := lanes.nearest(lane, start, path[-1], 200)
+	if (end - start) * direction <= 0 or mini(start, end) == 0 or maxi(start, end) == points.size() - 1:
 		return
-	if path[0].distance_to(inward[start]) > 3 or path[-1].distance_to(inward[end]) > 3:
+	if path[0].distance_to(points[start]) > 3 or path[-1].distance_to(points[end]) > 3:
 		return
-	path[0] = inward[start]
-	path[-1] = inward[end]
+	path[0] = points[start]
+	path[-1] = points[end]
 	var curve := Curve3D.new()
 	for i in path.size():
-		var a := path[i - 1] if i > 0 else inward[start + 1]
-		var b := path[i + 1] if i + 1 < path.size() else inward[end - 1]
+		var a := path[i - 1] if i > 0 else points[start - direction]
+		var b := path[i + 1] if i + 1 < path.size() else points[end + direction]
 		var tangent := ((b - path[i]).normalized() + (path[i] - a).normalized()).normalized() / 3.0
 		curve.add_point(path[i], -tangent * path[i].distance_to(a), tangent * path[i].distance_to(b))
-	var spacing := curve.get_baked_length() / (start - end)
-	for i in range(1, start - end):
-		inward[start - i] = curve.sample_baked(i * spacing)
+	var spacing := curve.get_baked_length() / absi(end - start)
+	for i in range(1, absi(end - start)):
+		points[start + i * direction] = curve.sample_baked(i * spacing)

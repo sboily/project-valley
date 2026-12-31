@@ -23,6 +23,12 @@ func _init(world: World) -> void:
 func on_route(i: int, direction := 1.0) -> Dictionary:
 	var road := _world.stretch_at(i)
 	i = clampi(i, road.first + 1, road.last - 2)
+	# A jump to a turn should put the player in the lane indicated by the
+	# gantry, looking along the bend rather than across its next two chords.
+	var m := roundi(i * float(_world.route.step))
+	if direction > 0 and Rondeau.in_turn(m):
+		var path := _world.road_path
+		return {position = path.point_at(i, Rondeau.lane(m)), heading = path.forward(i), half_width = 0.0}
 	var heading := (_world.points[i + 2] - _world.points[i]).normalized() * direction
 	return {position = _world.points[i], heading = heading, half_width = float(_world.route.width[i]) / 2.0}
 

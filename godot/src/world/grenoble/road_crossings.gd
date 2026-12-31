@@ -12,6 +12,12 @@ var _seam := PackedVector3Array()
 
 
 func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float) -> void:
+	for m in [5340, 6492]:
+		var road := StreetBlocks.road_frame(axis, roundi(m / step), corner)
+		if Rect2(-100, -Scenery.TILE - 100, Scenery.TILE + 200, Scenery.TILE + 200).has_point(Vector2(road.origin.x, road.origin.z)):
+			_local = road.inverse()
+			_station = m
+			_move_rail(tile)
 	for m: int in [FLYOVER, MERGE, OVER, UNDER]:
 		var i := roundi(m / step)
 		if i >= axis.size() - 1:
@@ -39,6 +45,53 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 				_surface(paint)
 
 
+## The imported barrier is split into visible rails and a separate collision
+## wall. Move both, including the posts at the edge of the added lane.
+func _move_rail(tile: Node3D) -> void:
+	for part: MeshInstance3D in tile.find_children("*", "MeshInstance3D", true, false):
+		var sign := String(part.name).ends_with("_signs")
+		if not (String(part.name).ends_with("_guardrails") or sign and _station == 5340):
+			continue
+		var mesh: ArrayMesh = part.mesh
+		var fresh := ArrayMesh.new()
+		var changed := false
+		for i in mesh.get_surface_count():
+			var data := mesh.surface_get_arrays(i)
+			var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+			if _displace(vertices, sign):
+				changed = true
+				data[Mesh.ARRAY_VERTEX] = vertices
+			fresh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
+			fresh.surface_set_material(i, mesh.surface_get_material(i))
+			fresh.surface_set_name(i, mesh.surface_get_name(i))
+		if changed:
+			part.mesh = fresh
+	for wall: StaticBody3D in tile.find_children("*_wall", "StaticBody3D", true, false):
+		for shape: CollisionShape3D in wall.find_children("*", "CollisionShape3D", true, false):
+			_collision(shape)
+
+
+func _displace(vertices: PackedVector3Array, sign: bool) -> bool:
+	var changed := false
+	var right := _local.basis.transposed().z
+	for i in vertices.size():
+		var p := _local * vertices[i]
+		if p.z < 4.7 or p.z > 11.6 or absf(p.y) > 5.0:
+			continue
+		var m := _station + p.x
+		var shift: float
+		if sign:
+			shift = 2.85 if m > 5296 and m < 5334 else 0.0
+		elif _station == 5340:
+			shift = 3.32 * smoothstep(5289, 5334, m) * (1.0 - smoothstep(5328, 5376, m))
+		else:
+			shift = smoothstep(6402, 6441, m) * (3.03 - 1.06 * smoothstep(6438, 6459, m)) * (1.0 - smoothstep(6522, 6564, m))
+		if shift > 0.0:
+			vertices[i] += right * shift
+			changed = true
+	return changed
+
+
 ## The short connector from the T junction to the service road was missing from
 ## the ground mesh. The side road sits 44 cm below the boulevard. Use the same
 ## sloping apron for the rendered asphalt and for the suspension.
@@ -52,6 +105,22 @@ static func service_road(tile: Node3D, road: Transform3D) -> void:
 		Vector3(-6.05, -0.36, 21), Vector3(-1.20, -0.36, 21),
 		Vector3(-9.18, -0.37, 24.9), Vector3(-2.51, -0.44, 24.9),
 	])
+	_pave(tile, road, cross, "ServiceRoad")
+
+
+## Inside of the left turn. Tie the ramp into the far edge of the crossing
+## carriageway, using the levels of both meshes at the seam.
+static func sisteron(tile: Node3D, road: Transform3D) -> void:
+	_pave(tile, road, PackedVector3Array([
+		Vector3(18.64, -0.383, -7.88), Vector3(12.37, -0.201, -7.88),
+		Vector3(17.98, -0.408, -9.12), Vector3(13.45, -0.29, -9.12),
+		Vector3(16.48, -0.471, -11.49), Vector3(14.20, -0.42, -11.49),
+		Vector3(14.78, -0.537, -13.96), Vector3(14.02, -0.536, -13.96),
+		Vector3(13.76, -0.588, -15.62), Vector3(13.47, -0.59, -15.62),
+	]), "SisteronRamp")
+
+
+static func _pave(tile: Node3D, road: Transform3D, cross: PackedVector3Array, title: String) -> void:
 	var asphalt := SurfaceTool.new()
 	asphalt.begin(Mesh.PRIMITIVE_TRIANGLES)
 	asphalt.set_material(Materials.named("roadway"))
@@ -63,7 +132,7 @@ static func service_road(tile: Node3D, road: Transform3D) -> void:
 			asphalt.add_vertex(road * p)
 	asphalt.generate_normals()
 	var patch := MeshInstance3D.new()
-	patch.name = "ServiceRoad"
+	patch.name = title
 	patch.mesh = asphalt.commit()
 	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tile.add_child(patch)
@@ -138,7 +207,10 @@ func _collision(shape: CollisionShape3D) -> void:
 	if not original:
 		return
 	var faces := original.get_faces()
-	if _station != UNDER:
+	if _station == 5340 or _station == 6492:
+		if not _displace(faces, false):
+			return
+	elif _station != UNDER:
 		if not _adjust(faces):
 			return
 	else:

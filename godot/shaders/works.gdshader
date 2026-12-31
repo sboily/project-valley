@@ -29,13 +29,21 @@ void fragment() {
 	float glass = 0.0;
 	if (!roof) {
 		float course = mod(high, 5.0);
+		// Dark joints between sheets, with oxidation running down from the fixings.
+		float joint = abs(fract(along / 2.5 + 0.5) - 0.5) * 2.5;
+		float seam = 1.0 - smoothstep(0.026 - d.x, 0.026 + d.x, joint);
+		float streak = (1.0 - smoothstep(0.0, 0.34 + 0.32 * grain.r, joint)) * smoothstep(0.9, 5.0, course);
+		skin *= 1.0 - 0.38 * seam;
+		skin = mix(skin, vec3(0.18, 0.092, 0.049) * (0.55 + grain), streak * (0.1 + 0.66 * stain));
 		float pane = min(min(course - 2.85, 4.52 - course), min(high - 4.0, 15.0 - high));
 		glass = smoothstep(-d.y, d.y, pane);
 		float upright = abs(fract(along / 1.25 + 0.5) - 0.5) * 1.25;
 		float frame = 1.0 - smoothstep(0.045 - d.x, 0.045 + d.x, upright);
+		frame = max(frame, 1.0 - smoothstep(0.048 - d.y, 0.048 + d.y, abs(course - 3.93)));
 		vec3 blue = mix(vec3(0.039, 0.072, 0.087), vec3(0.20, 0.27, 0.28), stain);
+		blue *= 0.56 + 0.55 * fract(sin(floor(along / 1.25 + 0.5) + 71.0 * floor(high / 5.0)) * 437.3) + 0.34 * smoothstep(2.85, 4.52, course);
 		skin = mix(skin, mix(blue, vec3(0.055), frame), glass);
-		if (high < 2.75) skin = vec3(0.082, 0.153, 0.161) * (0.62 + grain);
+		if (high < 2.75) skin = vec3(0.082, 0.153, 0.161) * (0.62 + grain) * (1.0 - 0.3 * seam);
 		if (high < 1.2) skin = vec3(0.25, 0.22, 0.19) * (0.45 + grain);
 	}
 	ALBEDO = skin;

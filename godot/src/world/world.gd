@@ -120,6 +120,7 @@ func _read_route() -> void:
 	stretches.append(whole)
 	road_path = RoadPath.new(float(route.step))
 	road_path.add(points, "res://assets/driving_lines.bin")
+	Rondeau.align(points, road_path)
 	network.read("res://assets/road_network.bin")
 
 

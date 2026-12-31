@@ -48,6 +48,15 @@ func draw(tile: Node3D, axis: PackedVector3Array, widths: PackedFloat32Array, st
 			_section(m, (widths[i] + widths[i + 1]) * 0.5)
 			if m == 4008:
 				RoadCrossings.service_road(tile, StreetBlocks.road_frame(axis, i, corner))
+			if m == 4506:
+				var road := _b.frame
+				var bridge := StreetBlocks.road_frame(axis, i, corner)
+				RoadCrossings.sisteron(tile, bridge)
+				# The sign and chevrons face the bridge, independently of the turn.
+				_b.frame = bridge.translated_local(Vector3(20, -0.22, 0))
+				_board("A 480", "SISTERON", 6.05, -1)
+				rondeau.chevrons(bridge)
+				_b.frame = road
 			if m == Vizille.STATION:
 				Vizille.new().draw(_b, StreetBlocks.road_frame(axis, i, corner))
 			if m >= 2916 and m < 8916:
@@ -58,7 +67,7 @@ func draw(tile: Node3D, axis: PackedVector3Array, widths: PackedFloat32Array, st
 			elif m >= RoadCrossings.UNDER - 30 and m < RoadCrossings.UNDER + 30:
 				for side in [-1, 1]:
 					_wing(m, side)
-			if m < 2862 or m >= 3720 and m < 8298 or m >= 16980 and m < 17130:
+			if m < 2862 or m >= 3720 and m < 8298 or LaneMarkings.at_jarrie(m) or m >= 16980 and m < 17130:
 				lines.section(axis, i, corner, m)
 	lines.finish(tile, corner, axis, step, nearby)
 	RoadCrossings.new().repair(tile, corner, axis, step)
@@ -105,12 +114,6 @@ func _section(m: int, edge: float) -> void:
 	match m:
 		3672:
 			_board("A 480", "SISTERON", edge + 2.58, 1)
-		4524:
-			# The approach still faces Seyssins while the route axis has begun to turn.
-			var road := _b.frame
-			_b.frame = road.rotated_local(Vector3.UP, -0.69)
-			_board("A 480", "SISTERON", 8.67, -1)
-			_b.frame = road
 		7998:
 			_board("N 85", "BRIANÇON", 5.75, 0)
 		7296:
@@ -263,7 +266,7 @@ func _valley(m: int, edge: float) -> void:
 		_tree(6.6, 9.4, m)
 	if m >= 3870 and m < 3966 and m % 18 == 0:
 		_tree(5.45, 9.1 + sin(m), m)
-	if m >= 4830 and m < 6444 and not (m >= 5334 and m < 5412) and not (m >= 5538 and m <= 5580):
+	if m >= 4830 and m < 6396 and not (m >= 5292 and m < 5412) and not (m >= 5538 and m <= 5580):
 		if sin(m * 0.037) > -0.21:
 			_grove(m, 8.0)
 	if m >= 11994 and m < 12600 and cos(m * 0.064) > -0.42:

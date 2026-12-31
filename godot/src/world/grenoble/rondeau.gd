@@ -9,6 +9,17 @@ const IRON := StreetBlocks.IRON
 const WHITE := StreetBlocks.IVORY
 const HEIGHT := 8.6
 const REACH := 2.85
+# Coordinates on the surveyed asphalt in the frame of the incoming road. The
+# ramp turns back under the bridge approach, so a lateral shift alone cannot fit it.
+const TURNS := {
+	3810: [Vector3(6, 0.09, 0), Vector3(11.98, 0.18, 0.14), Vector3(17.81, 0.25, 0.94),
+		Vector3(23.25, 0.28, 2.95), Vector3(27.36, 0.26, 6.77), Vector3(29.27, 0.17, 11.99)],
+	4158: [Vector3(6, 0.05, 0), Vector3(11.96, 0.08, -0.3), Vector3(17.84, 0.11, -1.0),
+		Vector3(23.58, 0.13, -2.39), Vector3(29.13, 0.17, -4.5), Vector3(34.5, 0.25, -7.12)],
+	4506: [Vector3(5.1, -0.05, -0.10), Vector3(9.78, -0.10, -0.91), Vector3(13.93, -0.16, -3.02),
+		Vector3(16.75, -0.29, -6.5), Vector3(17.72, -0.44, -10.78), Vector3(16.39, -0.55, -15.58)],
+}
+const APPROACHES := [Vector2i(3654, 3912), Vector2i(4116, 4242), Vector2i(4368, 4620)]
 # First section, end of the run and lateral offset. Each end slopes down to the verge.
 const RAILS := [
 	Vector3(4548, 4644, 2.88), Vector3(4548, 4626, -2.96), Vector3(4740, 4956, 3.05),
@@ -29,6 +40,38 @@ var _b: StreetBlocks
 
 func _init(blocks: StreetBlocks) -> void:
 	_b = blocks
+
+
+## Keep map positions, traffic and assisted driving on the same turn. Blend back
+## into the driving lines in the installed pack on straight stretches only.
+static func align(axis: PackedVector3Array, path: RoadPath) -> void:
+	for m: int in TURNS:
+		var i := roundi(m / path.spacing)
+		var approach := StreetBlocks.road_frame(axis, i)
+		for k in TURNS[m].size():
+			axis[i + k + 1] = approach * TURNS[m][k]
+	for run: Vector2i in APPROACHES:
+		var first := roundi(run.x / path.spacing)
+		var offsets := PackedFloat32Array()
+		for i in range(first, roundi(run.y / path.spacing) + 1):
+			var m := roundi(i * path.spacing)
+			var blend := smoothstep(0, 42, mini(m - run.x, run.y - m))
+			offsets.append(lerpf(path.offset_at(RoadPath.OUTBOUND, i), lane(m), blend))
+		path.refit(axis, first, offsets)
+
+
+static func in_turn(m: int) -> bool:
+	for run: Vector2i in APPROACHES:
+		if m >= run.x + 42 and m <= run.y - 42:
+			return true
+	return false
+
+
+static func lane(m: int) -> float:
+	# Right from Cours de la Libération, then left on the bridge towards Sisteron.
+	if m < 3900:
+		return (1.80 + 1.58 * smoothstep(3750, 3792, m)) * (1.0 - smoothstep(3810, 3840, m))
+	return -1.73 * smoothstep(4416, 4452, m) * (1.0 - smoothstep(4506, 4524, m))
 
 
 ## Use the same light pool, twilight and weather as the lamps in the scenery pack.
@@ -62,8 +105,6 @@ func _lamp(m: int, z: float) -> void:
 
 func section(m: int, length: float) -> void:
 	match m:
-		4530:
-			_bend()
 		4668:
 			_flyover()
 		5394:
@@ -92,7 +133,7 @@ func section(m: int, length: float) -> void:
 		_parapet(m, -3.12, length, 0.68)
 	if m >= 4434 and m < 4488:
 		_deck(m, length)
-	if m >= 4488 and m < 4518:
+	if m >= 4488 and m < 4512:
 		_kerb(4.25, length)
 	if m >= 4656 and m < 4686:
 		_parapet(m, 8.88, length, 0.82)
@@ -227,9 +268,9 @@ func _nose(z: float) -> void:
 	_b.frame = road
 
 
-func _bend() -> void:
+func chevrons(bridge: Transform3D) -> void:
 	var road := _b.frame
-	_b.frame *= Transform3D(Basis(Vector3.UP, -2.88), Vector3(0, 0, 4.15))
+	_b.frame = bridge * Transform3D(Basis(Vector3.UP, -1.0), Vector3(25.15, -0.37, -9.15))
 	for side in [-1, 1]:
 		_b.post(side * 0.85, 0.61, 0, 0.086, 2.32, STEEL)
 	_b.box(0, 1.41, 0, 2.72, 0.91, 0.101, WHITE)

@@ -32,6 +32,27 @@ func add(points: PackedVector3Array, lines: String) -> void:
 	_d.append_array(FileAccess.get_file_as_bytes(lines).slice(4).to_float32_array())
 
 
+## Replace a short run of the main road, preserving point numbers. Where all three
+## driving lines share a ramp, recompute their steering and braking from the new bend.
+func refit(points: PackedVector3Array, first: int, offsets: PackedFloat32Array) -> void:
+	for k in offsets.size():
+		var i := first + k
+		axis[i] = points[i]
+		for line in 3:
+			_d[i * 8 + line] = offsets[k]
+	for i in range(first - 1, first + offsets.size() + 1):
+		var p := _target(i)
+		var a := (p - _target(i - 1)).slide(Vector3.UP)
+		var b := (_target(i + 1) - p).slide(Vector3.UP)
+		var bend := 2.0 * a.normalized().cross(b.normalized()).y / (a + b).length()
+		for line in 3:
+			_d[i * 8 + 3 + line] = bend
+
+
+func _target(i: int) -> Vector3:
+	return point_at(i, offset_at(OUTBOUND, i))
+
+
 ## First and last point of the road on which this place is.
 func road_at(u: float) -> Vector2i:
 	for road in _roads:
