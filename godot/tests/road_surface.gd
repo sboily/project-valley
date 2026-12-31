@@ -6,11 +6,15 @@ const ACROSS := [-0.74, -0.37, 0.0, 0.37, 0.74]  ## fractions of the half width
 const HEIGHT := 2.35  ## clearance above the road (m)
 const TOLERANCE := 0.105  ## allowable difference from the height of the axis (m)
 const GROUP := 60  ## route points checked at each stop
-const LANES := {4464: [-3.49, 0.0, 3.49], 4896: [-5.93, -1.96, 1.96], 7884: [-1.96]}  ## distances to the right (m)
+## Lane samples counted from the Grenoble end of each traffic path, grouped by the nearest road marker.
+const INWARD := {288: [26, 150], 960: [265, 356], 2664: [808, 905], 4008: [1315, 1335],
+	4416: [1460, 1497], 4452: [1534, 1560], 12828: [4300, 4325], 17064: [5698, 5758]}
+const LANES := {252: [-1.86], 4464: [-3.49, 0.0, 3.49], 4896: [-5.93, -1.96, 1.96], 7884: [-1.96], 17016: [0.0, 3.53]}  ## distances to the right (m)
 
 
 func run() -> void:
 	open_world(0.078)
+	_check_style_change()
 	var step := float(world.route.step)
 	var last := roundi(21000.0 / step)
 	var crossings: Dictionary = load("res://src/world/grenoble/pedestrian_crossings.gd").KERBS
@@ -21,6 +25,19 @@ func run() -> void:
 		world.placement.go_to((start + end - 1) * 0.5 * step / 1000.0)
 		await frames(24)  # let the scenery update its list of tiles after the jump
 		await wait_for_scenery()
+		# A visible tile can still be waiting for its collision bodies. The group is
+		# wider than the player's loading zone, so wait for both ends as well.
+		var ready := func() -> bool:
+			return world.scenery.ground_ready(world.points[start]) and world.scenery.ground_ready(world.points[end - 1])
+		if not await loads_within(PATIENCE, ready):
+			verify("ground around %d m" % (start * step), false)
+			return
+		await frames(2)
+		for m: int in INWARD:
+			if start * step <= m and m < end * step:
+				_traffic(m, 1, INWARD[m][0], INWARD[m][1])
+				if m == 17064:
+					_traffic(m, 0, 5656, 5705)
 		for m: int in crossings:
 			if start * step <= m and m < end * step:
 				_check_crossing(m, m / step, crossings[m])
@@ -40,6 +57,55 @@ func run() -> void:
 					var obstacle := "no ground" if hit.is_empty() else str(hit.collider.get_path())
 					defects.append("km %.3f, offset %.2f m, %s" % [i * step / 1000.0, across, obstacle])
 	verify("%d defects in %d samples %s" % [defects.size(), samples, ", ".join(defects.slice(0, 4))], defects.is_empty())
+
+
+## Two transitions and one intentional opening between identical stripes. The latter
+## must survive, even when it happens to be exactly three metres wide.
+func _check_style_change() -> void:
+	var paint := SurfaceTool.new()
+	paint.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in 4:
+		paint.set_color(Color(0.12, 0.15 if k < 2 else 0.0, [0.65, 0.2165, 0.0, 0.0][k]))
+		for v: int in [0, 1, 3, 0, 3, 2]:
+			var x := 6.0 * k + 3.0 * (v % 2)
+			var z := 0.11 if v >= 2 else -0.11
+			paint.set_uv(Vector2(z, x))
+			paint.add_vertex(Vector3(x, 0, z))
+	paint.index()
+	var original := paint.commit()
+	original.surface_set_name(0, "paint")
+	var part := MeshInstance3D.new()
+	part.mesh = original
+	var joins = load("res://src/world/road_paint.gd")
+	joins.join_styles(part)
+	var found: Array[float] = []
+	for v: Vector3 in part.mesh.get_faces():
+		found.append(v.x)
+	verify("adjacent marking styles meet", 3.0 in found and 6.0 not in found and 9.0 in found and 12.0 not in found)
+	verify("street opening remains", 15.0 in found and 18.0 in found)
+	var once := part.mesh
+	joins.join_styles(part)
+	verify("a second pass leaves the paint alone", part.mesh == once and once != original)
+	part.free()
+
+
+## A car can be at the right height on grass. Check the actual ground under the middle
+## and both wheel tracks, including the side streets and the direct slip at Vizille.
+func _traffic(m: int, lane: int, first: int, end: int) -> void:
+	var space := world.get_world_3d().direct_space_state
+	var points: PackedVector3Array = world.traffic.lanes.points[lane]
+	var defects: Array[String] = []
+	for k in range(first, end):
+		var i := points.size() - 1 - k if lane == 1 else k
+		var right := (points[i + 1] - points[i - 1]).cross(Vector3.UP).normalized()
+		for z: float in [-0.9, 0.0, 0.9]:
+			var p: Vector3 = points[i] - world.offset + right * z
+			var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * HEIGHT, p - Vector3.UP * TOLERANCE, 0xFFFFFFFF, [world.car.get_rid()])
+			var hit := space.intersect_ray(ray)
+			var ground := "missing" if hit.is_empty() else str(hit.collider.get_parent().name)
+			if not (ground.ends_with("_streets") or ground.ends_with("_road") or ground == "ServiceRoad") or hit.position.y - p.y > TOLERANCE:
+				defects.append("sample %d, %.1f m, %s" % [k, z, ground])
+	verify("traffic near %d m lane %d, %d defects %s" % [m, lane, defects.size(), ", ".join(defects.slice(0, 4))], defects.is_empty())
 
 
 ## A single set of markings must remain after joining the carriageways. On the Rondeau bridge

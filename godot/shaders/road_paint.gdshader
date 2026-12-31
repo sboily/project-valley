@@ -30,8 +30,10 @@ float noise(vec2 p) {
 
 void fragment() {
 	float half_size = COLOR.r * 0.5;
-	float stroke = COLOR.g * 20.0;
-	float period = COLOR.b * 20.0;
+	// Vertex colours are stored in bytes. Recover the metre values before computing
+	// the phase, otherwise a dashed line drifts every time the tile resets the UV origin.
+	float stroke = round(COLOR.g * 200.0) * 0.1;
+	float period = round(COLOR.b * 120.0) / 6.0;
 	float fx = max(fwidth(UV.x), 0.0005);
 	float a = clamp((half_size - abs(UV.x)) / fx + 0.5, 0.0, 1.0) * min(1.0, 2.0 * half_size / fx);
 	if (period > 0.1) {

@@ -39,6 +39,37 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 				_surface(paint)
 
 
+## The short connector from the T junction to the service road was missing from
+## the ground mesh. The side road sits 44 cm below the boulevard. Use the same
+## sloping apron for the rendered asphalt and for the suspension.
+static func service_road(tile: Node3D, road: Transform3D) -> void:
+	var cross := PackedVector3Array([
+		Vector3(-8.1, 0.008, 2.45), Vector3(1.05, 0.008, 2.45),
+		Vector3(-6.25, -0.035, 4), Vector3(-0.74, -0.035, 4),
+		Vector3(-5.42, -0.16, 7.5), Vector3(-1.03, -0.16, 7.5),
+		Vector3(-5.42, -0.25, 13), Vector3(-1.03, -0.25, 13),
+		Vector3(-5.42, -0.29, 17), Vector3(0.10, -0.29, 17),
+		Vector3(-6.05, -0.36, 21), Vector3(-1.20, -0.36, 21),
+		Vector3(-9.18, -0.37, 24.9), Vector3(-2.51, -0.44, 24.9),
+	])
+	var asphalt := SurfaceTool.new()
+	asphalt.begin(Mesh.PRIMITIVE_TRIANGLES)
+	asphalt.set_material(Materials.named("roadway"))
+	asphalt.set_color(Color.BLACK)
+	for j in range(0, cross.size() - 2, 2):
+		for index in [j, j + 1, j + 2, j + 2, j + 1, j + 3]:
+			var p := cross[index]
+			asphalt.set_uv(Vector2(p.x, p.z))
+			asphalt.add_vertex(road * p)
+	asphalt.generate_normals()
+	var patch := MeshInstance3D.new()
+	patch.name = "ServiceRoad"
+	patch.mesh = asphalt.commit()
+	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tile.add_child(patch)
+	patch.create_trimesh_collision()
+
+
 func _adjust(vertices: PackedVector3Array) -> bool:
 	var changed := false
 	for i in vertices.size():

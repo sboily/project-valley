@@ -6,7 +6,7 @@ import numpy as np
 import shapely
 
 from workshop.road.street_photos import painted
-from workshop.shapes.polylines import distances_along, tangents, to_the_left
+from workshop.shapes.polylines import distances_along, runs, tangents, to_the_left
 from workshop.signs.site import widened
 
 LANE_WIDTH = 3.6  # m
@@ -81,12 +81,22 @@ class _RouteLines:
         self.route = route
         self.along = np.arange(len(route.axis)) * route.step
 
-    def draw(self, offset, where, style):
+    def draw(self, offset, where, style, meet=None):
         """offset: one, or one per point of the axis; where: mask of the points where the line is painted."""
         route = self.route
         offset = np.broadcast_to(offset, len(route.axis))
-        for i, j in route.runs(where):
-            if j - i > 2:
+        # Two styles on a continuous line share an endpoint. Stay on this stretch and
+        # never extend beyond the painted area (for example into a street mouth).
+        for stretch in route.stretches():
+            for a, b in runs(where[stretch]):
+                i, j = stretch.start + a, stretch.start + b
+                if meet is not None:
+                    if i > stretch.start and meet[i - 1]:
+                        i -= 1
+                    if j < stretch.stop and meet[j]:
+                        j += 1
+                if j - i <= 2:
+                    continue
                 points = route.axis[i:j] + route.left[i:j] * offset[i:j, None]
                 self.paint.line(points, route.altitude[i:j], style, self.along[i])
 
@@ -107,7 +117,7 @@ def paint_route(paint, traits):
         open_road = two_way & traits.rural
         offset = side * np.where(route.kerbs, route.half_width - FROM_KERB, full_width / 2 + 0.06)
         lines.draw(offset, edge & open_road, DASHED_EDGE)
-        lines.draw(offset, edge & ~open_road, SOLID_EDGE)
+        lines.draw(offset, edge & ~open_road, SOLID_EDGE, edge & open_road)
     junction = widened(traits.street_beside[1] | traits.street_beside[-1], 5)
     no_overtaking = widened(traits.radius < 130, 9) & ~junction
     ordinary = ~roundabout & ~widened(roundabout, 5) & (route.half_median == 0) & lines_there
@@ -115,8 +125,8 @@ def paint_route(paint, traits):
     three_lanes = two_way & (route.lanes == 3) & ordinary
     solid = no_overtaking | widened(roundabout, 27)
     soon_solid = widened(no_overtaking, 27)
-    lines.draw(0.0, two_lanes & solid, SOLID_CENTRE)
-    lines.draw(0.0, two_lanes & ~solid & soon_solid, SOON_SOLID)
+    lines.draw(0.0, two_lanes & solid, SOLID_CENTRE, two_lanes & ~solid)
+    lines.draw(0.0, two_lanes & ~solid & soon_solid, SOON_SOLID, two_lanes & ~solid & ~soon_solid)
     lines.draw(0.0, two_lanes & ~solid & ~soon_solid, LANE)
     # three lanes: two for those who climb
     slope = np.convolve(np.gradient(route.altitude), np.ones(61) / 61, "same")

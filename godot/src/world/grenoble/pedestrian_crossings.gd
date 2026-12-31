@@ -119,12 +119,40 @@ func _erase_bands(part: MeshInstance3D) -> void:
 			var v := b if uv[u].x * uv[b].x > 0 else a
 			if _replaced((vertices[a] + vertices[b] + vertices[c]) / 3.0, vertices[v] - vertices[u]):
 				continue
+		elif colors[a].r >= 0.11 and colors[a].r <= 0.17:
+			# Keep both triangles of a longitudinal stroke together. The diagonal
+			# is common to the pair, including at the seam of two carriageways.
+			var u := a
+			var w := b
+			if uv[a].y == uv[b].y or uv[a].x * uv[b].x > 0:
+				if uv[a].y != uv[c].y and uv[a].x * uv[c].x < 0:
+					w = c
+				else:
+					u = c
+			if _cuts_crossing((vertices[u] + vertices[w]) * 0.5, vertices[w] - vertices[u]):
+				continue
 		kept.append(a)
 		kept.append(b)
 		kept.append(c)
 	if kept.size() < indices.size():
 		arrays[Mesh.ARRAY_INDEX] = kept
 		RoadCrossings.replace_surface(part, arrays)
+
+
+func _cuts_crossing(p: Vector3, along: Vector3) -> bool:
+	for m: int in _frames:
+		var frame := _frames[m]
+		var d := p - frame.origin
+		if d.length_squared() > 1156.0 or absf(d.y) > 0.9:
+			continue
+		var edges: Array = KERBS[m]
+		var z := d.dot(frame.basis.z)
+		if z < edges[0] or z > edges[-1]:
+			continue
+		var projected := absf(along.dot(frame.basis.x))
+		if projected > 0.78 * along.length() and absf(d.dot(frame.basis.x)) < HALF_LENGTH + projected * 0.5:
+			return true
+	return false
 
 
 func _replaced(p: Vector3, edge: Vector3) -> bool:

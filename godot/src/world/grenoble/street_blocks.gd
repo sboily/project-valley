@@ -14,6 +14,12 @@ var _meshes: Dictionary
 var _groups := {}
 
 
+## Level cross section, with the X axis towards Briançon and Z towards the right shoulder.
+static func road_frame(axis: PackedVector3Array, i: int, corner := Vector3.ZERO) -> Transform3D:
+	var along := (axis[i + 1] - axis[i - 1]).slide(Vector3.UP).normalized()
+	return Transform3D(Basis(along, Vector3.UP, along.cross(Vector3.UP)), axis[i] - corner)
+
+
 func _init(tile: Node3D, meshes: Dictionary) -> void:
 	_root = tile
 	_meshes = meshes
@@ -87,6 +93,12 @@ func finish() -> void:
 			batch.buffer = data
 			var group := MultiMeshInstance3D.new()
 			group.multimesh = batch
-			group.visibility_range_end = 480.0 if kind in ["tree", "stone"] else 220.0
+			match kind:
+				"drum", "cap":
+					group.visibility_range_end = 650.0
+				"tree", "stone", "post":
+					group.visibility_range_end = 480.0
+				_:
+					group.visibility_range_end = 220.0
 			group.visibility_range_end_margin = 12.0
 			_root.add_child(group)

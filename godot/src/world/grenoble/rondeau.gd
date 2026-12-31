@@ -83,7 +83,7 @@ func section(m: int, length: float) -> void:
 		_kerb(2.56, length)
 		_parapet(m, -3.23, length, 0.91)
 	# End the retaining wall before the driveway of the Grenoble repair shop (4176 m).
-	if m >= 4002 and m < 4158:
+	if m >= 4008 and m < 4158:
 		_parapet(m, -4.0, length, 0.78)
 		if m >= 4032 and m < 4092 or m >= 4110 and m < 4158:
 			_kerb(7.81, length)
@@ -116,7 +116,7 @@ func _parapet(m: int, z: float, length: float, h: float) -> void:
 	var shade := CONCRETE.darkened(absf(sin(m)) * 0.08)
 	var road := _b.frame
 	var slope := 0.0
-	if m in [3870, 4002, 4224, 4650] or m == 4656 and side > 0:
+	if m in [3870, 4008, 4224, 4650] or m == 4656 and side > 0:
 		slope = (h - 0.17) / length
 	elif m in [3960, 4152, 4422, 4818] or m == 4680 and side > 0:
 		slope = -(h - 0.17) / length

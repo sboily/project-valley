@@ -46,6 +46,10 @@ func draw(tile: Node3D, axis: PackedVector3Array, widths: PackedFloat32Array, st
 			_b.frame = Transform3D(Basis(forward, right.cross(forward), right), mid)
 			var m := roundi(i * step)
 			_section(m, (widths[i] + widths[i + 1]) * 0.5)
+			if m == 4008:
+				RoadCrossings.service_road(tile, StreetBlocks.road_frame(axis, i, corner))
+			if m == Vizille.STATION:
+				Vizille.new().draw(_b, StreetBlocks.road_frame(axis, i, corner))
 			if m >= 2916 and m < 8916:
 				rondeau.section(m, axis[i].distance_to(axis[i + 1]))
 				gantries.draw(m)
@@ -54,7 +58,7 @@ func draw(tile: Node3D, axis: PackedVector3Array, widths: PackedFloat32Array, st
 			elif m >= RoadCrossings.UNDER - 30 and m < RoadCrossings.UNDER + 30:
 				for side in [-1, 1]:
 					_wing(m, side)
-			if m >= 3720 and m < 8298:
+			if m < 2862 or m >= 3720 and m < 8298 or m >= 16980 and m < 17130:
 				lines.section(axis, i, corner, m)
 	lines.finish(tile, corner, axis, step, nearby)
 	RoadCrossings.new().repair(tile, corner, axis, step)

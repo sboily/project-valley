@@ -101,6 +101,10 @@ func _dress(tile: Node3D, files: TileFiles) -> void:
 	tile.set_meta("relief", _picture(files.picture("relief")))
 	for piece: MeshInstance3D in tile.find_children("*", "MeshInstance3D", true, false):
 		_set_display(piece)
+		if String(piece.name).ends_with("road_marking"):
+			RoadPaint.join_styles(piece)
+		elif String(piece.name).ends_with("buildings"):
+			piece.mesh = _grenoble.buildings(files.name, piece.mesh)
 		var mesh: ArrayMesh = piece.mesh
 		var mountain := String(piece.name).ends_with("mountain_terrain")
 		for s in mesh.get_surface_count():

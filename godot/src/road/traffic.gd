@@ -21,7 +21,7 @@ class Obstacle:
 	var speed: float  ## along the lane (m/s)
 	var facing: float  ## 1: goes the way of the lane; -1: comes head-on
 	var blocks: bool  ## would be hit
-	var on_lane: bool  ## to be followed rather than passed
+	var clearance: float  ## from the lane centre to the near edge of the obstacle
 	var half_length: float  ## along the lane (m)
 
 
@@ -44,6 +44,7 @@ var _random := RandomNumberGenerator.new()
 
 
 func install(world: World) -> void:
+	GrenobleTraffic.align(lanes, world.points, world.route.step)
 	_world = world
 	_turns = TurnOffs.new(lanes, _may_take)
 	buses = BusService.new(world, lanes)
@@ -260,10 +261,19 @@ func _set_off(car: TrafficCar, lane: int, s: float) -> void:
 	car.lane = lane
 	car.s = s
 	car.v = lanes.pace_at(lane, s) * car.temper
+	# New arrivals may have only a few metres to stop. Give them the speed
+	# they would have reached by braking before they entered the loaded area.
+	var room := INF
 	for here in _here:
 		var ahead := here[lane] * TrafficLanes.SPACING - s
-		if ahead > 0.0:  # behind a player, who may be stopped: enough room to brake easily
-			car.v = minf(car.v, sqrt(2.0 * 1.6 * maxf(ahead - 25.0, 0.0)))
+		if ahead > 0.0:
+			room = minf(room, ahead - 25.0)
+	for line in lanes.stop_lines[lane]:
+		var gap := line.x - s - car.half_size.y
+		if gap >= -1.0 and gap <= 110.0 and _light_time(line) >= GREEN_END:
+			room = minf(room, gap - 0.7)
+	if is_finite(room):
+		car.v = minf(car.v, sqrt(2.0 * 1.6 * maxf(room, 0.0)))
 	car.set_night(_darkness[0], _darkness[1])
 	add_child(car)
 	traffic_cars.append(car)
@@ -300,15 +310,18 @@ func _obstacle(lane: int, here: int, middle: Vector3, body: RigidBody3D, half_si
 	var i := clampi(here, 0, points.size() - 2)
 	var forward := (points[i + 1] - points[i]).normalized()
 	var from_point := middle + _world.offset - points[i]
-	var aside := absf(from_point.dot(forward.cross(Vector3.UP).normalized()))
+	var side := forward.cross(Vector3.UP).normalized()
+	var aside := absf(from_point.dot(side))
 	var o := Obstacle.new()
 	o.s = i * TrafficLanes.SPACING + from_point.dot(forward)
 	o.speed = body.linear_velocity.dot(forward)
 	o.facing = body.global_basis.z.dot(forward)
-	var half_width := lerpf(half_size.y, half_size.x, absf(o.facing))  # across the road, it takes up the whole lane
-	o.blocks = aside < half_width + 0.95 and absf(from_point.y) < 3.0
-	o.on_lane = aside < half_width + 1.05 and absf(from_point.y) < 3.0
-	o.half_length = lerpf(half_size.x, half_size.y, absf(o.facing))
+	# Project both axes of the body, as in _will_touch. At an oblique junction
+	# interpolating width and length misses the corner of a stopped car.
+	var half_width := absf(body.global_basis.x.dot(side)) * half_size.x + absf(body.global_basis.z.dot(side)) * half_size.y
+	o.clearance = aside - half_width if absf(from_point.y) < 3.0 else INF
+	o.blocks = o.clearance < 0.95
+	o.half_length = absf(body.global_basis.x.dot(forward)) * half_size.x + absf(o.facing) * half_size.y
 	return o
 
 
@@ -345,7 +358,7 @@ func _advance(car: TrafficCar, ahead: TrafficCar, obstacles: Array[Obstacle], de
 	if ahead:
 		acceleration = minf(acceleration, _follow(car.v, free_speed, ahead.s - ahead.half_size.y - nose, ahead.v))
 	for o in obstacles:
-		if o.on_lane and o.s > car.s and o.s - car.s < 160.0:
+		if o.clearance < car.half_size.x + 0.20 and o.s > car.s and o.s - car.s < 160.0:
 			acceleration = minf(acceleration, _follow(car.v, free_speed, o.s - o.half_length - nose, o.speed))
 	var free_road := minf(_zebras.headway(car.lane, nose, car.v), car.headway())
 	if is_finite(free_road):
@@ -376,6 +389,10 @@ static func _follow(v: float, free_speed: float, headway: float, other: float) -
 	return 1.7 * (1.0 - pow(v / free_speed, 4.0) - pow(wish / maxf(headway, 0.3), 2.0))
 
 
+func _light_time(line: Vector2) -> float:
+	return fposmod(clock / CYCLE + line.y, 1.0) * CYCLE
+
+
 ## Braking required by an amber or red light; on amber, the car goes through if it is too late to stop gently.
 func _at_light(car: TrafficCar, free_speed: float) -> float:
 	var acceleration := INF
@@ -383,7 +400,7 @@ func _at_light(car: TrafficCar, free_speed: float) -> float:
 		var headway := line.x - car.s - car.half_size.y
 		if headway < -1.0 or headway > 110.0:
 			continue
-		var t := fposmod(clock / CYCLE + line.y, 1.0) * CYCLE
+		var t := _light_time(line)
 		if t < GREEN_END or (t < AMBER_END and car.v * car.v / 7.0 > headway):
 			continue
 		acceleration = minf(acceleration, _follow(car.v, free_speed, headway + 1.8, 0.0))

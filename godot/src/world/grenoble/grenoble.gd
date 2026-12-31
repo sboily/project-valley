@@ -5,7 +5,7 @@ extends RefCounted
 
 const LENGTH := 21000.0
 const SHOPS := ["CAFÉ  LAFONTAINE", "BOULANGERIE", "LIBRAIRIE", "LES  CIMES", "BRASSERIE", "FLEURS", "PHARMACIE", "VÉLOS", "LE  COMPTOIR", "HÔTEL", "ÉPICERIE"]
-const PLAQUES := ["GRENOBLE", "COURS  LAFONTAINE", "SISTERON", "BRIANÇON", "VIZILLE", "A 480", "N 85", "D 1091"]
+const PLAQUES := ["JARRIE", "GRENOBLE", "COURS  LAFONTAINE", "SISTERON", "BRIANÇON", "VIZILLE", "A 480", "N 85", "D 1091"]
 var _meshes := {}
 var _tiles := {}  ## name -> offset of the tile relative to the beginning of the route
 var _axis := PackedVector3Array()
@@ -13,6 +13,7 @@ var _step: float
 var _materials := {}
 var _width := PackedFloat32Array()
 var _crossings := {}
+var _works := {}
 
 
 ## On the main thread. Tile workers share the meshes and never create materials.
@@ -32,7 +33,20 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 	# Replace the scattered saplings in front of the café with the planted strip, clear of the terrace.
 	var forward := (_axis[17] - _axis[10]).normalized()
 	var along := Basis(forward, Vector3.UP, forward.cross(Vector3.UP).normalized())
+	var site := Jarrie.frame(_axis, _step)
+	var square := Rect2(0, -Scenery.TILE, Scenery.TILE, Scenery.TILE)
 	for name: String in _tiles:
+		var yard := site
+		yard.origin -= _tiles[name]
+		var centre := yard * Vector3(Jarrie.SITE.get_center().x, 0, Jarrie.SITE.get_center().y)
+		if square.grow(Jarrie.SITE.size.length() * 0.5).has_point(Vector2(centre.x, centre.z)):
+			_works[name] = yard
+			var land: Array[Rect2] = [Jarrie.SITE]
+			clearings.get_or_add(name, []).append(Clearing.new(yard, land))
+		var garden := StreetBlocks.road_frame(_axis, roundi(Vizille.STATION / _step), _tiles[name]).translated_local(Vizille.CENTRE)
+		if square.grow(14).has_point(Vector2(garden.origin.x, garden.origin.z)):
+			var bed: Array[Rect2] = [Rect2(-11, -11, 22, 22)]
+			clearings.get_or_add(name, []).append(Clearing.new(garden, bed))
 		var crossings := PedestrianCrossings.plan(_axis, _step, _tiles[name])
 		if not crossings.is_empty():
 			_crossings[name] = crossings
@@ -77,6 +91,7 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 	_meshes["bow"] = StreetShapes.slab(0.30, Materials.named("v_plaster"))
 	_meshes["rim"] = StreetShapes.slab(0.30, Materials.named("v_lacquer"), true)
 	_meshes["island"] = StreetShapes.slab(0.46, paving)
+	Jarrie.prepare(_meshes, _materials)
 	for title: String in SHOPS + PLAQUES + DirectionSigns.LABELS:
 		var letters := TextMesh.new()
 		letters.font = Look.bold(800)
@@ -86,6 +101,10 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 		letters.material = Materials.named("v_lacquer")
 		letters.get_aabb()
 		_meshes[title] = letters
+
+
+func buildings(tile: String, mesh: ArrayMesh) -> ArrayMesh:
+	return Jarrie.clad(mesh, _works[tile]) if _works.has(tile) else mesh
 
 
 func material(tile: String, kind: String) -> Material:
@@ -102,6 +121,8 @@ func build(tile: Node3D, name: String) -> void:
 	district.name = "Grenoble"
 	tile.add_child(district)
 	var blocks := StreetBlocks.new(district, _meshes)
+	if _works.has(name):
+		Jarrie.new().draw(blocks, _works[name])
 	var fronts := CityFronts.new(blocks)
 	var nearby := _segments(corner)
 	for part: MeshInstance3D in tile.find_children("*buildings", "MeshInstance3D", true, false):
