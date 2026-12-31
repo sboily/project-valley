@@ -23,7 +23,7 @@ const APPROACHES := [Vector2i(3654, 3912), Vector2i(4116, 4242), Vector2i(4368, 
 # First section, end of the run and lateral offset. Each end slopes down to the verge.
 const RAILS := [
 	Vector3(4548, 4644, 2.88), Vector3(4548, 4626, -2.96), Vector3(4740, 4956, 3.05),
-	Vector3(5004, 5292, 6.15), Vector3(6600, 6768, 6.15), Vector3(6984, 7518, 6.15), Vector3(7836, 8208, 2.94),
+	Vector3(5004, 5262, 6.15), Vector3(6600, 6768, 6.15), Vector3(6984, 7440, 6.15), Vector3(7836, 8208, 2.94),
 	Vector3(7938, 8088, -2.89), Vector3(8328, 8466, 2.94), Vector3(8622, 8916, 4.60),
 ]
 # Outside the pedestrian refuges, garage entrances and sight lines at the two signals.
@@ -32,7 +32,7 @@ const LAMPS := {
 	3246: -4.85, 3282: -4.85, 3318: -4.65, 3354: -4.65, 3390: -4.75, 3426: -4.75, 3462: -4.60, 3498: -4.55,
 	3534: -4.65, 3570: -4.75, 3612: -4.75, 3654: 5.3, 3696: 5.3, 3720: 5.3, 3810: -6.30,
 	3870: 3.65, 3906: 3.65, 3942: 3.65, 4008: -3.95, 4044: -3.95, 4080: -3.95, 4116: -3.95, 4152: -3.95,
-	4194: -3.80, 4230: -3.80, 4266: -3.80, 4302: -3.80, 4338: -3.80, 4374: -3.80, 4410: -3.80,
+	4170: -4.65, 4230: -3.80, 4266: -3.80, 4302: -3.80, 4338: -3.80, 4374: -3.80, 4410: -3.80,
 	4446: 4.20, 4482: 4.22, 4560: 3.45, 4596: 3.45, 4632: 3.45,
 }
 var _b: StreetBlocks
@@ -109,6 +109,8 @@ func section(m: int, length: float) -> void:
 			_flyover()
 		5394:
 			_nose(6.86)
+		6576:
+			_nose(6.48)
 		6954:
 			_nose(6.66)
 		7932:
@@ -281,3 +283,42 @@ func chevrons(bridge: Transform3D) -> void:
 			_b.frame = sign_frame * Transform3D(Basis(Vector3.BACK, -up * 0.70), Vector3(j * 0.64 - 0.96, 1.41 + up * 0.166, 0.085))
 			_b.box(0, 0, 0, 0.19, 0.45, 0.026, WHITE, "reflector")
 	_b.frame = road
+
+## At the crossing the N87 goes into the covered cutting. Its road mesh
+## ends 20 m before the intersection, between the two surface streets.
+func cutting(road: Transform3D) -> void:
+	var previous := _b.frame
+	_b.frame = road.translated_local(Vector3(-27, 0, -18.36)).rotated_local(Vector3.UP, 0.042)
+	var cover := _b.frame
+	_b.box(0, 5.26, 0, 24.9, 0.79, 22.2, CONCRETE, "stone")
+	_b.box(0, 5.71, 0, 24.75, 0.16, 22.3, PALE, "coping")
+	_b.box(0, 5.83, 0, 23.8, 0.25, 21.68, Color("788051"), "slab")
+	_b.box(5.5, 2.25, 0, 0.55, 5.3, 21.3, Color("202628"), "stone")
+	_b.solid(Vector3(5.5, 2.25, 0), Vector3(0.55, 5.3, 21.3))
+	for z: float in [-10.6, 0.0, 10.6]:
+		_b.box(0, 1.94, z, 24.7, 6.1, 0.86, CONCRETE, "stone")
+		_b.solid(Vector3(0, 1.94, z), Vector3(24.7, 6.1, 0.86))
+		_b.box(-12.42, 2.03, z, 0.32, 5.90, 1.0, PALE, "coping")
+		for y: float in [0.4, 1.0]:
+			_b.box(-12.6, y, z, 0.05, 0.21, 0.74, WHITE, "reflector")
+	for side in [-1, 1]:
+		for j in 6:
+			var x := -10 + j * 4
+			_b.box(x, 4.84, 5.25 * side, 1.47, 0.07, 0.41, Color("ffedc8"))
+			_b.box(x, 2.23, side * 11.06, 0.22, 5.55, 0.18, PALE, "stone")
+			_b.box(x, 2.29, side * 11.18, 3.84, 0.14, 0.06, Color("617f7b"))
+			var shrub := Transform3D(Basis(Vector3.UP, j).scaled(Vector3(4.5, 2.8, 3.0)), Vector3(x, 5.92, side * (6.16 + 1.69 * sin(j * 1.8))))
+			_b.place("bush", shrub, Color(0.59, 0.68, 0.47, 0.26))
+	_b.frame = cover.rotated_local(Vector3.UP, -PI * 0.5)
+	_b.box(0, 5.25, 12.51, 6.74, 0.84, 0.18, Color("194776"))
+	_b.sign("ROCADE SUD", 0, 5.25, 12.62, 6.31, 0.48)
+	# Retaining panels rise gradually towards the portal, behind the lights.
+	for j in 14:
+		var x := -12.45 - (j + 0.5) * 4.8
+		var h := 4.76 - 0.31 * j
+		var z := 11.01 - 0.011 * j * j
+		_b.frame = cover.translated_local(Vector3(x, -0.21 - 0.11 * j, z))
+		_b.box(0, h * 0.5 - 0.47, 0, 4.84, h + 1.0, 0.50, CONCRETE.darkened(0.03 * (j % 3)), "stone")
+		_b.box(0, h, 0, 4.84, 0.16, 0.64, PALE, "coping")
+		_b.solid(Vector3(0, h * 0.5 - 0.47, 0), Vector3(4.84, h + 1.0, 0.50))
+	_b.frame = previous

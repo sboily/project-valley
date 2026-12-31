@@ -47,7 +47,9 @@ func draw(tile: Node3D, axis: PackedVector3Array, widths: PackedFloat32Array, st
 			var m := roundi(i * step)
 			_section(m, (widths[i] + widths[i + 1]) * 0.5)
 			if m == 4008:
-				RoadCrossings.service_road(tile, StreetBlocks.road_frame(axis, i, corner))
+				var crossing := StreetBlocks.road_frame(axis, i, corner)
+				RoadCrossings.service_road(tile, crossing)
+				rondeau.cutting(crossing)
 			if m == 4506:
 				var road := _b.frame
 				var bridge := StreetBlocks.road_frame(axis, i, corner)
@@ -67,8 +69,9 @@ func draw(tile: Node3D, axis: PackedVector3Array, widths: PackedFloat32Array, st
 			elif m >= RoadCrossings.UNDER - 30 and m < RoadCrossings.UNDER + 30:
 				for side in [-1, 1]:
 					_wing(m, side)
-			if m < 2862 or m >= 3720 and m < 8298 or LaneMarkings.at_jarrie(m) or m >= 16980 and m < 17130:
+			if m < 2862 or m >= 3348 and m < 17160:
 				lines.section(axis, i, corner, m)
+	Jarrie.clear_signal(tile, StreetBlocks.road_frame(axis, roundi(Jarrie.MERGE / step), corner))
 	lines.finish(tile, corner, axis, step, nearby)
 	RoadCrossings.new().repair(tile, corner, axis, step)
 
@@ -256,7 +259,7 @@ func _valley(m: int, edge: float) -> void:
 		_grove(m, 5.6)
 		if m % 12 == 0:
 			_tree(8.9, 6.1 + sin(m), m)
-	if m >= 4752 and m < 5292 and m % 18 == 0 and cos(m * 0.04) > -0.25:
+	if m >= 4752 and m < 5262 and m % 18 == 0 and cos(m * 0.04) > -0.25:
 		_tree(11.9, 8.6 + 1.8 * cos(m), m)
 	if m >= 5712 and m < 6396 and m % 18 == 0 and sin(m * 0.038) > 0.14:
 		_tree(10.85, 7.9 + sin(m), m)
@@ -266,7 +269,7 @@ func _valley(m: int, edge: float) -> void:
 		_tree(6.6, 9.4, m)
 	if m >= 3870 and m < 3966 and m % 18 == 0:
 		_tree(5.45, 9.1 + sin(m), m)
-	if m >= 4830 and m < 6396 and not (m >= 5292 and m < 5412) and not (m >= 5538 and m <= 5580):
+	if m >= 4830 and m < 6396 and not (m >= 5262 and m < 5412) and not (m >= 5538 and m <= 5580):
 		if sin(m * 0.037) > -0.21:
 			_grove(m, 8.0)
 	if m >= 11994 and m < 12600 and cos(m * 0.064) > -0.42:

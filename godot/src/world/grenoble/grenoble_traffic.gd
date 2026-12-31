@@ -11,12 +11,29 @@ const RETURN := [
 		Vector3(2562, -13.9, 0), Vector3(2568, -14.9, 0.03), Vector3(2586, -19.3, 0.05),
 		Vector3(2604, -20.4, 0.14), Vector3(2640, -20.9, 0.14), Vector3(2670, -20.4, 0.10),
 		Vector3(2682, -19.4, 0.06), Vector3(2700, -14.8, 0), Vector3(2712, -13.8, 0), Vector3(2742, -13.2, -0.04)],
+	# Northbound, the interpolated track swerved across two lanes at the
+	# stream and followed the approach embankment up onto the bridge.
+	[Vector3(6762, -15.52, 0.34), Vector3(6780, -15.44, 0.34), Vector3(6792, -15.37, 0.27),
+		Vector3(6804, -15.27, 0.12), Vector3(6816, -15.28, 0.36),
+		Vector3(6834, -16.02, 0.36), Vector3(6852, -16.36, 0.42)],
+	[Vector3(7212, -21.15, 0.07), Vector3(7224, -21.10, 0.08), Vector3(7236, -20.98, 0.07),
+		Vector3(7248, -20.87, 0.04), Vector3(7254, -20.80, 0.03)],
+	[Vector3(7506, -18.78, -0.32), Vector3(7524, -18.76, -0.39), Vector3(7536, -18.99, -0.51),
+		Vector3(7548, -19.23, -0.54), Vector3(7560, -19.64, -0.47), Vector3(7572, -20.09, -0.47)],
 	[Vector3(12804, -8.3, 0), Vector3(12822, -8.35, 0), Vector3(12834, -9.85, 0),
 		Vector3(12846, -10.78, 0), Vector3(12858, -10.55, 0), Vector3(12876, -10.2, 0)],
+	[Vector3(12906, -8.91, 0), Vector3(12912, -8.97, 0), Vector3(12918, -8.9, -0.15),
+		Vector3(12922, -8.77, -0.17), Vector3(12926, -8.64, -0.02), Vector3(12933, -8.17, 0.02)],
 ]
 
 
 static func align(lanes: TrafficLanes, axis: PackedVector3Array, step: float) -> void:
+	# The spur along the river carries a merge, without a signal on the N85.
+	var junction := axis[roundi(Jarrie.MERGE / step)]
+	var stops := lanes.stop_lines[0]
+	for k in range(stops.size() - 1, -1, -1):
+		if lanes.position_at(0, stops[k].x).distance_to(junction) < 10:
+			stops.remove_at(k)
 	var inward := lanes.points[1]
 	for run: Array in RETURN:
 		var path := PackedVector3Array()

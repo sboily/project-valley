@@ -2,6 +2,7 @@ class_name Jarrie
 ## The straight industrial frontage follows the valley floor even where the N85 viaduct
 ## curves away. Local x is parallel to the halls, z faces the river. Heights are NGF metres.
 
+const MERGE := 15822
 const ANCHOR := 14298
 const SITE := Rect2(13972, -202, 720, 177)
 const STEEL := Color("808c8d")
@@ -344,3 +345,32 @@ func _roof(h: float) -> void:
 		_b.box(x, h + 0.29, 0, 5.2, 1.42, 17.6, STEEL, "stone")
 		_b.box(x - 2.64, h + 0.66, 0, 0.18, 0.68, 17.45, DARK)
 		_b.box(x, h + 1.11, 0, 5.53, 0.19, 17.9, ALLOY)
+
+
+## The original pack placed a signal at the end of the acceleration lane.
+## Remove both the pole and the lenses, keeping every other sign on the tile.
+static func clear_signal(tile: Node3D, road: Transform3D) -> void:
+	var post := road * Vector3(2.62, 1.5, 7.19)
+	if not Rect2(-4, -Scenery.TILE - 4, Scenery.TILE + 8, Scenery.TILE + 8).has_point(Vector2(post.x, post.z)):
+		return
+	for part: MeshInstance3D in tile.find_children("*_signs", "MeshInstance3D", true, false):
+		var mesh: ArrayMesh = part.mesh
+		var copy := ArrayMesh.new()
+		for i in mesh.get_surface_count():
+			var kind := mesh.surface_get_name(i)
+			var arrays := mesh.surface_get_arrays(i)
+			if kind in ["light_pole", "lights"]:
+				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+				var kept := PackedInt32Array()
+				for j in range(0, indices.size(), 3):
+					if vertices[indices[j]].distance_squared_to(post) > 6.25:
+						kept.append_array(indices.slice(j, j + 3))
+				if kept.is_empty():
+					continue
+				arrays[Mesh.ARRAY_INDEX] = kept
+			copy.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			var k := copy.get_surface_count() - 1
+			copy.surface_set_material(k, mesh.surface_get_material(i))
+			copy.surface_set_name(k, kind)
+		part.mesh = copy

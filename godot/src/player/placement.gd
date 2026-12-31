@@ -26,6 +26,11 @@ func on_route(i: int, direction := 1.0) -> Dictionary:
 	# A jump to a turn should put the player in the lane indicated by the
 	# gantry, looking along the bend rather than across its next two chords.
 	var m := roundi(i * float(_world.route.step))
+	if direction > 0 and m >= Vizille.BYPASS.x and m < Vizille.BYPASS.y:
+		var path := _world.road_path
+		var point := path.point_at(i, path.offset_at(RoadPath.OUTBOUND, i))
+		var ahead := path.point_at(i + 1, path.offset_at(RoadPath.OUTBOUND, i + 1))
+		return {position = point, heading = (ahead - point).normalized(), half_width = 0.0}
 	if direction > 0 and Rondeau.in_turn(m):
 		var path := _world.road_path
 		return {position = path.point_at(i, Rondeau.lane(m)), heading = path.forward(i), half_width = 0.0}

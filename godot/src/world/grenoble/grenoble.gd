@@ -3,6 +3,7 @@ extends RefCounted
 ## From Place Victor Hugo to the end of Péage-de-Vizille. Use the actual wall panels of the installed
 ## scenery: the drawings follow the shape, height and window grid of each building, even across tile edges.
 
+const Forecourts := preload("res://src/world/grenoble/forecourts.gd")
 const LENGTH := 21000.0
 const SHOPS := ["CAFÉ  LAFONTAINE", "BOULANGERIE", "LIBRAIRIE", "LES  CIMES", "BRASSERIE", "FLEURS", "PHARMACIE", "VÉLOS", "LE  COMPTOIR", "HÔTEL", "ÉPICERIE"]
 const PLAQUES := ["JARRIE", "GRENOBLE", "COURS  LAFONTAINE", "SISTERON", "BRIANÇON", "VIZILLE", "A 480", "N 85", "D 1091"]
@@ -18,6 +19,8 @@ var _works := {}
 
 ## On the main thread. Tile workers share the meshes and never create materials.
 func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings: Dictionary) -> void:
+	Vizille.align(world.road_path)
+	Forecourts.register(world)
 	_step = world.route.step
 	var origin := world.points[0]
 	for k in mini(world.points.size(), ceili(LENGTH / _step) + 1):
@@ -43,11 +46,16 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 			_works[name] = yard
 			var land: Array[Rect2] = [Jarrie.SITE]
 			clearings.get_or_add(name, []).append(Clearing.new(yard, land))
+		for m: int in Forecourts.SITES:
+			var pumps := Forecourts.frame(_axis, _step, m, _tiles[name])
+			if square.grow(40).has_point(Vector2(pumps.origin.x, pumps.origin.z)):
+				var lot: Array[Rect2] = [Rect2(-27, -10, 54, 22)]
+				clearings.get_or_add(name, []).append(Clearing.new(pumps, lot))
 		var garden := StreetBlocks.road_frame(_axis, roundi(Vizille.STATION / _step), _tiles[name]).translated_local(Vizille.CENTRE)
 		if square.grow(14).has_point(Vector2(garden.origin.x, garden.origin.z)):
 			var bed: Array[Rect2] = [Rect2(-11, -11, 22, 22)]
 			clearings.get_or_add(name, []).append(Clearing.new(garden, bed))
-		for run: Vector4i in LaneMarkings.SLIPS:
+		for run: Vector4i in LaneMarkings.SLIPS + [LaneMarkings.INSERT]:
 			var middle := roundi((run.x + run.w) * 0.5 / _step)
 			var ramp := StreetBlocks.road_frame(_axis, middle, _tiles[name])
 			if square.grow(110).has_point(Vector2(ramp.origin.x, ramp.origin.z)):
@@ -102,7 +110,7 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 	_meshes["rim"] = StreetShapes.slab(0.30, Materials.named("v_lacquer"), true)
 	_meshes["island"] = StreetShapes.slab(0.46, paving)
 	Jarrie.prepare(_meshes, _materials)
-	for title: String in SHOPS + PLAQUES + DirectionSigns.LABELS:
+	for title: String in SHOPS + PLAQUES + DirectionSigns.LABELS + Forecourts.LABELS:
 		var letters := TextMesh.new()
 		letters.font = Look.bold(800)
 		letters.font_size = 56
@@ -133,6 +141,10 @@ func build(tile: Node3D, name: String) -> void:
 	var blocks := StreetBlocks.new(district, _meshes)
 	if _works.has(name):
 		Jarrie.new().draw(blocks, _works[name])
+	for m: int in Forecourts.SITES:
+		var site := Forecourts.frame(_axis, _step, m, corner)
+		if Rect2(0, -Scenery.TILE, Scenery.TILE, Scenery.TILE).has_point(Vector2(site.origin.x, site.origin.z)):
+			Forecourts.new().draw(tile, blocks, site, m)
 	var fronts := CityFronts.new(blocks)
 	var nearby := _segments(corner)
 	for part: MeshInstance3D in tile.find_children("*buildings", "MeshInstance3D", true, false):

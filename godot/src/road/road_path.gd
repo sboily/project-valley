@@ -32,25 +32,22 @@ func add(points: PackedVector3Array, lines: String) -> void:
 	_d.append_array(FileAccess.get_file_as_bytes(lines).slice(4).to_float32_array())
 
 
-## Replace a short run of the main road, preserving point numbers. Where all three
-## driving lines share a ramp, recompute their steering and braking from the new bend.
-func refit(points: PackedVector3Array, first: int, offsets: PackedFloat32Array) -> void:
+## Replace a run of the main road, preserving point numbers. A ramp can
+## carry every driving line or only the outbound lane of a divided road.
+func refit(points: PackedVector3Array, first: int, offsets: PackedFloat32Array, only := -1) -> void:
+	var lines := [CLOSED, OUTBOUND, INBOUND] if only < 0 else [only]
 	for k in offsets.size():
 		var i := first + k
 		axis[i] = points[i]
-		for line in 3:
+		for line: int in lines:
 			_d[i * 8 + line] = offsets[k]
-	for i in range(first - 1, first + offsets.size() + 1):
-		var p := _target(i)
-		var a := (p - _target(i - 1)).slide(Vector3.UP)
-		var b := (_target(i + 1) - p).slide(Vector3.UP)
-		var bend := 2.0 * a.normalized().cross(b.normalized()).y / (a + b).length()
-		for line in 3:
-			_d[i * 8 + 3 + line] = bend
-
-
-func _target(i: int) -> Vector3:
-	return point_at(i, offset_at(OUTBOUND, i))
+		_d[i * 8 + 7] = maxf(_d[i * 8 + 7], absf(offsets[k]) + WIDE)
+	for line: int in lines:
+		for i in range(first - 1, first + offsets.size() + 1):
+			var p := point_at(i, offset_at(line, i))
+			var a := (p - point_at(i - 1, offset_at(line, i - 1))).slide(Vector3.UP)
+			var b := (point_at(i + 1, offset_at(line, i + 1)) - p).slide(Vector3.UP)
+			_d[i * 8 + 3 + line] = 2.0 * a.normalized().cross(b.normalized()).y / (a + b).length()
 
 
 ## First and last point of the road on which this place is.

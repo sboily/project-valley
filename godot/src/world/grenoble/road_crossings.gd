@@ -3,27 +3,30 @@ class_name RoadCrossings
 ## some of the upper road in the bank below. Apply the same correction to its surface and physics.
 
 const OVER := 5568  ## on the A480 bridge
+const PONT_DE_CLAIX := 7230
 const UNDER := 8268  ## under the dual carriageway
 const FLYOVER := 4662
 const MERGE := 4824
+const ROMANCHE := 15510  ## base of the ramp coming from beneath the N85
 var _local: Transform3D
 var _station: int
 var _seam := PackedVector3Array()
 
 
 func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float) -> void:
-	for m in [5340, 6492]:
+	for m in [5340, 6492, 7494]:
 		var road := StreetBlocks.road_frame(axis, roundi(m / step), corner)
 		if Rect2(-100, -Scenery.TILE - 100, Scenery.TILE + 200, Scenery.TILE + 200).has_point(Vector2(road.origin.x, road.origin.z)):
 			_local = road.inverse()
 			_station = m
 			_move_rail(tile)
-	for m: int in [FLYOVER, MERGE, OVER, UNDER]:
+	for m: int in [FLYOVER, MERGE, OVER, PONT_DE_CLAIX, UNDER, ROMANCHE]:
 		var i := roundi(m / step)
 		if i >= axis.size() - 1:
 			continue
 		var point := axis[i] - corner
-		if point.x < -50 or point.x > Scenery.TILE + 50 or point.z > 50 or point.z < -Scenery.TILE - 50:
+		var margin := 150 if m == ROMANCHE else 50
+		if point.x < -margin or point.x > Scenery.TILE + margin or point.z > margin or point.z < -Scenery.TILE - margin:
 			continue
 		var forward := (axis[i + 1] - axis[i - 1]).slide(Vector3.UP).normalized()
 		_local = Transform3D(Basis(forward, Vector3.UP, forward.cross(Vector3.UP)), point).inverse()
@@ -40,7 +43,17 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 			_surface(street)
 			for shape: CollisionShape3D in street.find_children("*", "CollisionShape3D", true, false):
 				_collision(shape)
-		if m == UNDER:
+		if m == PONT_DE_CLAIX or m == ROMANCHE:
+			for ground: MeshInstance3D in tile.find_children("*_terrain", "MeshInstance3D", true, false):
+				var original := ground.mesh
+				_surface(ground)
+				# TileDresser.complete assigns the aerial photo on the main thread.
+				for entry: Array in tile.get_meta("to_finish"):
+					if entry[0] == original:
+						entry[0] = ground.mesh
+				for shape: CollisionShape3D in ground.find_children("*", "CollisionShape3D", true, false):
+					_collision(shape)
+		if m in [UNDER, PONT_DE_CLAIX, ROMANCHE]:
 			for paint: MeshInstance3D in tile.find_children("*road_marking", "MeshInstance3D", true, false):
 				_surface(paint)
 
@@ -50,7 +63,7 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 func _move_rail(tile: Node3D) -> void:
 	for part: MeshInstance3D in tile.find_children("*", "MeshInstance3D", true, false):
 		var sign := String(part.name).ends_with("_signs")
-		if not (String(part.name).ends_with("_guardrails") or sign and _station == 5340):
+		if not (String(part.name).ends_with("_guardrails") or sign and _station in [5340, 7494]):
 			continue
 		var mesh: ArrayMesh = part.mesh
 		var fresh := ArrayMesh.new()
@@ -80,10 +93,14 @@ func _displace(vertices: PackedVector3Array, sign: bool) -> bool:
 			continue
 		var m := _station + p.x
 		var shift: float
-		if sign:
-			shift = 2.85 if m > 5296 and m < 5334 else 0.0
+		if _station == 7494:
+			# Move the shoulder sign and delineator clear of the weaving lane.
+			if sign and m > 7538 and m < 7584:
+				shift = 3.25 if m < 7560 else 1.25
+		elif sign:
+			shift = 3.28 if m > 5296 and m < 5334 else 0.0
 		elif _station == 5340:
-			shift = 3.32 * smoothstep(5289, 5334, m) * (1.0 - smoothstep(5328, 5376, m))
+			shift = 3.32 * smoothstep(5260, 5318, m) * (1.0 - smoothstep(5328, 5376, m))
 		else:
 			shift = smoothstep(6402, 6441, m) * (3.03 - 1.06 * smoothstep(6438, 6459, m)) * (1.0 - smoothstep(6522, 6564, m))
 		if shift > 0.0:
@@ -105,13 +122,13 @@ static func service_road(tile: Node3D, road: Transform3D) -> void:
 		Vector3(-6.05, -0.36, 21), Vector3(-1.20, -0.36, 21),
 		Vector3(-9.18, -0.37, 24.9), Vector3(-2.51, -0.44, 24.9),
 	])
-	_pave(tile, road, cross, "ServiceRoad")
+	pave(tile, road, cross, "ServiceRoad")
 
 
 ## Inside of the left turn. Tie the ramp into the far edge of the crossing
 ## carriageway, using the levels of both meshes at the seam.
 static func sisteron(tile: Node3D, road: Transform3D) -> void:
-	_pave(tile, road, PackedVector3Array([
+	pave(tile, road, PackedVector3Array([
 		Vector3(18.64, -0.383, -7.88), Vector3(12.37, -0.201, -7.88),
 		Vector3(17.98, -0.408, -9.12), Vector3(13.45, -0.29, -9.12),
 		Vector3(16.48, -0.471, -11.49), Vector3(14.20, -0.42, -11.49),
@@ -120,7 +137,7 @@ static func sisteron(tile: Node3D, road: Transform3D) -> void:
 	]), "SisteronRamp")
 
 
-static func _pave(tile: Node3D, road: Transform3D, cross: PackedVector3Array, title: String) -> void:
+static func pave(tile: Node3D, road: Transform3D, cross: PackedVector3Array, title: String) -> void:
 	var asphalt := SurfaceTool.new()
 	asphalt.begin(Mesh.PRIMITIVE_TRIANGLES)
 	asphalt.set_material(Materials.named("roadway"))
@@ -139,10 +156,39 @@ static func _pave(tile: Node3D, road: Transform3D, cross: PackedVector3Array, ti
 	patch.create_trimesh_collision()
 
 
-func _adjust(vertices: PackedVector3Array) -> bool:
+func _adjust(vertices: PackedVector3Array, terrain := false) -> bool:
 	var changed := false
 	for i in vertices.size():
 		var p := _local * vertices[i]
+		if _station == ROMANCHE:
+			# Below the N85 the imported approach grazes the underside of
+			# the deck. Lower both verges with the road, clear of the abutment.
+			if p.x <= -138 or p.x >= -32 or p.z < -13 or p.z > 20:
+				continue
+			if p.x < -81:
+				var centre := 7.2 + (p.x + 104) * (0.49 if p.x < -104 else 0.34)
+				if p.y > 0.3 or absf(p.z - centre) > 6.0:
+					continue
+			elif p.z < 0.9 - 0.12 * p.x:
+				continue
+			var depth := 1.65 * smoothstep(-138, -90, p.x) * (1.0 - smoothstep(-85, -32, p.x))
+			var grade := -0.51 + 0.17 * (1.0 - smoothstep(-138, -103, p.x)) + 0.09 * smoothstep(-79, -46, p.x)
+			var target := lerpf(p.y, grade, minf(1, depth * 2.5)) - depth
+			if terrain:
+				target = minf(p.y, target - 0.15)
+			vertices[i].y += target - p.y
+			changed = true
+			continue
+		if _station == PONT_DE_CLAIX:
+			# The embankment lifted the outer edge of the northbound lanes
+			# under the bridge. Leave the bridge and its markings above intact.
+			if p.x > -7 and p.x < 15 and p.z > -24.4 and p.z < -12.0 and p.y < 2.45:
+				var level := 0.073 - 0.0015 * p.x
+				if terrain:
+					level = minf(p.y, level - 0.16)
+				vertices[i].y += level - p.y
+				changed = true
+			continue
 		if _station == OVER:
 			# Keep the far edge and the height of the oncoming carriageway.
 			if p.x >= -31 and p.x <= 16 and p.z > -5.42 and p.z < -3 and absf(p.y) < 1.4:
@@ -176,7 +222,7 @@ func _surface(part: MeshInstance3D) -> void:
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	if _station != UNDER:
-		if not _adjust(vertices):
+		if not _adjust(vertices, String(part.name).ends_with("_terrain")):
 			return
 		arrays[Mesh.ARRAY_VERTEX] = vertices
 	else:
@@ -211,7 +257,7 @@ func _collision(shape: CollisionShape3D) -> void:
 		if not _displace(faces, false):
 			return
 	elif _station != UNDER:
-		if not _adjust(faces):
+		if not _adjust(faces, String(shape.get_parent().get_parent().name).ends_with("_terrain")):
 			return
 	else:
 		var kept := PackedVector3Array()

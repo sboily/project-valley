@@ -4,7 +4,7 @@ class_name DirectionSigns
 
 const LABELS := [
 	"D 6", "D 1075", "SEYSSINS", "ÉCHIROLLES", "LE PONT-DE-CLAIX", "GAP   BRIANÇON",
-	"ESPACE COMBOIRE", "COMBOIRE NORD", "CLAIX", "SORTIE  6", "SORTIE  7", "LE RONDEAU",
+	"ESPACE COMBOIRE", "COMBOIRE NORD", "COMBOIRE SUD", "CLAIX", "SORTIE  6", "SORTIE  7", "LE RONDEAU", "ROCADE SUD",
 ]
 const BLUE := Color("144687")
 const GREEN := Color("11644e")
@@ -20,7 +20,7 @@ func _init(blocks: StreetBlocks) -> void:
 
 
 func draw(m: int) -> void:
-	if m not in [3762, 4470, 5154, 5412, 6708, 6978, 7566, 7770]:
+	if m not in [3762, 4470, 5154, 5412, 6300, 6708, 6978, 7626, 7770]:
 		return
 	var road := _b.frame
 	_b.frame *= Transform3D(Basis(Vector3.UP, -PI / 2), Vector3.ZERO)
@@ -34,10 +34,11 @@ func draw(m: int) -> void:
 			_span(4.30, -4.42, false)
 			_panel(-2.01, 4.54, "A 480", "SISTERON", "GAP   BRIANÇON", BLUE, -1)
 			_panel(2.28, 3.76, "D 6", "SEYSSINS", "", WHITE, 0)
-		5154:
+		5154, 6300:
 			_span(-5.81, 6.35, true)
 			_panel(-2.0, 6.28, "A 480", "SISTERON", "GAP   BRIANÇON", BLUE, 0)
-			_panel(3.97, 5.1, "SORTIE  6", "ESPACE COMBOIRE", "COMBOIRE NORD", WHITE, 1)
+			var branch := "COMBOIRE NORD" if m == 5154 else "COMBOIRE SUD"
+			_panel(3.97, 5.1, "SORTIE  6", "ESPACE COMBOIRE", branch, WHITE, 1)
 		5412, 6978:
 			# On the grass between the diverging lanes. The route itself continues straight.
 			var z := 8.86 if m == 5412 else 9.18
@@ -50,7 +51,7 @@ func draw(m: int) -> void:
 			_span(-5.81, 6.51, true)
 			_panel(-2.0, 6.25, "A 480", "SISTERON", "GAP   BRIANÇON", BLUE, 0)
 			_panel(4.29, 5.78, "SORTIE  7", "LE PONT-DE-CLAIX", "ÉCHIROLLES", WHITE, 1)
-		7566, 7770:
+		7626, 7770:
 			_span(-5.81, 6.23, true)
 			_panel(-1.96, 6.04, "A 480", "SISTERON", "CLAIX", BLUE, 0)
 			_panel(3.72, 4.83, "N 85", "VIZILLE", "GAP   BRIANÇON", GREEN, 1)

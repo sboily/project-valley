@@ -6,13 +6,28 @@ const CENTRE := Vector3(3.47, 0, -17.04)
 const LEAVES := [Color(0.52, 0.61, 0.42, 0.18), Color(0.78, 0.77, 0.56, 0.31), Color(0.48, 0.57, 0.46, 0.15)]
 # Outer painted edge at six-metre intervals from 17 028 m. The roadway is made
 # from two meshes, the latter extending up to 5.5 m past the route's nominal edge.
-const OUTSIDE := [3.53, 4.12, 4.88, 5.82, 6.94, 8.12, 8.86, 8.29, 6.87, 5.25, 4.02, 3.53]
+const OUTSIDE := [3.55, 4.12, 4.90, 5.89, 7.01, 8.32, 9.16, 8.49, 6.88, 5.28, 4.03, 3.55]
+const BYPASS := Vector2i(17004, 17142)
 var _b: StreetBlocks
 
 
-static func slip_lane(m: float) -> float:
+static func edge(m: float) -> float:
 	var t := clampf((m - 17028.0) / 6.0, 0.0, OUTSIDE.size() - 1.001)
-	return lerpf(OUTSIDE[int(t)], OUTSIDE[int(t) + 1], t - int(t)) - 1.80
+	return lerpf(OUTSIDE[int(t)], OUTSIDE[int(t) + 1], t - int(t))
+
+
+static func slip_lane(m: float) -> float:
+	return edge(m) - 1.77
+
+
+## The direct lane is outside the nominal width of the roundabout mesh.
+## Keep assisted driving, jumps and traffic on the same side of the island.
+static func align(path: RoadPath) -> void:
+	var offsets := PackedFloat32Array()
+	for m in range(BYPASS.x, BYPASS.y + 1, 6):
+		var blend := smoothstep(BYPASS.x, 17028, m) * (1.0 - smoothstep(17100, BYPASS.y, m))
+		offsets.append(lerpf(path.offset_at(RoadPath.OUTBOUND, m / path.spacing), slip_lane(m), blend))
+	path.refit(path.axis, roundi(BYPASS.x / path.spacing), offsets, RoadPath.OUTBOUND)
 
 
 func draw(blocks: StreetBlocks, road: Transform3D) -> void:
@@ -51,11 +66,20 @@ func draw(blocks: StreetBlocks, road: Transform3D) -> void:
 	_b.box(0, 1.35, -0.77, 8.82, 0.39, 0.89, Color("485653"), "coping")
 	_b.sign("VIZILLE", 0, 2.24, -0.52, 8.6, 1.53)
 	# Face the pointed end of the splitter with a reflector on a flexible bollard.
-	_b.frame = road.translated_local(Vector3(-3.03, 0, 5.01))
+	_b.frame = road.translated_local(Vector3(-2.51, 0, 4.97))
 	_b.post(0, 0.27, 0, 0.36, 0.23, Color("585950"))
 	_b.post(0, 0.71, 0, 0.22, 0.91, Color("387d67"))
 	for y: float in [0.83, 1.05]:
 		_b.post(0, y, 0, 0.23, 0.14, StreetBlocks.IVORY)
+	# A second marker and a narrow bed of grasses follow the raised refuge.
+	_b.frame = road.translated_local(Vector3(3.51, 0.06, 4.92))
+	_b.post(0, 0.53, 0, 0.18, 0.87, StreetBlocks.IRON)
+	_b.post(0, 0.83, 0, 0.19, 0.19, StreetBlocks.IVORY)
+	for j in 9:
+		var shape := Basis(Vector3.UP, j * 1.43).scaled(Vector3(0.94, 0.41 + 0.08 * sin(j), 0.53))
+		var at := Vector3(-1.95 + j * 0.55, 0.08, 4.99)
+		_b.frame = road
+		_b.place("bush", Transform3D(shape, at), LEAVES[j % 3])
 	_b.frame = road
 
 

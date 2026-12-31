@@ -10,6 +10,8 @@ const ALL: Array[Array] = [
 	[Vector3(40424.0, 1455.1, 6507.4), 31.0, Vector2(8.6, 8.6)],  # Le Monêtier-les-Bains
 	[Vector3(43666.0, 1389.6, 9091.6), 224.6, Vector2(19.2, 6.6)],  # Villeneuve
 	[Vector3(44915.4, 1378.3, 9991.6), 18.6, Vector2(9.1, 8.4)],  # Le Moulin Baron
+	[Vector3(-24051.13, 227.62, -12159.01), 101.05, Vector2(11.6, 12.9)],  # Libération
+	[Vector3(-24748.70, 252.04, -6490.15), 86.37, Vector2(11.6, 12.9)],  # N85
 ]
 const REACH := 60.0  ## further away, a canopy does not matter (m)
 

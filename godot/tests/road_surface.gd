@@ -8,12 +8,59 @@ const TOLERANCE := 0.105  ## allowable difference from the height of the axis (m
 const GROUP := 60  ## route points checked at each stop
 ## Lane samples counted from the Grenoble end of each traffic path, grouped by the nearest road marker.
 const INWARD := {288: [26, 150], 960: [265, 356], 2664: [808, 905], 4008: [1315, 1335],
-	4416: [1460, 1497], 4452: [1534, 1560], 12828: [4300, 4325], 17064: [5698, 5758]}
+	4416: [1460, 1497], 4452: [1534, 1560], 6816: [2294, 2322], 7230: [2440, 2454], 7542: [2538, 2559],
+	12828: [4300, 4345], 17064: [5698, 5758]}
 const OUTWARD := {3834: [1262, 1298], 4182: [1388, 1400], 4530: [1475, 1520], 17064: [5656, 5705]}
-const LANES := {252: [-1.86], 4464: [-3.49, 0.0, 3.49], 4896: [-5.93, -1.96, 1.96],
+const LANES := {252: [-1.86], 3912: [-1.96, 1.96], 4050: [-2.72, 1.83], 4464: [-3.49, 0.0, 3.49], 4896: [-5.93, -1.96, 1.96],
 	5358: [1.68, 5.05, 8.40], 6498: [1.68, 5.05, 8.40], 6912: [1.68, 5.05, 8.40],
-	7884: [-1.96], 15420: [-3.53, 0.0, 3.53], 15720: [-3.53, -0.45, 0.45, 3.53],
-	15834: [-3.53, 3.53], 17016: [0.0, 3.53]}  ## distances to the right (m)
+	7506: [1.68, 5.05], 7884: [-1.96], 8604: [-3.55, 0, 3.55], 11694: [-2.06, 2.06],
+	12048: [-3.55, 0, 3.55], 12540: [-3.55, 0, 3.55], 12906: [-1.96, 1.96], 13530: [-3.55, 0, 3.55],
+	13920: [-3.55, 0, 3.55], 15420: [-3.53, 0.0, 3.53], 15720: [-3.53, -0.45, 0.45, 3.53],
+	15834: [-3.53, 3.53], 17016: [0.0, 3.55], 17118: [-3.55, 0.0, 3.55]}  ## distances to the right (m)
+
+
+## Independent ramp surveys. Unlike the markers on the straight motorway,
+## these coordinates follow each branch for 100 m from the tie-in, around the
+## curve. x is forward, y is height, z is towards the right shoulder.
+const RAMPS := {
+	4008: [Vector3(-3, -0.03, 4), Vector3(-3.2, -0.25, 13), Vector3(-3, -0.3, 18),
+		Vector3(-3.8, -0.4, 22), Vector3(-6, -0.4, 25), Vector3(-10, -0.37, 26.4),
+		Vector3(-24, -0.35, 25.8), Vector3(-40, -0.5, 23.2), Vector3(-64, -0.73, 18.1),
+		Vector3(-86, -0.85, 13.4)],
+	4158: [Vector3(0, -0.25, 5.25), Vector3(16, -0.19, 5.2), Vector3(32, -0.4, 5.1),
+		Vector3(56, -0.36, 5.1), Vector3(64, -0.35, 5.7), Vector3(72, -0.34, 8.9),
+		Vector3(76, -0.3, 13.3), Vector3(78.6, -0.31, 18.4), Vector3(79.5, -0.29, 26.2),
+		Vector3(81.8, -0.33, 30.4), Vector3(91, -0.56, 32.4)],
+	4650: [Vector3(0, -0.29, 7.7), Vector3(-7, -0.49, 10), Vector3(-17.5, -0.65, 15.5),
+		Vector3(-27, -0.71, 23), Vector3(-35.2, -0.75, 31.7), Vector3(-47.8, -0.84, 47.5),
+		Vector3(-55.6, -0.96, 56.6), Vector3(-65, -1.13, 64), Vector3(-75.6, -1.33, 69.6),
+		Vector3(-79.4, -1.39, 70.9)],
+	5388: [Vector3(0, -0.16, 8.56), Vector3(11.5, -0.40, 10.7), Vector3(23, -0.73, 14.1),
+		Vector3(33.7, -1.12, 19.4), Vector3(43.3, -1.56, 26.5), Vector3(51.7, -1.97, 34.9),
+		Vector3(59.4, -2.28, 44.2), Vector3(67.2, -2.50, 53.3), Vector3(75.2, -2.63, 62.2), Vector3(80.7, -2.68, 68.1)],
+	6570: [Vector3(0, -0.17, 8.4), Vector3(12.8, -0.38, 10.6), Vector3(23.9, -0.62, 14.4),
+		Vector3(33.1, -0.88, 21.8), Vector3(39.9, -1.17, 31.4), Vector3(44.6, -1.46, 42.2),
+		Vector3(47.3, -1.75, 53.8), Vector3(47.2, -2.0, 65.7), Vector3(44.4, -2.21, 77.1), Vector3(41.7, -2.33, 83.9)],
+	6954: [Vector3(0, -0.11, 9.24), Vector3(13.4, 0, 12.4), Vector3(25.1, 0.20, 15.6),
+		Vector3(36.7, 0.36, 18.8), Vector3(48.4, 0.55, 21.4), Vector3(60.4, 0.79, 23),
+		Vector3(72.4, 1.09, 23.6), Vector3(84.4, 1.43, 23.7), Vector3(100.5, 1.89, 23.4)],
+	7446: [Vector3(0, -0.09, 9), Vector3(-16, -0.17, 9.1), Vector3(-32, -0.23, 8.9),
+		Vector3(-48, -0.27, 8.4), Vector3(-64, -0.27, 7.7), Vector3(-80, -0.32, 6.8),
+		Vector3(-102, -0.43, 5.45)],
+	7932: [Vector3(0, 0.27, -6.2), Vector3(16, 0.4, -8.4), Vector3(32, 0.55, -10.4),
+		Vector3(48, 0.61, -12.1), Vector3(64, 0.67, -13.6), Vector3(80, 0.73, -14.5),
+		Vector3(102, 0.76, -15.5)],
+	13524: [Vector3(0, 0.06, -6.35), Vector3(24, 0.17, -8.15), Vector3(56, 0.27, -11),
+		Vector3(72, 0.31, -12.25), Vector3(102, 0.44, -13.95)],
+	13608: [Vector3(0, -0.03, 7.15), Vector3(8, 0.12, 7.45), Vector3(17, 0.28, 7.7),
+		Vector3(24, -0.08, 7.85), Vector3(36, -0.14, 8.25), Vector3(72, -0.01, 9.35),
+		Vector3(102, 0.1, 10.3)],
+	15510: [Vector3(0, -0.33, 7), Vector3(-16, -0.26, 7.8), Vector3(-32, -0.35, 9.4),
+		Vector3(-44, -0.64, 10.9), Vector3(-56, -1.15, 12.4), Vector3(-72, -1.91, 14.05),
+		Vector3(-80, -2.12, 14.1), Vector3(-88, -2.16, 12.8), Vector3(-102, -1.9, 7.9)],
+	15756: [Vector3(0, 0.05, -6.15), Vector3(-24, -0.05, -6.75), Vector3(-48, -0.24, -7.8),
+		Vector3(-64, -0.34, -9.15), Vector3(-80, -0.4, -11.05), Vector3(-102, -0.48, -14.6)],
+}
 
 
 func run() -> void:
@@ -47,6 +94,13 @@ func run() -> void:
 		for m: int in crossings:
 			if start * step <= m and m < end * step:
 				_check_crossing(m, m / step, crossings[m])
+		for m: int in RAMPS:
+			if start * step <= m and m < end * step:
+				_check_branch(m, roundi(m / step))
+		if start * step <= 15822 and 15822 < end * step:
+			_check_signal(roundi(15822 / step))
+		if start * step <= 17064 and 17064 < end * step:
+			_check_bypass(step)
 		for m: int in LANES:
 			if start * step <= m and m < end * step:
 				_check_lines(m, roundi(m / step), LANES[m])
@@ -54,7 +108,7 @@ func run() -> void:
 		for i in range(start, end):
 			var right: Vector3 = (world.points[i + 1] - world.points[i - 1]).cross(Vector3.UP).normalized()
 			var m := roundi(i * step)
-			if m >= 5346 and m <= 5376 or m >= 6468 and m <= 6558 or m >= 6900 and m <= 6942:
+			if m >= 5322 and m <= 5376 or m >= 6468 and m <= 6558 or m >= 6894 and m <= 6942 or m >= 7488 and m <= 7530:
 				_check_slip(m, world.points[i] - world.offset, right, space)
 			for fraction: float in ACROSS:
 				var across := float(world.route.width[i]) * 0.5 * fraction
@@ -101,6 +155,58 @@ func _check_slip(m: int, centre: Vector3, right: Vector3, space: PhysicsDirectSp
 		var hit := space.intersect_ray(ray)
 		clear = clear and not hit.is_empty() and hit.collider.get_parent().name == "SlipRoad"
 	verify("clear exit lane at %d m" % m, clear)
+
+
+func _check_branch(m: int, i: int) -> void:
+	var space := world.get_world_3d().direct_space_state
+	var road: Transform3D = load("res://src/world/grenoble/street_blocks.gd").road_frame(world.points, i, world.offset)
+	var ramp := Curve3D.new()
+	for p: Vector3 in RAMPS[m]:
+		ramp.add_point(road * p)
+	var clear := true
+	for distance in range(0, 101, 2):
+		var at := ramp.sample_baked(distance)
+		var right := (ramp.sample_baked(distance + 1) - ramp.sample_baked(distance - 1)).cross(Vector3.UP).normalized()
+		for z in [-0.92, 0.92]:
+			var p: Vector3 = at + right * z
+			var ray := PhysicsRayQueryParameters3D.create(p + Vector3.UP * HEIGHT, p - Vector3.UP * 0.28, 1, [world.car.get_rid()])
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or absf(hit.position.y - p.y) > 0.28:
+				clear = false
+				print("  ramp %d + %d m offset %.2f: %s" % [m, distance, z, "no ground" if hit.is_empty() else hit.collider.get_path()])
+	verify("100 m of clear roadway on branch %d" % m, clear and ramp.get_baked_length() >= 100)
+
+
+func _check_signal(i: int) -> void:
+	var lanes: Variant = world.traffic.lanes
+	var clear := true
+	for line: Vector2 in lanes.stop_lines[0]:
+		if lanes.position_at(0, line.x).distance_to(world.points[i]) < 12:
+			clear = false
+	verify("traffic does not stop at the Romanche merge", clear)
+	var base: Vector3 = world.points[i] - world.offset
+	for part: MeshInstance3D in world.find_children("*_signs", "MeshInstance3D", true, false):
+		for surface in part.mesh.get_surface_count():
+			if part.mesh.surface_get_name(surface) != "lights":
+				continue
+			for p: Vector3 in part.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
+				if (part.global_transform * p).distance_to(base) < 12:
+					clear = false
+	verify("no light on the Romanche merge", clear)
+
+
+func _check_bypass(step: float) -> void:
+	var path: Variant = world.road_path
+	var clear := true
+	for m in range(17028, 17100, 6):
+		var i := roundi(m / step)
+		var gap: float = path.offset_at(path.OUTBOUND, i)
+		var place: Dictionary = world.placement.on_route(i)
+		var aim: Vector3 = path.point_at(i, gap)
+		clear = clear and aim.distance_to(place.position) < 0.05 and gap < path.half_width(i) - 1.1
+		if m == 17064:
+			verify("direct lane between island and verge", gap > 6.99 and gap < 7.94)
+	verify("jump and assisted driving both follow the Vizille bypass", clear)
 
 
 ## Two transitions and one intentional opening between identical stripes. The latter
