@@ -45,7 +45,7 @@ func line_up() -> void:
 
 ## What is left on the clock of this racer (s): as it was when they finished or ran out of time.
 func left(one: Racer) -> float:
-	var now := one.time if one.has_finished() else race.stopwatch
+	var now := one.time if one.has_finished() else race.stopwatch + one.late
 	return 0.0 if one.out else maxf(_closing[one][one.gates] - now, 0.0)
 
 
@@ -61,6 +61,29 @@ func step() -> void:
 			one.tell(L10n.text("Time's up"), where % missing, INF)
 		elif now < COUNTED and floori(now) != floori(now + race.get_physics_process_delta_time()):
 			race.beep()
+
+
+## The road that they did not drive counts in their time, as if the average driver had driven it for them. Its checkpoints
+## give them nothing more; what is left on their clock does not go down either.
+func carried(one: Racer, from: float) -> void:
+	var before := left(one)
+	one.late += _due(one, one.s) - _due(one, from)
+	while one.gates < gates.size() and one.s >= gates[one.gates]:
+		one.gates += 1
+	one.late -= maxf(before - left(one), 0.0)
+
+
+## When the average driver would be there (s after the start), with their head start.
+func _due(one: Racer, s: float) -> float:
+	var from := 0.0
+	var time := HEAD_START
+	for k in gates.size() + 1:
+		var mark := gates[k] if k < gates.size() else race.length
+		if s <= mark:
+			return lerpf(time, _closing[one][k], clampf((s - from) / (mark - from), 0.0, 1.0))
+		from = mark
+		time = _closing[one][k]
+	return time
 
 
 func passed(one: Racer) -> void:

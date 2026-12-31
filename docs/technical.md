@@ -192,7 +192,9 @@ To keep the game smooth:
 ## Notes by subject
 
 - **Players.** `player.gd` gathers what belongs to one player: car, camera, dials, fuel, sounds. `split_screen.gd` draws two pictures of the
-  same world, each with its own sun (shadows depend on the view) and ambient light. The 2 km rule is in `leash.gd`.
+  same world, each with its own sun (shadows depend on the view) and ambient light. The 2 km rule is in `leash.gd`; in a race, `Race.bring_closer` says
+  where the late one goes. A half can be narrow: what is written in it goes through `Lettering.fitting` and `Lettering.folded`, and what stands at the bottom
+  asks `MiniMap.room_beside` for its place (`tests/half_screen_texts.gd`).
 - **Back on the road.** `way_back.gd` remembers the last place on a road and the direction of travel. Driving the other way for more than
   1.5 s counts as a real U-turn, a spin does not. After `OFF_ROAD` seconds without a wheel on a road or a car park, `placement.gd` brings the car back.
 - **Driving.** `running_gear.gd` computes each wheel (spring, slip, skid, anti-lock) and `drivetrain.gd` the engine and gearbox. The settings of each car are in `garage.gd`: `grip` (1.1 = dry
@@ -201,7 +203,9 @@ To keep the game smooth:
   `images/number_plates.png`, drawn by `workshop number-plates`, which comes with the program; `plate_editor.gd` shows it in the garage.
 - **Races.** `workshop/road/driving_lines.py` computes the line through every bend, `road_path.gd` the possible speed, `driver.gd` drives with wheel
   and pedals. The events are in `courses.gd` (`RACES`: one more line adds a race), the opponents and their levels in `opponents.gd`, the points in `race.gd`.
-  Further than 340 m from the players, an opponent moves along the road without physics.
+  Further than 340 m from the players, an opponent moves along the road without physics. `pace_setter.gd` says how hard each one drives: to stay close to a
+  player who is quicker than their level, an opponent gets up to 1.35 times the grip and 2.2 times the power of their car (`Car.extra_grip`, `Car.extra_power`),
+  only while behind.
 - **Side roads.** `branches.gd` adds the points, streets and places of a side road after those of the route, as soon as its pack is there, even while
   playing. `World.stretches` lists the roads (`stretch.gd`): never go from the last point of one to the first of the next. `player.km()` counts through all of them,
   `player.road_km()` from the start of the road where the player is. The tiles of a side road are shown instead of those of the route of the same name
@@ -289,14 +293,14 @@ To keep the game smooth:
   `race.gd` and `towing.gd`, and files it. Two files: `logbook.json`, written when a trip ends, and `logbook_trip.json`, small enough to be written every
   minute while driving, which saves the trip under way if the game stops all of a sudden. A trip keeps 240 altitudes and speeds at most, further
   and further apart (`Trip.sample`). To add a figure: a variable of `trip.gd` listed in `SUMS` or `HIGHEST`, and its cell in `trip_figures.gd`.
-- **Garages.** `garages.json` holds the place of each one and the heights of the ground under its yard, measured in the game by
-  `tests/garages.gd` (see [tests.md](tests.md)): measure again after a change of the scenery there. `Garages.clearings` takes away the plants and the snowbanks in the way
-  while a tile is being dressed. `tow_loading.gd` and `garage_exit.gd` are two scenes in which the car is moved by hand (`Towing.holds`); the way out is a curve
-  that ends in the lane of the road (`road_path.gd`), at the speed with which the player takes over.
 - **Microlight.** `flight_model.gd` works out the flight, without knowing the world: speed, bank, slope, rolling on the ground. `microlight.gd` reads the
   controls, moves it, and finds the ground and the walls with rays. Unlike the free camera, it does not pause the game. The car is hidden, frozen and
   carried along: the traffic, the landscape, the weather, the people and the small map, which all follow the car of the player, follow the flight
   without knowing it. `Player.aloft()` tells the few places that must know. What sets the car down elsewhere (`placement.set_around`) ends the flight.
+- **Garages.** `garages.json` holds the place of each one and the heights of the ground under its yard, measured in the game by
+  `tests/garages.gd` (see [tests.md](tests.md)): measure again after a change of the scenery there. `Garages.clearings` takes away the plants and the snowbanks in the way
+  while a tile is being dressed. `tow_loading.gd` and `garage_exit.gd` are two scenes in which the car is moved by hand (`Towing.holds`); the way out is a curve
+  that ends in the lane of the road (`road_path.gd`), at the speed with which the player takes over.
 - **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`, the thunder from the shape of the lightning; the rain is the only recording. The sounds in
   `godot/sounds/` come with the program (`Voice.SHIPPED`), the others with the scenery.
 - **Radio.** `programme.json` (`workshop/radio/`) lists the pieces, with their source and their fingerprint: only music that its author offers under CC0 or

@@ -1,7 +1,7 @@
 class_name Leash
 extends RefCounted
 ## With two players, the cars never stay far apart for long: beyond LENGTH, a countdown brings player 2 back next to
-## player 1. During a race (race.gd), whoever is behind joins the other.
+## player 1. During a race (race.gd), whoever is behind comes closer, without gaining a place.
 
 const LENGTH := 2000.0  ## distance allowed between the cars (m)
 const SLACK := 60.0  ## the countdown stops once they are this much closer than that (m)
@@ -45,11 +45,14 @@ func watch(delta: float) -> void:
 ## Brings one of the two back.
 func pull() -> void:
 	var who := pushed_aside()
+	var news := tr("Back with player %d") % (who[1].seat + 1)
 	if _world.race.active():
-		_world.race.bring_closer()
+		var guide := _world.race.bring_closer()
+		if guide.is_opponent():
+			news = tr("Closer to player %d, still behind %s") % [who[1].seat + 1, guide.name]
 	else:
 		_world.placement.catch_up()
-	who[0].camera.caption.announce(tr("Back with player %d") % (who[1].seat + 1))
+	who[0].camera.caption.announce(news)
 	separation = 0.0
 	for j in _world.players:
 		j.hud.reread()

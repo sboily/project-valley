@@ -1076,6 +1076,14 @@ msgstr "Adversaires"
 msgid "Their level"
 msgstr "Leur niveau"
 
+#: race_page.gd
+msgid "Their pace"
+msgstr "Leur allure"
+
+#: settings.gd. The pace of the opponents
+msgid "Always close to you"
+msgstr "Toujours près de vous"
+
 #: race_pages.gd
 msgid "They wait for you"
 msgstr "Ils vous attendent"
@@ -1461,6 +1469,10 @@ msgstr "Demi-tour !\nL'arrivée est de l'autre côté"
 #: world.gd
 msgid "Back with player %d"
 msgstr "Vous revoilà près du joueur %d"
+
+#: leash.gd. In a race. Number of the other player, then the name of an opponent
+msgid "Closer to player %d, still behind %s"
+msgstr "Plus près du joueur %d, toujours derrière %s"
 
 #: camera.gd
 msgid "Front"

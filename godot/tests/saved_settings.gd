@@ -10,6 +10,7 @@ func run() -> void:
 	_keep_what_makes_sense()
 	_replace_what_does_not()
 	_check_the_weather()
+	_check_the_opponents()
 	_check_the_position()
 	_check_the_sections()
 	_write_whole_files()
@@ -48,6 +49,17 @@ func _check_the_weather() -> void:
 	verify("a clear sky, chosen before there was rain, stays clear", settings._saved_weather(file) == 0)
 	file.set_value("settings", "weather", 4)
 	verify("a saved weather comes back", settings._saved_weather(file) == 4)
+
+
+func _check_the_opponents() -> void:
+	var file := ConfigFile.new()
+	verify("no pace of the opponents was saved: the usual one", settings._saved_pace(file) == _usual("opponents_pace"))
+	file.set_value("settings", "opponents_wait", true)
+	verify("opponents who waited for the player still do", settings._saved_pace(file) == 1)
+	file.set_value("settings", "opponents_pace", 2)
+	verify("the new choice comes first", settings._saved_pace(file) == 2)
+	file.set_value("settings", "opponents_pace", 7)
+	verify("one that does not exist", settings._saved_pace(file) == _usual("opponents_pace"))
 
 
 func _check_the_position() -> void:

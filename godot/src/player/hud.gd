@@ -4,15 +4,17 @@ extends CanvasLayer
 ## too far away.
 
 const RHYTHM := 0.1  ## place and altitude are read ten times a second, not every frame (s)
+const OTHER_SIZE := 18  ## of the letters that tell where the other player is
+const BESIDE_RACE := 196.0  ## the room left for them in half a screen, during a race (px)
 const TINTS: Array[Color] = [Color("c1121f"), Color("1b4f9c")]  ## one colour per player: red, blue
 
 var player: Player
 var _wait := 0.0
 var _world: World
 var _map: MiniMap
-
-
 var _aloft := false  ## in the microlight: nothing about the car is shown
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 
@@ -68,15 +70,15 @@ func _process(delta: float) -> void:
 		_locate_other()
 
 
-## The place is written above the small map, or beside it in a low picture.
-func _make_room() -> void:
 func _show_the_car(yes: bool) -> void:
 	for part in get_children():
 		if part is FuelDisplay or part is DamageDisplay or part is Assistance or part is BusNotice or part is ClosedRoadNotice or part is SignalArrows:
 			(part as Control).modulate.a = 1.0 if yes else 0.0
 
 
-	var beside := _map.picture.y < 500.0
+## The place is written above the small map, or beside it in a low picture.
+func _make_room() -> void:
+	var beside := _map.picture.y < MiniMap.LOW
 	var here := Vector2(MiniMap.MARGIN, -20.0)
 	if _map.visible:
 		here += Vector2(2.0 * _map.radius + 14.0, 0.0) if beside else Vector2(0.0, -2.0 * _map.radius - 12.0)
@@ -90,19 +92,17 @@ func _show_the_car(yes: bool) -> void:
 func _locate() -> void:
 	$Fps.visible = Settings.value("frame_counter") and player.seat == 0
 	$Fps.text = tr("%d fps") % Engine.get_frames_per_second()
-	var l := player.place()
-	if l.off:
 	if player.aloft():
 		$Trip.text = _describe_flight(player.world_position())
 		return
+	var l := player.place()
+	if l.off:
 		$Trip.text = tr("%s\nOff the route · altitude %d m") % [l.road_name, l.altitude]
 		return
 	var next: String = l.next_village if l.finish else tr("%s in %s km") % [l.next_village, L10n.number(l.remaining, 1)]
 	$Trip.text = tr("%s\nkm %s / %.0f · altitude %d m\n%s") % [l.road_name, L10n.number(l.km, 1), l.total, l.altitude, next]
 
 
-## To be read again at once, without waiting for the next turn.
-func reread() -> void:
 ## Nearest village, altitude, height above the ground and rate of climb.
 func _describe_flight(here: Vector3) -> String:
 	var flight := _world.microlight
@@ -110,6 +110,8 @@ func _describe_flight(here: Vector3) -> String:
 	return tr("%s\nAltitude %d m · %s\nClimb: %s m/s") % [_world.place_name_at(here), roundi(here.y), above, L10n.number(flight.climb_rate, 1)]
 
 
+## To be read again at once, without waiting for the next turn.
+func reread() -> void:
 	_wait = 0.0
 
 
@@ -130,6 +132,10 @@ func _locate_other() -> void:
 	var distance := "%d m" % (roundi(d / 10.0) * 10) if d < 995.0 else L10n.number(d / 1000.0, 1) + " km"
 	var side := tr("ahead") if offset_to.dot(player.car.global_basis.z) > 0.0 else tr("behind")
 	$OtherPlayer.text = tr("%s: %s %s") % [L10n.player(other.saved_name()), distance, side] if d > 30.0 else ""
+	var beside := _map.picture.x < MiniMap.NARROW and _world.race.active()  # of what is written in the middle during a race
+	var fits := Lettering.fitting($OtherPlayer.text, OTHER_SIZE, 12, BESIDE_RACE) if beside else OTHER_SIZE
+	if $OtherPlayer.get_theme_font_size("font_size") != fits:
+		$OtherPlayer.add_theme_font_size_override("font_size", fits)
 
 
 ## What calls for a reaction: the other is too far; in a race, wrong way or shortcut.

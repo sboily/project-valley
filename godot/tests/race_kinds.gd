@@ -118,7 +118,7 @@ func _choose_in_the_menu() -> void:
 	settings.adjust("race_kind", 2)
 	await frames(2)
 	verify("against the clock: a difficulty, no opponents",
-		shown.call("difficulty") and not shown.call("race_cars") and not shown.call("opponents") and not shown.call("opponents_wait"))
+		shown.call("difficulty") and not shown.call("race_cars") and not shown.call("opponents") and not shown.call("opponents_pace"))
 	await photo("choose_clock")
 	print("    ", menu.page.find_child("detail", true, false).text)
 	settings.adjust("race_kind", 0)
@@ -241,11 +241,28 @@ func _run_out_of_time() -> void:
 	await photo("clock_out_results")
 
 
+## The road that player 2 does not drive gives them no time, and is counted.
+func _bring_player_2_closer() -> void:
+	var second: Variant = _racer(1)
+	await _advance(0, race.rules.gates[1] + 40.0)
+	var left: float = race.rules.left(second)
+	var from: float = second.s
+	race.bring_closer()
+	await frames(2)
+	var drive: float = race.rules._closing[second][1] - race.rules._closing[second][0]
+	verify("player 2 is brought closer: %.0f m further, past %d checkpoints" % [second.s - from, second.gates], second.s > from + 500.0 and second.gates == 2)
+	verify("their clock goes from %.1f to %.1f s, with %.1f s more to their time" % [left, race.rules.left(second), second.late],
+		race.rules.left(second) >= left - 0.1 and race.rules.left(second) < left + drive and second.late > 5.0)
+
+
 ## The first to run out of time stops; the other one goes on.
 func _race_together() -> void:
 	settings._values.race_kind = 2
 	world.play_together(true)
 	await frames(2)
+	await _start(2)
+	await _green_light()
+	await _bring_player_2_closer()
 	await _start(2)
 	await _green_light()
 	var limit: float = minf(race.rules.left(_racer(0)), race.rules.left(_racer(1)))

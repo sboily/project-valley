@@ -54,7 +54,8 @@ func _add_conditions(column: VBoxContainer) -> void:
 	var levels := Opponents.LEVELS.map(func(level: Dictionary) -> String: return level.name)
 	var against_someone := [RaceRules.USUAL, RaceRules.ELIMINATION]
 	_add_for(column, ChoiceRow.new(tr("Their level"), "level", range(levels.size()), levels), against_someone)
-	_add_for(column, ChoiceRow.new(tr("They wait for you"), "opponents_wait", [false, true], ChoiceRow.NO_YES), against_someone)
+	var paces := Settings.OPPONENTS_PACES
+	_add_for(column, ChoiceRow.new(tr("Their pace"), "opponents_pace", range(paces.size()), paces), against_someone)
 	var difficulty := ChoiceRow.new(tr("Difficulty"), "level", range(levels.size()), levels)
 	difficulty.name = "choice_difficulty"
 	_add_for(column, difficulty, [RaceRules.CLOCK])

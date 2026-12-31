@@ -59,7 +59,7 @@ func _init(car: Car, body: CarBody) -> void:
 	droop = spec.droop
 	bump_stop = spec.bump_stop
 	_traction = spec.traction
-	_tight_hold = clampf(UPRIGHT * spec.track_width / spec.center.y / spec.grip, 1.0, TIGHT_HOLD)
+	_tight_hold = clampf(steadiness(spec), 1.0, TIGHT_HOLD)
 	for i in 4:
 		var wheel := Wheel.new()
 		wheel.rest = body.pivots[i].position
@@ -69,6 +69,11 @@ func _init(car: Car, body: CarBody) -> void:
 		wheel.drive_share = _traction if wheel.front else 1.0 - _traction
 		wheel.compression = droop
 		wheels.append(wheel)
+
+
+## How many times its grip a car can take before its inner wheels lift.
+static func steadiness(spec: Dictionary) -> float:
+	return UPRIGHT * spec.track_width / spec.center.y / spec.grip
 
 
 func stop() -> void:
@@ -86,7 +91,7 @@ func driven_speed() -> float:
 
 ## Grip of the tyres on the ground as it is, wet or snowy: 1 holds the weight of the car.
 func grip() -> float:
-	return _car.spec.grip * _ground_grip * _hold
+	return _car.spec.grip * _car.extra_grip * _ground_grip * _hold
 
 
 # ------------------------------------------------------------------ suspension
@@ -218,7 +223,7 @@ func _meet_road(wheel: Wheel) -> void:
 	wheel.speed_across = speed.dot(wheel.sideways)
 	var overload := clampf(1.0 - 0.06 * (wheel.burden / (3200.0 * _scale) - 1.0), 0.82, 1.08)  # a loaded tyre grips a little less
 	var ground := lerpf(1.0, spec.terrain, wheel.looseness) * lerpf(1.0, Season.GRIP, wheel.snow.x) * _on_water(wheel.water)
-	wheel.limit = wheel.burden * spec.grip * ground * _hold * overload
+	wheel.limit = wheel.burden * spec.grip * _car.extra_grip * ground * _hold * overload
 	wheel.cornering = clampf(absf(wheel.bend_across) / TYRE_FLEX.y / _side_peak(wheel), 0.0, 1.0)
 
 

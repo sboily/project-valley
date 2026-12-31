@@ -56,6 +56,7 @@ func hire(how_many: int, level: Dictionary, direction: float) -> Array[Racer]:
 		racer.tint = names[k][1]
 		racer.car = _build_car(k, models[k % models.size()], racer.tint)
 		racer.alone = true
+		racer.number = k
 		racer.reaction = _random.randf_range(0.12, 0.6)
 		_teach(racer, float(k) / maxf(how_many - 1, 1.0), level, strongest, direction)
 		hired.append(racer)
@@ -96,9 +97,14 @@ func _teach(racer: Racer, weakness: float, level: Dictionary, strongest: Car, di
 	racer.driver = driver
 	racer.car.driver = driver
 	racer.skill = lerpf(1.06, 0.88, weakness)
-	driver.share = level.grip * racer.skill * minf(1.0, float(strongest.spec.grip) / float(racer.car.spec.grip))
-	driver.push = clampf(level.throttle * racer.skill * _power_to_weight(strongest) / _power_to_weight(racer.car), 0.1, 1.0)
-	driver.top_speed = minf(level.top_speed * lerpf(1.03, 0.94, weakness), float(strongest.spec.measures[0]) / 3.6 * 0.95)
+	var grip := float(strongest.spec.grip) / float(racer.car.spec.grip)  # that of the player's car, compared with this one's
+	var power := _power_to_weight(strongest) / _power_to_weight(racer.car)
+	var fastest := float(strongest.spec.measures[0]) / 3.6
+	racer.level = PaceSetter.Limits.new(level.grip * racer.skill * minf(1.0, grip), clampf(level.throttle * racer.skill * power, 0.1, 1.0),
+		minf(level.top_speed * lerpf(1.03, 0.94, weakness), fastest * 0.95))
+	racer.best = PaceSetter.Limits.new(minf(PaceSetter.BEST_GRIP * grip, PaceSetter.TYRES * RunningGear.steadiness(racer.car.spec)),
+		PaceSetter.BEST_POWER * power, fastest)
+	PaceSetter.drive_at(racer, 0.0)
 
 
 ## Rolled over, off the road or stuck: put back on the road, a little further on if in the way.
@@ -157,13 +163,28 @@ func choose_physics(racer: Racer, racers: Array[Racer]) -> void:
 		racer.driver.let_go()
 	elif not racer.gliding and (distance > FAR or nearer >= KEPT):
 		racer.driver.locate()
-		racer.gliding = true
-		car.collision_layer = 0  # nobody can push it: it would be a wall for the others
-		car.freeze = true
-		car.set_physics_process(false)
+		_let_glide(racer)
 	var in_tunnel := distance < 400.0 and _world.tunnels.depth(car.global_position + _world.offset) > -25.0
 	var day := _world.day_cycle
 	car.adapt_to_light(day.lamps_on > 0.3 or _world.weather.is_dim() or in_tunnel, day.night, maxf(day.lamps_on, float(in_tunnel)))
+
+
+func _let_glide(racer: Racer) -> void:
+	racer.gliding = true
+	racer.car.collision_layer = 0  # nobody can push it: it would be a wall for the others
+	racer.car.freeze = true
+	racer.car.set_physics_process(false)
+
+
+## Moves one of them further along the road, at this place (point of the road): it glides until its ground is there.
+func carry(racer: Racer, u: float, v: float) -> void:
+	_let_glide(racer)
+	racer.stuck = 0.0
+	racer.driver.u = u
+	racer.driver.v = v
+	racer.driver.n = racer.driver.target_gap(u)
+	racer.driver.set_down()
+	racer.car.reset_physics_interpolation()
 
 
 ## No real car where this one would land.
@@ -194,20 +215,3 @@ func retire(racer: Racer) -> void:
 		racer.gone = true
 		car.hide()
 		car.process_mode = Node.PROCESS_MODE_DISABLED
-
-
-## "The opponents wait for me": the pace of one of them, relative to their own. Slower when ahead of the players, a
-## little faster when behind.
-static func patience(racer: Racer, racers: Array[Racer]) -> float:
-	if racer.is_done() or not Settings.value("opponents_wait"):
-		return 1.0
-	var players := racers.filter(func(x: Racer) -> bool: return not x.is_opponent() and not x.out).map(func(x: Racer) -> float: return x.s)
-	if players.is_empty():
-		return 1.0
-	var ahead: float = players.max()
-	var behind: float = players.min()
-	if racer.s > ahead:
-		return 1.0 - clampf((racer.s - ahead - 30.0) / 450.0, 0.0, 0.45)
-	if racer.s < behind:
-		return 1.0 + clampf((behind - racer.s - 60.0) / 1500.0, 0.0, 0.12)
-	return 1.0

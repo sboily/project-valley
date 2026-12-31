@@ -23,6 +23,12 @@ var parking := 0.0  ## once finished, where to stop (m after the start line)
 var off := false  ## a player has left the course
 var wrong_way := 0.0  ## how long they have been driving the wrong way (s)
 var gates := 0  ## checkpoints they have passed
+var spared := 0.0  ## road that a player did not drive, because they were brought closer to the other one (m)
+var late := 0.0  ## added to their time for it, against the clock (s)
+var number := 0  ## of an opponent: whom they race against when there are two players, see pace_setter.gd
+var level: PaceSetter.Limits  ## what an opponent of the chosen level asks of their car
+var best: PaceSetter.Limits  ## the most that they may ask of it, more than it can really do
+var effort := 0.0  ## of an opponent who adapts to the player: from -1 (waits for them) to 1 (at their best)
 var out := false  ## out of the race before the finish, see race_rules.gd; their rank no longer changes
 var gone := false  ## out, and their car is no longer on the road
 var news: Array[String] = ["", ""]  ## what has just happened to them, big then small, for the screen

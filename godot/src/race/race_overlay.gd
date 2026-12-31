@@ -7,6 +7,8 @@ const RHYTHM := 0.1  ## redrawn ten times a second (s)
 const LEFT := 24.0
 const START_FADE := 1.6  ## the lights and "Go!" fade out in this time (s)
 const REACH := 80.0  ## a racer's name can be read above their car up to this distance (m)
+const MARGIN := 36.0  ## no text comes closer to the sides of the picture (px)
+const TIGHTEST := 0.62  ## a text too long for the picture is made smaller, down to this share of its size, then folded
 
 var player: Player
 var race: Race
@@ -72,7 +74,7 @@ func _draw() -> void:
 		_clock(y, (race.rules as AgainstTheClock).left(c))
 	else:
 		_place(y, c)
-	_write(Vector2(LEFT, y + 94), L10n.duration(c.time if c.time >= 0.0 else race.stopwatch, true), 28, 0.0, Look.bold())
+	_write(Vector2(LEFT, y + 94), L10n.duration(c.time if c.time >= 0.0 else race.stopwatch + c.late, true), 28, 0.0, Look.bold())
 	if race.state == Race.RACING and not c.is_done():
 		_neighbours(y + 120, c)
 	if not race.world.radio.strip.visible:  # the tiles of the radio take its place for a moment
@@ -114,15 +116,15 @@ func _clock(y: float, left: float) -> void:
 
 ## What has just happened to this racer. Once it is over for them, how far the other player still has to go.
 func _news(me: Racer) -> void:
-	var y := size.y * 0.30
+	var y := size.y * (0.30 if size.x > size.y else 0.38)  # in a narrow picture, below the times of the others
 	var finished := me.has_finished() and race.racers.size() > 1
-	_center_on(y, tr("%s!") % L10n.ordinal(me.rank) if finished else tr("Finished!") if me.has_finished() else me.news[0], 76)
+	y = _center_on(y, tr("%s!") % L10n.ordinal(me.rank) if finished else tr("Finished!") if me.has_finished() else me.news[0], 76) + 40.0
 	if not me.has_finished():
-		_center_on(y + 40, me.news[1], 24)
+		y = _center_on(y, me.news[1], 24) + 32.0
 	var remaining := race.racers.filter(func(q: Racer) -> bool: return q.player != null and not q.is_done())
 	if me.is_done() and not remaining.is_empty():
 		var left := L10n.number(maxf(race.length - remaining[0].s, 0.0) / 1000.0, 1)
-		_center_on(y + (72 if me.out else 40), tr("%s is still racing: %s km") % [L10n.player(remaining[0].name), left], 24)
+		_center_on(y, tr("%s is still racing: %s km") % [L10n.player(remaining[0].name), left], 24)
 
 
 ## How many go on after the next checkpoint, if some do not; then who is just ahead, and who follows.
@@ -202,7 +204,10 @@ func _title() -> void:
 	var r: Dictionary = Settings.records.get(RaceRules.record_key(f.key, race.rules.kind), {})
 	if r.has(player.saved_name()):
 		lines.append(tr("Your best time: %s") % L10n.duration(r[player.saved_name()][0]))
-	var wide := Lettering.width(tr(f.name), 34, Look.bold())
+	var widest := size.x - 2.0 * 48.0 - 44.0
+	var name_size := Lettering.fitting(tr(f.name), 34, 22, widest, Look.bold())
+	var wide := Lettering.width(tr(f.name), name_size, Look.bold())
+	lines.assign(Array(Lettering.folded("\n".join(lines), 19, widest)))
 	for l in lines:
 		wide = maxf(wide, Lettering.width(l, 19))
 	var high := 68.0 + 27.0 * lines.size()
@@ -211,7 +216,7 @@ func _title() -> void:
 	draw_set_transform(Vector2(-24.0 * (1.0 - overlay), 0.0))
 	var background := Look.plate(Color(Look.GREEN, overlay), Color(Look.WHITE, overlay), 0)
 	draw_style_box(background, Rect2(corner, Vector2(wide + 44.0, high)))
-	Lettering.write(self, tr(f.name), corner + Vector2(22.0, 44.0), 34, Color(Look.WHITE, overlay), 0.0, Look.bold())
+	Lettering.write(self, tr(f.name), corner + Vector2(22.0, 44.0), name_size, Color(Look.WHITE, overlay), 0.0, Look.bold())
 	for i in lines.size():
 		Lettering.write(self, lines[i], corner + Vector2(22.0, 74.0 + 27.0 * i), 19, Color(Look.WHITE, overlay))
 	draw_set_transform(Vector2.ZERO)
@@ -242,5 +247,17 @@ func _write(p: Vector2, t: String, font_size: int, alignment := 0.0, font: Font 
 	Lettering.write_outlined(self, t, p, font_size, Color.WHITE, Color(0, 0, 0, 0.75), 7, alignment, font)
 
 
-func _center_on(y: float, t: String, font_size: int) -> void:
-	_write(Vector2(size.x / 2.0, y), t, font_size, 0.5, Look.bold())
+## In the middle of the picture, whatever its width. y: of the first line; returns that of the last one.
+func _center_on(y: float, t: String, font_size: int) -> float:
+	var laid := lay_out(t, font_size)
+	var between: float = 1.1 * laid[0]
+	for i: int in laid[1].size():
+		_write(Vector2(size.x / 2.0, y + between * i), laid[1][i], laid[0], 0.5, Look.bold())
+	return y + between * (laid[1].size() - 1)
+
+
+## A text of this size at most, for the width of the picture: [its size, its lines].
+func lay_out(t: String, font_size: int) -> Array:
+	var widest := size.x - 2.0 * MARGIN
+	var fits := Lettering.fitting(t, font_size, roundi(font_size * TIGHTEST), widest, Look.bold())
+	return [fits, Lettering.folded(t, fits, widest, Look.bold())]

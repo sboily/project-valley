@@ -48,7 +48,6 @@ func install(world: World) -> void:
 		_images.append(t)
 		j.hud.reparent(v, false)
 		j.camera.caption.reparent(v, false)
-		j.camera.caption.offset.y = -96.0  # above the speed and the place, which take the full width here
 	get_viewport().disable_3d = true
 	get_viewport().size_changed.connect(tune)
 	Settings.change.connect(tune)
@@ -60,7 +59,6 @@ func take_down() -> void:
 	var j := _world.players[0]
 	j.hud.reparent(_world, false)
 	j.camera.caption.reparent(j.camera, false)
-	j.camera.caption.offset.y = 0.0
 	get_viewport().disable_3d = false
 	process_mode = Node.PROCESS_MODE_DISABLED
 	queue_free()

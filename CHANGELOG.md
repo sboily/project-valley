@@ -1,6 +1,3 @@
-- **A microlight** to visit the valley from above, while the traffic, the ski lifts and the skiers go on: press C (Y on the gamepad) in the free camera, or
-  Menu > Fly a microlight. It flies by itself when nothing is touched, turns, climbs up to 4,900 m, lands in the fields and leaves again. Three views: from behind,
-  from the pilot's seat and from the wing. The car waits where it was left.
 # Changelog
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
@@ -16,16 +13,21 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - **Against the clock**: alone on the road, up to 15 checkpoints to reach before the time runs out. Each one gives more, and what was left is kept. The difficulty
   sets how much, for the car that is driven.
 - Both have best times of their own, in the logbook. The checkpoints show on the road, on the small map and in the distance that remains.
+- **Opponents who are always close to you**, whatever their level: Menu > Race > Their pace. Behind you, they find what they need to come back, more than their cars
+  really have if they must; next to you and in front, they drive at the pace of their level, or wait. A mistake costs a place, which can be won back.
+- **A microlight** to visit the valley from above, while the traffic, the ski lifts and the skiers go on: press C (Y on the gamepad) in the free camera, or
+  Menu > Fly a microlight. It flies by itself when nothing is touched, turns, climbs up to 4,900 m, lands in the fields and leaves again. Three views: from behind,
+  from the pilot's seat and from the wing. The car waits where it was left.
 
 ### Changed
 
+- The gondola of Le Prorel, above Briançon, can be seen at last, from the town and from the road: white cabins and pale pylons as in reality, drawn larger from afar, and its
+  bottom station with its grey vault and blue frames. The cabins of the other gondolas are seen from further away too.
 - The cars brake harder: about a fifth shorter, and the fast ones use all their grip at high speed too. With a gamepad, the brakes bite at once. The opponents
   brake as hard as the players.
 - The cars turn tighter at low speed: the front wheels turn further, the tyres hold better below 60 km/h with the wheels turned, and the inner rear wheel is held back.
   Turning round and the hairpins of the passes are easier. A real steering wheel is as precise as before in the middle, and quicker towards its stops.
 - The times from 0 to 100 km/h shown for the cars were too long: they counted the moment it took to come out of reverse.
-- The gondola of Le Prorel, above Briançon, can be seen at last, from the town and from the road: white cabins and pale pylons as in reality, drawn larger from afar, and its
-  bottom station with its grey vault and blue frames. The cabins of the other gondolas are seen from further away too.
 - The brake lights are bright, with a glow that shows by day too, on the cars of the players, their opponents and the traffic.
 - In the race page, a race whose scenery is missing says so, and its start button leads to the download.
 - A smoother drive. The picture no longer freezes for an instant when a new piece of landscape arrives. This needs the next update
@@ -45,6 +47,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Fixed
 
+- Two players in a race: the one who was brought back to the other for being too far behind gained the places in between. Now they come back behind the opponent who was just
+  ahead of them, the opponents in between come closer in the same order, and in a race against the clock the road that was skipped is counted in their time. A race in which
+  someone was brought back gives them no best time.
+- Split screen: the news of a race, the messages and the names of the buttons fit in the half of each player, on two lines if need be, and no longer cover the small map.
+- A flower tub stood in the middle of the road in Le Monêtier-les-Bains, in front of the post office. It is on the pavement with the next update of the scenery.
 - The V12 supercar had no rear light to be seen, and the old truck only the left one. Those of the vans and of the minibus were hidden at the edge of the bodywork.
 - The last trip before quitting was written down twice in the logbook, and counted twice in its totals. Those already doubled are put right.
 

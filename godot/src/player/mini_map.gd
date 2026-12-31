@@ -4,6 +4,8 @@ extends Control
 ## the way it is heading. The other player and the opponents of a race are dots of their colour.
 
 const MARGIN := 24.0  ## from the edges of the picture
+const NARROW := 1000.0  ## a picture less wide than this is half a screen, two players side by side (px)
+const LOW := 500.0  ## and one less high, two players one above the other: the name of the road is written beside the map (px)
 const BACKGROUND := Color(0.050, 0.060, 0.072, 0.86)
 const RANGE := Vector2(230.0, 420.0)  ## what the radius covers, at a standstill and at high speed (m)
 const CAR_PLACE := 0.28  ## the car stands below the centre, to see further ahead (share of the radius)
@@ -32,9 +34,20 @@ func _ready() -> void:
 	_over.draw.connect(_draw_over)
 
 
+static func _radius_in(whole: Vector2) -> float:
+	return clampf(whole.y * 0.14, 50.0, 100.0)
+
+
+## Where one can write at the bottom of a picture of this size without covering the map: from the left (x) to the right (y).
+## In the middle if the picture is wide enough, otherwise beside the map.
+static func room_beside(whole: Vector2) -> Vector2:
+	var left := MARGIN + 2.0 * _radius_in(whole) + 12.0
+	return Vector2(left, whole.x - (MARGIN if whole.x < NARROW else left))
+
+
 ## Smaller when the picture is low: two players, one above the other.
 func _arrange() -> void:
-	radius = clampf(picture.y * 0.14, 50.0, 100.0)
+	radius = _radius_in(picture)
 	position = Vector2(MARGIN, picture.y - MARGIN - 2.0 * radius)
 	size = Vector2.ONE * 2.0 * radius
 	_plan.material.set_shader_parameter("center", position + size / 2.0)

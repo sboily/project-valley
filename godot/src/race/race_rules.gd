@@ -90,6 +90,12 @@ func passed(_one: Racer) -> void:
 	pass
 
 
+## This player has just been brought closer to the other one: they did not drive what lies between that place (m after the
+## start line) and where they are now.
+func carried(_one: Racer, _from: float) -> void:
+	pass
+
+
 func gives_points() -> bool:
 	return true
 

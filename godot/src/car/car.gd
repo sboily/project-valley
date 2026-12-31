@@ -30,6 +30,8 @@ var model := -1  ## index in the garage, imposed on an opponent
 var paint: Paint  ## that of an opponent; of a player: the one that they chose
 var driver: Driver  ## who holds the wheel when keyboard is false
 var assisted: Driver  ## assisted driving
+var extra_grip := 1.0  ## help given to an opponent who must keep up with a player: its tyres, its engine, see pace_setter.gd
+var extra_power := 1.0
 var retained := false  ## on the starting grid: brakes held, the engine may rev
 var warm_up := 0.0  ## opponent on the grid: how far along it is in blipping the throttle
 var gas := 0.0

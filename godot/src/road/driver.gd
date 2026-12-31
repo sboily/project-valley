@@ -63,7 +63,7 @@ func target_gap(at_u: float) -> float:
 
 func grip() -> float:
 	var here := road_path.point_at(road_path.kept_inside(u + direction * v * 1.2 / road_path.spacing, u), 0.0) - world.offset
-	return float(car.spec.grip) * world.weather.grip(here, v)
+	return float(car.spec.grip) * car.extra_grip * world.weather.grip(here, v)
 
 
 ## Target pace: what the road allows, according to its temper, and what the others allow.
@@ -216,7 +216,7 @@ func slide(delta: float) -> void:
 	shifted = move_toward(shifted, wanted_shift, delta * clampf(v * 0.10, 0.25, 2.6))
 	var desired := _pace(delta)
 	var spec := car.spec
-	var acceleration: float = minf(float(spec.grip) * 5.5, push * car.drivetrain.max_power() / (car.mass * maxf(v, 4.0))) - spec.air * v * v / car.mass
+	var acceleration: float = minf(float(spec.grip) * car.extra_grip * 5.5, push * car.extra_power * car.drivetrain.max_power() / (car.mass * maxf(v, 4.0))) - spec.air * v * v / car.mass
 	v = clampf(v + clampf((desired - v) * 1.5, -HARDEST, maxf(acceleration, 0.2)) * delta, 0.0, 100.0)
 	u = road_path.kept_inside(u + direction * v * delta / road_path.spacing, u)
 	n = move_toward(n, target_gap(u), delta * clampf(v * 0.12, 0.2, 3.0))

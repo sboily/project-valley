@@ -153,7 +153,9 @@ Menu > Two players: side by side or one above the other. Each player has their o
 | Nothing | W A S D, Space and the rest of the keyboard | arrow keys, Enter for the handbrake, the keys next to right Shift |
 
 The players stay within 2 km of each other: beyond that, a countdown of ten seconds starts, then player 2 is brought back
-right behind player 1.
+right behind player 1. In a race, the one who is behind comes back, and gains no place: they stay behind the opponent who was just ahead of
+them, and the opponents in between come closer too, in the same order. Against the clock, the time to drive what was skipped is added to theirs.
+A player who was brought back gets no best time for that race.
 
 ## Your car
 
@@ -177,6 +179,14 @@ traffic. The opponents drive real cars with the same physics as yours, brought t
   your place is red when it would not be enough. Short courses have fewer checkpoints and lose more cars at each.
 - **Against the clock**: alone on the road, reach each checkpoint before the time runs out. It then gives you more, on top of what you had left. There are up to 15 of
   them; the time depends on the difficulty, the road and your car. It scores no points.
+
+"Their pace" says how the opponents drive:
+
+- **Normal**: at the pace of their level, whatever you do.
+- **They wait for you**: slower when they are ahead of you, a little faster when they are behind.
+- **Always close to you**: even if you are far better than their level, someone is one or two seconds behind you. They cheat to come back, not to pass: next
+  to you and in front of you, they drive at the pace of their level, and the ones who get away wait. Make a mistake and you lose a place; drive well and you win it back.
+  With two players, each has their own opponents.
 
 **Assisted driving**, for a child: just accelerate, the car follows the road, brakes before the bends and drives around what is
 in the way. It is offered in the race page, in the two players page and in Settings > Driving.

@@ -161,7 +161,7 @@ func torque(v: float) -> float:
 	var spec := _car.spec
 	var x := clampf(rpm / max_rpm, 0.0, 1.05)
 	var limiter := clampf((1.0214 - x) / 0.0214, 0.0, 1.0)
-	var full: float = spec.torque * (_curve(x) * limiter) * 0.9 * _car.damage.engine_share() * (0.15 if _shifting > minf(0.06, _shift_time * 0.3) else 1.0)
+	var full: float = spec.torque * (_curve(x) * limiter) * 0.9 * _car.damage.engine_share() * _car.extra_power * (0.15 if _shifting > minf(0.06, _shift_time * 0.3) else 1.0)
 	power = gas * full / 0.9 * rpm * TAU / 60.0
 	var engine_braking: float = (1.0 - gas) * (12.0 + 38.0 * x) * spec.torque / 370.0 * clampf(v * 0.5, 0.0, 1.0)
 	return (1.0 - declutched) * _ratios[gear - 1] * (gas * full - engine_braking)

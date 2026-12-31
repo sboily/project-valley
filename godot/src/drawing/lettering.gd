@@ -18,6 +18,26 @@ static func shortened(text: String, font_size: int, widest: float, font: Font = 
 	return kept.strip_edges() + "…"
 
 
+## The size at which the text is no wider than this (px), without going below the smallest one: beyond that, see folded().
+static func fitting(text: String, font_size: int, smallest: int, widest: float, font: Font = FONT) -> int:
+	return clampi(floori(font_size * widest / maxf(width(text, font_size, font), 1.0)), smallest, font_size)
+
+
+## The text in as many lines as it takes to be no wider than this (px). A word alone may be wider.
+static func folded(text: String, font_size: int, widest: float, font: Font = FONT) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for part in text.split("\n"):
+		var line := ""
+		for word in part.split(" "):
+			var longer := word if line == "" else line + " " + word
+			if line != "" and width(longer, font_size, font) > widest:
+				lines.append(line)
+				longer = word
+			line = longer
+		lines.append(line)
+	return lines
+
+
 ## At the height of its baseline. alignment: 0 starts at this place, 0.5 centred on it, 1 ends there.
 static func write(on: CanvasItem, text: String, place: Vector2, font_size: int, color: Color, alignment := 0.0, font: Font = FONT) -> void:
 	var start := place - Vector2(width(text, font_size, font) * alignment, 0.0) if alignment != 0.0 else place

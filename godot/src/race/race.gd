@@ -17,6 +17,8 @@ const COUNTDOWN_DURATION := 3.9  ## from the first red light to green (s)
 const GAP := 7.0  ## between one car of the grid and the next, in the other row (m)
 const CROWDED_GAP := 5.6  ## the same with more racers than CROWD
 const CROWD := 10
+const REGROUPED := 600.0  ## a player who is brought back is at most this far from the other one (m)
+const REGROUPED_GAP := 14.0  ## and this far from the opponent who was ahead of them (m)
 const JUMP := 400.0  ## a player who jumps ahead by more than this took a shortcut (m)
 const RHYTHM := 0.1  ## between two choices of the drivers (s)
 const RESULTS_AFTER := 3.5  ## time left to enjoy the finish (s)
@@ -264,7 +266,7 @@ func _count_down(delta: float) -> void:
 func _review(one: Racer) -> void:
 	if one.is_opponent():
 		opponents.choose_physics(one, racers)
-		one.driver.factor = Opponents.patience(one, racers)
+		PaceSetter.review(one, racers)
 		if one.out:
 			opponents.retire(one)
 	if one.alone and not one.is_done():
@@ -327,7 +329,7 @@ func beep() -> void:
 # ------------------------------------------------------------------ finish
 
 func _finish(one: Racer) -> void:
-	one.time = stopwatch - (one.s - length) / maxf(one.driver.v, 1.0)
+	one.time = stopwatch + one.late - (one.s - length) / maxf(one.driver.v, 1.0)
 	_pull_over(one, length + 45.0 + 11.0 * racers.filter(func(x: Racer) -> bool: return x.has_finished()).size())
 	if one.player:
 		_finish_sound.play()
@@ -374,7 +376,7 @@ func _conclude() -> void:
 			one.time = stopwatch + maxf(length - one.s, 1.0) / clampf(one.s / maxf(stopwatch, 1.0), 6.0, 60.0)
 		one.time = maxf(one.time, previous)  # a computed time does not come before the previous one
 		previous = one.time + (0.1 if one.estimated else 0.0)
-		if one.player and Settings.note_record(RaceRules.record_key(spec.key, rules.kind), one.name, one.time, one.car.spec.key):
+		if one.player and one.spared == 0.0 and Settings.note_record(RaceRules.record_key(spec.key, rules.kind), one.name, one.time, one.car.spec.key):
 			records.append(one.name)
 	if rules.gives_points():
 		Settings.note_points(gains)
@@ -430,11 +432,26 @@ func to_watch() -> bool:
 	return state == RACING and world.players.all(still_racing)
 
 
-## Brings the player who is behind up to the other one, rolling at the same speed.
-func bring_closer() -> void:
+## Brings the player who is behind closer to the other one, rolling. They do not gain a place: they come back right behind
+## whoever was ahead of them, and the opponents who were between the two players but too far away move up as well, in the
+## same order. Returns the one they are behind.
+func bring_closer() -> Racer:
 	var who := pushed_aside()
 	var ahead := racer(who[1])
-	_reposition(racer(who[0]), ahead.s - 16.0, clampf(ahead.driver.v, 0.0, 36.0) * 0.95)
+	var late := racer(who[0])
+	rank_all()
+	var between := racers.slice(ahead.rank, late.rank - 1)
+	for k in between.size():
+		var furthest := ahead.s - REGROUPED + (between.size() - k) * REGROUPED_GAP
+		if between[k].s < furthest:
+			between[k].s = furthest
+			opponents.carry(between[k], point(furthest), minf(between[k].driver.v, ahead.driver.v))
+	var guide: Racer = ahead if between.is_empty() else between[-1]
+	var before := late.s
+	_reposition(late, guide.s - (GAP * 2.0 if between.is_empty() else REGROUPED_GAP), clampf(guide.driver.v, 0.0, 36.0) * 0.95)
+	late.spared += late.s - before
+	rules.carried(late, before)
+	return guide
 
 
 ## s: distance from the start line (m); v: speed (m/s).

@@ -18,11 +18,12 @@ const VALUES := {
 	mini_map = true, self_return = true,  # small round map on the screen; back on the road by itself, see Placement.OFF_ROAD
 	assisted = false, assisted2 = false,  # each player's assisted driving
 	paint = 0, paint2 = 0, plate = "GR-091-LM", plate2 = "BR-094-MB", department = "38", department2 = "05",  # each player's paint and number plate, see paint.gd and number_plate.gd
-	race_id = "monetier", opponents = 5, level = 1, opponents_wait = false, race_traffic = false,  # see race.gd
+	race_id = "monetier", opponents = 5, level = 1, opponents_pace = 0, race_traffic = false,  # see race.gd
 	race_kind = 0, race_cars = 24, race_cars_out = 4,  # first to the finish, elimination or against the clock: see race_rules.gd
 	custom_from = "La Grave", custom_to = "Villar-d'Arêne",
 	first_drive = false,  # a journey has been chosen at the first start, and its first drive is still to come: see first_start.gd
 }
+const OPPONENTS_PACES: Array[String] = ["Normal", "They wait for you", "Always close to you"]  ## in the order of pace_setter.gd
 const SPLITS: Array[String] = ["Side by side", "Top and bottom"]  ## layout of the two pictures
 ## Name, terrain and villages (m), trees (m), size of the details that distant objects may lose (dots of a screen 3,024 dots wide).
 const DISTANCES: Array[Array] = [["Near", 1500.0, 1100.0, 2.4], ["Standard", 2300.0, 1900.0, 1.6], ["Far", 3200.0, 2800.0, 1.0]]
@@ -51,7 +52,7 @@ const SMOOTHINGS: Array[Array] = [["None", Viewport.MSAA_DISABLED], ["Light", Vi
 ## Settings kept as an index in a table.
 const CHOICES := {
 	distance = DISTANCES, shadows = SHADOWS, smoothing = SMOOTHINGS, grass = GRASSES, traffic = TRAFFICS, passers_by = PASSERS_BY, time_rate = TIME_RATES, moon = MOONS, season = SEASONS, snow = SNOWS,
-	fuel_use = FUEL_RATES, damage = DAMAGES, split = SPLITS, weather = WEATHERS, paint = Paint.LIST, paint2 = Paint.LIST,
+	fuel_use = FUEL_RATES, damage = DAMAGES, split = SPLITS, opponents_pace = OPPONENTS_PACES, weather = WEATHERS, paint = Paint.LIST, paint2 = Paint.LIST,
 }
 
 var testing := OS.has_environment("GAME_TEST")
@@ -96,6 +97,7 @@ func _load() -> void:
 	for setting: String in VALUES:
 		_values[setting] = _sound(setting, file.get_value("settings", setting, VALUES[setting]))
 	_values.weather = _saved_weather(file)
+	_values.opponents_pace = _saved_pace(file)
 	last_position = _sound_position(file.get_value("game", "position", []))
 	tanks = _dictionary(file, "game", "tanks")
 	points = _dictionary(file, "races", "points")
@@ -123,6 +125,12 @@ static func _sound(setting: String, v: Variant) -> Variant:
 ## Before there was rain, the only choice was that of the clouds: none, or a few.
 static func _saved_weather(file: ConfigFile) -> int:
 	return _sound("weather", file.get_value("settings", "weather", file.get_value("settings", "clouds", VALUES.weather)))
+
+
+## The opponents used to have two ways only: to wait for the players, or not.
+static func _saved_pace(file: ConfigFile) -> int:
+	var waited: bool = file.get_value("settings", "opponents_wait", false) is bool and file.get_value("settings", "opponents_wait", false)
+	return _sound("opponents_pace", file.get_value("settings", "opponents_pace", int(waited)))
 
 
 static func _sound_position(v: Variant) -> Array:

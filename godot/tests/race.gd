@@ -6,7 +6,7 @@ extends "res://tests/support/game_test.gd"
 ## the road.
 ##
 ## Variables: PLACES=from,to (villages of the "custom" race), ASSISTED=1 (the players only press the accelerator),
-## WAIT=1 (the opponents wait for the player), FOLLOW=1 (prints everyone's place every 20 s), DURATION=seconds (stops
+## OPPONENTS_PACE=1 or 2 (the opponents wait for the player, or stay close to them), FOLLOW=1 (prints everyone's place every 20 s), DURATION=seconds (stops
 ## there), KIND=1 or 2 (elimination, with CARS at the start and CARS_OUT at each checkpoint; against the clock), FREE=1
 ## (with a window and without --fixed-fps: as many frames as possible, to measure them).
 
@@ -75,7 +75,7 @@ func _choose_settings() -> void:
 			values[choice[1]] = int(OS.get_environment(choice[0]))
 	values.assisted = OS.has_environment("ASSISTED")
 	values.assisted2 = OS.has_environment("ASSISTED")
-	values.opponents_wait = OS.has_environment("WAIT")
+	values.opponents_pace = int(OS.get_environment("OPPONENTS_PACE"))
 	if OS.has_environment("FREE"):
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		Engine.max_fps = 0

@@ -75,8 +75,11 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/live_weather.gd` | real weather and real time, from a small local server; nothing goes out |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/radio.gd` | car radio: buttons shared with driving, stations, the player's own music, tunnels (needs `assets/radio/`) |
 | `GAME_TEST=1 TRAFFIC=2 FUEL=1 Godot HEADLESS --script res://tests/two_players.gd` | controls, distance and return of two players |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/half_screen_texts.gd` | in split screen, the longest texts fit in each half and cover nothing, in every language |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/two_players_road.gd -- 76.4 1.4 60` | two automatic drivers 1.4 km apart for a minute |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/race.gd -- lautaret 2 5 0.5` | a race: level, opponents, pace of the player (more settings at the top of the script) |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/close_opponents.gd -- fast` | opponents who are always close: a player quicker than them (`fast`), who then stops for a while, or slower (`slow`) |
+| `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/clear_road.gd -- 98 115.5` | nothing solid stands on the road between two kilometres; for every stretch whose scenery was built again |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/starting_grid.gd` | start of a race on an open road: no car in the grid, no early gear change |
 | `GAME_TEST=1 TRAFFIC=2 FUEL=1 PART=alone Godot HEADLESS --script res://tests/race_menu.gd` | a race from the menu to the standings (`PART=two`: two players) |
 | `GAME_TEST=1 TRAFFIC=0 PART=clock Godot HEADLESS --script res://tests/race_kinds.gd` | the two other kinds of race: elimination (`PART=elimination`, `PART=out`), against the clock (`PART=clock`), with two players (`PART=two`), and where the checkpoints of every race stand (`PART=places`) |

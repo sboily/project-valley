@@ -318,17 +318,36 @@ func _assist_player_2() -> void:
 	Input.action_release("accelerate_2")
 
 
-## Whoever is behind comes back, even if it is player 1.
+func _order() -> Array:
+	return race.racers.map(func(one: Variant) -> String: return one.name)
+
+
+## Whoever is behind comes back, even if it is player 1, but does not gain a place.
 func _bring_player_1_closer() -> void:
 	var first: Variant = _racer(0)
 	var second: Variant = _racer(1)
 	_take_back(0)
+	for one: Variant in race.racers:  # two of the opponents are between the players, the third one is behind
+		if one.is_opponent():
+			one.driver.top_speed = 0.0
+	var ahead: Array = race.racers.filter(func(one: Variant) -> bool: return one.is_opponent())
+	for k in 3:
+		race.opponents.carry(ahead[k], race.point(first.s + [900.0, 300.0, -60.0][k]), 0.0)
 	await _advance(1, first.s + 2300.0)
+	race.rank_all()
+	var before := _order()
 	var separated := await happens_within(6.0, func() -> bool: return world.leash.separation > 1.0)
 	verify("at %.0f m, the countdown starts for player 1" % (second.s - first.s), separated and world.leash.pushed_aside()[0] == world.players[0])
 	await photo("too_far")
-	var together := await happens_within(14.0, func() -> bool: return world.leash.separation == 0.0 and second.s - first.s < 60.0)
-	verify("they are brought back behind player 2", together and second.s > first.s)
+	var together := await happens_within(14.0, func() -> bool: return world.leash.separation == 0.0 and second.s - first.s < race.REGROUPED + 10.0)
+	verify("they are brought back %.0f m behind player 2" % (second.s - first.s), together and second.s > first.s)
+	race.rank_all()
+	verify("everyone keeps their place: %s" % ", ".join(_order()), _order() == before and first.rank == 4)
+	verify("right behind the opponent who was ahead of them (%.0f m)" % (ahead[1].s - first.s), ahead[1].s - first.s < 30.0 and ahead[1].s > first.s)
+	verify("the message tells them so", ahead[1].name in world.players[0].camera.caption.get_child(0).text)
+	verify("the road they did not drive is remembered (%.0f m)" % first.spared, first.spared > 1600.0)
+	for one: Variant in ahead:
+		one.driver.top_speed = 25.0
 	await wait_for_scenery()
 	await photo("brought_back")
 
@@ -347,3 +366,4 @@ func _finish_one_after_the_other() -> void:
 	verify("the result is shown once both are in", await _until_results(40.0))
 	await photo("result_two")
 	verify("two players in the standings", settings.points.has("Player 1") and settings.points.has("Player 2"))
+	verify("no best time for the one who was brought closer", settings.records.la_grave.has("Player 2") and not settings.records.la_grave.has("Player 1"))

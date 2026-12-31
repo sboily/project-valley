@@ -244,10 +244,16 @@ Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), 
   joueur est gardé pour chaque course.
 - **Adversaires** : Chamois, Marmotte, Bouquetin, Hermine, Tétras, Gypaète et Truite ont leur nom en petit au-dessus de la voiture et leur couleur sur la ligne de progression, en haut de l'image. Ils conduisent de vraies voitures,
   avec la même physique que la vôtre, dont la puissance est ramenée à celle de votre voiture : changer de voiture ne rend pas la course plus facile. Contre le vieux camion, ils prennent des camions.
-- « Ils vous attendent » : devant vous ils ralentissent, derrière ils accélèrent un peu.
+- **Leur allure** :
+  - « Normal » : l'allure de leur niveau, quoi que vous fassiez.
+  - « Ils vous attendent » : devant vous ils ralentissent, derrière ils accélèrent un peu.
+  - « Toujours près de vous » : même si vous êtes bien plus fort que leur niveau, il y en a toujours un à une ou deux secondes derrière vous. Ils trichent pour revenir, pas pour doubler : à côté de vous et devant,
+    ils roulent à l'allure de leur niveau, et ceux qui s'échappent vous attendent. Une erreur coûte une place, qu'on peut reprendre. À deux, chacun a ses adversaires.
 - « Circulation » : la route est fermée aux autres voitures, sauf si on le demande. Avec la circulation, les adversaires restent dans leur file, doublent quand la voie d'en face est libre, et ont parfois des accidents.
 - R (croix du bas) remet sur la route, là où on l'a quittée : un raccourci ne compte pas. En course, le réservoir ne se vide pas ; la carte et le changement de voiture attendent la fin.
-- **À deux** : c'est le joueur en retard qui est ramené derrière l'autre au-delà de 2 km, et seulement tant que personne n'est arrivé. La course se termine quand les deux ont franchi la ligne ; pour les adversaires encore en route,
+- **À deux** : c'est le joueur en retard qui est ramené derrière l'autre au-delà de 2 km, et seulement tant que personne n'est arrivé.
+  Il ne gagne pas de place : il revient derrière l'adversaire qui était juste devant lui, et les adversaires qui étaient entre les deux joueurs se rapprochent aussi, dans le même ordre. Contre la montre, le temps qu'il aurait
+  mis sur la route sautée s'ajoute au sien. Son temps ne compte pas pour les records. La course se termine quand les deux ont franchi la ligne ; pour les adversaires encore en route,
   le temps est calculé d'après leur allure (« environ »).
 
 **Conduite accompagnée**, pour un enfant : dans la page de la course, dans celle du jeu à deux, ou dans Réglages > Conduite. Il suffit d'accélérer : la voiture suit la route, freine avant les virages et contourne ce qui la gêne ; gauche
