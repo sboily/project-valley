@@ -70,11 +70,14 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 			shape = pole
 		shape.material = {"glass": glass, "slab": paving, "stone": Materials.named("v_plaster")}.get(kind, Materials.named("v_lacquer"))
 		_meshes[kind] = shape
+	var reflector := BoxMesh.new()
+	reflector.material = Materials.named("delineator")
+	_meshes["reflector"] = reflector
 	_meshes["coping"] = StreetShapes.slab(0.13, Materials.named("v_plaster"))
 	_meshes["bow"] = StreetShapes.slab(0.30, Materials.named("v_plaster"))
 	_meshes["rim"] = StreetShapes.slab(0.30, Materials.named("v_lacquer"), true)
 	_meshes["island"] = StreetShapes.slab(0.46, paving)
-	for title: String in SHOPS + PLAQUES:
+	for title: String in SHOPS + PLAQUES + DirectionSigns.LABELS:
 		var letters := TextMesh.new()
 		letters.font = Look.bold(800)
 		letters.font_size = 56

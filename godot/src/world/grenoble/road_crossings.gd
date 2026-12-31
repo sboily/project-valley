@@ -4,12 +4,15 @@ class_name RoadCrossings
 
 const OVER := 5568  ## on the A480 bridge
 const UNDER := 8268  ## under the dual carriageway
+const FLYOVER := 4662
+const MERGE := 4824
 var _local: Transform3D
-var _over: bool
+var _station: int
+var _seam := PackedVector3Array()
 
 
 func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float) -> void:
-	for m: int in [OVER, UNDER]:
+	for m: int in [FLYOVER, MERGE, OVER, UNDER]:
 		var i := roundi(m / step)
 		if i >= axis.size() - 1:
 			continue
@@ -18,24 +21,45 @@ func repair(tile: Node3D, corner: Vector3, axis: PackedVector3Array, step: float
 			continue
 		var forward := (axis[i + 1] - axis[i - 1]).slide(Vector3.UP).normalized()
 		_local = Transform3D(Basis(forward, Vector3.UP, forward.cross(Vector3.UP)), point).inverse()
-		_over = m == OVER
+		_station = m
+		if m == FLYOVER or m == MERGE:
+			# The other ramp stops short of the driving surface. Join its inner edge to the
+			# shoulder, following the height and curvature of the main mesh at every sample.
+			_seam.clear()
+			for j in range(i - 2, i + 4):
+				var right := (axis[j + 1] - axis[j - 1]).cross(Vector3.UP).normalized()
+				var offset := 2.32 if m == FLYOVER else -2.32
+				_seam.append(_local * (axis[j] - corner + right * offset))
 		for street: MeshInstance3D in tile.find_children("*streets", "MeshInstance3D", true, false):
 			_surface(street)
 			for shape: CollisionShape3D in street.find_children("*", "CollisionShape3D", true, false):
 				_collision(shape)
-		if not _over:
+		if m == UNDER:
 			for paint: MeshInstance3D in tile.find_children("*road_marking", "MeshInstance3D", true, false):
 				_surface(paint)
 
 
-## Keep the far edge and height of the oncoming carriageway. Its near edge stops under the divider.
-func _narrow(vertices: PackedVector3Array) -> bool:
+func _adjust(vertices: PackedVector3Array) -> bool:
 	var changed := false
 	for i in vertices.size():
 		var p := _local * vertices[i]
-		if p.x >= -31 and p.x <= 16 and p.z > -5.42 and p.z < -3 and absf(p.y) < 1.4:
-			vertices[i] += _local.basis.transposed().z * (-5.77 - p.z)
-			changed = true
+		if _station == OVER:
+			# Keep the far edge and the height of the oncoming carriageway.
+			if p.x >= -31 and p.x <= 16 and p.z > -5.42 and p.z < -3 and absf(p.y) < 1.4:
+				vertices[i] += _local.basis.transposed().z * (-5.77 - p.z)
+				changed = true
+			continue
+		var z := p.z if _station == FLYOVER else -p.z
+		if z < 2.28 or z > 4.75 or absf(p.y) > 0.48 or p.x < -9.0 or p.x > 16.0:
+			continue
+		for k in range(1, _seam.size()):
+			if p.x <= _seam[k].x:
+				var a := _seam[k - 1]
+				var b := _seam[k]
+				var target := a.lerp(b, inverse_lerp(a.x, b.x, p.x))
+				vertices[i] += _local.basis.transposed() * (target - p)
+				changed = true
+				break
 	return changed
 
 
@@ -51,8 +75,8 @@ func _surface(part: MeshInstance3D) -> void:
 		return
 	var arrays := mesh.surface_get_arrays(0)
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	if _over:
-		if not _narrow(vertices):
+	if _station != UNDER:
+		if not _adjust(vertices):
 			return
 		arrays[Mesh.ARRAY_VERTEX] = vertices
 	else:
@@ -83,8 +107,8 @@ func _collision(shape: CollisionShape3D) -> void:
 	if not original:
 		return
 	var faces := original.get_faces()
-	if _over:
-		if not _narrow(faces):
+	if _station != UNDER:
+		if not _adjust(faces):
 			return
 	else:
 		var kept := PackedVector3Array()

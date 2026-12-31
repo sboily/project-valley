@@ -5,6 +5,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+
+- The game window and startup log now show Project Valley and its version. Existing settings, logbooks and scenery packs stay in place.
+- The road out of Grenoble has new lighting, kerbs, barriers and signs. Lane arrows on the Rondeau bridge guide the turn towards Sisteron.
+  The A480 exits for Comboire and Le Pont-de-Claix and the fork towards Vizille have separate direction signs and splitter markers.
+
 ## [0.12.0] - 2026-12-31
 
 ### Added

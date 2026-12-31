@@ -58,7 +58,7 @@ func _leave_the_road(place: String, side: float, guardrail: float) -> void:
 	var furthest := 0.0
 	for i in roundi(DURATION * STEPS_PER_SECOND):
 		await physics_frame
-		var from_axis := _from_axis()
+		var from_axis := _from_axis(side)
 		lowest = minf(lowest, from_axis.y)
 		furthest = maxf(furthest, from_axis.x)
 	var seen := [place, furthest, guardrail, maxf(-lowest, 0.0)]
@@ -66,17 +66,24 @@ func _leave_the_road(place: String, side: float, guardrail: float) -> void:
 		furthest < guardrail + FURTHEST and lowest > -LOWEST)
 
 
-## Distance of the car from the edge of the road, height above it (m).
-func _from_axis() -> Vector2:
+## Signed distance beyond the edge being tested, and height above the road (m).
+## On a ramp the car can rebound across the other lanes without passing through the guardrail.
+func _from_axis(side: float) -> Vector2:
 	var p: Vector3 = car.global_position + world.offset
-	var nearest := 0
+	var result := Vector2.ZERO
 	var best := INF
-	for i in range(maxi(world.players[0].index - 30, 0), mini(world.players[0].index + 60, world.points.size())):
-		var d: float = Vector2(world.points[i].x - p.x, world.points[i].z - p.z).length()
+	for i in range(maxi(world.players[0].index - 30, 0), mini(world.players[0].index + 60, world.points.size() - 1)):
+		var a: Vector3 = world.points[i]
+		var b: Vector3 = world.points[i + 1]
+		var along := (b - a).slide(Vector3.UP)
+		var f := clampf((p - a).dot(along) / maxf(0.001, along.length_squared()), 0.0, 1.0)
+		var offset := p - a.lerp(b, f)
+		var d := offset.slide(Vector3.UP).length_squared()
 		if d < best:
 			best = d
-			nearest = i
-	return Vector2(best - float(world.route.width[nearest]) / 2.0, p.y - world.points[nearest].y)
+			var width := lerpf(world.route.width[i], world.route.width[i + 1], f)
+			result = Vector2(side * offset.dot(along.cross(Vector3.UP).normalized()) - width / 2.0, offset.y)
+	return result
 
 
 func _half_width(km: float) -> float:

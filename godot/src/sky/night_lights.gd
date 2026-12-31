@@ -27,6 +27,7 @@ func install(world: World) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var t := FileAccess.get_file_as_bytes("res://assets/street_lamps.bin").to_float32_array()
+	Rondeau.add_lamps(world, t)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true

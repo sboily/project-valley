@@ -1,4 +1,4 @@
-"""Complete scene at scale 1:1, to look at in Blender: blender/grenoble-monetier.blend.
+"""Complete scene at scale 1:1, to look at in Blender: blender/project-valley.blend.
 
 One collection per kind of object; the trees are copies of two simple models. The game does not use this file.
 """
@@ -16,7 +16,7 @@ from workshop.blender.scene_trees import plant_trees
 from workshop.blender.tiles import build_distance, build_tile
 from workshop.paths import ROOT, ROUTE
 
-FILE = ROOT / "blender" / "grenoble-monetier.blend"
+FILE = ROOT / "blender" / "project-valley.blend"
 VIEWPOINT = 89.0  # where the camera stands on the route (km)
 EYE = 2.2  # height of the camera above the road (m)
 LOOK_AHEAD = 5  # points of the route

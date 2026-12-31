@@ -5,7 +5,7 @@ Blender -b --factory-startup --python tools/workshop/blender/export.py -- COMMAN
     tiles K N [i_j,i_j…]   share K of N of the tiles (or of the given ones), into assets/tiles/
     scenery                distant relief, simplified tiles, rocks and objects, into assets/scenery/
     objects                parked cars, picnic table and cars of the traffic only
-    scene                  the complete scene, into blender/grenoble-monetier.blend
+    scene                  the complete scene, into blender/project-valley.blend
 """
 
 import json

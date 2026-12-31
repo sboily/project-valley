@@ -37,7 +37,7 @@ func sign(text: String, x: float, y: float, z: float, width: float, height: floa
 	if dark:
 		instance.material_override = Materials.named("dark")
 	instance.transform = frame * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * scale), Vector3(x, y, z))
-	instance.visibility_range_end = 190.0 if text in Grenoble.PLAQUES else 105.0
+	instance.visibility_range_end = 105.0 if text in Grenoble.SHOPS else 240.0
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_root.add_child(instance)
 

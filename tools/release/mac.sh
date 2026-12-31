@@ -45,11 +45,13 @@ echo "Exporting version $version…"
 run_godot --import
 run_godot --export-release macOS "$app"
 [[ -d $app ]] || { cat "$work/log" >&2; fail "Godot exported nothing." }
-# Files named after the title of the game: its accents are not always written the same way, which breaks the signature.
+# Keep the bundle, executable and resource pack names in sync if the exporter sanitizes the title.
 title=$(/usr/libexec/PlistBuddy -c "Print CFBundleExecutable" "$app/Contents/Info.plist")
-mv "$app/Contents/MacOS/$title" "$app/Contents/MacOS/Project Valley"
-mv "$app/Contents/Resources/$title.pck" "$app/Contents/Resources/Project Valley.pck"
-/usr/libexec/PlistBuddy -c "Set CFBundleExecutable Project Valley" "$app/Contents/Info.plist"
+if [[ $title != "Project Valley" ]]; then
+    mv "$app/Contents/MacOS/$title" "$app/Contents/MacOS/Project Valley"
+    mv "$app/Contents/Resources/$title.pck" "$app/Contents/Resources/Project Valley.pck"
+    /usr/libexec/PlistBuddy -c "Set CFBundleExecutable Project Valley" "$app/Contents/Info.plist"
+fi
 cp "$work/source/LICENSE" "$work/source/CREDITS.md" "$app/Contents/Resources/"  # several licences ask for it
 "$work/source/tools/wheel/build.sh" "$app/Contents/Helpers/wheel_mac" > /dev/null
 

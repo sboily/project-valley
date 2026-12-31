@@ -10,6 +10,9 @@ Three stages, from the slowest to the fastest:
 
 Only the code is in this repository. The scenery is either downloaded by the game as packs, or rebuilt with `tools/build.sh`.
 
+The window title and startup log use the name and version in `godot/project.godot`. The custom data directory preserves the original
+`user://` path across the change to Project Valley. Changing it would hide existing settings, logbooks and scenery downloads.
+
 ## Where things are
 
 The game, `godot/src/`: one folder per subject, one class per file, the class bearing the name of the file.
@@ -81,7 +84,7 @@ want the side road has anything to download again.
 Where BD TOPO cuts a hairpin short, its centre line is measured on the aerial photograph and written in `geometry/measured_bends.py`: look at each of them,
 opponents get stuck in those that are tighter than they really are.
 
-A change made by hand in `blender/grenoble-monetier.blend` does not reach Godot by itself, and `build.sh` overwrites that file.
+A change made by hand in `blender/project-valley.blend` does not reach Godot by itself, and `build.sh` overwrites that file.
 
 ## Downloadable scenery
 
@@ -147,9 +150,11 @@ balconies, coping and traffic islands. The tile dresser uses local variants of t
 stretch of asphalt. The same crossing frame is used in neighbouring tiles. Each tile clips the stripes to its own road and street
 triangles so the paint follows the surface on both sides. The tile containing the centre adds the paved links across the medians.
 
-On the A480, `motorway.gd` places the central barrier and replaces overlapping paint along the median. At two crossings,
-`road_crossings.gd` corrects the side roads and their collision shapes together so the decks stay separate. These changes apply
-to the loaded instances. They need no new scenery download.
+On the approach to the Rondeau, `rondeau.gd` places the lamps, parapets and guardrails. The night lighting uses the same lamp
+positions. `direction_signs.gd` positions the panels above the lanes. On the A480, `motorway.gd` follows the central barrier
+even where the route joins or leaves the motorway. `lane_markings.gd` replaces overlapping lines at road level, leaving the
+markings on the road underneath intact. `road_crossings.gd` adjusts the side roads and their collision shapes together at
+the two ramp joins and two crossings. These changes apply to loaded instances and need no new scenery download.
 
 The Grenoble start button keeps the car paused while `departure_film.gd` runs the captions, city traffic, pedestrians and sounds.
 `departure_shots.gd` moves the player's camera. Skipping and reaching the last shot both return control through `Menu.close()`.

@@ -18,8 +18,9 @@ func _ready() -> void:
 
 ## In the title of the window, and at the head of the messages that players join to a report.
 func _tell_the_version() -> void:
-	get_window().title = "%s %s" % [ProjectSettings.get_setting("application/config/name"), ProgramVersion.current()]
-	print("Project Valley %s, scenery %s" % [ProgramVersion.current(), "of this project" if Packs.local else str(Packs.release_in_use())])
+	var title := "%s %s" % [ProjectSettings.get_setting("application/config/name"), ProgramVersion.current()]
+	get_window().title = title
+	print("%s, scenery %s" % [title, "of this project" if Packs.local else str(Packs.release_in_use())])
 
 
 func _drive() -> void:

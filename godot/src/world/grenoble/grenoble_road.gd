@@ -33,6 +33,9 @@ func _init(blocks: StreetBlocks) -> void:
 
 func draw(tile: Node3D, axis: PackedVector3Array, widths: PackedFloat32Array, step: float, corner: Vector3, nearby: PackedInt32Array) -> void:
 	var motorway := Motorway.new()
+	var lines := LaneMarkings.new()
+	var rondeau := Rondeau.new(_b)
+	var gantries := DirectionSigns.new(_b)
 	for start in nearby:
 		for i in range(maxi(start, 1), start + 5):
 			var mid := (axis[i] + axis[i + 1]) / 2 - corner
@@ -43,15 +46,17 @@ func draw(tile: Node3D, axis: PackedVector3Array, widths: PackedFloat32Array, st
 			_b.frame = Transform3D(Basis(forward, right.cross(forward), right), mid)
 			var m := roundi(i * step)
 			_section(m, (widths[i] + widths[i + 1]) * 0.5)
-			if m >= Motorway.BEGIN and m < Motorway.END:
-				motorway.section(_b, m, axis[i].distance_to(axis[i + 1]))
-				if m < Motorway.REPAINT_TO:
-					motorway.paint(axis, i, corner, -Motorway.BORDER)
+			if m >= 2916 and m < 8916:
+				rondeau.section(m, axis[i].distance_to(axis[i + 1]))
+				gantries.draw(m)
+			if m >= Motorway.MERGE[0].x and m < Motorway.FORK[-1].x:
+				motorway.section(_b, m, axis, i, corner)
 			elif m >= RoadCrossings.UNDER - 30 and m < RoadCrossings.UNDER + 30:
 				for side in [-1, 1]:
-					motorway.paint(axis, i, corner, side * 1.96)
 					_wing(m, side)
-	motorway.finish(tile, corner, axis, step, nearby)
+			if m >= 3720 and m < 8298:
+				lines.section(axis, i, corner, m)
+	lines.finish(tile, corner, axis, step, nearby)
 	RoadCrossings.new().repair(tile, corner, axis, step)
 
 
@@ -89,15 +94,21 @@ func _section(m: int, edge: float) -> void:
 		_drain(edge - 0.19)
 	if SIGNALS.has(m):
 		_refuge(SIGNALS[m])
-	if m >= 3600 and m < 20000:
+	if m >= 2916 and m < 20000:
 		_valley(m, edge)
 	if m >= 19980 and m < 20940:
 		_peage(m, edge)
 	match m:
 		3672:
 			_board("A 480", "SISTERON", edge + 2.58, 1)
-		4368:
-			_board("A 480", "SISTERON", edge + 2.7, -1)
+		4524:
+			# The approach still faces Seyssins while the route axis has begun to turn.
+			var road := _b.frame
+			_b.frame = road.rotated_local(Vector3.UP, -0.69)
+			_board("A 480", "SISTERON", 8.67, -1)
+			_b.frame = road
+		7998:
+			_board("N 85", "BRIANÇON", 5.75, 0)
 		7296:
 			_board("N 85", "VIZILLE", edge + 2.75, 0)
 		16800:
@@ -224,6 +235,26 @@ func _grove(m: int, z: float) -> void:
 
 
 func _valley(m: int, edge: float) -> void:
+	if m >= 2916 and m < 3156 and m % 18 == 0:
+		_tree(5.4, 8.3 + 1.4 * cos(m), m)
+	if m >= 2952 and m < 3570 and m % 18 == 0 and not PedestrianCrossings.near(m, 12.0) and (m < 3174 or m > 3276):
+		_tree(-14.97, 9.6 + 1.2 * sin(m), m)
+	if m >= 3462 and m < 3576 and m % 18 == 0:
+		_tree(5.18, 7.7 + 1.2 * cos(m), m)
+	if m >= 4014 and m < 4164 and m % 18 == 0:
+		_tree(-8.1, 7.6 + cos(m), m)
+	if m >= 4260 and m < 4374 and m % 12 == 0:
+		_tree(6.7, 7.7 + 1.5 * cos(m), m)
+	if m >= 4548 and m < 4626:
+		_grove(m, 5.6)
+		if m % 12 == 0:
+			_tree(8.9, 6.1 + sin(m), m)
+	if m >= 4752 and m < 5292 and m % 18 == 0 and cos(m * 0.04) > -0.25:
+		_tree(11.9, 8.6 + 1.8 * cos(m), m)
+	if m >= 5712 and m < 6396 and m % 18 == 0 and sin(m * 0.038) > 0.14:
+		_tree(10.85, 7.9 + sin(m), m)
+	if (m >= 6612 and m < 6762 or m >= 7020 and m < 7422) and m % 12 == 0 and cos(m * 0.071) > -0.45:
+		_tree(10.62, 9.7 + 1.8 * sin(m), m)
 	if m in [3636, 3690, 3708]:
 		_tree(6.6, 9.4, m)
 	if m >= 3870 and m < 3966 and m % 18 == 0:
