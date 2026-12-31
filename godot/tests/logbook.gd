@@ -204,12 +204,29 @@ func _save_and_read() -> void:
 	verify("with its way: %s" % [book.trips[0].heights], book.trips[0].heights.size() == 1 and book.trips[0].heights[0] == 1500.0)
 	book.read()
 	verify("that trip is not counted twice", book.trips.size() == count + 1)
+	_quit_and_come_back()
 	for damaged: String in ["", "{", "[1, 2]", '{"trips": 3, "totals": [4]}',
 			'{"trips": [5, {"distance": "far", "heights": [1], "speeds": 2}], "totals": {"0/concept": 6}}']:
 		FileAccess.open(file, FileAccess.WRITE).store_string(damaged)
 		book.read()
 		verify("a damaged file (%s) does no harm" % damaged.left(24), book.total(0).distance == 0.0)
 	book.path = ""
+
+
+## The trip that ends when the game is quit is there once at the next start; those that older versions wrote twice are mended.
+func _quit_and_come_back() -> void:
+	_lengthen(recorder)
+	book.close()
+	var count: int = book.trips.size()
+	var total: float = book.total(0).distance
+	book.read()
+	verify("after quitting, the last trip is there once", book.trips.size() == count and is_equal_approx(book.total(0).distance, total))
+	book.trips[0].began = "2026-12-31T10:00:00"
+	book.trips.push_front(book.trips[0])
+	book._add_to_totals(book.trips[0])
+	book._save()
+	book.read()
+	verify("a trip written twice is counted once", book.trips.size() == count and is_equal_approx(book.total(0).distance, total))
 
 
 func _clean() -> void:

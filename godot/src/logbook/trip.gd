@@ -52,6 +52,11 @@ func add(other: Trip) -> void:
 		set(figure, maxf(get(figure), other.get(figure)))
 
 
+## The very same trip, written down twice.
+func is_twin_of(other: Trip) -> bool:
+	return began != "" and began == other.began and to_dictionary() == other.to_dictionary()
+
+
 func average_speed() -> float:
 	return distance / maxf(duration, 1.0)
 

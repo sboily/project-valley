@@ -46,8 +46,9 @@ func _depart_in_race() -> void:
 
 ## Files the trip of this player, and starts another one.
 func turn_page(recorder: TripRecorder, race := "") -> void:
-	_file(recorder.settle())
-	recorder.begin(race)
+	var trip := recorder.settle()
+	recorder.begin(race)  # first: filing also saves the trip under way, which must no longer be this one
+	_file(trip)
 
 
 ## Everyone stops: the game is about to quit.
@@ -61,7 +62,7 @@ func _note_results() -> void:
 		var trip := player.recorder.trip
 		trip.rank = one.rank
 		trip.racers = _world.race.racers.size()
-		trip.race_time = one.time
+		trip.race_time = maxf(one.time, 0.0)
 	_depart()
 
 
@@ -70,8 +71,12 @@ func _file(trip: Trip) -> void:
 		return
 	trips.push_front(trip)
 	trips.resize(mini(trips.size(), MOST))
-	_totals.get_or_add("%d/%s" % [trip.seat, trip.car], Trip.total()).add(trip)
+	_add_to_totals(trip)
 	_save()
+
+
+func _add_to_totals(trip: Trip) -> void:
+	_totals.get_or_add("%d/%s" % [trip.seat, trip.car], Trip.total()).add(trip)
 
 
 # ------------------------------------------------------------------ what can be read in it
@@ -143,10 +148,31 @@ func read() -> void:
 		for key: String in totals:
 			if totals[key] is Dictionary:
 				_totals[key] = Trip.from_dictionary(totals[key])
+	_forget_twins()
 	var unfinished: Variant = _content(_path_under_way())  # the last game stopped all of a sudden
 	for d: Variant in unfinished if unfinished is Array else []:
 		if d is Dictionary:
 			_file(Trip.from_dictionary(d))
+
+
+## Up to version 0.13.0, the trip that ended when the game was quit was filed twice. The totals can only be put right
+## while the list still holds all the trips.
+func _forget_twins() -> void:
+	var counted := 0.0
+	for one: Trip in _totals.values():
+		counted += one.count
+	var whole := is_equal_approx(counted, trips.size())
+	var once: Array[Trip] = []
+	for trip in trips:
+		if once.is_empty() or not trip.is_twin_of(once[-1]):
+			once.append(trip)
+	if once.size() == trips.size():
+		return
+	trips = once
+	if whole:
+		_totals.clear()
+		for trip in trips:
+			_add_to_totals(trip)
 
 
 ## What a file holds; nothing if it is missing or damaged.
