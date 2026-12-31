@@ -72,11 +72,10 @@ func _circumstances(trip: Trip) -> String:
 		parts.append(tr(Garage.MODELS[Garage.index_of(trip.car)].name))
 	if _shared():
 		parts.append(L10n.player("Player %d" % (trip.seat + 1)))
-	if trip.race != "" and trip.rank > 0.0:
-		parts.append(tr("%s of %d") % [L10n.ordinal(roundi(trip.rank)), roundi(trip.racers)])
-		parts.append(L10n.duration(trip.race_time))
-	elif trip.race != "":
-		parts.append(tr("race not finished"))
+	if trip.race != "":
+		if trip.rank > 0.0 and trip.racers > 1.0:
+			parts.append(tr("%s of %d") % [L10n.ordinal(roundi(trip.rank)), roundi(trip.racers)])
+		parts.append(L10n.duration(trip.race_time) if trip.race_time > 0.0 else tr("race not finished"))
 	return "  ·  ".join(parts)
 
 

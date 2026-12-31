@@ -61,7 +61,7 @@ static func _add(found: Array[Neighbour], driver: Driver, u: float, n: float, sp
 
 static func _add_racers(found: Array[Neighbour], driver: Driver) -> void:
 	for racer in driver.world.race.racers:
-		if racer.car != driver.car:
+		if racer.car != driver.car and not racer.gone:
 			_add(found, driver, racer.driver.u, racer.driver.n, racer.driver.v, racer.car.half_size, _reach(driver))
 
 

@@ -41,8 +41,8 @@ func describe(choice: String) -> Dictionary:
 		to += road.first * _world.road_path.spacing / 1000.0
 	if choice == CUSTOM:
 		key = "custom_%s_%s" % [Settings.value("custom_from"), Settings.value("custom_to")]
-		from = _good_line(_place_km(Settings.value("custom_from")))
-		to = _good_line(_place_km(Settings.value("custom_to")))
+		from = good_place(_place_km(Settings.value("custom_from")))
+		to = good_place(_place_km(Settings.value("custom_to")))
 	return {
 		key = key, name = race.name, choice = choice, from = from, to = to, km = absf(to - from),
 		climb = roundi(_height_at(to) - _height_at(from)), open = _world.closures.stretch_open(from, to),
@@ -58,13 +58,19 @@ func missing_branch(choice: String) -> String:
 
 ## The race of a saved record: its name and its length (km); nothing if it no longer exists.
 func recorded(key: String) -> Dictionary:
+	if RaceRules.MARK in key:  # run another way: "Through Le Monêtier, elimination"
+		var race := recorded(key.get_slice(RaceRules.MARK, 0))
+		var kind := RaceRules.RECORDS.find(key.get_slice(RaceRules.MARK, 1))
+		if race.is_empty() or kind < 0:
+			return {}
+		return race.merged({name = "%s, %s" % [race.name, L10n.text(RaceRules.NAMES[kind]).to_lower()]}, true)
 	for race in RACES:
 		if race.key == key and key != CUSTOM:
 			return {name = TranslationServer.translate(race.name), km = absf(race.to - race.from)}
 	var ends := key.trim_prefix(CUSTOM + "_").split("_")
 	if not key.begins_with(CUSTOM + "_") or ends.size() != 2:
 		return {}
-	return {name = "%s → %s" % [ends[0], ends[1]], km = absf(_good_line(_place_km(ends[1])) - _good_line(_place_km(ends[0])))}
+	return {name = "%s → %s" % [ends[0], ends[1]], km = absf(good_place(_place_km(ends[1])) - good_place(_place_km(ends[0])))}
 
 
 ## The choices saved by another version of the game may no longer exist.
@@ -73,8 +79,14 @@ static func forget_unknown_choices() -> void:
 		Settings.note("race_id", Settings.VALUES.race_id)
 	if not Settings.value("level") in range(Opponents.LEVELS.size()):
 		Settings.note("level", Settings.VALUES.level)
-	if not Settings.value("opponents") in range(1, Opponents.RIVALS.size() + 1):
+	if not Settings.value("opponents") in range(1, Opponents.MOST + 1):
 		Settings.note("opponents", Settings.VALUES.opponents)
+	if not Settings.value("race_kind") in range(RaceRules.NAMES.size()):
+		Settings.note("race_kind", Settings.VALUES.race_kind)
+	if not int(Settings.value("race_cars")) in Elimination.CARS:
+		Settings.note("race_cars", Settings.VALUES.race_cars)
+	if not int(Settings.value("race_cars_out")) in Elimination.CARS_OUT:
+		Settings.note("race_cars_out", Settings.VALUES.race_cars_out)
 
 
 func _height_at(km: float) -> float:
@@ -93,11 +105,13 @@ func _place_km(place: String) -> float:
 	return places()[0].km
 
 
-## A good place for a start or finish line, less than a kilometre away: straight, wide, in the open.
-func _good_line(km: float) -> float:
+## A good place for a start line, a finish line or a checkpoint, less than "reach" kilometres away: straight, wide, in the
+## open.
+func good_place(km: float, reach := 1.0) -> float:
 	var road := _world.road_path
-	var first := maxi(roundi((km - 1.0) * 1000.0 / road.spacing), 20)
-	var last := mini(roundi((km + 1.0) * 1000.0 / road.spacing), _world.stretches[0].last - 39)
+	var ends := road.road_at(km * 1000.0 / road.spacing)
+	var first := maxi(roundi((km - reach) * 1000.0 / road.spacing), ends.x + 20)
+	var last := mini(roundi((km + reach) * 1000.0 / road.spacing), ends.y - 39)
 	var lowest := INF
 	var found := km
 	for i in range(first, last, 2):

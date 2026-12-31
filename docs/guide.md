@@ -147,6 +147,15 @@ Menu > Race: nine events from 3 to 114 km or a custom one between two villages, 
 traffic. The opponents drive real cars with the same physics as yours, brought to the power of your car. Points (10, 8, 6, 5, 4,
 3, 2, 1) add up from one race to the next in the standings, and the best times are kept.
 
+"Kind of race" changes what makes you win, on any of these courses:
+
+- **First to the finish**: the usual race.
+- **Elimination**: 12 to 24 cars start, you two thirds of the way back. At each checkpoint, a blue gantry over the road, only the first ones go on: with 24
+  cars and 4 out each time, 20 go through the first, 16 the second, and the last 4 race for the win. As soon as the last place is taken, everybody behind is out. The number of
+  your place is red when it would not be enough. Short courses have fewer checkpoints and lose more cars at each.
+- **Against the clock**: alone on the road, reach each checkpoint before the time runs out. It then gives you more, on top of what you had left. There are up to 15 of
+  them; the time depends on the difficulty, the road and your car. It scores no points.
+
 **Assisted driving**, for a child: just accelerate, the car follows the road, brakes before the bends and drives around what is
 in the way. It is offered in the race page, in the two players page and in Settings > Driving.
 

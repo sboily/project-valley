@@ -14,12 +14,20 @@ var estimated := false  ## the race stopped before they finished: time computed 
 var rank := 1
 var skill := 1.0
 var reaction := 0.0  ## reaction time at the start (s)
-var gliding := false  ## opponent far from everyone: moves without physics
+var gliding := false  ## opponent far from the players, or among many: moves without physics
+var distance := 0.0  ## of an opponent, to the nearest player (m)
+var nearer := 0  ## how many opponents are nearer to the players than this one
 var stuck := 0.0  ## how long they have been stuck, or off the road (s)
 var ghostly := 0.0  ## time during which they still pass through the others, to get clear (s)
 var parking := 0.0  ## once finished, where to stop (m after the start line)
 var off := false  ## a player has left the course
 var wrong_way := 0.0  ## how long they have been driving the wrong way (s)
+var gates := 0  ## checkpoints they have passed
+var out := false  ## out of the race before the finish, see race_rules.gd; their rank no longer changes
+var gone := false  ## out, and their car is no longer on the road
+var news: Array[String] = ["", ""]  ## what has just happened to them, big then small, for the screen
+var news_until := -INF  ## on the stopwatch (s)
+var _choice_wait := 0.0
 
 
 func is_opponent() -> bool:
@@ -30,8 +38,37 @@ func has_finished() -> bool:
 	return time >= 0.0
 
 
-## Order of the race: those who finished first, in order of time; then from furthest ahead to furthest behind.
+## Nothing more can happen to them: they have finished, or they are out.
+func is_done() -> bool:
+	return out or has_finished()
+
+
+## Shows them something, for a while after "now" on the stopwatch.
+func tell(big: String, small: String, now: float) -> void:
+	news = [big, small]
+	news_until = now + RaceRules.NEWS
+
+
+## True when it is time to choose again where to pass, every "rhythm" seconds: each racer in their turn, not all of them
+## during the same step.
+func is_due(delta: float, rhythm: float) -> bool:
+	_choice_wait -= delta
+	if _choice_wait > 0.0:
+		return false
+	_choice_wait += rhythm
+	return true
+
+
+## Their turn, from 0 (now) to 1 (just before the next one).
+func wait_for_turn(share: float, rhythm: float) -> void:
+	_choice_wait = share * rhythm
+
+
+## Order of the race: those who finished first, in order of time; then from furthest ahead to furthest behind; then those
+## who are out, the last to go first.
 static func is_ahead(a: Racer, b: Racer) -> bool:
+	if a.out or b.out:
+		return a.rank < b.rank if a.out and b.out else b.out
 	if a.has_finished() and b.has_finished():
 		return a.time < b.time
 	return a.has_finished() if a.has_finished() != b.has_finished() else a.s > b.s

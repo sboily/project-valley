@@ -212,6 +212,14 @@ Menu > Faire une course : choisir l'épreuve, le nombre d'adversaires (1 à 7), 
 | Le trajet entier | 114 km | arrive 1 102 m plus haut |
 | Sur mesure | d'un village à un autre, au choix | |
 
+- **Type de course**, dans la même page, sur n'importe quelle épreuve :
+  - **Premier à l'arrivée** : la course habituelle ;
+  - **Élimination** : de 12 à 24 voitures au départ, et vous aux deux tiers de la grille. À chaque point de passage, un portique bleu au-dessus de la route, seules les premières continuent : avec 24 voitures et 4
+    éliminées par passage, 20 passent le premier, 16 le deuxième, et les 4 dernières se disputent la victoire. Dès que la dernière place est prise, toutes celles qui suivent sont éliminées. Votre rang
+    s'affiche en rouge quand il ne suffirait pas. Une épreuve courte a moins de points de passage et élimine plus de voitures à chacun ;
+  - **Contre la montre** : seul sur la route, il faut atteindre chaque point de passage avant la fin du chrono. Il redonne alors du temps, en plus de ce qui restait. Il y en a jusqu'à 15 ; le temps accordé dépend
+    de la difficulté, de la route et de votre voiture. Pas de points au classement.
+  Ces deux types ont leurs propres meilleurs temps.
 - **Points** : 10, 8, 6, 5, 4, 3, 2, 1 selon l'ordre d'arrivée. Le classement général les additionne d'une course à l'autre, adversaires compris. Il se lit à tout moment dans
   Menu > Classement des courses, à l'accueil comme en pause, et se remet à zéro dans cette page. Le meilleur temps de chaque
   joueur est gardé pour chaque course.

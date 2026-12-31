@@ -7,7 +7,8 @@ extends "res://tests/support/game_test.gd"
 ##
 ## Variables: PLACES=from,to (villages of the "custom" race), ASSISTED=1 (the players only press the accelerator),
 ## WAIT=1 (the opponents wait for the player), FOLLOW=1 (prints everyone's place every 20 s), DURATION=seconds (stops
-## there), FREE=1 (with a window and without --fixed-fps: as many frames as possible, to measure them).
+## there), KIND=1 or 2 (elimination, with CARS at the start and CARS_OUT at each checkpoint; against the clock), FREE=1
+## (with a window and without --fixed-fps: as many frames as possible, to measure them).
 
 const FrameTimes := preload("res://tests/support/frame_times.gd")
 const LONGEST := 1800.0  ## (s)
@@ -68,6 +69,10 @@ func _choose_settings() -> void:
 	if OS.has_environment("PLACES"):
 		values.custom_from = OS.get_environment("PLACES").get_slice(",", 0)
 		values.custom_to = OS.get_environment("PLACES").get_slice(",", 1)
+	values.race_kind = int(OS.get_environment("KIND"))
+	for choice: Array in [["CARS", "race_cars"], ["CARS_OUT", "race_cars_out"]]:
+		if OS.has_environment(choice[0]):
+			values[choice[1]] = int(OS.get_environment(choice[0]))
 	values.assisted = OS.has_environment("ASSISTED")
 	values.assisted2 = OS.has_environment("ASSISTED")
 	values.opponents_wait = OS.has_environment("WAIT")
@@ -118,7 +123,7 @@ func _hand_over() -> void:
 
 ## Those who glide are on their line by construction; assisted driving has its own.
 func _is_worth_watching(racer: Variant) -> bool:
-	return not racer.gliding and racer.car.assisted == null and not racer.has_finished()
+	return not racer.gliding and racer.car.assisted == null and not racer.is_done()
 
 
 func _watch(racer: Variant) -> void:
@@ -163,7 +168,9 @@ func _report() -> void:
 func _report_on(racer: Variant) -> void:
 	var trace: Trace = traces.get(racer.name, Trace.new())
 	var finished: bool = racer.has_finished()
-	var result: String = L10n.duration(racer.time) if finished else "%.0f m" % racer.s
+	var result: String = L10n.duration(racer.time) if finished else "%s%.0f m" % ["out at " if racer.out else "", racer.s]
+	if race.rules.kind == race.rules.CLOCK and finished:
+		result += ", %.1f s left" % race.rules.left(racer)
 	var average_speed: float = racer.s / maxf(racer.time if finished else race.stopwatch, STEP) * 3.6
 	print("  %d %-10s %-15s %s%s  avg %.0f km/h, top %.0f, average offset %.2f max %.2f, over the edge by %.2f, share %.2f throttle %.2f" % [
 		racer.rank, racer.name, racer.car.spec.name, "~" if racer.estimated else "", result, average_speed, trace.top_speed * 3.6,

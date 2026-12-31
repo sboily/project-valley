@@ -1228,6 +1228,136 @@ msgstr "Difficile"
 msgid "Expert"
 msgstr "Expert"
 
+#: race_page.gd
+msgid "Kind of race"
+msgstr "Type de course"
+
+#: race_rules.gd
+msgid "First to the finish"
+msgstr "Premier à l'arrivée"
+
+#: race_rules.gd
+msgid "Elimination"
+msgstr "Élimination"
+
+#: race_rules.gd
+msgid "Against the clock"
+msgstr "Contre la montre"
+
+#: race_page.gd
+msgid "Cars at the start"
+msgstr "Voitures au départ"
+
+#: race_page.gd
+msgid "Out at each checkpoint"
+msgstr "Éliminées par passage"
+
+#: race_page.gd
+msgid "Difficulty"
+msgstr "Difficulté"
+
+#: race_rules.gd
+msgid "%d cars, level: %s"
+msgstr "%d voitures, niveau %s"
+
+#: race_rules.gd
+msgid "Cars left after each checkpoint: %s"
+msgstr "Voitures qui restent après chaque point de passage : %s"
+
+#: race_rules.gd
+msgid "%d checkpoint, which gives you more time"
+msgid_plural "%d checkpoints, each one gives you more time"
+msgstr[0] "%d point de passage, qui redonne du temps"
+msgstr[1] "%d points de passage, chacun redonne du temps"
+
+#: race.gd. On a gantry above the road
+msgid "CHECKPOINT %d"
+msgstr "POINT DE PASSAGE %d"
+
+#: elimination.gd, race_overlay.gd
+msgid "The first %d go on"
+msgstr "Les %d premiers continuent"
+
+#: against_the_clock.gd, elimination.gd
+msgid "Checkpoint %d of %d"
+msgstr "Point de passage %d sur %d"
+
+#: race_overlay.gd
+msgid "Checkpoint %d of %d in %s"
+msgstr "Point de passage %d sur %d dans %s"
+
+#: elimination.gd
+msgid "You are in the final"
+msgstr "Vous êtes en finale"
+
+#: elimination.gd. The place of the player: "20th, just in time"
+msgid "%s, just in time"
+msgstr "%s, de justesse"
+
+#: elimination.gd. The place of the player: "14th, you go on"
+msgid "%s, you go on"
+msgstr "%s, vous continuez"
+
+#: elimination.gd
+msgid "You are out"
+msgstr "Hors course"
+
+#: elimination.gd. Place, number of cars, number of the checkpoint
+msgid "%s of %d: checkpoint %d has closed"
+msgstr "%s sur %d : le point de passage %d est fermé"
+
+#: against_the_clock.gd
+msgid "Time's up"
+msgstr "Temps écoulé"
+
+#: against_the_clock.gd. %s: a distance
+msgid "the finish was %s away"
+msgstr "l'arrivée était à %s"
+
+#: against_the_clock.gd. %s: a distance
+msgid "the next checkpoint was %s away"
+msgstr "le prochain point de passage était à %s"
+
+#: race_overlay.gd
+msgid "Finished!"
+msgstr "Arrivée !"
+
+#: race_overlay.gd
+msgid "Out of the race"
+msgstr "Hors course"
+
+#: results_page.gd
+msgid "The time ran out"
+msgstr "Le temps s'est écoulé en route"
+
+#: results_page.gd
+msgid "Finished in time"
+msgstr "Arrivée dans les temps"
+
+#: results_page.gd
+msgid "Result"
+msgstr "Résultat"
+
+#: results_page.gd
+msgid "Out at checkpoint %d"
+msgstr "Hors course au passage %d"
+
+#: results_page.gd
+msgid "Still racing"
+msgstr "Encore en course"
+
+#: results_page.gd. Title of a column
+msgid "Checkpoints"
+msgstr "Points de passage"
+
+#: results_page.gd. Title of a column
+msgid "Time left"
+msgstr "Temps restant"
+
+#: results_page.gd. Checkpoints passed: "9 of 15"
+msgid "%d of %d"
+msgstr "%d sur %d"
+
 #: race_scenery.gd
 msgid "START"
 msgstr "DÉPART"
@@ -1757,8 +1887,12 @@ msgid "Version %s, scenery %d"
 msgstr "Version %s, décor %d"
 
 #: race_pages.gd
-msgid "Scenery not downloaded"
-msgstr "Décor non téléchargé"
+msgid "Download its scenery"
+msgstr "Télécharger son décor"
+
+#: race_page.gd
+msgid "to download"
+msgstr "à télécharger"
 
 #: road_map.gd
 msgid "Road closed: scenery not downloaded"

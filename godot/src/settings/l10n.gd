@@ -28,6 +28,11 @@ static func text(message: String, context := "") -> String:
 	return TranslationServer.translate(message, context)
 
 
+## One text or the other according to n, for the scripts that have no tr_n().
+static func plural(one: String, many: String, n: int) -> String:
+	return TranslationServer.translate_plural(one, many, n)
+
+
 ## A number with this many decimals and the decimal separator of the language.
 static func number(x: float, decimals: int) -> String:
 	return (("%." + str(decimals) + "f") % x).replace(".", text(".", "decimal separator"))

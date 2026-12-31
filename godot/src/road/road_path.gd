@@ -139,6 +139,14 @@ func _near(p: Vector3, center: int, reach: int, stride: int) -> int:
 	return out
 
 
+## The square of the speed at which a point of the road can be passed (m²/s²): with "sideways" of lateral acceleration in a
+## bend, and without taking off over a bump.
+func sustained(line: int, point: int, sideways: float) -> float:
+	var bend := sideways / maxf(absf(_d[point * 8 + 3 + line]), 0.0004)
+	var bump := _d[point * 8 + 6]
+	return bend if bump >= -0.002 else minf(bend, 0.55 * RunningGear.GRAVITY / -bump)
+
+
 ## Speed that can be held at this place (m/s): slow enough to take every bend ahead with "sideways" of lateral
 ## acceleration, braking with "brake_demand" (m/s²) before it, and not to take off over a bump.
 func pace(line: int, u: float, direction: float, v: float, sideways: float, brake_demand: float) -> float:
@@ -150,12 +158,7 @@ func pace(line: int, u: float, direction: float, v: float, sideways: float, brak
 		var q := i + k * int(direction)
 		if q < road.x + 1 or q > road.y - 1:
 			continue
-		var c := absf(_d[q * 8 + 3 + line])
-		var sustained_pace := sideways / maxf(c, 0.0004)
-		var bump := _d[q * 8 + 6]
-		if bump < -0.002:
-			sustained_pace = minf(sustained_pace, 0.55 * RunningGear.GRAVITY / -bump)
-		better = minf(better, sustained_pace + 2.0 * brake_demand * maxf((q - u) * direction * spacing - v * 0.12, 0.0))
+		better = minf(better, sustained(line, q, sideways) + 2.0 * brake_demand * maxf((q - u) * direction * spacing - v * 0.12, 0.0))
 	if road.x > 0 and direction < 0.0:  # a side road ends at the route
 		better = minf(better, JUNCTION_PACE * JUNCTION_PACE + 2.0 * brake_demand * maxf((u - road.x) * spacing - v * 0.12, 0.0))
 	return sqrt(better)

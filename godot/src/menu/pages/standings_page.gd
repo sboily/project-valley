@@ -6,7 +6,7 @@ extends MenuPage
 func _init(menu: Menu) -> void:
 	super(menu)
 	_darken()
-	var column := _add_panel(720, 22)
+	var column := _add_panel(720 if Settings.points.size() <= MANY else 1040, 22)
 	first = Look.button(tr("Back"), menu.come_back)
 	_add_header(column, tr("Overall standings"), [first])
 	if Settings.points.is_empty():
@@ -18,14 +18,15 @@ func _init(menu: Menu) -> void:
 
 
 func _add_table(column: VBoxContainer) -> void:
-	var table := ResultsTable.new(["", "", tr("Points"), tr("Races"), tr("Wins")])
-	column.add_child(table)
 	var drivers: Array = Settings.points.keys()
 	drivers.sort_custom(func(a: String, b: String) -> bool: return Settings.points[a][0] > Settings.points[b][0])
-	for i in drivers.size():
-		var driver: String = drivers[i]
-		var score: Array = Settings.points[driver]
-		table.add_driver([L10n.ordinal(i + 1), L10n.player(driver), str(score[0]), str(score[1]), str(score[2])], _tint(driver), driver.begins_with("Player "))
+	var rank := 0
+	for table: Array in _halves(column, drivers, ["", "", tr("Points"), tr("Races"), tr("Wins")]):
+		for driver: String in table[1]:
+			rank += 1
+			var score: Array = Settings.points[driver]
+			var cells: Array[String] = [L10n.ordinal(rank), L10n.player(driver), str(score[0]), str(score[1]), str(score[2])]
+			table[0].add_driver(cells, _tint(driver), driver.begins_with("Player "))
 
 
 static func _tint(driver: String) -> Color:

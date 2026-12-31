@@ -5,8 +5,19 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+
+- Two more kinds of race, on every course, alone or with two players: Menu > Race > Kind of race.
+- **Elimination**: up to 24 cars at the start, and checkpoints along the road. At each one, as soon as enough cars have gone through, those still behind are out; the last
+  four race for the win. How many start (12 to 24) and how many go out each time (2 to 6) can be chosen. The number of the place turns red when it is not enough to go on.
+- **Against the clock**: alone on the road, up to 15 checkpoints to reach before the time runs out. Each one gives more, and what was left is kept. The difficulty
+  sets how much, for the car that is driven.
+- Both have best times of their own, in the logbook. The checkpoints show on the road, on the small map and in the distance that remains.
+
 ### Changed
 
+- The brake lights are bright, with a glow that shows by day too, on the cars of the players, their opponents and the traffic.
+- In the race page, a race whose scenery is missing says so, and its start button leads to the download.
 - A smoother drive. The picture no longer freezes for an instant when a new piece of landscape arrives. This needs the next update
   of the scenery.
 - The villages of the valley of Serre Chevalier are drawn with fewer details from afar, where they could not be seen: about half as many triangles between
@@ -21,6 +32,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   Give-way lines and signs that stood where nobody has to give way are gone, speed limits stand before the roundabouts and after the tunnels, and the signs at
   the entrance and exit of six places are the right way round.
 - A car that joins the road is seen in time by those already on it.
+
+### Fixed
+
+- The V12 supercar had no rear light to be seen, and the old truck only the left one. Those of the vans and of the minibus were hidden at the edge of the bodywork.
+- The last trip before quitting was written down twice in the logbook, and counted twice in its totals. Those already doubled are put right.
 
 ## [0.13.0] - 2026-12-31
 

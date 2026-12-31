@@ -19,6 +19,7 @@ const VALUES := {
 	assisted = false, assisted2 = false,  # each player's assisted driving
 	paint = 0, paint2 = 0, plate = "GR-091-LM", plate2 = "BR-094-MB", department = "38", department2 = "05",  # each player's paint and number plate, see paint.gd and number_plate.gd
 	race_id = "monetier", opponents = 5, level = 1, opponents_wait = false, race_traffic = false,  # see race.gd
+	race_kind = 0, race_cars = 24, race_cars_out = 4,  # first to the finish, elimination or against the clock: see race_rules.gd
 	custom_from = "La Grave", custom_to = "Villar-d'Arêne",
 	first_drive = false,  # a journey has been chosen at the first start, and its first drive is still to come: see first_start.gd
 }

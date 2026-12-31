@@ -36,7 +36,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/way_back.gd` | return to the road, small map |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/turn_signals.gd` | turn signals, full screen, size of the settings pages |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/cockpit.gd -- -` | inside view of the six cars |
-| `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/looks.gd -- -` | number plates and paint of the cars, their choice in the garage, every model of the traffic |
+| `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/looks.gd -- -` | number plates, brake lights and paint of the cars, their choice in the garage, every model of the traffic |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/steering_wheel.gd` | a simulated wheel, manual gearbox (`WHEEL=1`: the real wheel) |
 | `GAME_TEST=1 TRAFFIC=1 Godot HEADLESS --script res://tests/first_start.gd` | the first start, with small packs from a local server: the journeys, the preparations, leaving with the first stretch, the film |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/picture_trial.gd` | the settings of the picture chosen behind the loading screen: a fast computer keeps them, a slow one lowers them step by step, nothing goes up |
@@ -77,6 +77,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/race.gd -- lautaret 2 5 0.5` | a race: level, opponents, pace of the player (more settings at the top of the script) |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/starting_grid.gd` | start of a race on an open road: no car in the grid, no early gear change |
 | `GAME_TEST=1 TRAFFIC=2 FUEL=1 PART=alone Godot HEADLESS --script res://tests/race_menu.gd` | a race from the menu to the standings (`PART=two`: two players) |
+| `GAME_TEST=1 TRAFFIC=0 PART=clock Godot HEADLESS --script res://tests/race_kinds.gd` | the two other kinds of race: elimination (`PART=elimination`, `PART=out`), against the clock (`PART=clock`), with two players (`PART=two`), and where the checkpoints of every race stand (`PART=places`) |
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/assisted_driving.gd -- 57 1 120` | assisted driving for two minutes |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/menus.gd -- -` | every page of the menus, with the keyboard then a gamepad |
 | `GAME_TEST=1 TRAFFIC=2 PASSERS_BY=2 HOUR=9 Godot HEADLESS --script res://tests/departure.gd` | Grenoble street details, priority at the first junction, the opening film, skipping it, continuing a saved game, and the films of the other departures |
@@ -85,7 +86,7 @@ script counts as a failure. A test that does not print this last line did not go
 ## With a window
 
 `GAME_TEST=1 Godot --path godot --resolution 1280x720 --script … -- FOLDER` saves pictures into FOLDER, which must exist, for `menus.gd`,
-`camera.gd`, `time_of_day.gd`, `two_players.gd`, `race_menu.gd`, `fuel.gd`, `looks.gd`, `steering_wheel.gd`, `horn.gd` (after the kilometre: `92 FOLDER`),
+`camera.gd`, `time_of_day.gd`, `two_players.gd`, `race_menu.gd`, `race_kinds.gd`, `fuel.gd`, `looks.gd`, `steering_wheel.gd`, `horn.gd` (after the kilometre: `92 FOLDER`),
 `radio.gd`, `photos.gd` (followed by kilometres, `63.3 88.9i`; `i` for the inside view) and `cockpit.gd` (followed by `coupe,truck 92 ahead,left`).
 `thumbnails.gd` makes the pictures of the garage again, at 1160x632, in `godot/images/cars/`.
 

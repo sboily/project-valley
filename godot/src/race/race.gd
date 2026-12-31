@@ -1,7 +1,7 @@
 class_name Race
 extends Node3D
-## A race over part of the route: the grid, the start, the order and the finish. The races: courses.gd; the opponents:
-## opponents.gd; gantries and paint: race_scenery.gd.
+## A race over part of the route: the grid, the start, the order and the finish. The races: courses.gd; what makes
+## someone win: race_rules.gd; the opponents: opponents.gd; gantries and paint: race_scenery.gd.
 ##
 ## Each racer, player or opponent, has a Driver (driver.gd) that knows where they are on the road. Ten times a second,
 ## each one chooses where to pass and how fast, from the cars around them.
@@ -15,9 +15,13 @@ enum {NONE, GRID, INTRO, COUNTDOWN, RACING, OVER}
 const POINTS: Array[int] = [10, 8, 6, 5, 4, 3, 2, 1]  ## in finishing order; 1 for the rest
 const COUNTDOWN_DURATION := 3.9  ## from the first red light to green (s)
 const GAP := 7.0  ## between one car of the grid and the next, in the other row (m)
+const CROWDED_GAP := 5.6  ## the same with more racers than CROWD
+const CROWD := 10
 const JUMP := 400.0  ## a player who jumps ahead by more than this took a shortcut (m)
 const RHYTHM := 0.1  ## between two choices of the drivers (s)
 const RESULTS_AFTER := 3.5  ## time left to enjoy the finish (s)
+const GENTLE_BRAKING := 3.2  ## of those who pull over (m/s²)
+const LONGEST_FILM := 9.0  ## presentation of the grid (s)
 
 var state := NONE
 var spec := {}  ## the current race, see Courses.describe
@@ -27,6 +31,7 @@ var length := 0.0  ## (m)
 var stopwatch := 0.0  ## (s)
 var countdown := 0.0
 var film := 1.0  ## progress of the presentation, from 0 to 1: the camera goes up the grid, see camera.gd
+var rules: RaceRules  ## see race_rules.gd
 var with_traffic := false  ## the road is not closed to other cars
 var level := 1
 var gains := {}  ## points scored in this race, by name
@@ -42,6 +47,7 @@ var _scenery: RaceScenery
 var _beep := AudioStreamPlayer.new()
 var _start_beep := AudioStreamPlayer.new()
 var _finish_sound := AudioStreamPlayer.new()
+var _out_sound := AudioStreamPlayer.new()
 
 
 func install(in_world: World) -> void:
@@ -55,10 +61,12 @@ func install(in_world: World) -> void:
 		for car in cars():
 			car.global_position -= d
 			car.reset_physics_interpolation())
-	for sound: Array in [[_beep, "beep"], [_start_beep, "start_beep"], [_finish_sound, "finish"]]:
+	for sound: Array in [[_beep, "beep"], [_start_beep, "start_beep"], [_finish_sound, "finish"], [_out_sound, "start_beep"]]:
 		sound[0].stream = Voice.load_sound(sound[1])
 		sound[0].bus = RoadSounds.BUS
 		add_child(sound[0])
+	_out_sound.pitch_scale = 0.5
+	rules = RaceRules.new(self)
 
 
 func active() -> bool:
@@ -72,11 +80,11 @@ func racer(player: Player) -> Racer:
 	return null
 
 
-## The opponents' cars.
+## The opponents' cars that are on the road.
 func cars() -> Array[Car]:
 	var found: Array[Car] = []
 	for one in racers:
-		if one.is_opponent():
+		if one.is_opponent() and not one.gone:
 			found.append(one.car)
 	return found
 
@@ -108,21 +116,29 @@ func start(choice: String, again := false) -> void:
 	gains = {}
 	records = []
 	state = GRID
+	rules = RaceRules.chosen(self)
+	rules.prepare()
 	_fill_grid()
 	world.placement.set_around(world.road_path.point_at(_start_point, 0.0), _align)
 	_scenery.set_up(_start_point, point(length), direction, spec.name, racers.map(func(one: Racer) -> Array: return [one.driver.u, one.driver.n]))
+	for k in rules.gates.size():
+		_scenery.add_checkpoint(point(rules.gates[k]), direction, tr("CHECKPOINT %d") % (k + 1), rules.gate_text(k))
 	film = 1.0 if again else 0.0
-	_film_duration = 4.0 - racers[-1].s / 18.0
-	_rank_all()
+	var last_player: Racer = racers.filter(func(one: Racer) -> bool: return one.player != null)[-1]
+	_film_duration = minf(4.0 - last_player.s / 18.0, LONGEST_FILM)
+	rules.line_up()
+	rank_all()
 	world.traffic.count_cars()
 	Settings.change.emit()
 	started.emit()
 
 
-## The opponents, the fastest starters in front: the pack stretches instead of bunching up. Then the players.
+## The opponents, the fastest starters in front: the pack stretches instead of bunching up. Then the players, or among
+## the opponents if there are many.
 func _fill_grid() -> void:
-	racers = opponents.hire(Settings.value("opponents"), Opponents.LEVELS[level], direction)
+	racers = opponents.hire(rules.opponents(), Opponents.LEVELS[level], direction)
 	racers.sort_custom(func(a: Racer, b: Racer) -> bool: return _launch_time(a) < _launch_time(b))
+	var place := rules.opponents_in_front()
 	for player in world.players:
 		var one := Racer.new()
 		one.name = player.saved_name()
@@ -132,8 +148,11 @@ func _fill_grid() -> void:
 		one.driver = Driver.new(world, player.car, direction)
 		one.driver.share = 0.4
 		one.car.damage.repair()
-		racers.append(one)
-	for one in racers:
+		racers.insert(place, one)
+		place += 1
+	for k in racers.size():
+		var one := racers[k]
+		one.wait_for_turn(float(k) / racers.size(), RHYTHM)
 		one.driver.line = _own_lane() if with_traffic else RoadPath.CLOSED
 		one.car.warm_up = randf_range(0.0, TAU)
 		one.car.retained = true
@@ -153,10 +172,11 @@ func _own_lane() -> int:
 func _align() -> void:
 	var road := world.road_path
 	var wide := road.half_width(_start_point) >= 3.0
+	var gap := (GAP if racers.size() <= CROWD else CROWDED_GAP) * (1.0 if wide else 1.3)
 	for k in racers.size():
 		var one := racers[k]
 		var driver := one.driver
-		one.s = -5.0 - k * GAP * (1.0 if wide else 1.3)
+		one.s = -5.0 - k * gap
 		driver.u = point(one.s)
 		var edge := road.half_width(driver.u)
 		driver.n = (edge * 0.48 if k % 2 == 1 else -edge * 0.48) * direction if wide else 0.0
@@ -198,13 +218,20 @@ func _physics_process(delta: float) -> void:
 			_count_down(delta)
 		_:
 			stopwatch += delta
-	for one in racers:
-		_follow(one, delta)
 	_wait -= delta
 	if _wait <= 0.0:
 		_wait = RHYTHM
-		_review()
-	if state == RACING and racers.all(func(one: Racer) -> bool: return one.is_opponent() or one.has_finished()):
+		rank_all()
+		opponents.look_around(racers)
+		_scenery.paint_all()
+	for one in racers.duplicate():  # a checkpoint puts them in order again
+		if not one.gone:
+			_follow(one, delta)
+			if one.is_due(delta, RHYTHM):
+				_review(one)
+	if state == RACING:
+		rules.step()
+	if state == RACING and racers.all(func(one: Racer) -> bool: return one.is_opponent() or one.is_done()):
 		_after += delta
 		if _after > RESULTS_AFTER:
 			_conclude()
@@ -233,18 +260,18 @@ func _count_down(delta: float) -> void:
 				one.car.retained = false
 
 
-func _review() -> void:
-	_rank_all()
-	_scenery.paint_all()
-	for one in racers:
-		if one.is_opponent():
-			opponents.choose_physics(one)
-			one.driver.factor = Opponents.patience(one, racers)
-		if one.alone and not one.has_finished():
-			one.driver.choose(one.ghostly > 0.0)
+## Ten times a second for each racer: with or without physics, how fast and where to pass.
+func _review(one: Racer) -> void:
+	if one.is_opponent():
+		opponents.choose_physics(one, racers)
+		one.driver.factor = Opponents.patience(one, racers)
+		if one.out:
+			opponents.retire(one)
+	if one.alone and not one.is_done():
+		one.driver.choose(one.ghostly > 0.0)
 
 
-func _rank_all() -> void:
+func rank_all() -> void:
 	racers.sort_custom(Racer.is_ahead)
 	for k in racers.size():
 		racers[k].rank = k + 1
@@ -256,23 +283,25 @@ func _follow(one: Racer, delta: float) -> void:
 	if one.is_opponent():
 		if one.car.retained and state == RACING and stopwatch > one.reaction:
 			one.car.retained = false
-		if one.gliding:
-			driver.slide(delta)
+		if one.gliding and not one.car.retained:
+			opponents.glide(one, delta)
 	elif one.car.keyboard:
 		driver.locate()
-	if one.alone:
-		opponents.rescue(one, delta, state == RACING)
+	if one.alone and not one.out:
+		opponents.rescue(one, delta, state == RACING and stopwatch > racers.size() - CROWD)  # at the back of a crowd, one waits
 	var s := (driver.u - _start_point) * direction * world.road_path.spacing
 	one.off = one.player != null and absf(s - one.s) >= JUMP  # a shortcut does not count
 	if not one.off:
 		one.s = s
-	if state == RACING and not one.has_finished():
+	if state == RACING and not one.is_done():
 		if one.player:
 			one.wrong_way = one.wrong_way + delta if _drives_back(one) else 0.0
+		while one.gates < rules.gates.size() and one.s >= rules.gates[one.gates]:
+			_pass_checkpoint(one)
 		if one.s >= length:
 			_finish(one)
-	if one.has_finished():  # they slow down and pull over
-		driver.ceiling = sqrt(2.0 * 3.2 * maxf(one.parking - one.s, 0.0))
+	if one.is_done():  # they slow down and pull over
+		driver.ceiling = sqrt(2.0 * GENTLE_BRAKING * maxf(one.parking - one.s, 0.0))
 
 
 ## Moving backwards, or facing the wrong way with the throttle open.
@@ -283,37 +312,74 @@ func _drives_back(one: Racer) -> bool:
 	return ahead < -0.4 and one.driver.v < 2.0 and one.car.gas > 0.2 and one.car.drivetrain.gear > 0
 
 
+func _pass_checkpoint(one: Racer) -> void:
+	one.gates += 1
+	rules.passed(one)
+	if one.player:
+		_start_beep.play()
+
+
+## The last seconds of a clock.
+func beep() -> void:
+	_beep.play()
+
+
 # ------------------------------------------------------------------ finish
 
 func _finish(one: Racer) -> void:
 	one.time = stopwatch - (one.s - length) / maxf(one.driver.v, 1.0)
-	one.parking = length + 45.0 + 11.0 * racers.filter(func(x: Racer) -> bool: return x.has_finished()).size()
+	_pull_over(one, length + 45.0 + 11.0 * racers.filter(func(x: Racer) -> bool: return x.has_finished()).size())
+	if one.player:
+		_finish_sound.play()
+
+
+## The rules put this racer out of the race, where they are.
+func put_out(one: Racer) -> void:
+	one.out = true
+	_pull_over(one, one.s + one.driver.v * one.driver.v / (2.0 * GENTLE_BRAKING) + 4.0)
+	one.driver.wanted_shift = direction * world.road_path.half_width(one.driver.u)  # at the very edge
+	if one.player:
+		_out_sound.play()
+	else:
+		opponents.retire(one)
+
+
+## They stop in their own lane, at this distance from the start line. A player lets go of the wheel: the car does it by
+## itself.
+func _pull_over(one: Racer, parking: float) -> void:
+	one.parking = parking
 	one.driver.wanted_shift = 0.0
 	one.driver.line = _own_lane()
-	if one.player:  # they let go of the wheel: the car pulls over by itself after the line
+	if one.player:
 		one.driver.factor = 1.0
 		one.driver.stay_aside()
 		one.car.driver = one.driver
 		one.car.keyboard = false
-		_finish_sound.play()
 
 
-## All the players are in. Opponents still on the road keep their place; their time is computed from their pace.
+## All the players are in, or out. Opponents still on the road keep their place; their time is computed from their pace,
+## unless some of them were still to go out.
 func _conclude() -> void:
 	state = OVER
-	_rank_all()
+	rank_all()
 	var previous := -1.0
 	for k in racers.size():
 		var one := racers[k]
+		if rules.gives_points():
+			gains[one.name] = POINTS[k] if k < POINTS.size() else 1
+		if one.out or one.gates < rules.gates.size():
+			continue
 		if not one.has_finished():
 			one.estimated = true
 			one.time = stopwatch + maxf(length - one.s, 1.0) / clampf(one.s / maxf(stopwatch, 1.0), 6.0, 60.0)
 		one.time = maxf(one.time, previous)  # a computed time does not come before the previous one
 		previous = one.time + (0.1 if one.estimated else 0.0)
-		gains[one.name] = POINTS[k] if k < POINTS.size() else 1
-		if one.player and Settings.note_record(spec.key, one.name, one.time, one.car.spec.key):
+		if one.player and Settings.note_record(RaceRules.record_key(spec.key, rules.kind), one.name, one.time, one.car.spec.key):
 			records.append(one.name)
-	Settings.note_points(gains)
+	if rules.gives_points():
+		Settings.note_points(gains)
+	else:
+		Settings.save()
 	completed.emit()
 
 
@@ -341,7 +407,7 @@ func put_away() -> void:
 # ------------------------------------------------------------------ players
 
 func still_racing(player: Player) -> bool:
-	return state == RACING and not racer(player).has_finished()
+	return state == RACING and not racer(player).is_done()
 
 
 ## Puts a player back on the road of the race, where they left it, facing the right way.
@@ -374,7 +440,7 @@ func bring_closer() -> void:
 ## s: distance from the start line (m); v: speed (m/s).
 func _reposition(one: Racer, s: float, v: float) -> void:
 	for trial in 6:  # not on top of another car
-		if racers.all(func(x: Racer) -> bool: return x == one or absf(x.s - s) > 6.5):
+		if racers.all(func(x: Racer) -> bool: return x == one or x.gone or absf(x.s - s) > 6.5):
 			break
 		s -= 7.0
 	var driver := one.driver

@@ -2,6 +2,8 @@ class_name MenuPage
 extends Control
 ## A page of the menu. Pages are built anew each time they open, except the map.
 
+const MANY := 12  ## drivers in a table: beyond this, it is cut in two halves, side by side
+
 var first: Control  ## what is selected when the page opens
 var _menu: Menu
 var _world: World
@@ -77,6 +79,19 @@ func _add_header(column: VBoxContainer, title: String, buttons: Array[Button]) -
 	header.add_child(label)
 	for b in buttons:
 		header.add_child(b)
+
+
+## A table of drivers, or two halves of it side by side if they are many: [table, those to write in it] each.
+func _halves(column: VBoxContainer, drivers: Array, titles: Array[String]) -> Array[Array]:
+	var row := _add_row(column, 40)
+	var share := drivers.size() if drivers.size() <= MANY else ceili(drivers.size() / 2.0)
+	var found: Array[Array] = []
+	for from in range(0, drivers.size(), share):
+		var table := ResultsTable.new(titles)
+		table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(table)
+		found.append([table, drivers.slice(from, from + share)])
+	return found
 
 
 static func _add_column(parent: Control, separation: int) -> VBoxContainer:

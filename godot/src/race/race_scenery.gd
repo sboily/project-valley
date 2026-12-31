@@ -1,11 +1,13 @@
 class_name RaceScenery
 extends RefCounted
-## What a race adds to the road: the start and finish gantries, the lights, the chequered lines and the grid slots,
-## painted on the road. The gantries go up at once; the paint and the ballast blocks wait for the ground to be loaded.
+## What a race adds to the road: the gantries of the start, the checkpoints and the finish, the lights, the chequered
+## lines and the grid slots, painted on the road. The gantries go up at once; the paint and the ballast blocks wait for
+## the ground to be loaded.
 
 const HIGH := 6.55  ## height of the beam (m)
 const RED := Color(1.0, 0.03, 0.02)
 const GREEN := Color(0.05, 1.0, 0.25)
+const BLUE := Color("1b4f9c")  ## banner of a checkpoint
 
 var _world: World
 var _parts: Array[Node3D] = []
@@ -39,6 +41,12 @@ func set_up(start_point: float, finish: float, direction: float, title: String, 
 	_to_paint.append(_paint_checkers.bind(finish))
 	for p: Array in slots:
 		_to_paint.append(_paint_slot.bind(p[0], p[1], direction))
+
+
+## A checkpoint: a gantry and a line across the road. small: what is written under its number.
+func add_checkpoint(u: float, direction: float, text: String, small: String) -> void:
+	_gantry(u, direction, text, small, BLUE.srgb_to_linear(), false)
+	_to_paint.append(_paint_checkers.bind(u))
 
 
 func put_away() -> void:

@@ -2,8 +2,8 @@ extends "res://tests/support/game_test.gd"
 ## Every text of the game has a translation, and the language can be changed while playing.
 ## GAME_TEST=1 Godot --headless --audio-driver Dummy --path godot --script res://tests/languages.gd
 
-## The texts given to tr(), tr_n() and L10n.text(): the text itself, then its context or its plural.
-const CALLS := "(?:\\btr|\\btr_n|L10n\\.text)\\(\"((?:[^\"\\\\]|\\\\.)*)\"(?:, \"((?:[^\"\\\\]|\\\\.)*)\")?"
+## The texts given to tr(), tr_n(), L10n.text() and L10n.plural(): the text itself, then its context or its plural.
+const CALLS := "(?:\\btr|\\btr_n|L10n\\.text|L10n\\.plural)\\(\"((?:[^\"\\\\]|\\\\.)*)\"(?:, \"((?:[^\"\\\\]|\\\\.)*)\")?"
 const SAME_IN_FRENCH: Array[String] = ["Serre Chevalier", "Share", "PS", "Options", "L2", "R2", "L3", "R3", "Concept", "360°", "540°", "720°"]
 
 var french: Translation
@@ -88,7 +88,7 @@ func _names_in_tables() -> Array:
 		names.append_array([journey.title, journey.about])
 	names.append_array(_game_script("menu/pages/prepare_page").HOURS.map(first))
 	var lists: Array[Array] = [
-		settings.SPLITS, settings.WEATHERS, wheel.NAMES, choices.NO_YES, choices.DRIVING, choices.GEARBOXES, _game_script("menu/map/start_choice").COMPASS,
+		settings.SPLITS, settings.WEATHERS, _game_script("race/race_rules").NAMES, wheel.NAMES, choices.NO_YES, choices.DRIVING, choices.GEARBOXES, _game_script("menu/map/start_choice").COMPASS,
 		_game_script("menu/pages/settings_page").TABS]
 	for list in lists:
 		names.append_array(list)

@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 	_plan.transform = t
 	_dots.clear()
 	for c in world.race.racers:
-		if c.player != player:
+		if c.player != player and not c.gone:
 			_dot(c.car, c.tint, t, 5.0 if c.player else 4.0)
 	if world.two_players() and not world.race.active():
 		var other := world.players[1 - player.seat]

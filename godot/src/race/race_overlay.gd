@@ -1,7 +1,7 @@
 class_name RaceOverlay
 extends Control
-## During a race, in each player's picture: their place, their time, who is ahead and who follows, where all the racers
-## are, and the starting lights.
+## During a race, in each player's picture: their place or what is left on their clock, their time, who is ahead and who
+## follows, where all the racers are, the next checkpoint, and the starting lights.
 
 const RHYTHM := 0.1  ## redrawn ten times a second (s)
 const LEFT := 24.0
@@ -45,7 +45,7 @@ func _draw_names() -> void:
 	for c in race.racers:
 		var p := c.car.get_global_transform_interpolated().origin + Vector3.UP * (float(c.car.spec.head.y) + 0.5)
 		var d := cam.global_position.distance_to(p)
-		if c != me and d < REACH and d > 4.0 and not cam.is_position_behind(p):
+		if c != me and not c.gone and d < REACH and d > 4.0 and not cam.is_position_behind(p):
 			seen.append([d, c, cam.unproject_position(p)])
 	seen.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for x: Array in seen:
@@ -68,31 +68,74 @@ func _draw() -> void:
 		_title()
 		return
 	var y := 88.0 if race.world.two_players() else 40.0 if Settings.value("frame_counter") else 18.0
-	draw_style_box(Look.plate(Look.WHITE, Look.BLACK, 0), Rect2(LEFT, y, 122, 62))
-	var n := str(c.rank)
-	var x := LEFT + 14.0
-	Lettering.write(self, n, Vector2(x, y + 47), 48, Look.BLACK, 0.0, Look.bold())
-	x += Lettering.width(n, 48, Look.bold()) + 1.0
-	Lettering.write(self, L10n.ordinal_suffix(c.rank), Vector2(x, y + 29), 22, Look.BLACK, 0.0, Look.bold())
-	Lettering.write(self, tr("of %d") % race.racers.size(), Vector2(LEFT + 68, y + 46), 18, Look.BLACK)
+	if race.rules is AgainstTheClock:
+		_clock(y, (race.rules as AgainstTheClock).left(c))
+	else:
+		_place(y, c)
 	_write(Vector2(LEFT, y + 94), L10n.duration(c.time if c.time >= 0.0 else race.stopwatch, true), 28, 0.0, Look.bold())
-	if race.state == Race.RACING and c.time < 0.0:
-		var i := race.racers.find(c)
-		if i > 0:
-			_neighbour(y + 120, race.racers[i - 1], c)
-		if i < race.racers.size() - 1:
-			_neighbour(y + 143, race.racers[i + 1], c)
+	if race.state == Race.RACING and not c.is_done():
+		_neighbours(y + 120, c)
 	if not race.world.radio.strip.visible:  # the tiles of the radio take its place for a moment
 		_progression(c)
 	if race.state != Race.OVER and race.stopwatch < START_FADE:
 		_lights()
-	elif c.time >= 0.0 and race.state == Race.RACING:
-		var t := tr("%s!") % L10n.ordinal(c.rank)
-		_center_on(size.y * 0.30, t, 76)
-		var remaining := race.racers.filter(func(q: Racer) -> bool: return q.player != null and q.time < 0.0)
-		if not remaining.is_empty():
-			var left := L10n.number(maxf(race.length - remaining[0].s, 0.0) / 1000.0, 1)
-			_center_on(size.y * 0.30 + 40, tr("%s is still racing: %s km") % [L10n.player(remaining[0].name), left], 24)
+	elif race.state == Race.RACING and (c.is_done() or race.stopwatch < c.news_until):
+		_news(c)
+
+
+## A white plate, or a red one when there is trouble; what is written on it goes with it.
+func _plate(y: float, wide: float, trouble: bool) -> Color:
+	draw_style_box(Look.plate(Look.RED if trouble else Look.WHITE, Look.WHITE if trouble else Look.BLACK, 0), Rect2(LEFT, y, wide, 62))
+	return Look.WHITE if trouble else Look.BLACK
+
+
+## "3rd of 6", in red if that is not enough for the next checkpoint.
+func _place(y: float, me: Racer) -> void:
+	var elimination := race.rules as Elimination
+	var n := str(me.rank)
+	var racing := race.racers.filter(func(q: Racer) -> bool: return not q.out).size()
+	var others := tr("of %d") % (race.racers.size() if me.out else racing)
+	var middle := maxf(Lettering.width(n, 48, Look.bold()) + 22.0, 68.0)  # from there, "of 6"
+	var wide := maxf(middle + Lettering.width(others, 18) + 12.0, 122.0)
+	var ink := _plate(y, wide, elimination != null and race.state == Race.RACING and not elimination.is_safe(me))
+	var x := LEFT + 14.0
+	Lettering.write(self, n, Vector2(x, y + 47), 48, ink, 0.0, Look.bold())
+	x += Lettering.width(n, 48, Look.bold()) + 1.0
+	Lettering.write(self, L10n.ordinal_suffix(me.rank), Vector2(x, y + 29), 22, ink, 0.0, Look.bold())
+	Lettering.write(self, others, Vector2(LEFT + middle, y + 46), 18, ink)
+
+
+## What is left before the next checkpoint closes: "34.2", or "2:07" beyond a minute.
+func _clock(y: float, left: float) -> void:
+	var text := L10n.number(floorf(left * 10.0) / 10.0, 1) if left < 60.0 else "%d:%02d" % [int(left) / 60, int(left) % 60]
+	var ink := _plate(y, 142.0, left < AgainstTheClock.HURRY)
+	Lettering.write(self, text, Vector2(LEFT + 71.0, y + 47), 48, ink, 0.5, Look.bold())
+
+
+## What has just happened to this racer. Once it is over for them, how far the other player still has to go.
+func _news(me: Racer) -> void:
+	var y := size.y * 0.30
+	var finished := me.has_finished() and race.racers.size() > 1
+	_center_on(y, tr("%s!") % L10n.ordinal(me.rank) if finished else tr("Finished!") if me.has_finished() else me.news[0], 76)
+	if not me.has_finished():
+		_center_on(y + 40, me.news[1], 24)
+	var remaining := race.racers.filter(func(q: Racer) -> bool: return q.player != null and not q.is_done())
+	if me.is_done() and not remaining.is_empty():
+		var left := L10n.number(maxf(race.length - remaining[0].s, 0.0) / 1000.0, 1)
+		_center_on(y + (72 if me.out else 40), tr("%s is still racing: %s km") % [L10n.player(remaining[0].name), left], 24)
+
+
+## How many go on after the next checkpoint, if some do not; then who is just ahead, and who follows.
+func _neighbours(y: float, me: Racer) -> void:
+	var elimination := race.rules as Elimination
+	if elimination and me.gates < elimination.places.size():
+		_write(Vector2(LEFT, y), tr("The first %d go on") % elimination.places[me.gates], 19)
+		y += 26.0
+	var i := race.racers.find(me)
+	if i > 0:
+		_neighbour(y, race.racers[i - 1], me)
+	if i < race.racers.size() - 1 and not race.racers[i + 1].out:
+		_neighbour(y + 23.0, race.racers[i + 1], me)
 
 
 ## The gap to the racer ahead or behind, in seconds.
@@ -110,25 +153,41 @@ func _neighbour(y: float, other: Racer, me: Racer) -> void:
 	draw_circle(Vector2(LEFT + 6, y - 6), 5.0, other.tint)
 
 
-## The race in one line: from the start, on the left, to the chequered flag, with a dot for each racer.
+## The race in one line: from the start, on the left, to the chequered flag, with a dot for each racer and a stroke for each
+## checkpoint.
 func _progression(me: Racer) -> void:
 	var wide := minf(420.0, size.x - 560.0)
 	var x0 := (size.x - wide) / 2.0
 	var y := 30.0
 	draw_line(Vector2(x0 - 2, y), Vector2(x0 + wide + 2, y), Color(0, 0, 0, 0.75), 9.0)
 	draw_line(Vector2(x0, y), Vector2(x0 + wide, y), Look.WHITE, 5.0)
+	for k in race.rules.gates.size():
+		var p := Vector2(x0 + wide * race.rules.gates[k] / race.length, y)
+		draw_line(p + Vector2(0, -9), p + Vector2(0, 9), Look.BLACK, 5.0)
+		draw_line(p + Vector2(0, -8), p + Vector2(0, 8), Look.ACCENT if k < me.gates else Look.WHITE, 3.0)
 	for i in 3:
 		for k in 4:
 			draw_rect(Rect2(x0 + wide + 4 + i * 5, y - 10 + k * 5, 5, 5), Look.WHITE if (i + k) % 2 == 0 else Look.BLACK)
 	for passed in 2:  # the players on top of the opponents
 		for q in race.racers:
-			if (q.player != null) != (passed == 1):
+			if (q.player != null) != (passed == 1) or q.gone or q.out and q != me:
 				continue
 			var p := Vector2(x0 + wide * clampf(q.s / race.length, 0.0, 1.0), y)
 			var r := 5.5 if q.player == null else 8.5 if q == me else 7.0
 			draw_circle(p, r + 2.0, Look.WHITE if q.player else Look.BLACK)
 			draw_circle(p, r, q.tint)
-	_center_on(y + 34, tr("Finish in %s km") % L10n.number(maxf(race.length - maxf(me.s, 0.0), 0.0) / 1000.0, 1) if me.time < 0.0 else tr("Finished"), 18)
+	_center_on(y + 34, _next(me), 18)
+
+
+## "Finish in 3.2 km", or the next checkpoint.
+func _next(me: Racer) -> String:
+	if me.is_done():
+		return tr("Finished") if me.has_finished() else tr("Out of the race")
+	var left := maxf(race.rules.aim(me) - maxf(me.s, 0.0), 0.0)
+	var count := race.rules.gates.size()
+	if me.gates >= count:
+		return tr("Finish in %s km") % L10n.number(left / 1000.0, 1)
+	return tr("Checkpoint %d of %d in %s") % [me.gates + 1, count, L10n.distance(snappedf(left, 10.0))]
 
 
 ## During the presentation: the name of the race on a sign, and how to skip.
@@ -137,9 +196,10 @@ func _title() -> void:
 	var lines: Array[String] = ["%s km" % L10n.number(f.km, 1) if f.km < 99.5 else "%d km" % roundi(f.km)]
 	if absi(f.climb) > 20:
 		lines[0] += tr(", %d m %s") % [absi(f.climb), tr("higher at the finish") if f.climb > 0 else tr("lower at the finish")]
-	var n := race.racers.filter(func(q: Racer) -> bool: return q.player == null).size()
-	lines.append(tr_n("%d opponent, level: %s", "%d opponents, level: %s", n) % [n, tr(Opponents.LEVELS[race.level].name).to_lower()])
-	var r: Dictionary = Settings.records.get(f.key, {})
+	lines.append(RaceRules.field(race.rules.kind))
+	if not race.rules.gates.is_empty():
+		lines.append(RaceRules.outline(race.rules.kind, f.km))
+	var r: Dictionary = Settings.records.get(RaceRules.record_key(f.key, race.rules.kind), {})
 	if r.has(player.saved_name()):
 		lines.append(tr("Your best time: %s") % L10n.duration(r[player.saved_name()][0]))
 	var wide := Lettering.width(tr(f.name), 34, Look.bold())
