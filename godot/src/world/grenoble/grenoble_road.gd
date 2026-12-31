@@ -11,11 +11,19 @@ const SEATS := [Color("93563c"), Color("aa7149")]
 const BOULEVARD := [[546, 702], [738, 846], [924, 1068], [1122, 1242], [1314, 1330], [1482, 1674], [1704, 2016], [2082, 2556], [2700, 2820]]
 # Islands between the lanes and the parallel service roads. Source distances are from the installed street meshes.
 const RIGHT_BANK := [[1710, 1950], [1974, 2010], [2394, 2460], [2514, 2556], [2742, 2838]]
-# Traffic lights standing off the pavement. Offsets from the midpoint of each six-metre section.
+# Centres of the traffic light refuges, offset from each section midpoint to keep the crossings clear.
 const SIGNALS := {
 	888: Vector2(-0.3, 3.20), 954: Vector2(0.5, 7.54), 2022: Vector2(2.8, 3.20),
-	3972: Vector2(2.8, 3.12), 12792: Vector2(2.8, 3.19), 20160: Vector2(2.1, -3.25),
+	3972: Vector2(2.8, 3.12), 12792: Vector2(2.8, 3.19), 20160: Vector2(2.9, -3.25),
 }
+## Distance, lateral offset and height at the opposite kerb of Cours Berriat. Its two lanes
+## diverge by almost two metres. The far pavement meets the last band of each crossing.
+const BERRIAT := [
+	Vector3(156, -5.24, 0.03), Vector3(180, -5.92, 0.06), Vector3(210, -6.47, 0.07),
+	Vector3(240, -7.04, 0.18), Vector3(264, -7.06, 0.19), Vector3(294, -7.05, 0.09),
+	Vector3(306, -7.12, 0.08), Vector3(336, -7.41, 0.12), Vector3(348, -7.39, 0.12),
+	Vector3(372, -7.22, 0.0), Vector3(402, -7.06, 0.07), Vector3(474, -6.68, 0.05),
+]
 var _b: StreetBlocks
 
 
@@ -102,19 +110,22 @@ func _lafontaine(m: int) -> void:
 	# Two carriageways at different angles, with a narrow strip between them.
 	_paving(2.42, 8.44)
 	_paving(-14.35, -10.0)
-	_b.box(0, -0.05, -8.80, 6.02, 0.135, 2.4, Color("545455"), "slab")
-	_b.box(2.94, 0.022, -8.91, 0.1, 0.015, 2.0, IVORY)
+	if m == 114:
+		_paving(-10.0, -6.94, false)
+	else:
+		_b.box(0, -0.05, -8.80, 6.02, 0.135, 2.4, Color("545455"), "slab")
+		_b.box(2.94, 0.022, -8.91, 0.1, 0.015, 2.0, IVORY)
 	if m in [66, 72, 90, 102, 108]:
 		_parked(m)
 	_b.box(0, 0.018, -2.52, 6.01, 0.07, 0.21, KERB, "stone")
 	if m < 108:
 		_b.box(0, 0.01, -2.90, 6.02, 0.04, 0.55, Color("716b60"), "slab")
-	if m not in [96, 102]:
+	if m not in [96, 102, 114]:
 		for x: float in [-1.5, 1.5]:
 			_bollard(x, 2.85)
 	if m in [60, 84, 108]:
 		_tree(-10.85, 11.6, m)
-	if m in [60, 114]:
+	if m in [60, 108]:
 		_tree(3.55, 8.6, m)
 	if m in [66, 78, 90]:
 		_planter(3.62)
@@ -137,24 +148,46 @@ func _parked(m: int) -> void:
 	_b.solid(Vector3(0, spec.height * 0.5, -8.82), Vector3(spec.length * 0.95, spec.height, spec.half_width * 1.85))
 
 
+func _far_pavement(m: int) -> void:
+	if m in [180, 186, 294, 300]:
+		return
+	for i in range(1, BERRIAT.size()):
+		var end: Vector3 = BERRIAT[i]
+		if m >= end.x:
+			continue
+		var start: Vector3 = BERRIAT[i - 1]
+		var slope := (end - start) / (end.x - start.x)
+		var kerb := start + slope * (m + 3 - start.x)
+		var road := _b.frame
+		_b.frame = road.translated_local(Vector3.UP * kerb.z)
+		_b.frame.basis.x += road.basis.z * slope.y + road.basis.y * slope.z
+		_paving(-9.85, kerb.y, false)
+		_b.frame = road.translated_local(Vector3.UP * kerb.z)
+		if m in [216, 228, 240, 252, 330, 360, 378, 390, 420, 444]:
+			_tree(-8.39, 9.4, m)
+		_b.frame = road
+		return
+
+
 func _berriat(m: int) -> void:
+	_far_pavement(m)
 	if m in [186, 192, 270, 276, 300, 306, 342, 348, 402, 408, 450]:
 		return
 	_paving(3.95, 6.60, false)
-	if m % 12 == 0:
+	if m % 12 == 0 and not PedestrianCrossings.near(m + 0.8, 2.0):
 		_bollard(-2.2, 2.93)
-	if m % 36 == 0:
+	if m % 36 == 0 and not PedestrianCrossings.near(m + 3, 3.0):
 		_planter(4.56)
 		_drain(2.10)
 	if m in [168, 210, 246, 288, 318, 372, 432, 462]:
 		_tree(4.28, 8.2, m)
-	if m in [216, 228, 240, 252, 330, 366, 378, 390, 420, 444]:
-		_tree(-8.39, 9.4, m)
 	if m in [204, 258, 324, 366, 426]:
 		_bench(4.25, 1.0)
 
 
 func _boulevard(m: int) -> void:
+	if PedestrianCrossings.near(m + 3, 4.5):
+		return
 	for span: Array in BOULEVARD:
 		if m >= span[0] and m < span[1]:
 			if m % 12 == 0:

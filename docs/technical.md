@@ -143,6 +143,10 @@ cells. The pavement, terrace and parking bays use distances along the route. The
 The first 21 km have extra frontage detail, with the most detail near the start. Shared rounded meshes from `street_shapes.gd` form
 balconies, coping and traffic islands. The tile dresser uses local variants of the road and wall materials for repairs and weathering.
 
+`pedestrian_crossings.gd` lists the kerbs of each crossing in pairs, measured from the route axis. Each pair spans one continuous
+stretch of asphalt. The same crossing frame is used in neighbouring tiles. Each tile clips the stripes to its own road and street
+triangles so the paint follows the surface on both sides. The tile containing the centre adds the paved links across the medians.
+
 On the A480, `motorway.gd` places the central barrier and replaces overlapping paint along the median. At two crossings,
 `road_crossings.gd` corrects the side roads and their collision shapes together so the decks stay separate. These changes apply
 to the loaded instances. They need no new scenery download.

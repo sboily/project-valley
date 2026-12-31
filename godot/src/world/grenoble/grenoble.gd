@@ -12,6 +12,7 @@ var _axis := PackedVector3Array()
 var _step: float
 var _materials := {}
 var _width := PackedFloat32Array()
+var _crossings := {}
 
 
 ## On the main thread. Tile workers share the meshes and never create materials.
@@ -32,6 +33,13 @@ func prepare(world: World, tree: Mesh, bush: Mesh, cars: Array[Mesh], clearings:
 	var forward := (_axis[17] - _axis[10]).normalized()
 	var along := Basis(forward, Vector3.UP, forward.cross(Vector3.UP).normalized())
 	for name: String in _tiles:
+		var crossings := PedestrianCrossings.plan(_axis, _step, _tiles[name])
+		if not crossings.is_empty():
+			_crossings[name] = crossings
+			for m: int in crossings:
+				var edges: Array = PedestrianCrossings.KERBS[m]
+				var path: Array[Rect2] = [Rect2(-1.65, edges[0] - 0.5, 3.3, edges[-1] - edges[0] + 1)]
+				clearings.get_or_add(name, []).append(Clearing.new(crossings[m], path))
 		var frame := Transform3D(along, _axis[10] - _tiles[name])
 		if frame.origin.length() < 800:
 			var bounds: Array[Rect2] = [Rect2(0, 2, 60, 6.5), Rect2(0, -13.6, 60, 6)]
@@ -100,6 +108,8 @@ func build(tile: Node3D, name: String) -> void:
 			if kind.begins_with("facade_"):
 				fronts.kind = kind
 				_walls(mesh.surface_get_arrays(surface), corner, nearby, fronts)
+	if _crossings.has(name):
+		PedestrianCrossings.new().draw(tile, _crossings[name], blocks)
 	GrenobleRoad.new(blocks).draw(tile, _axis, _width, _step, corner, nearby)
 	blocks.finish()
 
