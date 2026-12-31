@@ -1,6 +1,6 @@
 class_name Fuel
 extends Node3D
-## Fuel: what the engine burns, the gauge, the pumps of the filling stations, running dry and roadside assistance.
+## Fuel: what the engine burns, the gauge, the pumps of the filling stations, running dry (see assistance.gd).
 ##
 ## Fuel use comes from the power the engine really delivers (drivetrain.gd): it goes up on climbs and at high speed, and
 ## stops downhill with the throttle closed. The "Fuel" setting leaves it as it is, speeds it up so that the trip takes a
@@ -9,7 +9,7 @@ extends Node3D
 signal noise(sound: String)  ## sound to play once, see car_sounds.gd
 signal paid(amount: float)  ## at a pump (€)
 
-enum {DRIVING, REFUELLING, WAITING, STARTING}  ## driving, nozzle in the tank, assistance on its way, starter
+enum {DRIVING, REFUELLING, STARTING}  ## driving, nozzle in the tank, starter
 
 const PRICE := {"SP98": 1.879, "SP95-E10": 1.799, "Diesel": 1.719}  ## the same as on the signs of the stations (workshop, village/)
 const ENERGY := {"SP98": 3.3, "SP95-E10": 3.2, "Diesel": 4.2}  ## work delivered by the engine per litre burnt, its own friction included (kWh)
@@ -17,8 +17,7 @@ const IDLING := {"SP98": 500.0, "SP95-E10": 500.0, "Diesel": 900.0}  ## torque o
 const FLOW := 3.2  ## litres per second: five times faster than a real pump
 const RESERVE := 0.12  ## share of the tank at which the warning lamp comes on
 const FULL := 0.995  ## share of the tank above which there is no point in refuelling
-const BACKUP := 10.0  ## litres brought by the assistance
-const ASSISTANCE_DELAY := 3.5  ## (s)
+const BACKUP := 10.0  ## litres in a jerrycan
 const STARTER_TIME := 0.75  ## (s)
 const TICKET_TIME := 7.0  ## (s)
 const RHYTHM := 0.1  ## between two looks for a pump (s)
@@ -34,7 +33,7 @@ var player: Player
 var _world: World
 var _car: Car
 var _key := ""  ## car whose level this is
-var _action_time := 0.0  ## time left before the assistance or the starter has done its work (s)
+var _action_time := 0.0  ## time left before the starter has done its work (s)
 var _wait := 0.0
 var _ticket := ""  ## last refill, shown for a few seconds
 var _ticket_time := 0.0
@@ -129,11 +128,6 @@ func _physics_process(delta: float) -> void:
 			_warn()
 		REFUELLING:
 			_fill(delta, v)
-		WAITING:
-			_action_time -= delta
-			if _action_time <= 0.0:
-				litres = BACKUP
-				_start_engine()
 		STARTING:
 			_action_time -= delta
 			if _action_time <= 0.0:
@@ -174,7 +168,7 @@ func _warn() -> void:
 
 # ------------------------------------------------------------------ at the pump
 
-## "Refuel" key: take the nozzle, hang it up, or call for assistance when out of fuel.
+## "Refuel" key: take the nozzle, or hang it up.
 func act() -> void:
 	if factor() == 0.0 or _car.freeze:
 		return
@@ -182,9 +176,22 @@ func act() -> void:
 		_hang_up()
 	elif state == DRIVING and can_refuel():
 		_take_nozzle()
-	elif state == DRIVING and broken_down() and _car.linear_velocity.length() < STOPPED:
-		state = WAITING
-		_action_time = ASSISTANCE_DELAY
+
+
+## Out of fuel, and no pump within reach.
+func is_stranded() -> bool:
+	return factor() > 0.0 and broken_down() and state == DRIVING and not can_refuel()
+
+
+## Someone has brought a jerrycan.
+func pour_jerrycan() -> void:
+	litres = minf(litres + BACKUP, _car.spec.tank)
+	_start_engine()
+
+
+## What a jerrycan costs (€).
+func jerrycan_price() -> float:
+	return BACKUP * float(PRICE[fuel_type()])
 
 
 ## A garage has the car: at least this share of its tank is full.
@@ -232,27 +239,21 @@ func _start_engine() -> void:
 
 func _put_away() -> void:
 	state = DRIVING
-	_hose.visible = false
+	_hose.put_away()
 
 
 ## What the driver must read: [key, text], or nothing.
 func instruction() -> Array:
-	if _car.damage.broken_down():  # that comes first, see repairs.gd
+	if player.assistance.reason() != Assistance.NONE:  # that comes first
 		return []
 	var key := Settings.controls.hint("refuel", player.seat)
 	match state:
 		REFUELLING:
 			return [key, tr("Stop, or accelerate to drive off")]
-		WAITING:
-			return ["", tr("Assistance is on its way with a jerrycan…")]
 		STARTING:
 			return []
 	if can_refuel():
 		return [key, tr("Fill up with %s") % tr(fuel_type())]
-	if broken_down():
-		if _car.linear_velocity.length() < STOPPED:
-			return [key, tr("Out of fuel: call for assistance (%d litres)") % int(BACKUP)]
-		return ["", tr("Out of fuel: coast to a safe place")]
 	if _ticket_time > 0.0:
 		return ["", _ticket]
 	if share() < 0.9 and _car.linear_velocity.length() < 14.0 and stations.is_close():

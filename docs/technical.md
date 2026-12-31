@@ -29,7 +29,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `cockpit/` | inside view: gauges (one file per style), navigation screen, mirrors, rain on the windscreen and wipers | `cockpit.gd` |
 | `fuel/` | tank, filling stations, pump | `fuel.gd` |
 | `damage/` | what collisions do to a car: blows, dents, cracks, smoke, breakdowns | `damage.gd` |
-| `towing/` | the breakdown lorry, the garages and the two scenes that lead from one to the other | `towing.gd` |
+| `towing/` | help for a stranded player, broken down or out of fuel: the breakdown lorry, the garages, the jerrycan and the scenes they are seen in | `towing.gd` |
 | `logbook/` | what the players have driven: the trip under way, the last ones, the totals | `logbook.gd` |
 | `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
 | `radio/` | car radio: stations, the player's own music, tiles, buttons | `radio.gd` |
@@ -267,6 +267,11 @@ To keep the game smooth:
   card, from a list of eight dents at most, and works out the new slope of the surface. `Dents.materials_of` gives this ability to every part of a player's
   car except its wheels: the materials made with `plain.gdshader` go over to `car_part.gdshader`. The number plates are placed by `Dents.moved()`, which must
   keep the same formulas as the shader. The opponents of a race and the traffic never suffer.
+- **Assistance.** `assistance.gd` says why a player is stranded, broken down or out of fuel, and what they can do; `towing.gd` plays the scenes, each a
+  `TowingScene`. The person with the jerrycan is made by `workshop rescuer` and comes with the program (`godot/people/`): for each picture of a motion, the
+  workshop writes where the jerrycan is, and leads the arms to it (`people/arms.py`).
+- **Filler flap.** `flap` and `flap_faces` in `garage.gd` say where it is on each car. `shaders/flap.gdshaderinc` draws its seam and cuts the hole in the
+  bodywork; `fuel_flap.gd` adds what is behind and the door that opens. `mouth()` is where the nozzle of a pump and the spout of the jerrycan go in.
 - **Logbook.** `trip_recorder.gd` follows a player's car and fills a `Trip` (`trip.gd`), step after step; `logbook.gd` ends it on the signals of `placement.gd` (`departed`),
   `race.gd` and `towing.gd`, and files it. Two files: `logbook.json`, written when a trip ends, and `logbook_trip.json`, small enough to be written every
   minute while driving, which saves the trip under way if the game stops all of a sudden. A trip keeps 240 altitudes and speeds at most, further

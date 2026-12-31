@@ -9,10 +9,7 @@ const LIFTING := 1.1  ## (s)
 const LEAVING := 1.9  ## (s)
 const PICK_UP := 3.0  ## of the lorry (m/s²)
 const GAP := 0.5  ## between the car and the end of the deck, at first (m)
-const SEARCH := 60.0  ## a straight stretch of road is looked for as far as this (m)
-const STEP := 4.0  ## (m)
 const LENGTH := 16.0  ## of road that the scene takes (m)
-const STRAIGHT := 0.06  ## a bend turns less than this over that length (rad)
 
 var _truck := TowTruck.new()
 var _start: Vector3  ## of the lorry, in the picture
@@ -25,7 +22,7 @@ var _driven := 0.0  ## by the lorry (m)
 ## place: of the road, as RoadNetwork.nearest() gives it. The car must already be frozen.
 func _init(world: World, player: Player, place: Dictionary, parent: Node3D) -> void:
 	super(world, player)
-	place = _straight_stretch(place)
+	place = straight_stretch(place, LENGTH)
 	world.traffic.clear_way(place.position, 200.0)
 	world.placement.park(player, place)
 	_car.freeze = true
@@ -43,33 +40,6 @@ func clear() -> void:
 
 func moved(shift: Vector3) -> void:
 	_start -= shift
-
-
-## The nearest place of this road, before or after, where it hardly turns.
-func _straight_stretch(place: Dictionary) -> Dictionary:
-	var road: Array[Dictionary] = [place]
-	for way: float in [1.0, -1.0]:
-		var here := place
-		for k in int((SEARCH + (LENGTH if way > 0.0 else 0.0)) / STEP):
-			var next := _world.network.nearest(here.position + here.heading * STEP * way, 5.0, true, here.heading)
-			if next.is_empty():
-				break
-			here = next
-			if way > 0.0:
-				road.append(here)
-			else:
-				road.push_front(here)
-	var ahead := int(LENGTH / STEP)
-	var from := road.find(place)
-	var best := place
-	var least := INF
-	for k in road.size() - ahead:
-		var bend := absf(road[k].heading.signed_angle_to(road[k + ahead].heading, Vector3.UP))
-		var cost := maxf(bend, STRAIGHT) + absf(k - from) * 0.0005  # as near as possible, once straight enough
-		if cost < least and _world.closures.is_open(road[k].position):
-			least = cost
-			best = road[k]
-	return best
 
 
 # ------------------------------------------------------------------ what moves

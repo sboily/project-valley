@@ -214,15 +214,15 @@ func _add_sounds(j: Player) -> void:
 	j.sounds.install(self, j)
 
 
-## What goes with a car and its driver: fuel, repairs, and the figures of the trip.
+## What goes with a car and its driver: fuel, help, and the figures of the trip.
 func _add_followers(j: Player) -> void:
 	j.fuel = Fuel.new()
 	add_child(j.fuel)
 	j.fuel.install(self, j)
 	j.sounds.connect_to(j.fuel)
-	j.repairs = Repairs.new()
-	add_child(j.repairs)
-	j.repairs.install(self, j)
+	j.assistance = Assistance.new(self, j)
+	j.hud.add_child(j.assistance)
+	j.hud.add_child(DamageDisplay.new(j))
 	j.recorder = TripRecorder.new()
 	add_child(j.recorder)
 	j.recorder.install(self, j)
@@ -290,7 +290,7 @@ func _dismiss_second_player() -> void:
 	split_screen = null
 	season.forget(j)
 	_sun.layers = 1
-	for part: Node in [j.sounds, j.fuel, j.repairs, j.recorder, j.car, j.camera, j.sun, j.hud, j]:
+	for part: Node in [j.sounds, j.fuel, j.recorder, j.car, j.camera, j.sun, j.hud, j]:
 		part.process_mode = Node.PROCESS_MODE_DISABLED  # they only disappear at the end of the frame
 		part.queue_free()
 	Settings.share_out(false)

@@ -12,7 +12,8 @@ class Motion:
 	var last: float  ## of its last one, which is the same
 	var rate: float  ## pictures per second
 	var pace: float  ## how fast the feet go (m/s); 0 on the spot
-	var grips: PackedVector3Array  ## where the hand holds the umbrella, picture by picture
+	var grips: PackedVector3Array  ## where the hand holds the umbrella or the jerrycan, picture by picture
+	var tips: PackedFloat32Array  ## how far the jerrycan is tipped forward (rad)
 
 
 class Figure:
@@ -25,11 +26,11 @@ var all: Array[Figure] = []
 
 
 ## Nothing in a scenery older than the passers-by.
-func read() -> void:
-	if not FileAccess.file_exists(FOLDER + "people.json"):
+func read(folder := FOLDER, file := "people") -> void:
+	if not FileAccess.file_exists(folder + file + ".json"):
 		return
-	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FOLDER + "people.json"))
-	var bytes := FileAccess.get_file_as_bytes(FOLDER + "people.bin")
+	var content: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + file + ".json"))
+	var bytes := FileAccess.get_file_as_bytes(folder + file + ".bin")
 	var at := 0
 	for described: Dictionary in content.figures:
 		var figure := Figure.new()
@@ -47,7 +48,7 @@ func read() -> void:
 		at += size
 		var look := ShaderMaterial.new()
 		look.shader = preload("res://shaders/person.gdshader")
-		look.set_shader_parameter("sheet", load(FOLDER + content.figures[n].key + ".png"))
+		look.set_shader_parameter("sheet", load(folder + content.figures[n].key + ".png"))
 		look.set_shader_parameter("motions", ImageTexture.create_from_image(picture))
 		for mesh in all[n].meshes:
 			mesh.surface_set_material(0, look)
@@ -77,4 +78,5 @@ static func _motion(described: Dictionary) -> Motion:
 	motion.pace = described.pace
 	for place: Array in described.get("grips", []):
 		motion.grips.append(Vector3(place[0], place[1], place[2]))
+	motion.tips = PackedFloat32Array(described.get("tips", []))
 	return motion

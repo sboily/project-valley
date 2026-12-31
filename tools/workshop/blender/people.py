@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # Blender runs this file by itself
 
-from workshop.people.cast import EXTRACTED, FIGURES, MOVES, SOURCE, UMBRELLA
+from workshop.people.cast import EXTRACTED, FIGURES, MOVES, RESCUER, RESCUER_MOVES, SOURCE, UMBRELLA
 
 LEVELS = (0.62, 0.25, 0.07)  # share of the triangles that each level of detail keeps
 TO_GAME = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])  # Blender has z up, and the figures face -y
@@ -24,8 +24,9 @@ TO_GAME = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])  # Blender has z up, an
 def main():
     share, processes = map(int, sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else (0, 1))
     EXTRACTED.mkdir(exist_ok=True)
-    work = [(read_figure, figure) for figure in FIGURES]
+    work = [(read_figure, figure) for figure in [*FIGURES, RESCUER]]
     work += [(read_move, sex, move) for move in [*MOVES, UMBRELLA] for sex in "fm"]
+    work += [(read_move, "m", move) for move in RESCUER_MOVES if move not in MOVES]
     for read, *what in work[share::processes]:
         read(*what)
 

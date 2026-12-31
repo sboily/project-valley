@@ -9,7 +9,7 @@ var car: Car
 var camera: Camera
 var hud: Hud
 var fuel: Fuel
-var repairs: Repairs
+var assistance: Assistance
 var closed_road: ClosedRoadNotice
 var recorder: TripRecorder
 var sounds: CarSounds
@@ -169,7 +169,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif _is_pressed(e, "hazard"):
 		car.signals.hazard = not car.signals.hazard
 	elif _is_pressed(e, "refuel"):
-		if not repairs.act() and not closed_road.act():
+		if not assistance.act() and not closed_road.act():
 			fuel.act()
 	elif seat == 0 and e.is_action_pressed("mini_map"):
 		Settings.adjust("mini_map", not Settings.value("mini_map"))

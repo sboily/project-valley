@@ -11,18 +11,26 @@ uniform float metal = 0.5;  // 0: plain paint, 1: metallic
 uniform float dull = 0.0;  // 1: matt paint, without varnish
 #include "res://shaders/cabin.gdshaderinc"
 #include "res://shaders/dents.gdshaderinc"
+#include "res://shaders/flap.gdshaderinc"
 
 varying float high;
 varying vec3 local_pos;
+varying vec3 on_car;  // before any dent (m)
 
 void vertex() {
 	high = VERTEX.y;
 	local_pos = VERTEX;
+	on_car = (dent_part * vec4(VERTEX, 1.0)).xyz;
 	DENT(VERTEX, NORMAL);
 }
 
 void fragment() {
 	CLEAR_SLOT(local_pos, false)
+	bool cut;
+	float seam = flap_seam(on_car, cut);
+	if (cut) {
+		discard;
+	}
 	vec3 c = texture(color, UV).rgb;
 	float painted = smoothstep(0.03, 0.25, c.g);
 	if (FRONT_FACING) {
@@ -52,6 +60,9 @@ void fragment() {
 		SPECULAR = 0.2;
 		varnish = 0.0;
 	}
+	ALBEDO *= 1.0 - 0.94 * seam;
+	SPECULAR *= 1.0 - seam;
+	varnish *= 1.0 - seam;
 	AO = mix(0.4, 1.0, smoothstep(0.1, 0.45, high));
 	LIGHT_BY_SUN((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, 0.5);
 }

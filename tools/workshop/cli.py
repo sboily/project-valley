@@ -21,6 +21,7 @@ STEPS = {
     "street-lamps": ("workshop.road.street_lamps", "places of the lamps"),
     "walkways": ("workshop.walkways.build", "where people walk in the towns and villages"),
     "people": ("workshop.people.build", "passers-by and their motions"),
+    "rescuer": ("workshop.people.rescuer", "who brings a jerrycan with the breakdown lorry (part of the program)"),
     "ski-lifts": ("workshop.ski_lifts.build", "pylons, cables and stations of the ski lifts"),
     "ski-runs": ("workshop.ski_runs.build", "ski runs, routes of the skiers and snow guns"),
     "seasons": ("workshop.vegetation.seasons", "where leaves fall and where snow cannot reach"),

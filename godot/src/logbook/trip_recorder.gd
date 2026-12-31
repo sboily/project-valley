@@ -75,7 +75,7 @@ func _note_fuel(v: float, delta: float) -> void:
 	var car := player.car
 	if car.drivetrain.is_turning():
 		trip.litres += player.fuel.litres_per_hour(v) / 3600.0 * delta
-	var stranded := car.damage.broken_down() or player.fuel.factor() > 0.0 and player.fuel.broken_down()
+	var stranded := player.assistance.reason() != Assistance.NONE
 	if stranded and not _stranded:
 		trip.breakdowns += 1.0
 	_stranded = stranded

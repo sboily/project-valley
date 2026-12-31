@@ -25,12 +25,27 @@ class Mesh:
 
 
 class Figure:
-    def __init__(self, key):
+    def __init__(self, key, without=""):
+        """without: word in the name of a material; what is made of it is left out."""
         with np.load(EXTRACTED / f"{key}.npz") as arrays:
             self.arrays = {name: arrays[name] for name in arrays.files}
         self.skeleton = Skeleton.of(self.arrays)
         self.rest = np.array([self.skeleton.names.index(name) for name in BONES])
-        self.materials = [_kind(str(name)) for name in self.arrays["materials"]]
+        names = [str(name) for name in self.arrays["materials"]]
+        if without:
+            self._leave_out([rank for rank, name in enumerate(names) if without in name])
+            names = [name for name in names if without not in name]
+        self.materials = [_kind(name) for name in names]
+
+    def _leave_out(self, materials):
+        """The ranks of the other materials must come first."""
+        for level in range(LEVELS):
+            kept = ~np.isin(self.arrays[f"material{level}"], materials)
+            used, ranks = np.unique(self.arrays[f"triangles{level}"][kept], return_inverse=True)
+            self.arrays[f"material{level}"] = self.arrays[f"material{level}"][kept]
+            self.arrays[f"triangles{level}"] = ranks.reshape(-1, 3)
+            for name in ("vertices", "normals", "uv", "weights"):
+                self.arrays[f"{name}{level}"] = self.arrays[f"{name}{level}"][used]
 
     def meshes(self, relaxed):
         """relaxed: motion that shows how the fingers bend."""

@@ -65,7 +65,7 @@ Ctrl + Cmd + F et le bouton vert de la fenêtre agrandissent aussi l'image. Le j
 | Clignotant gauche, droit (encore une fois : éteint) | B, N | croix directionnelle gauche, droite, appui bref |
 | Feux de détresse | J | croix directionnelle haut, appui bref |
 | Avancer, reculer l'heure : dix minutes, ou en continu si on maintient | H, G | à choisir dans les réglages |
-| Faire le plein à une pompe, appeler l'assistance en panne sèche, appeler la dépanneuse, télécharger la suite avant une route fermée | E | B / rond |
+| Faire le plein à une pompe, appeler la dépanneuse (panne ou panne sèche), télécharger la suite avant une route fermée | E | B / rond |
 | Remettre sur la route, là où on l'a quittée et dans le sens où l'on roulait | R | croix directionnelle bas |
 | Afficher ou cacher la petite carte ronde | I | à choisir dans les réglages |
 | Carte | M | Select / Back |
@@ -316,8 +316,9 @@ pour qu'un trajet complet demande un arrêt ; Menu > Réglages > Conduite > « L
 
 Six stations-service : Vizille (km 18), l'entrée du Bourg-d'Oisans (km 48), La Grave (km 76,5), la sortie du Monêtier-les-Bains (km 102), Villeneuve (km 107) et Le Moulin Baron, juste avant Chantemerle (km 108).
 En venant de Grenoble elles sont à droite, sauf celle de Villeneuve. Elles sont sur la carte et dans la liste des départs.
-S'arrêter le long d'une pompe, appuyer sur E : le plein s'arrête seul, ou quand on rappuie, ou quand on accélère. Le voyant s'allume à 12 % ; sous 30 %, la station où aller s'affiche.
-En panne sèche, le moteur se coupe : une fois arrêté, E appelle l'assistance, qui apporte 10 litres. Chaque voiture garde son propre niveau d'une partie à l'autre.
+S'arrêter le long d'une pompe, d'un côté ou de l'autre, appuyer sur E : la trappe à essence s'ouvre, et le plein s'arrête seul, ou quand on rappuie,
+ou quand on accélère. Le voyant s'allume à 12 % ; sous 30 %, la station où aller s'affiche.
+En panne sèche, le moteur se coupe : une fois arrêté, E appelle la dépanneuse, qui apporte 10 litres (voir plus bas). Chaque voiture garde son propre niveau d'une partie à l'autre.
 Rien n'est à payer : les euros ne sont qu'affichés.
 
 ## Dégâts et dépannage
@@ -329,13 +330,18 @@ qui a souffert, en orange puis en rouge ; dans la vue intérieure, c'est un voya
 Menu > Réglages > Conduite > « Dégâts sur la voiture » : aucun, légers (il faut quatre ou cinq gros chocs pour arrêter le moteur) ou comme en vrai (un mur à 70 km/h suffit).
 La conduite accompagnée pardonne tout.
 
-**La dépanneuse** vient quand la voiture est en panne et qu'on appuie sur E, ou quand on veut : Menu > Appeler la dépanneuse, même du fond d'un ravin. Elle emmène la voiture
-au plus proche des onze garages, qui la répare et remplit au moins un quart du réservoir. Entrée (ou A, croix) passe les deux scènes. Les garages sont sur la carte :
+**La dépanneuse** vient quand la voiture est en panne, ou en panne sèche, et qu'on appuie sur E ; ou quand on veut : Menu > Appeler la dépanneuse, même du fond d'un ravin.
+Les feux de détresse s'allument d'eux-mêmes et l'écran dit quoi faire : laisser rouler jusqu'à un endroit sûr, puis appeler.
+
+- **Panne sèche** : la dépanneuse se gare derrière, gyrophares allumés. Quelqu'un en descend avec un jerrican, verse 10 litres dans le réservoir et salue ; on repart de là.
+- **Panne** : elle emmène la voiture au garage. Pareil si la voiture en panne sèche est sur le toit.
+
+Entrée (ou A, croix) passe les scènes. Le garage est le plus proche des onze ; il répare la voiture et remplit au moins un quart du réservoir. Ils sont sur la carte :
 Grenoble, Vizille, Séchilienne, Livet, Le Bourg-d'Oisans, Le Freney-d'Oisans, Villar-d'Arêne, Le Monêtier-les-Bains, Villeneuve, Saint-Chaffrey et Briançon. La facture n'est
 qu'affichée.
 
-En course et à deux, personne n'est emmené : une voiture en panne est réparée là où elle s'arrête, juste assez pour repartir. En course, cela coûte 12 secondes. À deux,
-Menu > Réparer les voitures les remet toutes les deux à neuf. Une course commence toujours avec une voiture en bon état.
+En course et à deux, la dépanneuse ne vient pas : une voiture en panne est réparée là où elle s'arrête, juste assez pour repartir, et le jerrican arrive tout seul.
+Cela prend 6 secondes, mais 12 pour une panne en course. À deux, Menu > Réparer les voitures les remet toutes les deux à neuf. Une course commence toujours avec une voiture en bon état.
 
 ## Carnet de route
 

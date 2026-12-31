@@ -1,7 +1,6 @@
 class_name DamageDisplay
 extends Control
-## The car seen from above, on the screen, once it has suffered: what is dented, broken or worn. And what to do when it no
-## longer runs.
+## The car seen from above, on the screen, once it has suffered: what is dented, broken or worn.
 
 const RHYTHM := 0.1  ## between two drawings (s)
 const CAR := Vector2(34.0, 74.0)  ## size on the screen (px)
@@ -17,18 +16,19 @@ const BONNET := Rect2(-0.32, -0.38, 0.64, 0.24)
 const GLASS := Rect2(-0.32, -0.12, 0.64, 0.11)
 const ROOF := Rect2(-0.32, 0.02, 0.64, 0.36)
 
-var _repairs: Repairs
+var _player: Player
 var _wait := 0.0
 
 
-func _init(repairs: Repairs) -> void:
-	_repairs = repairs
+func _init(player: Player) -> void:
+	_player = player
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
 
 func _process(delta: float) -> void:
-	visible = not _repairs.damage().is_new()
+	visible = not _player.car.damage.is_new()
 	_wait -= delta
 	if visible and _wait <= 0.0:
 		_wait = RHYTHM
@@ -36,16 +36,13 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if not _repairs.player.reads_dials():
+	if not _player.reads_dials():
 		_draw_car(Vector2(size.x - 28.0 - CAR.x / 2.0 - 8.0, size.y - 236.0))
-	var instruction := _repairs.instruction()
-	if not instruction.is_empty():
-		KeyPlate.draw(self, instruction[0], instruction[1])
 
 
 func _draw_car(center: Vector2) -> void:
-	var damage := _repairs.damage()
-	var car := _repairs.player.car
+	var car := _player.car
+	var damage := car.damage
 	var background := StyleBoxFlat.new()
 	background.bg_color = Color(0, 0, 0, 0.45)
 	background.set_corner_radius_all(6)

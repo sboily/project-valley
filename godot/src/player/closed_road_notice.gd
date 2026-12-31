@@ -79,7 +79,7 @@ func act() -> bool:
 
 ## Fuel and breakdowns come first.
 func _has_the_floor() -> bool:
-	return _player.fuel.instruction().is_empty() and _player.repairs.instruction().is_empty()
+	return _player.fuel.instruction().is_empty() and _player.assistance.reason() == Assistance.NONE
 
 
 ## What the driver must read: [key, text], or nothing.

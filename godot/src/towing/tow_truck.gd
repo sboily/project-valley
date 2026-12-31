@@ -20,7 +20,7 @@ const LORRY := 13  ## in TrafficModels.LIST: its cab serves
 const CAB_LENGTH := 1.66  ## m
 const TINT := Color(0.93, 0.47, 0.02)
 const PAINT := Color(0.85, 0.19, 0.002)  ## the same, linear
-const AMBER := Color(1.0, 0.32, 0.015)
+const AMBER := Color(1.0, 0.32, 0.015)  ## linear
 const FLASH := 0.72  ## of the beacons (s)
 const WINCH := Vector3(0, 0.30, -0.12)  ## on the deck, from the middle of its front edge (m)
 const STOP := 0.4  ## the nose of a car comes this close to that edge (m)
@@ -231,7 +231,7 @@ func _add_beacons() -> void:
 	_beacons.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_beacons)
 	_glow.position = Vector3(0, 3.0, 3.0)
-	_glow.light_color = AMBER
+	_glow.light_color = AMBER.linear_to_srgb()
 	_glow.omni_range = 16.0
 	_glow.light_specular = 0.3
 	add_child(_glow)

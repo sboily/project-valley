@@ -2,7 +2,7 @@ class_name Damage
 extends RefCounted
 ## What collisions have done to a player's car: dented bodywork, broken headlights, cracked windscreen, a car that pulls to
 ## one side, an engine that weakens, smokes and finally gives up. How much depends on the "damage" setting; assisted driving
-## forgives everything. Each car keeps its own damage until it is repaired (repairs.gd, towing.gd).
+## forgives everything. Each car keeps its own damage until it is repaired (assistance.gd, towing.gd).
 
 signal changed
 

@@ -33,6 +33,7 @@ TESTS=(
 	'TRAFFIC=2 PASSERS_BY=2 HOUR=11 people_and_cars'
 	'way_back'
 	'TRAFFIC=2 FUEL=1 towing'
+	'TRAFFIC=2 fuel_delivery'
 	'TRAFFIC=0 DAMAGE=2 FUEL=1 damage'
 	'TRAFFIC=0 FUEL=1 logbook'
 	'TRAFFIC=0 garages 0,1,2,3'

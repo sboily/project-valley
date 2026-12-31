@@ -14,6 +14,7 @@ var steering_column: Node3D  ## steering wheel in the cockpit, y axis
 var column_rest: Basis
 
 var reversing_lights: ReversingLights
+var flap: FuelFlap  ## of a player's car
 var _spec: Dictionary
 var _layer := 1
 var _paint: Paint
@@ -97,6 +98,11 @@ func _add_contact_shadow() -> void:
 
 ## Varnished paint of the body, in the colour chosen in the garage.
 func _varnished() -> ShaderMaterial:
+	return _painted()
+
+
+## The same without any picture of the bodywork.
+func _painted() -> ShaderMaterial:
 	var material := _shaded(preload("res://shaders/car_body.gdshader"))
 	_paint.apply(material)
 	_varnished_parts.append(material)
@@ -134,9 +140,19 @@ func let_bend() -> void:
 	_bending = Dents.materials_of(self, spared)
 
 
+## Fuel can be put into the car.
+func add_flap() -> void:
+	var bodywork := _varnished_parts.duplicate()
+	flap = FuelFlap.new(_spec, _painted(), bodywork, _layer)
+	add_child(flap)
+
+
+
 func show_damage(damage: Damage) -> void:
 	damage.dents.show_on(_bending, damage.broken_lamps)
 	_dents = damage.dents
+	if flap:
+		flap.follow(_dents)
 	if _plate_text != "":
 		_fix_plates()
 

@@ -125,7 +125,13 @@ func _build_body() -> void:
 	_build_cockpit()
 	if not rival:
 		_body.let_bend()
+		_body.add_flap()
 		_prepare_traces()
+
+
+## Where fuel goes in; players only.
+func fuel_flap() -> FuelFlap:
+	return _body.flap
 
 
 ## What a collision adds to the car: cracks on its windscreen, smoke from its engine.

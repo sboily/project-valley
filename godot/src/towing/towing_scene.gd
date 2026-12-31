@@ -1,11 +1,16 @@
 class_name TowingScene
 extends RefCounted
-## What the two scenes of a tow have in common: the car is not driven but moved by hand, its wheels on what is under
-## them, in front of a camera of their own. towing.gd plays them.
+## What the scenes with the breakdown lorry have in common: the car is not driven but moved by hand, its wheels on what is
+## under them, in front of a camera of their own. towing.gd plays them.
+
+const SEARCH := 60.0  ## a straight stretch of road is looked for as far as this (m)
+const STRIDE := 4.0  ## (m)
+const STRAIGHT := 0.06  ## a bend turns less than this over that stretch (rad)
 
 var time := 0.0  ## since it began (s)
 var humming := 0.0  ## pitch of the motor to be heard, 0: none
 var revving := 0.0  ## the same for the engine of the lorry
+var pouring := 0.0  ## and for the fuel that runs out of a jerrycan
 var thud := false  ## something has just locked; towing.gd takes it back
 var _world: World
 var _player: Player
@@ -21,6 +26,16 @@ func _init(world: World, player: Player) -> void:
 ## One physics step; true once it is over.
 func advance(_delta: float) -> bool:
 	return true
+
+
+## It is over in less than this (s).
+func ends_within(_delay: float) -> bool:
+	return false
+
+
+## The world has just been moved by this much under everything (m).
+func moved(_shift: Vector3) -> void:
+	pass
 
 
 ## Straight to its end.
@@ -39,6 +54,33 @@ func clear() -> void:
 
 
 # ------------------------------------------------------------------ setting things on the ground
+
+## The nearest place of this road, before or after, where it hardly turns over this length (m).
+func straight_stretch(place: Dictionary, length: float) -> Dictionary:
+	var road: Array[Dictionary] = [place]
+	for way: float in [1.0, -1.0]:
+		var here := place
+		for k in int((SEARCH + (length if way > 0.0 else 0.0)) / STRIDE):
+			var next := _world.network.nearest(here.position + here.heading * STRIDE * way, 5.0, true, here.heading)
+			if next.is_empty():
+				break
+			here = next
+			if way > 0.0:
+				road.append(here)
+			else:
+				road.push_front(here)
+	var ahead := int(length / STRIDE)
+	var from := road.find(place)
+	var best := place
+	var least := INF
+	for k in road.size() - ahead:
+		var bend := absf(road[k].heading.signed_angle_to(road[k + ahead].heading, Vector3.UP))
+		var cost := maxf(bend, STRAIGHT) + absf(k - from) * 0.0005  # as near as possible, once straight enough
+		if cost < least and _world.closures.is_open(road[k].position):
+			least = cost
+			best = road[k]
+	return best
+
 
 ## Height of the ground or of the floor under this place of the picture.
 func _ground(p: Vector3) -> float:

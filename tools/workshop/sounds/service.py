@@ -1,9 +1,10 @@
-"""Petrol station and starter: running pump, clicking nozzle, engine being started."""
+"""Petrol station, starter and jerrycan: running pump, clicking nozzle, engine being started, fuel being poured."""
 
 import numpy as np
 
 from workshop.sounds.synthesis import (
     RATE,
+    SHIPPED,
     at_loudness,
     at_peak,
     band,
@@ -14,6 +15,7 @@ from workshop.sounds.synthesis import (
     high_pass,
     length_of,
     low_pass,
+    pulses,
     slow_wave,
     whole_waves,
     write,
@@ -25,6 +27,7 @@ def write_service_sounds():
     write("pump", pump(random))
     write("clunk", nozzle(random), looped=False)
     write("starter", starter(random), looped=False)
+    write("pour", pour(np.random.default_rng(81)), folder=SHIPPED)
 
 
 def pump(random):
@@ -37,6 +40,25 @@ def pump(random):
     flow = filtered(random.standard_normal(length), band(1250, 700), low_pass(3600), high_pass(300))
     flow = flow * (0.8 + 0.4 * slow_wave(random, length, 2, 9))
     return at_loudness(motor / motor.std() + 0.5 * flow / flow.std(), -24)
+
+
+def pour(random):
+    """Air comes into the jerrycan by gulps while the fuel runs out."""
+    length = length_of(2.6)
+    gulps = 15
+    starts = (np.arange(gulps) + random.uniform(-0.18, 0.18, gulps)) * length / gulps
+    pitches = random.uniform(210, 300, gulps)
+    sound = np.zeros(length)
+    for start, pitch, strength in zip(starts, pitches, random.uniform(0.6, 1.0, gulps), strict=True):
+
+        def gulp(t, pitch=pitch):
+            rising = pitch * (t + 1.6 * t**2)
+            return np.sin(2 * np.pi * rising) * np.exp(-t / 0.045) * np.minimum(t / 0.008, 1)
+
+        sound += pulses(length, [start], [strength], gulp, 0.25)
+    flow = filtered(random.standard_normal(length), band(900, 600), low_pass(4000), high_pass(250))
+    flow = flow * (0.6 + 0.6 * slow_wave(random, length, 3, 9))
+    return at_loudness(filtered(sound / sound.std(), low_pass(1500)) + 0.45 * flow / flow.std(), -23)
 
 
 def nozzle(random):

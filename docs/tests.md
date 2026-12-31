@@ -60,9 +60,10 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/horn.gd -- 92` | horn and alarm of oncoming cars |
 | `GAME_TEST=1 TRAFFIC=0 DAMAGE=2 FUEL=1 Godot HEADLESS --script res://tests/damage.gd` | crashes at several speeds, what each setting leaves of them, tired engine, breakdown alone, together and in a race |
 | `GAME_TEST=1 TRAFFIC=0 FUEL=1 Godot HEADLESS --script res://tests/logbook.gd` | the logbook: what is counted, when a trip ends, its file read again (damaged ones included), its pages |
+| `GAME_TEST=1 TRAFFIC=2 Godot HEADLESS --script res://tests/fuel_delivery.gd` | out of fuel: the breakdown lorry brings a jerrycan; what happens with two players |
 | `GAME_TEST=1 TRAFFIC=2 FUEL=1 Godot HEADLESS --script res://tests/towing.gd` | the breakdown lorry, from the call to the way out of the garage |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/garages.gd -- 0,1,2` | these garages (0 to 10): on the ground, nothing in the way, a car gets out in both directions. With `measure` after the numbers, it prints what `garages.json` must hold |
-| `GAME_TEST=1 FUEL=2 Godot HEADLESS --script res://tests/fuel.gd` | the filling stations, out of fuel, assistance |
+| `GAME_TEST=1 FUEL=2 Godot HEADLESS --script res://tests/fuel.gd` | the filling stations, out of fuel |
 | `GAME_TEST=1 SEASON=2 TRAFFIC=0 Godot HEADLESS --script res://tests/snow.gd` | snow along the route, braking compared with summer |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/weather.gd` | overcast sky, rain, wet road and braking, puddles, fog, snowfall, shelters, weather that varies on the way |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/storm.gd` | lightning, thunder that comes later, pause, gentle flashes |

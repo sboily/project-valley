@@ -1,20 +1,23 @@
 class_name Towing
 extends Node3D
-## The breakdown lorry takes a car to the nearest garage (garages.gd), where it starts again as good as new. The player
-## watches two short scenes, on the road (tow_loading.gd) then at the garage (garage_exit.gd); between them the picture
-## is dark. "Accept" cuts them short.
+## The breakdown lorry. It takes a car to the nearest garage (garages.gd), where it starts again as good as new: the player
+## watches two short scenes, on the road (tow_loading.gd) then at the garage (garage_exit.gd), and the picture is dark
+## between them. A car that only lacks fuel stays where it is: someone brings a jerrycan (fuel_delivery.gd). "Accept" cuts
+## the scenes short.
 ##
 ## Only for someone who plays alone, outside a race: elsewhere nobody can be taken away from the others.
 
 signal repaired(player: Player)  ## the car leaves the garage
-signal paid(player: Player, amount: float)  ## its bill (€)
+signal paid(player: Player, amount: float)  ## what it costs (€)
 
-enum {IDLE, CALLED, LOADING, TRAVELLING, LEAVING}
+enum {IDLE, CALLED, LOADING, TRAVELLING, LEAVING, REFUELLING}
 
 const FADE := 3.2  ## of the dark, per second
+const ON_ITS_WHEELS := 0.7  ## the car leans less than this (cosine)
 const FUEL := 0.25  ## share of the tank that the garage makes sure of
 const HUM_VOLUME := 0.5
 const LORRY_VOLUME := 0.7
+const POUR_VOLUME := 0.9
 
 var stage := IDLE
 var _world: World
@@ -30,6 +33,7 @@ var _dark := 0.0
 var _hum: AudioStreamPlayer  ## winch, deck, gate
 var _thud: AudioStreamPlayer
 var _lorry: AudioStreamPlayer
+var _pour: AudioStreamPlayer
 
 
 func install(world: World) -> void:
@@ -46,9 +50,10 @@ func install(world: World) -> void:
 	_hum = _add_sound("pump")
 	_thud = _add_sound("clunk")
 	_lorry = _add_sound("truck_800_off")
+	_pour = _add_sound("pour")
 	world.recentred.connect(func(shift: Vector3) -> void:
-		if stage == LOADING:
-			(_scene as TowLoading).moved(shift))
+		if _scene:
+			_scene.moved(shift))
 
 
 func _add_sound(sound: String) -> AudioStreamPlayer:
@@ -59,7 +64,7 @@ func _add_sound(sound: String) -> AudioStreamPlayer:
 
 ## Everything stops before quitting, otherwise Godot reports sounds still playing.
 func _exit_tree() -> void:
-	for player: AudioStreamPlayer in [_hum, _thud, _lorry]:
+	for player: AudioStreamPlayer in [_hum, _thud, _lorry, _pour]:
 		if player:
 			player.stop()
 
@@ -73,7 +78,7 @@ func busy() -> bool:
 
 ## This car is moved by hand: neither gravity nor its driver has a say.
 func holds(car: Car) -> bool:
-	return stage in [LOADING, LEAVING] and car == _player.car
+	return stage in [LOADING, LEAVING, REFUELLING] and car == _player.car
 
 
 ## The camera shows a scene.
@@ -85,9 +90,15 @@ func film(camera: Camera, point: Vector3) -> void:
 	_scene.film(camera, point)
 
 
-## A garage can be reached, and nobody is left behind.
+## Nobody is left behind, and a garage can be reached; a car that only lacks fuel does not need one.
 func possible() -> bool:
-	return not _world.two_players() and not _world.race.active() and _world.garages.nearest(_world.world_position()) >= 0
+	if _world.two_players() or _world.race.active():
+		return false
+	return _only_lacks_fuel(_world.players[0]) or _world.garages.nearest(_world.world_position()) >= 0
+
+
+static func _only_lacks_fuel(player: Player) -> bool:
+	return player.assistance.reason() == Assistance.OUT_OF_FUEL and player.car.global_basis.y.y > ON_ITS_WHEELS
 
 
 func call_lorry(player: Player) -> void:
@@ -119,18 +130,20 @@ func _physics_process(delta: float) -> void:
 		LEAVING:
 			if _scene.advance(delta):
 				_hand_over()
+		REFUELLING:
+			if _scene.advance(delta):
+				_drive_on()
 
 
 func _process(delta: float) -> void:
-	var dark := stage in [CALLED, TRAVELLING]
-	if stage == LOADING:
-		dark = (_scene as TowLoading).ends_within(1.0 / FADE)
+	var dark := stage in [CALLED, TRAVELLING] or _scene != null and _scene.ends_within(1.0 / FADE)
 	_dark = move_toward(_dark, 1.0 if dark else 0.0, delta * FADE)
 	_veil.visible = _dark > 0.0
 	_veil.modulate.a = _dark
 	var quiet := 1.0 - _dark
 	Voice.hold(_hum, HUM_VOLUME * quiet if _scene and _scene.humming > 0.0 else 0.0, _scene.humming if _scene else 1.0)
 	Voice.hold(_lorry, LORRY_VOLUME * quiet if _scene and _scene.revving > 0.0 else 0.0, _scene.revving if _scene else 1.0)
+	Voice.hold(_pour, POUR_VOLUME * quiet if _scene and _scene.pouring > 0.0 else 0.0, _scene.pouring if _scene else 1.0)
 	if _scene and _scene.thud:
 		_scene.thud = false
 		_thud.play()
@@ -142,6 +155,9 @@ func _load() -> void:
 	var place := _player.way_back.find()
 	if place.is_empty():
 		place = _world.placement.on_route(_player.index)
+	if _only_lacks_fuel(_player):
+		_refuel(place)
+		return
 	_heading = place.heading
 	var n := _world.garages.nearest(place.position)
 	_shop = _world.garages.shops[n]
@@ -185,21 +201,47 @@ func _leave_garage() -> void:
 
 
 func _hand_over() -> void:
-	var car := _player.car
 	var speed := (_scene as GarageExit).speed
-	_drop_scene()
-	stage = IDLE
-	car.freeze = false
-	car.keyboard = _keyboard
-	car.reset_physics_interpolation()
-	car.launch_at(speed)
+	_give_back()
+	_player.car.launch_at(speed)
 	_player.way_back.reset()
 	_player.find_axis()
-	_player.hud.visible = not _world.menu.is_open
 	var news := tr("Garage of %s: the car is as good as new") % _town
 	if _bill > 0.0:
 		news += " " + tr("(repairs: €%s)") % L10n.number(roundf(_bill / 5.0) * 5.0, 0)
 	_player.camera.caption.announce(news)
+
+
+## The player drives again.
+func _give_back() -> void:
+	var car := _player.car
+	_drop_scene()
+	stage = IDLE
+	car.retained = false
+	car.freeze = false
+	car.keyboard = _keyboard
+	car.reset_physics_interpolation()
+	_player.hud.visible = not _world.menu.is_open
+
+
+# ------------------------------------------------------------------ out of fuel
+
+func _refuel(place: Dictionary) -> void:
+	stage = REFUELLING
+	_player.car.keyboard = false
+	_player.car.retained = false
+	_scene = FuelDelivery.new(_world, _player, place, self)
+	_player.camera.caption.announce(tr("%s: drive on straight away") % _skip_key())
+
+
+func _drive_on() -> void:
+	_give_back()
+	_player.camera.reposition()
+	_player.fuel.pour_jerrycan()
+	var price: float = Damage.BILL.towing + _player.fuel.jerrycan_price()
+	paid.emit(_player, price)
+	_player.camera.caption.announce(tr("%d litres of %s, and off you go (breakdown service: €%s)") % [
+		int(Fuel.BACKUP), tr(_player.fuel.fuel_type()), L10n.number(roundf(price), 0)])
 
 
 func _drop_scene() -> void:
@@ -224,6 +266,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		_travel()
 	elif stage == LEAVING:
 		_scene.skip()
+	elif stage == REFUELLING:
+		_dark = 1.0
+		_drive_on()
 	else:
 		return
 	get_viewport().set_input_as_handled()

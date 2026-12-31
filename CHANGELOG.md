@@ -16,14 +16,22 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 - Settings > Display > Smooth edges: one of the heaviest tasks of the graphics card can now be lightened.
 - Three kilometres before a road that is closed because its scenery is missing, the driver is told how far the barrier is. The key of the filling stations (E, or B on the
   gamepad) downloads what follows without stopping, and the barrier goes when it is there.
+- Out of fuel, the breakdown lorry stops behind the car, its beacons on: someone gets out with a jerrycan, pours it into the tank and waves goodbye.
+- Every car has a filler flap on each side, whose seam can be seen in the bodywork. It opens onto the filler neck when the jerrycan is poured and at the pumps, whose nozzle
+  now looks like one. The old truck has a cap on its tank.
 
 ### Changed
 
+- Running out of fuel and breaking down now work in the same way: hazard lights, the same key and the same menu entry to call the breakdown lorry, a scene that
+  can be cut short, a bill in the logbook. With two players, the jerrycan arrives by itself.
 - Low shadows have simpler edges, and are faster to draw.
-
 - The game window and startup log now show Project Valley and its version. Existing settings, logbooks and scenery packs stay in place.
 - The road out of Grenoble has new lighting, kerbs, barriers and signs. Lane arrows on the Rondeau bridge guide the turn towards Sisteron.
   The A480 exits for Comboire and Le Pont-de-Claix and the fork towards Vizille have separate direction signs and splitter markers.
+
+### Fixed
+
+- The beacons of the breakdown lorry light the road in amber, no longer in red.
 
 ## [0.12.0] - 2026-12-31
 

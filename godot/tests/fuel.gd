@@ -1,5 +1,5 @@
 extends "res://tests/support/game_test.gd"
-## Fuel: consumption, refill at each station, running dry and assistance, "never" setting.
+## Fuel: consumption, refill at each station, running dry and the breakdown lorry, "never" setting.
 ## GAME_TEST=1 FUEL=2 Godot --headless --audio-driver Dummy --path godot --fixed-fps 60 --script res://tests/fuel.gd --
 ## [FOLDER: screenshots, with a window]
 
@@ -55,6 +55,7 @@ func _hold_with_handbrake() -> void:
 
 func _full_throttle() -> void:
 	car.handbrake = 0.0
+	car.brake = 0.0
 	car.gas = 1.0
 
 
@@ -173,10 +174,10 @@ func _call_assistance() -> void:
 	await happens_within(10.0, func() -> bool: return _speed() < 0.3)
 	await photo("out_of_fuel")
 	await _press_fuel_key()
+	verify("the key calls the breakdown lorry", world.towing.busy())
+	await happens_within(20.0, func() -> bool: return not world.towing.busy())
 	await steps(120)
-	var waited: bool = fuel.state == fuel.WAITING
-	await steps(560)
-	verify("the assistance brings 10 litres and the engine starts again", waited and absf(fuel.litres - fuel.BACKUP) < 0.2 and car.drivetrain.running)
+	verify("which brings 10 litres, and the engine starts again", absf(fuel.litres - fuel.BACKUP) < 0.2 and car.drivetrain.running)
 
 
 func _drive_for_nothing() -> void:

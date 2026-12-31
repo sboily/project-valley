@@ -63,3 +63,12 @@ MOVES = [
 UMBRELLA = Move("umbrella_idle_01", every=4)
 # the same with an umbrella, for rainy days: the left arm of UMBRELLA on the body of another motion
 SHELTERED = [MOVES[0], MOVES[3]]
+
+# the person who comes with the breakdown lorry (rescuer.py), without their helmet, and what their motions are made from
+RESCUER = Figure("Professions/Construction_Male_07", True)
+RESCUER_MOVES = [
+    Move("walk_neutral", travels=True),
+    Move("idle_neutral_01", every=4),
+    Move("wave_01", every=2),
+    Move("hold_bag_idle", every=4),
+]

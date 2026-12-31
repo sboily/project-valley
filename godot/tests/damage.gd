@@ -182,9 +182,9 @@ func _break_down_alone() -> void:
 	car.hold_still()
 	car.keyboard = true
 	await _crash(90.0)
-	await happens_within(5.0, func() -> bool: return player.repairs.is_stopped())
+	await happens_within(5.0, func() -> bool: return player.assistance.is_stopped())
 	verify("breakdown: the hazard lights flash", car.signals.hazard)
-	verify("the screen says what to do: %s" % [player.repairs.instruction()], "breakdown lorry" in player.repairs.instruction()[1])
+	verify("the screen says what to do: %s" % [player.assistance.instruction()], "breakdown lorry" in player.assistance.instruction()[1])
 	verify("it does not talk about fuel meanwhile", player.fuel.instruction().is_empty())
 	await photo("breakdown")
 	await gestures.tap_key(KEY_E)
@@ -208,7 +208,7 @@ func _break_down_together() -> void:
 	var other: Node = world.players[1]
 	other.car.damage.wear = 1.0
 	await seconds(1.0)
-	verify("two players: nobody is towed, %s" % [other.repairs.instruction()], "on the spot" in other.repairs.instruction()[1])
+	verify("two players: nobody is towed, %s" % [other.assistance.instruction()], "on the spot" in other.assistance.instruction()[1])
 	await photo("together")
 	verify("the car is repaired where it is", await happens_within(8.0, func() -> bool: return not other.car.damage.broken_down()))
 	verify("it runs, but it is not new", other.car.drivetrain.is_turning() and not other.car.damage.is_new())
@@ -230,7 +230,7 @@ func _break_down_in_a_race() -> void:
 	car.damage.wear = 1.0
 	var start: float = world.race.stopwatch
 	await steps(3)
-	verify("a breakdown in a race: %s" % [player.repairs.instruction()], "on the spot" in player.repairs.instruction()[1])
+	verify("a breakdown in a race: %s" % [player.assistance.instruction()], "on the spot" in player.assistance.instruction()[1])
 	await happens_within(20.0, func() -> bool: return not car.damage.broken_down())
 	var lost: float = world.race.stopwatch - start
 	verify("it costs %.1f s" % lost, lost > 11.0 and lost < 13.5)

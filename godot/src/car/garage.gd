@@ -10,8 +10,9 @@ extends RefCounted
 ## - curve: torque = a + b·x + c·x² with engine speed (x = 1 at the maximum); traction: share of the torque sent to the
 ## front wheels;
 ## - spring: stiffness of the suspension for its weight, relative to the first car; terrain: grip left on grass;
-## - tank (L), fuel_type, consumption: litres per 100 km over the whole route; flap: where the nozzle goes, left or
-## right side;
+## - tank (L), fuel_type, consumption: litres per 100 km over the whole route; flap: middle of the filler
+## flap on the left side, the other one faces it; flap_faces: how much the bodywork faces backwards and upwards there (degrees);
+## bare_tank: it can be seen, and has a cap instead of a flap;
 ## - tint, tint_2: colour of the paint, and player 2's when both picked the same car;
 ## - head: eye of the driver; style, cluster: drawing of the gauges (gauges.gd) and size of their picture; cabin, body:
 ## what the cockpit replaces (cabin.gdshaderinc);
@@ -33,7 +34,7 @@ const MODELS: Array[Dictionary] = [
 		radii = Vector2(0.385, 0.385), track_width = 0.98, axles = Vector2(1.486, -1.314), middle = 0.22, half_size = Vector2(0.98, 2.3),
 		impacts = [[Vector3(1.96, 0.66, 4.2), Vector3(0, 0.62, 0.22)], [Vector3(1.4, 0.3, 1.9), Vector3(0, 1.0, 0)]],
 		plates = [Vector3(0.44, 2.425, 0), Vector3(0.42, 1.945, 0)],
-		tank = 60.0, fuel_type = "SP98", consumption = 12.0, flap = Vector3(0.93, 0.8, -1.02),
+		tank = 60.0, fuel_type = "SP98", consumption = 12.0, flap = Vector3(1.076, 0.76, -0.77), flap_faces = Vector2(-1.6, 5),
 		turn_signals = [Vector3(0.71, 0.665, 2.18), Vector3(0.83, 0.80, -1.90)], lenses = [Vector2(0.09, 0.045), Vector2(0.13, 0.011)],
 		reversing = [Vector3(0.50, 0.40, -1.915), Vector2(0.075, 0.016), Vector2(5, -8)],
 		head = Vector3(0, 0.965, 0.33), headlights = Vector3(0.64, 0.66, 2.25), setback = 6.4, look_height = 1.05, sound = "six",
@@ -46,7 +47,7 @@ const MODELS: Array[Dictionary] = [
 		radii = Vector2(0.334, 0.35), track_width = 0.80, axles = Vector2(1.165, -1.245), middle = 0.035, half_size = Vector2(1.0, 2.13),
 		impacts = [[Vector3(1.96, 0.62, 4.1), Vector3(0, 0.55, 0.03)], [Vector3(1.25, 0.3, 1.7), Vector3(0, 0.97, -0.2)]],
 		plates = [Vector3(0.335, 1.995, 0), Vector3(0.46, 2.02, 0)],
-		tank = 85.0, fuel_type = "SP98", consumption = 20.0, flap = Vector3(0.95, 0.76, -0.85),
+		tank = 85.0, fuel_type = "SP98", consumption = 20.0, flap = Vector3(0.977, 0.585, -0.74), flap_faces = Vector2(-5.6, 7.5),
 		turn_signals = [Vector3(0.585, 0.565, 1.88), Vector3(0.70, 0.785, -1.86)], lenses = [Vector2(0.05, 0.05), Vector2(0.065, 0.03)],
 		reversing = [Vector3(0.62, 0.655, -1.848), Vector2(0.06, 0.016), Vector2(21, 14)],
 		head = Vector3(0.36, 0.955, 0.0), headlights = Vector3(0.52, 0.53, 1.95), setback = 6.2, look_height = 0.95, sound = "v12",
@@ -59,7 +60,7 @@ const MODELS: Array[Dictionary] = [
 		radii = Vector2(0.33, 0.33), track_width = 0.83, axles = Vector2(1.545, -1.17), middle = 0.14, half_size = Vector2(0.97, 2.37),
 		impacts = [[Vector3(1.9, 0.68, 4.55), Vector3(0, 0.60, 0.14)], [Vector3(1.3, 0.35, 1.9), Vector3(0, 1.08, -0.25)]],
 		plates = [Vector3(0.48, 2.35, 0), Vector3(0.68, 2.115, 0)],
-		tank = 65.0, fuel_type = "SP98", consumption = 15.0, flap = Vector3(0.88, 0.84, -1.05),
+		tank = 65.0, fuel_type = "SP98", consumption = 15.0, flap = Vector3(0.859, 0.67, -0.62), flap_faces = Vector2(-5.3, 7.5),
 		turn_signals = [Vector3(0.625, 0.575, 2.08), Vector3(0.62, 0.78, -2.00)], lenses = [Vector2(0.035, 0.045), Vector2.ZERO],
 		reversing = [Vector3(0.50, 0.735, -2.054), Vector2(0.05, 0.02), Vector2(24, 2)],
 		head = Vector3(0.37, 1.055, 0.03), headlights = Vector3(0.56, 0.58, 2.11), setback = 6.6, look_height = 1.05, sound = "eight",
@@ -72,7 +73,7 @@ const MODELS: Array[Dictionary] = [
 		radii = Vector2(0.33, 0.33), track_width = 0.80, axles = Vector2(1.262, -1.336), middle = 0.045, half_size = Vector2(0.93, 2.2),
 		impacts = [[Vector3(1.84, 0.7, 4.25), Vector3(0, 0.66, 0.04)], [Vector3(1.35, 0.45, 2.3), Vector3(0, 1.22, -0.35)]],
 		plates = [Vector3(0.53, 2.24, 0), Vector3(0.78, 2.098, 0)],
-		tank = 50.0, fuel_type = "SP95-E10", consumption = 11.5, flap = Vector3(0.88, 0.86, -1.25),
+		tank = 50.0, fuel_type = "SP95-E10", consumption = 11.5, flap = Vector3(0.846, 0.89, -1.5), flap_faces = Vector2(3.5, 28),
 		turn_signals = [Vector3(0.68, 0.73, 1.88), Vector3(0.70, 0.94, -1.90)], lenses = [Vector2(0.04, 0.055), Vector2.ZERO],
 		reversing = [Vector3(0.60, 0.90, -1.986), Vector2(0.04, 0.02), Vector2(22, 1)],
 		head = Vector3(0.37, 1.185, -0.08), headlights = Vector3(0.55, 0.69, 1.98), setback = 6.4, look_height = 1.1, sound = "four",
@@ -85,7 +86,7 @@ const MODELS: Array[Dictionary] = [
 		radii = Vector2(0.415, 0.415), track_width = 0.80, axles = Vector2(1.315, -1.215), middle = 0.025, half_size = Vector2(0.97, 2.24),
 		impacts = [[Vector3(1.9, 0.72, 4.35), Vector3(0, 0.84, 0.02)], [Vector3(1.4, 0.5, 2.7), Vector3(0, 1.42, -0.35)]],
 		plates = [Vector3(0.6, 2.222, 0), Vector3(0.88, 2.06, 0)],
-		tank = 80.0, fuel_type = "Diesel", consumption = 11.5, flap = Vector3(0.9, 1.06, -1.2),
+		tank = 80.0, fuel_type = "Diesel", consumption = 11.5, flap = Vector3(0.832, 1.08, -1.49), flap_faces = Vector2(4.1, 15.4),
 		turn_signals = [Vector3(0.85, 0.85, 1.93), Vector3(0.76, 0.97, -1.95)], lenses = [Vector2.ZERO, Vector2.ZERO],
 		reversing = [Vector3(0.44, 0.70, -2.097), Vector2(0.05, 0.022), Vector2(9, -2)],
 		shades = {wheel = 0.42, interior = 0.42}, head = Vector3(0.37, 1.345, -0.02), headlights = Vector3(0.55, 0.82, 2.14), setback = 6.9, look_height = 1.25, sound = "diesel",
@@ -98,7 +99,7 @@ const MODELS: Array[Dictionary] = [
 		radii = Vector2(0.495, 0.495), track_width = 0.88, axles = Vector2(1.265, -2.53), middle = -0.735, half_size = Vector2(1.12, 2.92),
 		impacts = [[Vector3(2.0, 0.95, 1.9), Vector3(0, 0.98, 1.15)], [Vector3(1.75, 1.6, 1.3), Vector3(0, 1.35, 0.15)], [Vector3(2.26, 1.05, 3.05), Vector3(0, 1.32, -1.95)]],
 		plates = [Vector3(0.58, 2.095, 0), Vector3(0.83, 3.68, 0)],
-		tank = 120.0, fuel_type = "Diesel", consumption = 26.0, flap = Vector3(0.95, 0.95, -0.55),
+		tank = 120.0, bare_tank = true, fuel_type = "Diesel", consumption = 26.0, flap = Vector3(0.885, 0.795, -0.76), flap_faces = Vector2(0, 45),
 		turn_signals = [Vector3(0.90, 1.13, 1.56), Vector3(0.72, 1.04, -3.49)], lenses = [Vector2.ZERO, Vector2.ZERO],
 		reversing = [Vector3(0.614, 1.04, -3.49), Vector2(0.046, 0.046), Vector2.ZERO],
 		head = Vector3(0.39, 1.83, -0.10), headlights = Vector3(0.70, 1.05, 1.92), setback = 8.8, look_height = 1.55, sound = "truck",

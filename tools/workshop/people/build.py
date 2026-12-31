@@ -39,7 +39,7 @@ def main():
                 motions=_describe(figure, motions, poses),
             )
         )
-        meshes += [_bytes_of(mesh) for mesh in levels]
+        meshes += [bytes_of(mesh) for mesh in levels]
         carried += [pose.astype("<f2").tobytes() for pose in poses]
         write_sheet(cast)
     (FOLDER / "people.bin").write_bytes(b"".join(meshes + carried))
@@ -69,7 +69,7 @@ def _describe(figure, motions, poses):
     return found
 
 
-def _bytes_of(mesh):
+def bytes_of(mesh):
     streams = [mesh.vertices, mesh.normals, mesh.uv, mesh.bones, mesh.weights, mesh.triangles]
     return b"".join(stream.tobytes() for stream in streams)
 

@@ -70,7 +70,7 @@ They can all be changed in Menu > Settings > Controls.
 | Left, right turn signal (again: off) | B, N | D-pad left, right, short press |
 | Hazard lights | J | D-pad up, short press |
 | Time forward, back: ten minutes, or continuously when held | H, G | to be chosen in the settings |
-| Fill up at a pump, call for assistance when out of fuel, call the breakdown lorry, download what follows before a closed road | E | B / circle |
+| Fill up at a pump, call the breakdown lorry (broken down or out of fuel), download what follows before a closed road | E | B / circle |
 | Back on the road, where you left it and the way you were going | R | D-pad down |
 | Show or hide the small round map | I | to be chosen in the settings |
 | Map | M | Select / Back |
@@ -273,7 +273,8 @@ The gauge is above the speed, with the litres and the kilometres left. Consumpti
 default the tank empties four times faster than in reality; Settings > Driving changes that. There are six filling stations: Vizille
 (km 18), Le Bourg-d'Oisans (km 48), La Grave (km 76.5), Le Monêtier-les-Bains (km 102), Villeneuve (km 107) and Le Moulin
 Baron, just before Chantemerle (km 108). Coming from Grenoble they are on the right, except the one in Villeneuve. Stop next to a pump
-and press E. Out of fuel, E calls for assistance, which brings 10 litres.
+and press E. Out of fuel, E calls the breakdown
+lorry, which brings 10 litres (see below).
 
 ## Damage and breakdowns
 
@@ -284,13 +285,19 @@ right of the picture, shows what has suffered: orange, then red. In the inside v
 Settings > Driving > Damage to the car: none, light (it takes four or five hard crashes to stop the engine), or as in real life, where a wall at
 70 km/h is enough. Assisted driving forgives everything.
 
-**The breakdown lorry** comes when the car has broken down and E is pressed, or whenever you like: Menu > Call the breakdown lorry, out of a ravine too. It
-takes the car to the nearest of the eleven garages, which repairs it and makes sure that a quarter of the tank is full. Enter (or A, cross) cuts
-the two scenes short. The garages are on the map: Grenoble, Vizille, Séchilienne, Livet, Le Bourg-d'Oisans, Le Freney-d'Oisans, Villar-d'Arêne, Le
+**The breakdown lorry** comes when the car has broken down or run out of fuel and E is pressed, or whenever you like: Menu > Call the breakdown lorry, out
+of a ravine too. The hazard lights go on by themselves and the screen says what to do: coast to a safe place, then call.
+
+- **Out of fuel**: the lorry stops behind the car, its beacons on. Someone gets out with a jerrycan, pours 10 litres into the tank and waves goodbye; the car
+  drives on from there.
+- **Broken down**: the lorry takes the car to a garage. So it does when a car without fuel lies on its roof.
+
+Enter (or A, cross) cuts the scenes short. The garage is the nearest of eleven; it repairs the car and makes sure that a quarter of the tank is full.
+They are on the map: Grenoble, Vizille, Séchilienne, Livet, Le Bourg-d'Oisans, Le Freney-d'Oisans, Villar-d'Arêne, Le
 Monêtier-les-Bains, Villeneuve, Saint-Chaffrey and Briançon.
 
-In a race, and with two players, nobody is towed away. A car that has broken down is repaired where it stops, enough to go on: that takes 12 seconds in a
-race. With two players, Menu > Repair the cars makes both as good as new. A race always starts with a car in good condition.
+In a race, and with two players, the lorry does not come. A car that has broken down is repaired where it stops, enough to go on, and a jerrycan arrives by
+itself: that takes 6 seconds, but 12 for a breakdown in a race. With two players, Menu > Repair the cars makes both as good as new. A race always starts with a car in good condition.
 
 ## Logbook
 

@@ -745,8 +745,8 @@ msgid "Hazard lights"
 msgstr "Feux de détresse"
 
 #: settings.gd
-msgid "Refuel, call for assistance"
-msgstr "Faire le plein, appeler l'assistance"
+msgid "Refuel, call the breakdown lorry"
+msgstr "Faire le plein, appeler la dépanneuse"
 
 #: settings.gd
 msgid "Back on the road"
@@ -1485,18 +1485,18 @@ msgid "Stop, or accelerate to drive off"
 msgstr "Arrêter, ou accélérer pour repartir"
 
 #: fuel.gd
-msgid "Assistance is on its way with a jerrycan…"
-msgstr "L'assistance arrive avec un jerrican…"
-
-#: fuel.gd
 msgid "Fill up with %s"
 msgstr "Faire le plein de %s"
 
-#: fuel.gd
-msgid "Out of fuel: call for assistance (%d litres)"
-msgstr "Panne sèche : appeler l'assistance (%d litres)"
+#: assistance.gd
+msgid "Out of fuel: call the breakdown lorry (%d litres)"
+msgstr "Panne sèche : appeler la dépanneuse (%d litres)"
 
-#: fuel.gd
+#: assistance.gd
+msgid "A jerrycan is on its way: %d s"
+msgstr "Un jerrican arrive : %d s"
+
+#: assistance.gd
 msgid "Out of fuel: coast to a safe place"
 msgstr "Panne sèche : laissez rouler jusqu'à un endroit sûr"
 
@@ -2049,6 +2049,14 @@ msgid "%s: straight to the garage"
 msgstr "%s : aller directement au garage"
 
 #: towing.gd
+msgid "%s: drive on straight away"
+msgstr "%s : repartir tout de suite"
+
+#: towing.gd
+msgid "%d litres of %s, and off you go (breakdown service: €%s)"
+msgstr "%d litres de %s, et c'est reparti (dépannage : %s €)"
+
+#: towing.gd
 msgid "On the way to the garage of %s"
 msgstr "En route vers le garage : %s"
 
@@ -2072,15 +2080,15 @@ msgstr "Légers"
 msgid "Repair the cars"
 msgstr "Réparer les voitures"
 
-#: repairs.gd
+#: assistance.gd
 msgid "Breakdown: coast to a safe place"
 msgstr "Panne : laissez rouler jusqu'à un endroit sûr"
 
-#: repairs.gd
+#: assistance.gd
 msgid "Breakdown: call the breakdown lorry"
 msgstr "Panne : appeler la dépanneuse"
 
-#: repairs.gd
+#: assistance.gd
 msgid "Repair on the spot: %d s"
 msgstr "Réparation sur place : %d s"
 

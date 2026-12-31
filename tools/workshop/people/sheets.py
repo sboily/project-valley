@@ -14,10 +14,9 @@ WIDTH, HEIGHT = 1536, 1024
 FILES = {BODY: "body_color", HEAD: "head_color", HAIR: "opacity_color"}
 
 
-def write_sheet(figure):
-    """figure: cast.Figure."""
+def write_sheet(figure, file=None):
+    """figure: cast.Figure. file: in the folder of the passers-by, if not given."""
     folder = SOURCE / "Avatars" / figure.name / "Textures"
-    FOLDER.mkdir(exist_ok=True)
     colour = np.zeros((HEIGHT, WIDTH, 4), "u1")
     colour[..., 3] = 255
     for kind, what in FILES.items():
@@ -27,7 +26,7 @@ def write_sheet(figure):
         x, y, width, height = _square(kind)
         small = cv2.resize(picture, (width, height), interpolation=cv2.INTER_AREA)
         colour[y : y + height, x : x + width, : small.shape[2]] = _spread(small)
-    file = FOLDER / f"{figure.key.lower()}.png"
+    file = file or FOLDER / f"{figure.key.lower()}.png"
     Image.fromarray(colour).save(file)
     godot_import.compressed_texture(file)
 
