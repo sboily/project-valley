@@ -227,7 +227,7 @@ func retire(racer: Racer) -> void:
 	var car := racer.car
 	car.collision_mask = Car.GROUND_LAYER
 	car.collision_layer = 0
-	if racer.gliding:
+	if racer.gliding and racer.distance > FAR:  # in a crowd, one can be gliding close to a player
 		racer.gone = true
 		car.hide()
 		car.process_mode = Node.PROCESS_MODE_DISABLED

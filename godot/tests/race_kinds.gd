@@ -166,6 +166,23 @@ func _pass_a_checkpoint(gate: int) -> void:
 		racing == rules.places[gate] and not _racer().out and _out().all(func(one: Variant) -> bool: return one.gates <= gate and one.rank > racing))
 
 
+## An opponent who is out leaves the road once nobody can see them go, even one without a real car, in a crowd.
+func _check_who_vanishes() -> void:
+	var one: Variant = _out().filter(func(x: Variant) -> bool: return x != _racer())[0]
+	var before: Array = [one.gliding, one.distance]
+	one.gliding = true
+	one.gone = false
+	one.car.show()
+	one.distance = 60.0
+	race.opponents.retire(one)
+	verify("an opponent who is out does not vanish in front of the player", one.car.visible and not one.gone)
+	one.distance = 400.0
+	race.opponents.retire(one)
+	verify("but further away", one.gone and not one.car.visible)
+	one.gliding = before[0]
+	one.distance = before[1]
+
+
 ## Player 1 stays behind: out at the first checkpoint, then the results, without waiting for the end.
 func _go_out() -> void:
 	await _start(1)
@@ -177,6 +194,7 @@ func _go_out() -> void:
 	verify("the player is out", await happens_within(60.0, func() -> bool: return _racer().out))
 	verify("out, last, and told so: %s, %s" % _racer().news, _racer().rank == CARS and _racer().news[0] != "" and not _racer().car.keyboard)
 	await photo("elimination_out")
+	_check_who_vanishes()
 	verify("the results come without waiting for the others", await _until_results(8.0))
 	await photo("elimination_out_results")
 	verify("no best time, one point", not settings.records.has("monetier+elimination") and race.gains["Player 1"] == 1)
