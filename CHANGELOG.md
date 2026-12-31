@@ -5,6 +5,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-31
+
 ### Added
 
 - A skippable opening sequence for the holiday drive from Grenoble to Serre Chevalier, filmed in the game with the chosen car.
@@ -38,7 +40,6 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 - The opposite carriageway no longer intrudes into the left lane on the A480. The road markings follow the median and stay off the banks under the next overpass.
 - Zebra crossings from Grenoble to Péage-de-Vizille now span both directions of traffic and the adjoining service lanes. Paved paths link the stripes across planted medians.
-
 - The car parks that a bank or a wall crosses, such as the one of the hospital of Briançon, no longer climb it like a ramp: about 80 of them, from Grenoble to
   Briançon, are now flat, and stop at the foot or at the top of the slope.
 - The lines of the parking bays no longer shoot up into the air at the edge of some car parks.

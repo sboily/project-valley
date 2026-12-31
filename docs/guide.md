@@ -29,7 +29,7 @@ scenery is used once the game has restarted: the button of the scenery page does
 
 **Which version do I have?** Open Settings and controls > About to see the installed version, the credits and the licences.
 The version also appears at the bottom right of the home, pause and scenery screens and in the window title. Include the full number,
-such as "Version 0.11.0, scenery 14", when you report a problem.
+such as "Version 0.12.0, scenery 15", when you report a problem.
 
 ## Controls
 
