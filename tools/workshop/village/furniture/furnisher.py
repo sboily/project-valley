@@ -64,7 +64,8 @@ class Furnisher:
         streets = shapely.intersection(surfaces.streets, near).buffer(0.25)
         houses = shapely.union_all([p for p in footprints if p.distance(self.road.line) < 60]).buffer(0.15)
         self.taken = shapely.union_all([streets, houses])
-        self.taken_or_road = shapely.union_all([self.taken, shapely.intersection(surfaces.main_road, near)])
+        self.main_road = shapely.intersection(surfaces.main_road, near)
+        self.taken_or_road = shapely.union_all([self.taken, self.main_road])
         self.ground = PavedGround(route, surfaces, streets)
         self.pieces, self.stations = [], []
         self.message_boards = []  # Spots
@@ -188,7 +189,10 @@ class Furnisher:
                 self.say(f"   warning: no room for {kind} {values[:2]}")
                 return
         spot = self._spot(centre, heading, float(self.route.ground(centre[:1], centre[1:])[0]))
-        spot.mesh.obstacles = spot.obstacles(STREET_OBJECTS[kind](spot, values[3:], self.rng))
+        boxes = STREET_OBJECTS[kind](spot, values[3:], self.rng)
+        spot.mesh.obstacles = spot.obstacles(boxes)
+        if any(shapely.contains_xy(self.main_road, *np.transpose(spot.corners(box))).any() for box in boxes):
+            self.say(f"   warning: {kind} {values[:2]} stands on the main road")
         if kind == "message_board":
             self.message_boards.append(spot)
         self._add(centre, spot.mesh)
