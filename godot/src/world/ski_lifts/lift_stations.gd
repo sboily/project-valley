@@ -6,6 +6,8 @@ const UNDER := 1.3  ## the covers begin this far under the cable (m)
 const MOUTH := 1.5  ## room on each side of the cables, where the cabins come in (m)
 const BURIED := 1.5  ## m
 const ARCH := 8  ## facets on each side of a vault
+const RIB := 1.1  ## between two folds of the metal of a vault (m)
+const FRAME := 0.28  ## around the glazed ends (m)
 const BAY := 5.0  ## between two posts of a hall (m)
 const WINDOWS := Vector2(1.5, 3.4)  ## height of a row, and from one to the next (m)
 const HUT := Vector3(2.4, 2.5, 2.6)  ## for the operator (m)
@@ -65,7 +67,10 @@ static func _covered(shapes: PaintedShapes, at: Transform3D, colour: Color, size
 		# right side, then the left one
 		shapes.polygon([at * Vector3(from[0], from[1], z), at * Vector3(from[0], from[1], -z), at * Vector3(to[0], to[1], -z), at * Vector3(to[0], to[1], z)])
 		shapes.polygon([at * Vector3(-from[0], from[1], -z), at * Vector3(-from[0], from[1], z), at * Vector3(-to[0], to[1], z), at * Vector3(-to[0], to[1], -z)])
-	_ends(shapes, at, colour, size, profile)
+	_ends(shapes, at, colour, size, profile, station.has("trim"))
+	if station.has("trim"):
+		_frame(shapes.use(Color(station.trim[0], station.trim[1], station.trim[2]), 0.1, 0.4), at, size, profile)
+		_fold(shapes.use(colour * 0.8, 0.25, 0.42), at, size, profile)
 	if station.style in ["hall", "glazed"]:
 		shapes.glass()
 		for band in _bands(size.y, cable):
@@ -110,7 +115,7 @@ static func _bands(top: float, cable: float) -> Array[Vector2]:
 	return bands
 
 
-static func _ends(shapes: PaintedShapes, at: Transform3D, colour: Color, size: Vector3, profile: Array[Array]) -> void:
+static func _ends(shapes: PaintedShapes, at: Transform3D, colour: Color, size: Vector3, profile: Array[Array], glazed: bool) -> void:
 	var right: PackedVector3Array = []
 	var left: PackedVector3Array = []
 	for point in profile:
@@ -118,7 +123,10 @@ static func _ends(shapes: PaintedShapes, at: Transform3D, colour: Color, size: V
 		left.append(Vector3(-point[0], point[1], 0))
 	left.reverse()
 	var outline := right + left.slice(1)
-	shapes.use(colour * 0.92, 0.25, 0.45)
+	if glazed:
+		shapes.glass()
+	else:
+		shapes.use(colour * 0.92, 0.25, 0.45)
 	var z := Vector3(0, 0, size.z / 2)
 	var near: PackedVector3Array = []
 	var far: PackedVector3Array = []
@@ -128,6 +136,33 @@ static func _ends(shapes: PaintedShapes, at: Transform3D, colour: Color, size: V
 	near.reverse()
 	shapes.polygon(far)
 	shapes.polygon(near)
+
+
+## Frames around both ends, with their bars, and a band along each side.
+static func _frame(shapes: PaintedShapes, at: Transform3D, size: Vector3, profile: Array[Array]) -> void:
+	for side: float in [-1.0, 1.0]:
+		for end: float in [-0.5, 0.5]:
+			var arch: PackedVector3Array = []
+			for point in profile:
+				arch.append(at * Vector3(side * point[0], point[1], end * size.z))
+			shapes.rod(arch, FRAME)
+			shapes.rod([at * Vector3(0, profile[0][1], end * size.z), arch[2]], FRAME * 0.5)
+		var edge := Vector3(side * profile[2][0], profile[2][1], 0)
+		shapes.box(at * edge, Vector3(FRAME, FRAME * 2.2, size.z), at.basis)
+	for end: float in [-0.5, 0.5]:
+		shapes.rod([at * Vector3(-size.x / 2, profile[0][1], end * size.z), at * Vector3(size.x / 2, profile[0][1], end * size.z)], FRAME)
+		shapes.rod([at * Vector3(0, profile[0][1], end * size.z), at * Vector3(0, size.y, end * size.z)], FRAME * 0.5)
+
+
+## The metal of the vault is folded: one rib after another, above the band.
+static func _fold(shapes: PaintedShapes, at: Transform3D, size: Vector3, profile: Array[Array]) -> void:
+	for k in range(1, int(size.z / RIB)):
+		var z := k * RIB - size.z / 2
+		for side: float in [-1.0, 1.0]:
+			var rib: PackedVector3Array = []
+			for point in profile.slice(2):
+				rib.append(at * Vector3(side * point[0], point[1], z))
+			shapes.rod(rib, 0.07, 3)
 
 
 ## Posts all around, which break up its walls.

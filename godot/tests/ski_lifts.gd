@@ -26,6 +26,7 @@ func run() -> void:
 	await wait_for_scenery()
 	for title in NEARBY:
 		_check_the_line(title, _named(title))
+	_check_the_colours()
 	await _check_the_hours()
 	await _check_the_seasons()
 
@@ -61,6 +62,14 @@ func _check_the_line(title: String, lift: Node3D) -> void:
 			looked_at += 1
 			standing += int(not ground.is_empty() and ground.position.y > foot.origin.y - BURIED)
 	verify("%s: its pylons stand on the ground (%d of %d)" % [title, standing, looked_at], looked_at > 1 and standing == looked_at)
+
+
+## The gondola of Le Prorel, above Briançon, is white, and one sees it from the bottom of the valley.
+func _check_the_colours() -> void:
+	for title: String in ["Télécabine du Prorel", "Télécabine du Prorel 2"]:
+		var cabins: MultiMeshInstance3D = _named(title).carriers
+		var paint: Color = cabins.get_instance_shader_parameter("paint")
+		verify("%s: its cabins are white, and drawn larger from afar" % title, paint.v > 0.9 and paint.s < 0.05 and cabins.get_instance_shader_parameter("from_afar").y > 3.0)
 
 
 func _check_the_hours() -> void:

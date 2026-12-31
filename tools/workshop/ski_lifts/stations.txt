@@ -1,6 +1,7 @@
 # The stations of the lifts, as the aerial photos of IGN show them.
 #
-# name of the lift | bottom station | top station, each with the colour of its cover (sRGB)
+# name of the lift | bottom station | top station, each with the colour of its cover (sRGB) and, if there is one, that of
+# the frames around its glazed ends. Then, for a lift known by its colours: its cabins, its pylons.
 #
 # vault   a long round cover over the machinery
 # gable   the same with two slopes
@@ -15,8 +16,8 @@
 Télécabine de Ratier              | glazed c9cdd0 | glazed a4a9ac
 Télécabine de l'Aravet            | hall dfe1e0   | hall dfe1e0
 Télécabine du Pontillas           | glazed c9cbca | glazed c4c6c5
-Télécabine du Prorel              | vault 8f8683  | none
-Télécabine du Prorel 2            | glazed 9a8f8a | gable 8f8683
+Télécabine du Prorel              | vault a9aaa6 1c74cf | none | f3f5f4 c6cbcc
+Télécabine du Prorel 2            | glazed 9a8f8a | gable 8f8683 | f3f5f4 c6cbcc
 Téléphérique de Serre Chevalier 2 | none          | gable 66727f
 Télésiège de Clot Gauthier        | gable 70757b  | gable 70757b
 Télésiège de Côte Chevalier       | glazed cfd1cf | glazed cfd1cf

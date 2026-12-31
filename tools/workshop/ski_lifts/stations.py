@@ -28,10 +28,12 @@ BUILT = ("buildings", "village", "backdrop")  # groups of the meshes
 @dataclass
 class Station:
     """x, y: its middle; soil: altitude of the ground there; low: that of the lowest ground around.
-    outwards: horizontal direction, away from the line. inside: from the end of the cable to the wheel (m)."""
+    outwards: horizontal direction, away from the line. inside: from the end of the cable to the wheel (m).
+    trim: colour of the frames around its glazed ends, or None."""
 
     style: str
     colour: tuple
+    trim: tuple | None
     x: float
     y: float
     soil: float
@@ -52,22 +54,22 @@ class Station:
 
 class Stations:
     def __init__(self):
-        self.looks = _read_table()
+        self.looks, self.liveries = _read_table()
         self.backdrop = Backdrop()
 
     def of(self, lift, line, gauge):
         """The bottom station, then the top one."""
-        styles = self.looks.get(lift.name, ((DRIVE, (0.8, 0.82, 0.83)), (WHEEL, (0.8, 0.82, 0.83))))
+        styles = self.looks.get(lift.name, ((DRIVE, (0.8, 0.82, 0.83), None), (WHEEL, (0.8, 0.82, 0.83), None)))
         nearby = ((line.axis[0], line.axis[3]), (line.axis[-1], line.axis[-4]))
         return [
             self._station(*style, end, near, soil, gauge)
             for style, (end, near), soil in zip(styles, nearby, line.ends[:, 2], strict=True)
         ]
 
-    def _station(self, style, colour, end, near, soil, gauge):
+    def _station(self, style, colour, trim, end, near, soil, gauge):
         outwards = (end[:2] - near[:2]) / np.hypot(*(end[:2] - near[:2]))
         if style in (DRIVE, WHEEL, NOTHING):
-            return Station(style, colour, *end[:2], soil, soil, tuple(outwards))
+            return Station(style, colour, trim, *end[:2], soil, soil, tuple(outwards))
         along, across, top = self._size(end[:2], outwards, soil, wide=style == "hall")
         middle = end[:2] + outwards * np.mean(along) + np.array([outwards[1], -outwards[0]]) * np.mean(across)
         corners = np.array([[x, y] for x in along for y in across])
@@ -77,6 +79,7 @@ class Stations:
         return Station(
             style,
             colour,
+            trim,
             *middle,
             soil,
             low,
@@ -121,18 +124,26 @@ class Stations:
 
 
 def _read_table():
-    looks = {}
+    """The two stations of each lift, then the colours of the cabins and of the pylons of some."""
+    looks, liveries = {}, {}
     for line in TABLE.read_text().splitlines():
         if line and not line.startswith("#"):
-            name, *ends = (part.strip() for part in line.split("|"))
-            looks[name] = tuple((end.split()[0], _linear(end.split()[-1])) for end in ends)
-    return looks
+            name, bottom, top, *livery = (part.strip().split() for part in line.split("|"))
+            name = " ".join(name)
+            looks[name] = tuple((style, *_colours(colours)) for style, *colours in (bottom, top))
+            if livery:
+                liveries[name] = [_linear(colour) for colour in livery[0]]
+    return looks, liveries
+
+
+def _colours(written):
+    """Of the cover, then of the frames; there is nothing to paint where the scenery already has the building."""
+    cover, trim = (*map(_linear, written), None, None)[:2]
+    return cover or (0.0, 0.0, 0.0), trim
 
 
 def _linear(colour):
     """An sRGB colour, as the lighting counts it."""
-    if colour == NOTHING:
-        return (0.0, 0.0, 0.0)
     return tuple(round((int(colour[k : k + 2], 16) / 255) ** 2.2, 3) for k in (0, 2, 4))
 
 

@@ -4,7 +4,7 @@ render_mode cull_disabled, depth_draw_never, shadows_disabled, skip_vertex_trans
 // turns transparent instead. NORMAL: its direction; UV.x: -1 or 1, side of the ribbon.
 #include "res://shaders/lighting.gdshaderinc"
 uniform float width = 0.05;  // m
-const float FADING = 0.6;  // the eye still finds a line much finer than what it can resolve
+const float FADING = 0.45;  // the eye still finds a line much finer than what it can resolve
 
 varying float strength;
 

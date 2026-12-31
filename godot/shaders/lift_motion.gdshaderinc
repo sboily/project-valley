@@ -6,7 +6,10 @@ uniform float pace = 4.0;  // between two points (m)
 instance uniform int first = 0;  // point of this lift in the picture
 instance uniform int points = 1;
 instance uniform float travelled = 0.0;  // by the cable (m)
+instance uniform vec2 from_afar = vec2(2.0, 2.8);  // pixels that one metre covers at least, and how much larger it gets for that
 const float SWING = 0.03;  // (rad)
+const float ARM = -1.75;  // what hangs begins there; the arm above does not get longer (m)
+const float RISE = 1.0;  // what is drawn larger is lifted, so as not to sink into the trees (m)
 
 vec3 point(int k) {
 	k = first + k % points;
@@ -20,8 +23,8 @@ float place_on_loop(float start) {
 }
 
 // Brings a vertex and its normal from under the origin to under the cable. view: MODELVIEW_MATRIX; pixel: size of one, one
-// metre away from the eye (m), or 0 in the shadows.
-void hang(float start, mat4 view, float pixel, inout vec3 vertex, inout vec3 normal) {
+// metre away from the eye (m), or 0 in the shadows. Returns how much larger it is drawn: 0, as it is, to 1, the most.
+float hang(float start, mat4 view, float pixel, inout vec3 vertex, inout vec3 normal) {
 	float along = place_on_loop(start);
 	int k = int(along);
 	float share = along - float(k);
@@ -33,7 +36,9 @@ void hang(float start, mat4 view, float pixel, inout vec3 vertex, inout vec3 nor
 	mat3 turned = mat3(vec3(ahead.y, 0.0, -ahead.x), vec3(0.0, 1.0, 0.0), vec3(ahead.x, 0.0, ahead.y));
 	mat3 swung = mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(swing), sin(swing)), vec3(0.0, -sin(swing), cos(swing)));
 	vec3 cable = mix(before, after, share);
-	float larger = clamp(length((view * vec4(cable, 1.0)).xyz) * pixel * 2.0, 1.0, 2.8);
+	float larger = clamp(length((view * vec4(cable, 1.0)).xyz) * pixel * from_afar.x, 1.0, from_afar.y);
+	vertex.y = max(vertex.y, ARM) / larger + min(vertex.y - ARM, 0.0) + RISE * (larger - 1.0) / larger;
 	vertex = cable + turned * (swung * vertex) * larger;
 	normal = turned * (swung * normal);
+	return (larger - 1.0) / (from_afar.y - 1.0);
 }

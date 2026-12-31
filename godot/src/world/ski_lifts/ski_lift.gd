@@ -11,7 +11,8 @@ const CARRIERS_SEEN: Dictionary[String, float] = {
 	LiftCarriers.DRAG_LIFT: 1200.0,
 }
 const RIDERS_SEEN := 1800.0  ## those who sit on the chairs (m)
-const HANGING := 8.0  ## room under the cable for what it carries (m)
+const HANGING := 12.0  ## room under the cable for what it carries, which is drawn larger from afar (m)
+const GONDOLA_FROM_AFAR := Vector2(4.0, 4.0)  ## one looks for its cabins from the bottom of the valley: see lift_motion.gdshaderinc
 const STARTING := 12.0  ## time to reach full speed (s)
 const WAITING := 60.0  ## of a cable car at each end (s)
 const FAST := 3.0  ## from this speed, chairs and cabins let go of the cable in the stations, and spend the night there (m/s)
@@ -50,7 +51,9 @@ func build(lift: Dictionary, first: int, pace: float, materials: Dictionary[Stri
 		_show(node, SEEN, bounds)
 	_add_cable(materials.cable, bounds)
 	carriers = _hung(LiftCarriers.mesh(kind, lift.seats, materials.carried), lift.carriers, first)
-	carriers.set_instance_shader_parameter("paint", PAINTS[rank % PAINTS.size()])
+	carriers.set_instance_shader_parameter("paint", _colour(lift.paint) if lift.has("paint") else PAINTS[rank % PAINTS.size()])
+	if kind == LiftCarriers.GONDOLA:
+		carriers.set_instance_shader_parameter("from_afar", GONDOLA_FROM_AFAR)
 	_show(carriers, CARRIERS_SEEN[kind], bounds.grow(HANGING))
 	if kind == LiftCarriers.CHAIRLIFT:
 		riders = _hung(LiftCarriers.riders(lift.seats, materials.riders), lift.carriers, first)
@@ -100,8 +103,11 @@ func _add_pylons(lift: Dictionary, materials: Dictionary[StringName, ShaderMater
 	for pylon: Array in lift.pylons:
 		shafts.append(LiftPylons.shaft_place(pylon, kind))
 		heads.append(LiftPylons.head_place(pylon))
-	for part: Array in [[LiftPylons.shaft(materials.shaft), shafts], [LiftPylons.head(kind, lift.gauge, materials.head), heads]]:
+	var painted := lift.has("pylon_paint")
+	for part: Array in [[LiftPylons.shaft(materials.shaft, painted), shafts], [LiftPylons.head(kind, lift.gauge, materials.head, painted), heads]]:
 		var node := _repeated(part[0], part[1].size())
+		if painted:
+			node.set_instance_shader_parameter("paint", _colour(lift.pylon_paint))
 		for k: int in part[1].size():
 			node.multimesh.set_instance_transform(k, part[1][k])
 		_show(node, SEEN, node.multimesh.get_aabb())
@@ -143,6 +149,11 @@ static func _repeated(mesh: Mesh, count: int, with_data := false) -> MultiMeshIn
 	node.multimesh.mesh = mesh
 	node.multimesh.instance_count = count
 	return node
+
+
+## The workshop writes colours as the lighting counts them, the shader reads them as they are chosen on a screen.
+static func _colour(linear: Array) -> Color:
+	return Color(linear[0], linear[1], linear[2]).linear_to_srgb()
 
 
 ## Godot measures the distance to the middle of a part, which may be far from its nearest end.

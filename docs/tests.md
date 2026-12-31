@@ -53,7 +53,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/bridges.gd -- 106.78 107.63` | no gap between the road and the railings of these bridges |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/guardrails.gd -- 4.46R 4.58L 4.9R 5.65L 7.24L 7.91R 8.04L 57.5L 68.2R` | the Rondeau bridge and ramps, the A480 median and the guardrails above drops stop a car crossing the tested edge |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/waterfalls.gd` | the waterfalls lie on the rock, are seen and heard from the road, freeze in winter |
-| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_lifts.gd` | the ski lifts stand on the ground, their cables clear it, they are seen from the road and run when they should |
+| `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_lifts.gd` | the ski lifts stand on the ground, their cables clear it, they are seen from the road and run when they should; the gondola of Le Prorel has its colours |
 | `GAME_TEST=1 TRAFFIC=1 SEASON=2 HOUR=9 Godot HEADLESS --script res://tests/buses.gd` | the timetables are in order; a bus comes on time in each direction, halts in front of the post, waits and leaves; what is said to a player at the stop |
 | `GAME_TEST=1 TRAFFIC=0 SEASON=0 Godot HEADLESS --script res://tests/gardens.gd` | the garden trees replace the right ones, nothing grows on the road, winter hides the flowers, the electronic board tells the season |
 | `GAME_TEST=1 TRAFFIC=0 Godot HEADLESS --script res://tests/ski_runs.gd` | the ski runs lie on the ground and are groomed; skiers and snow groomers are there when they should |

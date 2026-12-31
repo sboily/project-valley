@@ -7,7 +7,7 @@
 instance uniform vec3 paint : source_color = vec3(0.7);
 
 void fragment() {
-	ALBEDO = mix(COLOR.rgb * COLOR.rgb, paint, step(0.5, COLOR.a));
+	ALBEDO = mix(COLOR.rgb * COLOR.rgb, paint, COLOR.a);
 	METALLIC = UV.x;
 	ROUGHNESS = UV.y;
 	SPECULAR = 0.5;

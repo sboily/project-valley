@@ -34,14 +34,14 @@ def main():
         loops.append(loop_around(line.axis, BUILDS[lift.kind].gauge, [end.inside for end in ends]))
         pylons.append(line.pylons[:, :3])
         outlines += [end.outline(AROUND_STATION) for end in ends]
-        content.append(_describe(lift, line, ends, loops[-1]))
+        content.append(_describe(lift, line, ends, loops[-1], stations.liveries.get(lift.name, ())))
     FILE.write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")))
     pylons, carriers = np.vstack(pylons), sum(lift["carriers"] for lift in content)
     print(f"{len(content)} lifts, {len(pylons)} pylons, {carriers} cabins, chairs and bars, ", end="")
     print("{} trees cut in {} tiles".format(*cut_trees(np.vstack(loops), pylons, outlines)))
 
 
-def _describe(lift, line, ends, loop):
+def _describe(lift, line, ends, loop, livery):
     origin = np.array([*line.axis[0, :2], line.ends[0, 2]]).round()
     speed = _speed(lift)
     pylons = np.c_[
@@ -59,6 +59,7 @@ def _describe(lift, line, ends, loop):
         loop=_in_game(loop[:-1] - origin).round(2).ravel().tolist(),
         pylons=pylons.round(2).tolist(),
         stations=[_station(end, origin, cable) for end, cable in zip(ends, line.axis[[0, -1], 2], strict=True)],
+        **dict(zip(("paint", "pylon_paint"), livery, strict=False)),
     )
 
 
@@ -86,6 +87,7 @@ def _station(end, origin, cable):
         size=[round(float(v), 2) for v in (end.width, end.height, end.length)],
         depth=round(float(end.soil - end.low), 2),
         cable=round(float(cable - end.soil), 2),
+        **(dict(trim=end.trim) if end.trim else {}),
     )
 
 

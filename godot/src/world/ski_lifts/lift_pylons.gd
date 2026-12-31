@@ -17,15 +17,20 @@ static func thickness(kind: String, height: float) -> float:
 
 
 ## One metre thick and one metre tall: each pylon stretches it.
-static func shaft(material: Material) -> ArrayMesh:
+static func shaft(material: Material, painted: bool) -> ArrayMesh:
 	var shapes := PaintedShapes.new()
-	shapes.steel().tube(Vector3.ZERO, Vector3.UP, 0.5, 0.36, 10)
+	_finish(shapes, painted).tube(Vector3.ZERO, Vector3.UP, 0.5, 0.36, 10)
 	shapes.box(Vector3(0, 0.5, -0.56), Vector3(0.42, 1.0, 0.08))  # ladder
 	return shapes.mesh(material)
 
 
+## In the colour of the lift, or galvanised.
+static func _finish(shapes: PaintedShapes, painted: bool) -> PaintedShapes:
+	return shapes.painted(1.0, 0.5) if painted else shapes.steel()
+
+
 ## The cable runs through the origin of the head, shifted by half the gauge on each side.
-static func head(kind: String, gauge: float, material: Material) -> ArrayMesh:
+static func head(kind: String, gauge: float, material: Material, painted: bool) -> ArrayMesh:
 	var shapes := PaintedShapes.new()
 	shapes.steel()
 	if kind == LiftCarriers.DRAG_LIFT:
@@ -34,12 +39,12 @@ static func head(kind: String, gauge: float, material: Material) -> ArrayMesh:
 			_wheels(shapes, side * gauge / 2, 2, 0.34)
 		return shapes.mesh(material)
 	var large := 1.6 if kind == LiftCarriers.CABLE_CAR else 1.0
-	shapes.steel().box(Vector3(0, -0.72 * large, 0), Vector3(gauge - 0.2, 0.42, 0.42) * Vector3(1, large, large))
+	_finish(shapes, painted).box(Vector3(0, -0.72 * large, 0), Vector3(gauge - 0.2, 0.42, 0.42) * Vector3(1, large, large))
 	for side: float in [-1.0, 1.0]:
 		var x := side * gauge / 2
 		_wheels(shapes, x, 6 if large == 1.0 else 8, 0.42)
 		# gantry to lift the cable, footbridge and its rail
-		shapes.steel()
+		_finish(shapes, painted)
 		var inside := x - side * 0.75
 		shapes.rod([Vector3(inside, -0.6, 0), Vector3(inside, 1.15 * large, 0), Vector3(x + side * 0.35, 1.15 * large, 0)], 0.09, 4)
 		shapes.box(Vector3(inside, -0.45, 0), Vector3(0.5, 0.05, 3.4 * large))
