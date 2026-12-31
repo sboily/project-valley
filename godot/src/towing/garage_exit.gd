@@ -44,7 +44,11 @@ func _init(world: World, player: Player, shop: RepairShop, heading: Vector3) -> 
 ## The middle of the lane at this place of the route, from the front of the garage.
 func _lane(u: float) -> Vector2:
 	var road := _world.road_path
-	var place := _shop.transform.affine_inverse() * road.point_at(u, _direction * road.half_width(u) * 0.48)
+	var across := _direction * road.half_width(u) * 0.48
+	var m := roundi(u * road.spacing)
+	if _direction > 0.0 and Rondeau.in_turn(m):
+		across = Rondeau.lane(m)
+	var place := _shop.transform.affine_inverse() * road.point_at(u, across)
 	return Vector2(place.x, place.z)
 
 

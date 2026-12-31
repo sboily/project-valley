@@ -145,7 +145,9 @@ func _stop_beside_a_pump() -> void:
 	var pump := Vector3(station.pumps[0][0], station.pumps[0][1], station.pumps[0][2])
 	world.placement.go_to(station.km)
 	await _settle()
-	car.global_position = pump + Vector3.UP * 0.6 - world.offset
+	var heading := _route()  # some pumps are solid: next to them, as when filling up
+	var place: Vector3 = pump + heading.cross(Vector3.UP).normalized() * (car.half_size.x + 1.0) + Vector3.UP * 0.6
+	car.global_transform = Transform3D(Basis.looking_at(heading, Vector3.UP, true), place - world.offset)
 	car.hold_still()
 	await seconds(6.0)
 	verify("beside a pump for six seconds: %.1f s counted" % player.way_back.off,

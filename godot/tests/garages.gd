@@ -186,8 +186,11 @@ func _drive_out(shop: Node3D, garage: Dictionary, way: float) -> void:
 	var aside: float = (player.world_position() - road.position).dot(road.heading.cross(Vector3.UP).normalized())
 	var place := "%s, towards %s" % [garage.town, "Briançon" if way > 0.0 else "Grenoble"]
 	verify("%s: nothing in the way out %s" % [place, touched.keys()], touched.is_empty())
+	var in_lane: bool = aside > 0.5 and aside + car.half_size.x < road.half_width + 0.5
+	if road.half_width == 0.0:  # the place is already in the middle of the lane, see placement.gd
+		in_lane = absf(aside) < 0.4
 	verify("%s: the car ends in its lane (%.1f m from the middle, of %.1f)" % [place, aside, road.half_width],
-			aside > 0.5 and aside + car.half_size.x < road.half_width + 0.5 and car.global_basis.z.dot(road.heading) > 0.95)
+			in_lane and car.global_basis.z.dot(road.heading) > 0.95)
 	verify("%s: it does not climb (%.0f %%)" % [place, steepest * 100.0], steepest < 0.17)
 	scene.clear()
 	await steps(1)
