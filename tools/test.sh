@@ -58,6 +58,7 @@ TESTS=(
 	'menus -'
 	'TRAFFIC=2 PASSERS_BY=2 HOUR=9 departure'
 	'TRAFFIC=0 PASSERS_BY=0 chalet'
+	'TRAFFIC=0 PASSERS_BY=0 voyage'
 	'packs'
 	'TRAFFIC=1 first_start -'
 	'TRAFFIC=0 picture_trial'

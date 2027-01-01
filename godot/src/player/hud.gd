@@ -100,6 +100,8 @@ func _locate() -> void:
 		$Trip.text = tr("%s\nOff the route · altitude %d m") % [l.road_name, l.altitude]
 		return
 	var next: String = l.next_village if l.finish else tr("%s in %s km") % [l.next_village, L10n.number(l.remaining, 1)]
+	if player.seat == 0 and _world.voyage.driving():
+		next += "  ·  " + tr("the chalet in %s km") % L10n.number(_world.voyage.journey.left(), 0)
 	$Trip.text = tr("%s\nkm %s / %.0f · altitude %d m\n%s") % [l.road_name, L10n.number(l.km, 1), l.total, l.altitude, next]
 
 
@@ -113,6 +115,11 @@ func _describe_flight(here: Vector3) -> String:
 ## To be read again at once, without waiting for the next turn.
 func reread() -> void:
 	_wait = 0.0
+
+
+## Something calls for a reaction, in the middle of the picture: the rest can wait.
+func warns() -> bool:
+	return $Alert.visible
 
 
 ## With two players: the distance to the other one, and whether they are ahead or behind.

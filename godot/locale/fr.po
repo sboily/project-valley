@@ -1871,10 +1871,6 @@ msgid "No wheel. Plug the G923 in by USB, with its power supply: it turns by its
 msgstr "Aucun volant. Branchez le G923 en USB, avec son bloc d'alimentation : il tourne tout seul, puis le jeu le reconnaît."
 
 #: menu.gd
-msgid "Start from %s"
-msgstr "Départ — %s"
-
-#: menu.gd
 msgid "Scenery (%d of %d installed)"
 msgstr "Décor (installé : %d sur %d)"
 
@@ -2773,3 +2769,107 @@ msgstr "Vous êtes ici chez vous. Reprenez la route quand vous voulez."
 #: trip_card.gd
 msgid "You have arrived"
 msgstr "Vous êtes arrivés"
+
+#: main_page.gd
+msgid "Take the journey up again"
+msgstr "Reprendre le voyage"
+
+#: main_page.gd
+msgid "The journey to the chalet"
+msgstr "Le voyage jusqu'au chalet"
+
+#: voyage_page.gd
+msgid "Leave for the chalet"
+msgstr "Partir pour le chalet"
+
+#: voyage_card.gd
+msgid "The journey"
+msgstr "Le voyage"
+
+#: voyage_card.gd
+msgid "The journey, stage %d of %d"
+msgstr "Le voyage, étape %d sur %d"
+
+#: voyage_page.gd
+msgid "Stage %d of %d. %s is %s km away, the chalet %s km."
+msgstr "Étape %d sur %d : %s à %s km, le chalet à %s km."
+
+#: voyage_page.gd
+msgid "Take the journey up again: %s"
+msgstr "Reprendre le voyage : %s"
+
+#: voyage_page.gd
+msgid "Start again from the beginning"
+msgstr "Recommencer depuis le début"
+
+#: voyage_page.gd
+msgid "%d km from %s, in %d stages. Stop wherever you like: the journey waits for you, even if you quit the game."
+msgstr "%d km depuis %s, en %d étapes. Arrêtez-vous où vous voulez : le voyage vous attend, même si vous quittez le jeu."
+
+#: voyage_page.gd
+msgid "The journey under way will be forgotten."
+msgstr "Le voyage en cours sera oublié."
+
+#: voyage_page.gd
+msgid "The last time: %s  ·  %s  ·  %s"
+msgstr "La dernière fois : %s  ·  %s  ·  %s"
+
+#: voyage_profile.gd
+msgid "km %d"
+msgstr "km %d"
+
+#: voyage.gd
+msgid "The journey waits for you here: %s"
+msgstr "Le voyage vous attend ici : %s"
+
+#: voyage_notice.gd
+msgid "The journey begins"
+msgstr "Le voyage commence"
+
+#: voyage_notice.gd
+msgid "The journey goes on"
+msgstr "Le voyage continue"
+
+#: voyage_notice.gd
+msgid "One stage after the other, and we stop wherever we like."
+msgstr "Une étape après l'autre, et on s'arrête où on veut."
+
+#: voyage_notice.gd
+msgid "Stage %d of %d"
+msgstr "Étape %d sur %d"
+
+#: voyage_notice.gd
+msgid "Next stage: %s, %s km"
+msgstr "Prochaine étape : %s, %s km"
+
+#: hud.gd
+msgid "the chalet in %s km"
+msgstr "le chalet dans %s km"
+
+#: stages.gd
+msgid "The plain ends here: now for the gorges of the Romanche."
+msgstr "La plaine s'arrête ici : à nous les gorges de la Romanche."
+
+#: stages.gd
+msgid "Mountains on every side. From here on, the road really climbs."
+msgstr "Des montagnes de tous les côtés. À partir d'ici, ça monte pour de bon."
+
+#: stages.gd
+msgid "Look, the lake! We are already above a thousand metres."
+msgstr "Regardez, le lac ! On est déjà à plus de mille mètres."
+
+#: stages.gd
+msgid "Everyone looks up: La Meije, 3,983 metres."
+msgstr "Tout le monde lève les yeux : la Meije, 3 983 mètres."
+
+#: stages.gd
+msgid "2,058 metres, the top of the road. From here on, it is all downhill."
+msgstr "2 058 mètres, le plus haut de la route. Maintenant, ça ne fait plus que descendre."
+
+#: stages.gd
+msgid "This is our valley. The chalet is only a few villages away."
+msgstr "C'est notre vallée. Le chalet n'est plus qu'à quelques villages."
+
+#: voyage_notice.gd
+msgid "Is everybody back in the car? Then off we go."
+msgstr "Tout le monde est remonté en voiture ? Alors, en route."

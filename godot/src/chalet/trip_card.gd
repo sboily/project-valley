@@ -7,7 +7,8 @@ signal closed
 const WIDTH := 900.0  ## (px)
 
 
-func _init(trip: Trip) -> void:
+## journey: the one that ends with this trip, or nothing.
+func _init(trip: Trip, journey: VoyageLog, world: World) -> void:
 	add_theme_stylebox_override("panel", Look.panel(26))
 	custom_minimum_size.x = WIDTH
 	theme = Look.theme()
@@ -20,7 +21,7 @@ func _init(trip: Trip) -> void:
 	column.add_child(Look.label("  ·  ".join([L10n.moment(trip.began), car]), 16, Look.MUTED))
 	column.add_child(Look.space(4))
 	column.add_child(TripFigures.new(TripFigures.all(trip), 5, 24))
-	var profile := TripProfile.new(trip)
+	var profile: Control = VoyageProfile.new(world, journey) if journey else TripProfile.new(trip)
 	profile.custom_minimum_size.y = 210
 	column.add_child(profile)
 	var go_on := Look.primary(Look.button("%s  (%s)" % [tr("Continue"), ControlNames.accept()], closed.emit, 18, 10), 10)

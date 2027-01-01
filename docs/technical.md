@@ -32,6 +32,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `flight/` | the microlight: how it flies, what it looks like, its views and its sounds | `microlight.gd` |
 | `towing/` | help for a stranded player, broken down or out of fuel: the breakdown lorry, the garages, the jerrycan and the scenes they are seen in | `towing.gd` |
 | `chalet/` | the chalet above Villeneuve where the journey ends: its lane, the house, its rooms, and the film of the arrival | `chalet_site.gd` |
+| `voyage/` | the journey from Grenoble to the chalet: its stages, its file, and what shows how far it has got | `voyage.gd` |
 | `logbook/` | what the players have driven: the trip under way, the last ones, the totals | `logbook.gd` |
 | `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
 | `radio/` | car radio: stations, the player's own music, tiles, buttons | `radio.gd` |
@@ -310,6 +311,11 @@ To keep the game smooth:
   alone and outside a race; it files the trip, puts the car in its place in the dark, plays the shots of `arrival_shots.gd`, shows `trip_card.gd` and gives the
   car back. The host is made by `workshop host`, like the person with the jerrycan: `people/roles.py` holds what they share. The materials `in_plaster`,
   `in_wood` and `in_stone` are those of the houses without the light of the sky.
+- **Journey.** `voyage.gd` is either driving, aside or without a journey. While driving, it reads twice a second where the car is, its tank, the hour, the season and the weather, and
+  compares the kilometre of the route with that of the next stage (`stages.gd`). `voyage_recorder.gd` is a second `TripRecorder`, whose figures go on from one drive and one car to
+  the next. Everything is in a `VoyageLog`, written to `journey.json` at each stage, each pause, on quitting and every minute. The signals `departed` of `placement.gd` and
+  `started` of `race.gd`, and a second player, set the journey aside: it then keeps the place and the state it had. `resume()` gives them back. The last
+  stage is the arrival at the chalet (`finish()`). To add a stage: a line in `stages.gd`, and its sentence in `fr.po`.
 - **Around the chalet.** What grows there comes with the game: `chalet_plants.bin` holds the trees, shrubs, flowers, tufts and rocks, by tile. `tile_dresser.gd` lays them with
   those of the scenery, so that they share its ranges, its seasons and its colours. `tests/support/chalet_planter.gd` chooses their places, each on the
   ground measured under it, clear of houses, roads and water, and low enough in front of the terrace; `tests/chalet.gd` with `measure` runs it. The lane

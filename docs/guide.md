@@ -24,13 +24,13 @@ without stopping. The barrier goes when it is there.
 
 ## Starting
 
-The home menu offers to resume where you stopped, or to choose a start on the map: click anywhere on a road (the wheel
+The home menu offers to take up the journey to the chalet, to resume where you stopped, or to choose a start on the map: click anywhere on a road (the wheel
 zooms, dragging moves the map), choose the direction, then Go. A double click starts at once. The list on the left leads
 straight to the towns and villages.
 
-Choose “Start from Grenoble” to begin the holiday drive to Serre Chevalier with a 34-second opening film. The car is waiting on
+The holiday drive to Serre Chevalier begins with a 34-second opening film: see below. The car is waiting on
 Cours Lafontaine. To drive straight away, click Skip, press Enter or Escape, or use A or B on the gamepad (Cross or Circle on PlayStation).
-Continuing a drive or starting on the map skips the film. If the scenery of Grenoble is not there, the button starts from the first place that is: from
+Continuing a drive or starting on the map skips the film. If the scenery of Grenoble is not there, the journey starts from the first place that is: from
 Villar-d'Arêne, for instance, with a film of its own. The first game starts at 9 am. You can pick another time before setting off.
 
 From the yellow button, press Right on the keyboard or D-pad to reach the logbook, then the car and the time and weather.
@@ -39,6 +39,22 @@ On the Sound tab you can also drag the volume sliders with the mouse.
 
 F11, Alt + Enter, Ctrl + Cmd + F, the button of the menu and the green button of the window (Mac) switch to full screen. The
 game reopens the way you left it.
+
+## The journey to the chalet
+
+Choose “Leave for the chalet” (or “The journey to the chalet”) on the home screen. The page shows the road from the side, with its seven stages: Vizille,
+Le Bourg-d'Oisans, the lake of Le Chambon, La Grave, the Col du Lautaret, Le Monêtier-les-Bains, and the chalet above Villeneuve. Pick the car, the season, the time
+and the weather, then leave, with a full tank.
+
+Nobody has to stop at the stages: driving through is enough. A few lines at the top of the picture then say where you are and what comes next, and the distance left to
+the chalet is written above the small map.
+
+**Stop whenever you like.** Quit the game anywhere: next time, “Take the journey up again” puts you back in the same place. You can also race, fly the microlight, play with
+someone else or start elsewhere on the map in the meantime. The journey waits, and gives you back the car, the season, the hour, the weather and the tank you had. Its card, above the others
+during a pause, opens the page, where you can also start again from the beginning. Changing cars on the way does not end the journey.
+
+At the chalet, stop in front of the door: the figures of the whole journey come after the film, with the hour at which you reached each stage. The journey is for someone who plays
+alone. Each drive also has its own trip in the logbook.
 
 ## Updates
 

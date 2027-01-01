@@ -14,8 +14,8 @@ func run() -> void:
 	verify("start centred beyond the crossing", start.distance_to(world.points[13]) < 0.3)
 	_check_street()
 	_check_turn()
-	await gestures.tap_key(KEY_ENTER)
-	verify("Enter starts the film", menu.departure != null and not world.players[0].hud.visible)
+	await _leave_for_the_chalet()
+	verify("Enter twice starts the film", menu.departure != null and not world.players[0].hud.visible)
 	var previous: Vector3 = world.camera.position
 	await seconds(2.0)
 	verify("aerial tracking shot", world.camera.position.y > world.car.position.y + 65 and world.camera.position.distance_to(previous) > 5)
@@ -71,7 +71,16 @@ func _driving() -> void:
 	verify("camera in driving position", world.car.position.distance_to(world.camera.position) < 12.0 and not world.camera.home)
 
 
+## From the home screen, through the page of the journey.
+func _leave_for_the_chalet() -> void:
+	await gestures.tap_key(KEY_ENTER)
+	await frames(4)
+	await gestures.tap_key(KEY_ENTER)
+
+
+## As if no journey were under way.
 func _home() -> void:
+	world.voyage.forget()
 	menu.at_home = true
 	menu.open("pause")
 	await frames(5)
@@ -80,15 +89,17 @@ func _home() -> void:
 func _skip() -> void:
 	await _home()
 	await gestures.tap_button(JOY_BUTTON_A)
+	await frames(4)
+	await gestures.tap_button(JOY_BUTTON_A)
 	verify("controller starts the film", menu.departure != null)
 	await gestures.tap_button(JOY_BUTTON_B)
 	_driving()
 	await _home()
-	await gestures.tap_key(KEY_ENTER)
+	await _leave_for_the_chalet()
 	await gestures.tap_key(KEY_ESCAPE)
 	_driving()
 	await _home()
-	await gestures.tap_key(KEY_ENTER)
+	await _leave_for_the_chalet()
 	await frames(4)
 	await gestures.click(menu.departure._skip.get_global_rect().get_center())
 	_driving()
@@ -103,7 +114,7 @@ func _saved_game() -> void:
 	verify("Continue never plays the film", not menu.is_open and menu.departure == null and world.players[0].km() > 1.4)
 	await _home()
 	await gestures.tap_key(KEY_DOWN)
-	await gestures.tap_key(KEY_ENTER)
+	await _leave_for_the_chalet()
 	await wait_for_scenery()
 	verify("explicit new departure returns to the café", menu.departure != null and absf(world.players[0].km() - 0.078) < 0.005)
 	await gestures.tap_key(KEY_ENTER)

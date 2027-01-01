@@ -51,7 +51,7 @@ func _show_home() -> void:
 	if leaves_at_once:
 		leaves_at_once = false
 		loading.trial = PictureTrial.new(world)
-		depart(world.placement.departure_km())
+		leave_for_the_chalet()
 
 
 ## Pauses when the gamepad being used is unplugged.
@@ -79,10 +79,30 @@ func open(which: String) -> void:
 		Settings.pointer.grab(false)
 	world.camera.home = at_home
 	world.logbook.save_under_way()
+	if world.voyage.driving():
+		world.voyage.save()
 	show_page(which)
 
 
-## The start button of the home screen: the journey begins with a film. Continue, the map and races go straight to driving.
+## The journey to the chalet begins, from the first place whose scenery is there. Its film is seen from the home screen's camera.
+func leave_for_the_chalet() -> void:
+	at_home = true
+	world.camera.home = true
+	world.voyage.forget()
+	depart(world.placement.departure_km())
+	world.voyage.begin()
+
+
+## Where it stopped.
+func resume_voyage() -> void:
+	close()
+	if world.voyage.is_here():
+		world.voyage.resume()
+	else:
+		skip(world.voyage.resume)
+
+
+## A departure begins with a film. Continue, the map and races go straight to driving.
 func depart(km: float) -> void:
 	show_page("")
 	loading.text_shown = true
@@ -176,6 +196,8 @@ func quit(again := false) -> void:
 	if not at_home:
 		_remember_position()
 	world.logbook.close()
+	if world.voyage.driving():
+		world.voyage.save()
 	get_tree().paused = true
 	var root := get_tree().root
 	for player: Node in root.find_children("*", "AudioStreamPlayer", true, false) + root.find_children("*", "AudioStreamPlayer3D", true, false):
@@ -259,6 +281,8 @@ func _build_page(which: String) -> MenuPage:
 			return ResultsPage.new(self)
 		"standings":
 			return StandingsPage.new(self)
+		"voyage":
+			return VoyagePage.new(self)
 		"logbook":
 			return LogbookPage.new(self, _logbook_tab, _trip)
 		"scenery":

@@ -34,11 +34,16 @@ ainsi que dans le titre de la fenêtre. L'onglet « À propos » de « Réglages
 
 **Depuis le code**, avec Godot 4.8 : double-cliquer sur `play.command` (ou ouvrir `godot/project.godot` dans Godot, puis F5).
 
-Le menu d'accueil propose de reprendre là où la partie s'est arrêtée, ou de choisir un départ sur la carte : cliquer n'importe
+Le menu d'accueil propose de reprendre le voyage jusqu'au chalet, de repartir là où la partie s'est arrêtée, ou de choisir un départ sur la carte : cliquer n'importe
 où sur une route (la carte s'agrandit à la molette et se déplace à la souris), choisir le sens, puis Partir. Un double-clic part
 tout de suite. La liste de gauche mène directement aux villes et villages.
 
-« Départ — Grenoble » ouvre le voyage vers Serre Chevalier par une cinématique de 34 secondes. La voiture vous attend
+« Partir pour le chalet » montre la route et ses sept étapes : Vizille, Le Bourg-d'Oisans, le lac du Chambon, La Grave, le col du Lautaret,
+Le Monêtier-les-Bains et le chalet, au-dessus de Villeneuve. On choisit la voiture, la saison, l'heure et la météo, puis on part. Arrêtez-vous où vous
+voulez, quittez le jeu, faites une course ou allez ailleurs : « Reprendre le voyage » vous remet au même endroit, avec la même voiture, à la
+même heure et avec la même essence. À l'arrivée, le jeu montre les chiffres de tout le voyage.
+
+Le voyage s'ouvre par une cinématique de 34 secondes. La voiture vous attend
 sur le cours Lafontaine. Pour prendre le volant tout de suite, cliquez sur « Passer », appuyez sur Entrée ou Échap,
 ou utilisez A ou B à la manette (Croix ou Rond sur PlayStation). Une reprise de partie ou un départ depuis la carte
 vous donne directement le volant. Si le décor de Grenoble n'est pas installé, le départ se fait au premier endroit ouvert, par exemple

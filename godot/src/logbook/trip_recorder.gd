@@ -49,7 +49,7 @@ func settle() -> Trip:
 func _physics_process(delta: float) -> void:
 	var car := player.car
 	if car.spec.key != trip.car:
-		_world.logbook.turn_page(self)
+		_note_other_car()
 	if car.freeze or car.driver or _world.towing.holds(car):
 		_speed = 0.0
 		_height = INF
@@ -69,6 +69,11 @@ func _physics_process(delta: float) -> void:
 	trip.duration += delta
 	trip.top_speed = maxf(trip.top_speed, v)
 	_note_climb(height)
+
+
+## The logbook has one trip for each car.
+func _note_other_car() -> void:
+	_world.logbook.turn_page(self)
 
 
 func _note_fuel(v: float, delta: float) -> void:

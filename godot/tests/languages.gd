@@ -87,6 +87,7 @@ func _names_in_tables() -> Array:
 	for journey: Dictionary in _game_script("packs/journeys").LIST:
 		names.append_array([journey.title, journey.about])
 	names.append_array(_game_script("menu/pages/prepare_page").HOURS.map(first))
+	names.append_array(_game_script("voyage/stages").LIST.slice(0, -1).map(func(stage: Dictionary) -> String: return stage.words))
 	var lists: Array[Array] = [
 		settings.SPLITS, settings.WEATHERS, _game_script("race/race_rules").NAMES, _game_script("flight/flight_views").NAMES,
 		 wheel.NAMES, choices.NO_YES, choices.DRIVING, choices.GEARBOXES, _game_script("menu/map/start_choice").COMPASS,

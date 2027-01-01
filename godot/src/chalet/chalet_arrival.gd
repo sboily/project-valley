@@ -2,7 +2,8 @@ class_name ChaletArrival
 extends Node
 ## The end of the journey. Once the car stops in the court of the chalet, a short film (arrival_shots.gd) shows who waits there,
 ## the keys, the fire and the view, then the figures of the trip (trip_card.gd). "Accept" goes to these figures, then back to the
-## car. Only for someone who plays alone, outside a race, and once for each trip that comes from further away.
+## car. Only for someone who plays alone, outside a race, and once for each trip that comes from further away. It is also the end of the journey
+## (voyage.gd): the figures are then those of all its drives.
 
 signal arrived(trip: Trip)
 
@@ -25,6 +26,7 @@ var _world: World
 var _site: ChaletSite
 var _player: Player
 var _trip: Trip
+var _journey: VoyageLog  ## the one that ends here, or nothing
 var _keyboard := true  ## whether the car obeyed the player before
 var _host: ChaletHost
 var _frame := FilmFrame.new()
@@ -149,7 +151,7 @@ func _watch() -> void:
 		return
 	var stopped := ChaletGrounds.COURT.has_point(Vector2(here.x, here.z)) and player.car.linear_velocity.length() < AT_REST and not player.car.freeze
 	_still = _still + BETWEEN_LOOKS if stopped else 0.0
-	if _armed and _still > PAUSE and _possible() and not _world.towing.busy() and _site.visible:
+	if (_armed or _world.voyage.driving()) and _still > PAUSE and _possible() and not _world.towing.busy() and _site.visible:
 		_begin(player)
 
 
@@ -175,6 +177,9 @@ func _begin(player: Player) -> void:
 func _open() -> void:
 	_trip = _player.recorder.settle()
 	_world.logbook.turn_page(_player.recorder)
+	_journey = _world.voyage.finish()
+	if _journey:
+		_trip = _journey.trip
 	var frame := ChaletSite.frame()
 	_world.placement.park(_player, {position = frame * ArrivalShots.CAR, heading = frame.basis.x, half_width = 0.0})
 	_host = ChaletHost.new()
@@ -232,7 +237,7 @@ func _show_card() -> void:
 	if _trip.distance < Logbook.SHORTEST:  # nothing to be told
 		stage = LEAVING
 		return
-	_card = TripCard.new(_trip)
+	_card = TripCard.new(_trip, _journey, _world)
 	_card.closed.connect(go_on)
 	_frame.add_child(_card)
 	Settings.pointer.useful = true

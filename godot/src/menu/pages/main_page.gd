@@ -4,6 +4,7 @@ extends MenuPage
 
 const LEFT := 62
 const WIDTH := 395
+const VOYAGE_WIDTH := 703  ## of the card of the journey: as wide as the three others (px)
 
 var _full_screen: Button
 var _scenery: Button  ## only when the scenery is downloaded
@@ -61,6 +62,9 @@ func _add_list() -> void:
 	column.offset_bottom = -10
 	var km := roundi(_world.stretches[0].last * float(_world.route.step) / 1000.0)
 	var subtitle := "Grenoble   →   Briançon     /     %d km" % km if _menu.at_home else _world.place_name_at(_world.world_position())
+	if _menu.at_home and _world.voyage.driving():
+		var journey := _world.voyage.journey
+		subtitle = "%s   →   %s     /     %d km" % [journey.here, ChaletSite.NAME, roundi(journey.left())]
 	column.add_child(Heading.new(_menu.at_home, subtitle))
 	column.add_child(first)
 	column.add_child(Look.space(6))
@@ -121,18 +125,17 @@ func _driving_buttons() -> Array[Button]:
 	return buttons
 
 
-## On the home screen: where the last drive stopped, or the beginning of the route.
+## On the home screen: the journey to the chalet if it was under way, otherwise where the last drive stopped.
 func _start_buttons() -> Array[Button]:
-	var buttons: Array[Button] = []
 	var last: Array = Settings.last_position
-	var start := _world.placement.departure_km()
-	var place := _world.place_name_at(_world.points[roundi(start * 1000.0 / float(_world.route.step))])
-	var depart := tr("Start from %s") % place
-	if last.is_empty():
-		buttons.append(_drive(depart, _menu.depart.bind(start)))
-	else:
-		buttons.append(_drive(tr("Continue at %s") % last[3] if last[3] != "" else tr("Continue"), _menu.close))
-		buttons.append(_action(depart, _menu.depart.bind(start), MenuIcons.START))
+	var show_journey := _menu.show_page.bind("voyage")
+	if _world.voyage.driving():
+		return [_drive(tr("Take the journey up again"), _menu.resume_voyage), _action(tr("The journey to the chalet"), show_journey, MenuIcons.ROAD)]
+	if last.is_empty() and _world.voyage.possible():
+		return [_drive(tr("Leave for the chalet"), show_journey)]
+	var buttons: Array[Button] = [_drive(tr("Continue at %s") % last[3] if not last.is_empty() and last[3] != "" else tr("Continue"), _menu.close)]
+	if _world.voyage.possible():
+		buttons.append(_action(tr("The journey to the chalet"), show_journey, MenuIcons.ROAD))
 	return buttons
 
 
@@ -286,6 +289,26 @@ func _add_shortcuts() -> void:
 	var season := tr(Settings.SEASONS[Settings.value("season")][0])
 	Look.summary(_weather, MenuIcons.SKY, tr("Time and weather"), "%s  ·  %s" % [_world.day_cycle.text(), season])
 	row.add_child(_weather)
+	_add_voyage_card(card)
+
+
+## During a pause, above the other shortcuts: how far the journey to the chalet has got.
+func _add_voyage_card(below: Control) -> void:
+	if _menu.at_home or not _world.voyage.possible():
+		return
+	var card := VoyageCard.new(_world)
+	card.pressed.connect(_menu.show_page.bind("voyage"))
+	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	card.offset_right = -42
+	card.offset_left = -42 - VOYAGE_WIDTH
+	card.offset_bottom = -48 - 76 - 8
+	card.offset_top = card.offset_bottom - 76
+	add_child(card)
+	below.focus_neighbor_top = below.get_path_to(card)
+	card.focus_neighbor_bottom = card.get_path_to(below)
+	card.focus_neighbor_left = card.get_path_to(first)
 
 
 ## The wordmark and the peaks are vector drawings, so they also stay sharp at full screen.
