@@ -2831,8 +2831,8 @@ msgid "The journey goes on"
 msgstr "Le voyage continue"
 
 #: voyage_notice.gd
-msgid "One stage after the other, and we stop wherever we like."
-msgstr "Une étape après l'autre, et on s'arrête où on veut."
+msgid "We stop wherever we like. At the blue signs with a camera, everybody gets out for a picture."
+msgstr "On s'arrête où on veut. Aux panneaux bleus avec un appareil photo, tout le monde descend pour la photo."
 
 #: voyage_notice.gd
 msgid "Stage %d of %d"
@@ -2873,3 +2873,113 @@ msgstr "C'est notre vallée. Le chalet n'est plus qu'à quelques villages."
 #: voyage_notice.gd
 msgid "Is everybody back in the car? Then off we go."
 msgstr "Tout le monde est remonté en voiture ? Alors, en route."
+
+#: photo_stops.gd
+msgid "the last of the plain"
+msgstr "les derniers champs de la plaine"
+
+#: photo_stops.gd
+msgid "the cliffs of the Oisans"
+msgstr "les falaises de l'Oisans"
+
+#: photo_stops.gd
+msgid "the lake, from the dam"
+msgstr "le lac, depuis le barrage"
+
+#: photo_stops.gd
+msgid "La Meije and its glaciers"
+msgstr "la Meije et ses glaciers"
+
+#: photo_stops.gd
+msgid "the glaciers, from the pass"
+msgstr "les glaciers, depuis le col"
+
+#: photo_stops.gd
+msgid "our valley"
+msgstr "notre vallée"
+
+#: photo_stops.gd
+msgid "all of us, in front of the chalet"
+msgstr "tous devant le chalet"
+
+#: photo_stops.gd
+msgid "One picture before the mountains. Everybody over here!"
+msgstr "Une photo avant les montagnes. Tout le monde par ici !"
+
+#: photo_stops.gd
+msgid "Cliffs wherever you look. Come closer together!"
+msgstr "Des falaises partout où on regarde. Serrez-vous un peu !"
+
+#: photo_stops.gd
+msgid "Warning lights on, backs to the lake, and quickly!"
+msgstr "Les warnings, dos au lac, et on fait vite !"
+
+#: photo_stops.gd
+msgid "Is La Meije in the picture? All of it? Then smile!"
+msgstr "La Meije est dans le cadre ? En entier ? Alors souriez !"
+
+#: photo_stops.gd
+msgid "2,058 metres! Quick, it is windy up here."
+msgstr "2 058 mètres ! Vite, il y a du vent ici."
+
+#: photo_stops.gd
+msgid "Nearly there. One more, and nobody makes a face!"
+msgstr "On y est presque. Encore une, et personne ne fait de grimace !"
+
+#: photo_stops.gd
+msgid "We made it! One last picture, in front of our chalet."
+msgstr "On est arrivés ! Une dernière photo, devant notre chalet."
+
+#: photo_prompt.gd
+msgid "Picture stop in %s, on the right: %s"
+msgstr "Arrêt photo dans %s, à droite : %s"
+
+#: photo_prompt.gd
+msgid "Picture stop in %s, on the left: %s"
+msgstr "Arrêt photo dans %s, à gauche : %s"
+
+#: photo_prompt.gd
+msgid "Stop anywhere here for a picture: %s"
+msgstr "Arrêtez-vous où vous voulez ici pour une photo : %s"
+
+#: photo_prompt.gd
+msgid "Take a picture: %s"
+msgstr "Prendre la photo : %s"
+
+#: notebook_page.gd
+msgid "Travel notebook"
+msgstr "Carnet de voyage"
+
+#: notebook_page.gd
+msgid "Nothing yet: the first pages are written on the way to the chalet."
+msgstr "Rien encore : les premières pages s'écrivent en route vers le chalet."
+
+#: notebook_page.gd
+msgid "More recent"
+msgstr "Plus récent"
+
+#: notebook_page.gd
+msgid "Older"
+msgstr "Plus ancien"
+
+#: notebook_page.gd
+msgid "Open the folder of the pictures"
+msgstr "Ouvrir le dossier des photos"
+
+#: notebook_page.gd
+msgid "No picture yet. On the way, stop at the blue signs with a camera: the whole family gets out."
+msgstr "Pas encore de photo. En route, arrêtez-vous aux panneaux bleus avec un appareil photo : toute la famille descend."
+
+#: voyage_page.gd
+msgid "The journey under way stops there; its pictures stay in the notebook."
+msgstr "Le voyage en cours s'arrête là ; ses photos restent dans le carnet."
+
+#: voyage_page.gd
+msgid "Travel notebook: %d picture"
+msgid_plural "Travel notebook: %d pictures"
+msgstr[0] "Carnet de voyage : %d photo"
+msgstr[1] "Carnet de voyage : %d photos"
+
+#: voyage_page.gd
+msgid "Last stage: the chalet is %s km away."
+msgstr "Dernière étape : le chalet est à %s km."

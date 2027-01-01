@@ -11,6 +11,7 @@ var hud: Hud
 var fuel: Fuel
 var assistance: Assistance
 var closed_road: ClosedRoadNotice
+var photo_stop: PhotoPrompt  ## on the way to the chalet; nothing for player 2
 var recorder: TripRecorder
 var sounds: CarSounds
 var sun: DirectionalLight3D  ## the sun as they see it: its shadows are tuned to their view
@@ -164,7 +165,7 @@ func adapt_light(delta: float) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_echo() or _world == null or _world.towing.busy():
+	if e.is_echo() or _world == null or _world.towing.busy() or _world.voyage.photos.busy():
 		return
 	if aloft():
 		if _world.microlight.obey(e):
@@ -185,7 +186,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif _is_pressed(e, "hazard"):
 		car.signals.hazard = not car.signals.hazard
 	elif _is_pressed(e, "refuel"):
-		if not assistance.act() and not closed_road.act():
+		if not assistance.act() and not closed_road.act() and not (photo_stop and photo_stop.act()):
 			fuel.act()
 	elif seat == 0 and e.is_action_pressed("mini_map"):
 		_show_mini_map()

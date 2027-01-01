@@ -1,5 +1,5 @@
-"""Petrol station, starter, jerrycan and hearth: running pump, clicking nozzle, engine being started, fuel being poured,
-logs that burn."""
+"""Petrol station, starter, jerrycan, hearth and camera: running pump, clicking nozzle, engine being started, fuel being
+poured, logs that burn, shutter of the camera."""
 
 import numpy as np
 
@@ -30,6 +30,7 @@ def write_service_sounds():
     write("starter", starter(random), looped=False)
     write("pour", pour(np.random.default_rng(81)), folder=SHIPPED)
     write("hearth", hearth(np.random.default_rng(82)), folder=SHIPPED)
+    write("shutter", shutter(np.random.default_rng(83)), looped=False, folder=SHIPPED)
 
 
 def pump(random):
@@ -82,6 +83,24 @@ def hearth(random):
 
         sound += pulses(length, [start], [strength], crack, 0.03)
     return at_loudness(breath + 0.9 * sound / sound.std(), -26)
+
+
+def shutter(random):
+    """The mirror goes up, the curtain opens and closes, the mirror comes down, then the motor winds the film."""
+    duration = 0.95
+    length = length_of(duration)
+    t = clock(length)
+    sound = np.zeros(length)
+    for start, gain, frequency, fall in ((0, 1.0, 1250, 0.011), (0.055, 0.7, 2600, 0.006), (0.12, 0.9, 940, 0.014)):
+        since = np.maximum(t - start, 0)
+        click = np.sin(2 * np.pi * frequency * since) + 0.9 * random.standard_normal(length)
+        sound += (t > start) * gain * np.exp(-since / fall) * click
+    turning = np.clip((t - 0.2) / 0.03, 0, 1) * np.clip((0.82 - t) / 0.05, 0, 1)
+    phase = 2 * np.pi * np.cumsum(178 + 46 * np.clip((t - 0.2) / 0.25, 0, 1)) / RATE
+    gears = filtered(random.standard_normal(length), band(2400, 1300), low_pass(5200))
+    motor = np.tanh(1.8 * np.sin(phase)) * 0.5 + 0.35 * np.sin(5.03 * phase) + 0.4 * gears / gears.std()
+    sound += 0.16 * turning * motor
+    return at_peak(filtered(sound, low_pass(7500), high_pass(140)), 0.8) * fade_out(t, duration, 0.05)
 
 
 def nozzle(random):

@@ -45,7 +45,7 @@ JOBS=()
 for k in {0..$((PROCESSES - 1))}; do blender people $k $PROCESSES & JOBS+=($!); done
 for job in $JOBS; do wait $job; done
 
-steps textures garage sounds radio sky street-lamps walkways people rescuer ski-lifts ski-runs seasons gardens snowbanks driving-lines buses
+steps textures garage sounds radio sky street-lamps walkways people rescuer host child ski-lifts ski-runs seasons gardens snowbanks driving-lines buses
 blender cockpits
 }
 

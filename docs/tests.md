@@ -89,6 +89,7 @@ script counts as a failure. A test that does not print this last line did not go
 | `GAME_TEST=1 TRAFFIC=2 PASSERS_BY=2 HOUR=9 Godot HEADLESS --script res://tests/departure.gd` | Grenoble street details, priority at the first junction, the opening film, skipping it, continuing a saved game, and the films of the other departures |
 | `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/chalet.gd` | the chalet: nothing in the way, the plants around it on their ground, a car drives up from the village, the film of the arrival, skipping it, and the way back down. With `-- measure`, it writes `chalet.json` and `chalet_plants.bin` again |
 | `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/voyage.gd` | the journey to the chalet: its page, the stages, its file read again (damaged ones included), a jump or a race that sets it aside, taking it up again with the same car, season, hour and tank, and the arrival |
+| `GAME_TEST=1 TRAFFIC=0 PASSERS_BY=0 Godot HEADLESS --script res://tests/family_photos.gd` | the pictures on the way to the chalet: what is announced, the scene on the dam, the menu, a second player or a jump in the middle of it, the picture in front of the chalet, the notebook, and the journey read again when the game starts |
 | `GAME_TEST=1 Godot HEADLESS --script res://tests/camera.gd -- -` | the four views, the free camera |
 
 ## With a window

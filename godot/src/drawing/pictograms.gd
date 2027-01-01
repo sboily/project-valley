@@ -84,6 +84,15 @@ static func chalet(on: CanvasItem, center: Vector2, size: float, color: Color) -
 		on.draw_rect(Rect2(center + wall.position * size, wall.size * size), color)
 
 
+## A camera: its body, its viewfinder, and the lens that shows what is behind.
+static func camera(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
+	on.draw_rect(Rect2(center + Vector2(-0.56, -0.26) * size, Vector2(1.12, 0.68) * size), color)
+	var viewfinder := _placed([Vector2(-0.26, -0.24), Vector2(-0.16, -0.44), Vector2(0.16, -0.44), Vector2(0.26, -0.24)], center, Vector2(size, size))
+	on.draw_colored_polygon(viewfinder, color)
+	var dark := Color(0.02, 0.03, 0.04) if color.get_luminance() > 0.5 else Color.WHITE
+	on.draw_arc(center + Vector2(0, 0.07) * size, size * 0.19, 0.0, TAU, 32, dark, size * 0.10, true)
+
+
 ## Switched off: a circle open at the top, with a stroke in the opening.
 static func power(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
 	var stroke := size * 0.13

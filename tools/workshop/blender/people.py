@@ -15,7 +15,17 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # Blender runs this file by itself
 
-from workshop.people.cast import EXTRACTED, FIGURES, MOVES, RESCUER, RESCUER_MOVES, SOURCE, UMBRELLA
+from workshop.people.cast import (
+    CHILD,
+    CHILD_MOVES,
+    EXTRACTED,
+    FIGURES,
+    MOVES,
+    RESCUER,
+    RESCUER_MOVES,
+    SOURCE,
+    UMBRELLA,
+)
 
 LEVELS = (0.62, 0.25, 0.07)  # share of the triangles that each level of detail keeps
 TO_GAME = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])  # Blender has z up, and the figures face -y
@@ -24,9 +34,10 @@ TO_GAME = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])  # Blender has z up, an
 def main():
     share, processes = map(int, sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else (0, 1))
     EXTRACTED.mkdir(exist_ok=True)
-    work = [(read_figure, figure) for figure in [*FIGURES, RESCUER]]
+    work = [(read_figure, figure) for figure in [*FIGURES, RESCUER, CHILD]]
     work += [(read_move, sex, move) for move in [*MOVES, UMBRELLA] for sex in "fm"]
     work += [(read_move, "m", move) for move in RESCUER_MOVES if move not in MOVES]
+    work += [(read_move, "f", move) for move in CHILD_MOVES if move not in MOVES]
     for read, *what in work[share::processes]:
         read(*what)
 
@@ -39,6 +50,11 @@ def _open(file):
     return kinds["ARMATURE"], kinds.get("MESH")
 
 
+def _short(bone):
+    """Its name without that of the skeleton: "Bip01" for an adult, "Bip02" for a child."""
+    return bone.removeprefix("Bip01 ").removeprefix("Bip02 ")
+
+
 def _bones(armature):
     """Name -> rotation (3, 3) and place of each bone, as posed now."""
     world = np.array(armature.matrix_world)
@@ -46,15 +62,12 @@ def _bones(armature):
     for bone in armature.pose.bones:
         matrix = world @ np.array(bone.matrix)
         turn = matrix[:3, :3] / np.linalg.norm(matrix[:3, :3], axis=0)
-        found[bone.name.removeprefix("Bip01 ")] = TO_GAME @ turn, TO_GAME @ matrix[:3, 3]
+        found[_short(bone.name)] = TO_GAME @ turn, TO_GAME @ matrix[:3, 3]
     return found
 
 
 def _parents(armature):
-    return {
-        b.name.removeprefix("Bip01 "): (b.parent.name.removeprefix("Bip01 ") if b.parent else "")
-        for b in armature.data.bones
-    }
+    return {_short(b.name): (_short(b.parent.name) if b.parent else "") for b in armature.data.bones}
 
 
 def read_figure(figure):
@@ -69,7 +82,7 @@ def read_figure(figure):
         places=np.array([place for _, place in rest.values()]),
         materials=np.array([material.name for material in body.data.materials]),
     )
-    ranks = [list(rest).index(group.name.removeprefix("Bip01 ")) for group in body.vertex_groups]
+    ranks = [list(rest).index(_short(group.name)) for group in body.vertex_groups]
     for modifier in list(body.modifiers):
         body.modifiers.remove(modifier)
     for level, share in enumerate(LEVELS):

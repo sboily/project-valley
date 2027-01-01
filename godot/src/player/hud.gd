@@ -72,7 +72,8 @@ func _process(delta: float) -> void:
 
 func _show_the_car(yes: bool) -> void:
 	for part in get_children():
-		if part is FuelDisplay or part is DamageDisplay or part is Assistance or part is BusNotice or part is ClosedRoadNotice or part is SignalArrows:
+		if (part is FuelDisplay or part is DamageDisplay or part is Assistance or part is BusNotice or part is ClosedRoadNotice
+				or part is PhotoPrompt or part is SignalArrows):
 			(part as Control).modulate.a = 1.0 if yes else 0.0
 
 

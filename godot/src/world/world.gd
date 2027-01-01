@@ -124,6 +124,9 @@ func _ready() -> void:
 		placement.go_to(placement.departure_km() if home and is_equal_approx(start_km, Placement.GRENOBLE) else start_km)
 	add_child(voyage)  # last: being set down above is not leaving the journey
 	voyage.install(self)
+	var signs := PhotoSigns.new()
+	scenery.add_child(signs)
+	signs.install(self)
 
 
 func _read_route() -> void:
@@ -247,6 +250,8 @@ func _add_followers(j: Player) -> void:
 	j.hud.add_child(j.closed_road)
 	if j.seat == 0:
 		j.hud.add_child(VoyageNotice.new(self))
+		j.photo_stop = PhotoPrompt.new(self, j)
+		j.hud.add_child(j.photo_stop)
 
 
 ## Switches to split screen, or back. Player 1's car does not move; player 2's lines up behind it.
@@ -347,9 +352,10 @@ func nearest_point(p: Vector3, flat := false) -> int:
 	return nearest
 
 
-## What shows this player a scene now, with a camera of its own (films, film): the breakdown lorry, the arrival at the chalet, or nothing.
+## What shows this player a scene now, with a camera of its own (films, film): the breakdown lorry, the arrival at the chalet, a picture on the
+## way, or nothing.
 func scene_of(player: Player) -> Node:
-	for part: Node in [towing, chalet.arrival]:
+	for part: Node in [towing, chalet.arrival, voyage.photos]:
 		if part.films(player):
 			return part
 	return null

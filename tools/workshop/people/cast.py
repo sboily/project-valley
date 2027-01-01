@@ -81,3 +81,7 @@ HOST_MOVES = [
     Move("walk_neutral", travels=True),
     Move("gestic_talk_neutral_01", every=4),
 ]
+
+# the girl of the family who drives to the chalet, in their photos (child.py): stands, waves, cheers
+CHILD = Figure("Children/Female_Child_01", True)
+CHILD_MOVES = [Move("idle_look_around_01", every=4), Move("wave_01", every=2), Move("cheer_01", every=2)]

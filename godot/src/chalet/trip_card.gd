@@ -24,6 +24,8 @@ func _init(trip: Trip, journey: VoyageLog, world: World) -> void:
 	var profile: Control = VoyageProfile.new(world, journey) if journey else TripProfile.new(trip)
 	profile.custom_minimum_size.y = 210
 	column.add_child(profile)
+	if journey and not journey.photos.is_empty():
+		column.add_child(PhotoStrip.new(journey, WIDTH - 52.0))
 	var go_on := Look.primary(Look.button("%s  (%s)" % [tr("Continue"), ControlNames.accept()], closed.emit, 18, 10), 10)
 	go_on.focus_mode = Control.FOCUS_NONE
 	go_on.size_flags_horizontal = Control.SIZE_SHRINK_END

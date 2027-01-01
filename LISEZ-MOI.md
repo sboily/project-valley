@@ -43,6 +43,10 @@ Le Monêtier-les-Bains et le chalet, au-dessus de Villeneuve. On choisit la voit
 voulez, quittez le jeu, faites une course ou allez ailleurs : « Reprendre le voyage » vous remet au même endroit, avec la même voiture, à la
 même heure et avec la même essence. À l'arrivée, le jeu montre les chiffres de tout le voyage.
 
+En route, six panneaux bleus avec un appareil photo signalent les arrêts photo, tous facultatifs. Arrêtez-vous à côté, appuyez sur E (B à la manette) :
+la famille descend, le retardateur tourne, et la photo de votre voiture va dans le carnet de voyage. La septième se prend devant le chalet. Le carnet
+s'ouvre depuis la page du voyage ; les photos sont de simples fichiers JPG, et un bouton ouvre leur dossier.
+
 Le voyage s'ouvre par une cinématique de 34 secondes. La voiture vous attend
 sur le cours Lafontaine. Pour prendre le volant tout de suite, cliquez sur « Passer », appuyez sur Entrée ou Échap,
 ou utilisez A ou B à la manette (Croix ou Rond sur PlayStation). Une reprise de partie ou un départ depuis la carte

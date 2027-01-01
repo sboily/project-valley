@@ -179,6 +179,7 @@ func _draw() -> void:
 		draw_circle(q, 5.0, Look.WHITE, true, -1.0, true)
 	_draw_stations()
 	_draw_garages()
+	_draw_photo_stops()
 	_draw_chalet()
 	_draw_places()
 	_draw_markers()
@@ -272,6 +273,16 @@ func _draw_garages() -> void:
 		var q := to_screen(Vector2(garage.place[0], garage.place[2])) + Vector2(0, 0 if zoom > 0.3 else -20)
 		if _draw_square(q):
 			Pictograms.spanner(self, q, 17.0, Look.WHITE)
+
+
+## Where a picture can still be taken on the way to the chalet.
+func _draw_photo_stops() -> void:
+	for stop in PhotoStops.LIST:
+		if _world.voyage.album_for(stop.name) == null:
+			continue
+		var q := to_screen(stop.spot) + Vector2(0, 0 if zoom > 0.3 else -20)
+		if _draw_square(q):
+			Pictograms.camera(self, q, 16.0, Look.WHITE)
 
 
 ## Where the journey ends.

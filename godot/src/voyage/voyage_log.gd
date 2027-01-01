@@ -6,6 +6,7 @@ extends RefCounted
 const MOMENT: Array[String] = ["hour", "distance", "duration"]  ## what is kept of the arrival at a stage
 const NUMBERS: Array[String] = ["start_km", "km", "hour", "litres"]
 const TEXTS: Array[String] = ["from", "here", "car"]
+const MOST_PHOTOS := 20
 
 var trip := Trip.new()
 var from := ""  ## name of the place where it began
@@ -13,6 +14,7 @@ var start_km := 0.0  ## of the route, as the next one
 var km := 0.0  ## where the car is, or stopped
 var passed: Array[Dictionary] = []  ## stage: its number in stages.gd; hour: on the clock; distance (m) and duration (s) since the departure
 var next := 0  ## number of the next stage
+var photos: Array[Dictionary] = []  ## place: name in photo_stops.gd; file: in photo_album.gd; car: its key; hour: on the clock; distance (m)
 
 var spot := {}  ## where the car stopped: position, heading, half_width
 var here := ""  ## name of this place
@@ -43,10 +45,21 @@ func note(stage: int, clock: float) -> void:
 	next = stage + 1
 
 
+## A picture has been taken there.
+func add_photo(place: String, file: String, clock: float, key: String) -> Dictionary:
+	var photo := {place = place, file = file, car = key, hour = clock, distance = trip.distance}
+	photos.append(photo)
+	return photo
+
+
+func has_photo(place: String) -> bool:
+	return photos.any(func(photo: Dictionary) -> bool: return photo.place == place)
+
+
 # ------------------------------------------------------------------ in the file
 
 func to_dictionary() -> Dictionary:
-	var d := {trip = trip.to_dictionary(), passed = passed, next = next, season = season, weather = weather}
+	var d := {trip = trip.to_dictionary(), passed = passed, photos = photos, next = next, season = season, weather = weather}
 	for key: String in NUMBERS + TEXTS:
 		d[key] = get(key)
 	if not spot.is_empty():
@@ -76,6 +89,12 @@ static func from_dictionary(d: Dictionary) -> VoyageLog:
 			for figure in MOMENT:
 				kept[figure] = _number(moment.get(figure))
 			one.passed.append(kept)
+	for photo: Variant in d.photos if d.get("photos") is Array else []:
+		if photo is Dictionary and photo.get("place") is String and photo.get("file") is String and one.photos.size() < MOST_PHOTOS:
+			one.photos.append({
+				place = photo.place.left(Trip.LONGEST_TEXT), file = photo.file.get_file(), car = str(photo.get("car", "")),
+				hour = fposmod(_number(photo.get("hour")), 24.0), distance = maxf(_number(photo.get("distance")), 0.0),
+			})
 	one.spot = _place(d.get("spot"))
 	return one
 

@@ -11,6 +11,10 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   page, on the home screen, shows the road from the side, and lets you pick the car, the season, the time and the weather before leaving.
 - **Stop anywhere, and take it up again later**: after quitting the game, a race, a flight or a start elsewhere on the map, the journey gives you back the place, the car, the season,
   the hour, the weather and the tank. A card during the pause and the line above the small map show how far it is. Alone for now, not yet with two players.
+- **Pictures on the way**: blue signs with a camera announce six places, from Vizille to Le Monêtier-les-Bains. Stop there, press a key, and the family gets out beside your car in
+  front of the lake, La Meije or the glaciers: self-timer, flash, and the picture is yours. A seventh one is taken in front of the chalet. They follow your car, the season, the
+  weather and the hour, and nobody has to stop.
+- **The travel notebook** keeps these pictures, journey after journey, with the hour at each stage. They are ordinary files, and a button opens their folder.
 - At the arrival, the figures are those of the whole journey, with the hour at which each stage was reached.
 - **A chalet at the end of the journey**, above Villeneuve (La Salle-les-Alpes). After the bridge at the way out of the village, a street climbs along the stream; a new lane
   goes on from there, over a timber bridge, up to the court. Wood, stone and slate, a terrace, a fire in the living room, and a large bay window facing the mountain.

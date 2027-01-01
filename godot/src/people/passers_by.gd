@@ -215,9 +215,18 @@ func _add() -> PasserBy:
 	return person
 
 
+## The cast, for someone else who needs extras.
+func figures() -> Figures:
+	return _figures
+
+
 ## Nobody walks around in a T-shirt in winter, nor in the rain.
+func dress_warmly() -> bool:
+	return _world.season.winter or _world.season.autumn or _world.weather.now.rain > RAIN
+
+
 func _pick_figure() -> Figures.Figure:
-	var warm := _world.season.winter or _world.season.autumn or _world.weather.now.rain > RAIN or _random.randf() > LIGHT_CLOTHES
+	var warm := dress_warmly() or _random.randf() > LIGHT_CLOTHES
 	var chosen := _figures.all.filter(func(figure: Figures.Figure) -> bool: return figure.warm == warm)
 	return chosen[_random.randi() % chosen.size()]
 

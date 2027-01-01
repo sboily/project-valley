@@ -21,7 +21,7 @@ town of Briançon inside the ramparts of Vauban.
 - Six cars, from a 4.8 tonne truck to a V12, each with its own dashboard, working gauges and mirrors, in the colour you like and with your own number plate
 - Any hour of the day or night, summer, autumn and winter, rain, thunderstorms, snow and fog, drops on the windscreen, a road that gets slippery, seas of clouds below; or the time and weather there really are up there
 - Collisions that dent the car, break its headlights and tire its engine, and a breakdown lorry that takes it to one of eleven garages
-- A journey from Grenoble to a chalet above Villeneuve, in seven stages: stop where you like, quit, and take it up again later
+- A journey from Grenoble to a chalet above Villeneuve, in seven stages: stop where you like, quit, and take it up again later. Family pictures on the way, kept in a notebook
 - A logbook of your trips: distances, speeds, fuel, climbs, impacts and best times, kept on your computer
 - Fifteen models of cars, vans, lorries and buses on the road, filling stations, races against one to seven opponents, elimination races with 24 cars, races against the clock, assisted driving for children
 - People in the streets of the towns and villages, more or fewer according to the hour and the weather, who cross at the zebra crossings and keep clear of your car

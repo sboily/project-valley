@@ -90,5 +90,11 @@ static func moment(saved: String) -> String:
 
 
 ## Players are saved as "Player 1" and "Player 2" in every language; opponents have a name of their own.
+## A time of the day in the game: 15:04.
+static func clock(hour: float) -> String:
+	var minutes := floori(hour * 60.0 + 0.01) % 1440
+	return text("%d:%02d") % [minutes / 60, minutes % 60]
+
+
 static func player(id: String) -> String:
 	return text("Player %d") % id.get_slice(" ", 1).to_int() if id.begins_with("Player ") else id

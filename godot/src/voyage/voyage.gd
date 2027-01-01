@@ -14,12 +14,14 @@ const FILE_PATH := "user://journey.json"
 const BETWEEN_LOOKS := 0.5  ## (s)
 const BETWEEN_SAVES := 60.0  ## in case the game stops all of a sudden (s)
 const SAME_PLACE := 40.0  ## the car is where the journey stopped (m)
-const PAST := 12  ## journeys kept once they are over
+const PAST := 24  ## journeys kept once they are over
 
 var path := "" if OS.has_environment("GAME_TEST") else FILE_PATH  ## tests do not touch the player's
 var state := NONE
 var journey: VoyageLog  ## of the journey under way, or nothing
 var past: Array[VoyageLog] = []  ## those that are over, the most recent first
+var photos := PhotoScene.new()
+var _at_the_chalet := false  ## the last one has just ended, and the car is still there
 var _world: World
 var _recorder := VoyageRecorder.new()
 var _wait := 0.0
@@ -31,8 +33,11 @@ func install(world: World) -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(_recorder)
 	_recorder.install(world, world.players[0])
+	add_child(photos)
+	photos.install(world)
 	read()
 	world.placement.departed.connect(set_aside)
+	world.placement.departed.connect(func() -> void: _at_the_chalet = false)
 	world.race.started.connect(set_aside)
 	world.towing.paid.connect(func(_player: Player, amount: float) -> void:
 		if driving():
@@ -47,6 +52,14 @@ func driving() -> bool:
 
 func under_way() -> bool:
 	return state != NONE
+
+
+## The journey whose notebook a picture taken at this place goes into, or nothing: there is none under way, or it has one from there.
+func album_for(place: String) -> VoyageLog:
+	var one := journey if driving() else null
+	if place == ChaletSite.NAME:
+		one = past[0] if _at_the_chalet and not past.is_empty() else null
+	return one if one and not one.has_photo(place) else null
 
 
 ## For someone who plays alone, outside a race, with their wheels on the ground, and if the chalet is ahead of the first open place.
@@ -82,8 +95,10 @@ func set_aside() -> void:
 			_world.players[0].camera.caption.announce(tr("The journey waits for you here: %s") % journey.here)
 
 
-## Another one is about to begin.
+## Another one is about to begin. The pictures of this one stay in the notebook, even if it did not get to the chalet.
 func forget() -> void:
+	if journey and not journey.photos.is_empty():
+		_keep(journey)
 	journey = null
 	state = NONE
 
@@ -128,13 +143,18 @@ func finish() -> VoyageLog:
 	done.note(Stages.LIST.size() - 1, _world.day_cycle.hour)
 	done.km = ChaletSite.KM
 	done.trip.from = done.from
-	past.push_front(done)
-	past.resize(mini(past.size(), PAST))
+	_keep(done)
+	_at_the_chalet = true
 	journey = null
 	state = NONE
 	_recorder.begin()
 	save()
 	return done
+
+
+func _keep(one: VoyageLog) -> void:
+	past.push_front(one)
+	past.resize(mini(past.size(), PAST))
 
 
 func _physics_process(delta: float) -> void:
@@ -157,7 +177,7 @@ func _physics_process(delta: float) -> void:
 ## Where the car is and how it goes, as long as it is on its wheels.
 func _remember() -> void:
 	var player := _world.players[0]
-	if player.aloft() or _world.towing.busy():
+	if player.aloft() or _world.towing.busy() or photos.busy():
 		return
 	var place := player.way_back.find()
 	if not place.is_empty():

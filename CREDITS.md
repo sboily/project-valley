@@ -96,7 +96,7 @@ SOFTWARE.
 
 | What | From | Licence |
 | --- | --- | --- |
-| The people in the streets (`people/` in the scenery) the one who comes with the breakdown lorry and the host of the chalet (`godot/people/`), with their motions, simplified and cut into one sheet each | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft | MIT, below |
+| The people in the streets (`people/` in the scenery), the one who comes with the breakdown lorry, the host of the chalet and the girl of the journey (`godot/people/`), with their motions, simplified and cut into one sheet each | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft | MIT, below |
 
 <details><summary>Licence of Microsoft Rocketbox</summary>
 

@@ -47,8 +47,11 @@ func _show_progress() -> void:
 	var voyage := _world.voyage
 	var journey := voyage.journey
 	var count := journey.count()
-	_add_title(tr("Stage %d of %d. %s is %s km away, the chalet %s km.") % [
-		count.x, count.y, Stages.LIST[journey.next].name, L10n.number(journey.left_to_next(), 0), L10n.number(journey.left(), 0)])
+	if count.x == count.y:
+		_add_title(tr("Last stage: the chalet is %s km away.") % L10n.number(journey.left(), 0))
+	else:
+		_add_title(tr("Stage %d of %d. %s is %s km away, the chalet %s km.") % [
+			count.x, count.y, Stages.LIST[journey.next].name, L10n.number(journey.left_to_next(), 0), L10n.number(journey.left(), 0)])
 	_add_profile(journey)
 	_column.add_child(Look.space(2))
 	_column.add_child(TripFigures.new(TripFigures.all(journey.trip), 5, 22))
@@ -62,7 +65,18 @@ func _show_progress() -> void:
 	first = _named("resume", go)
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(go)
+	_add_notebook(row)
 	row.add_child(_named("again", Look.button(tr("Start again from the beginning"), _start_again, 18, 10)))
+
+
+## The pictures taken on the way; not before there is something in it.
+func _add_notebook(row: HBoxContainer) -> void:
+	var voyage := _world.voyage
+	if not voyage.under_way() and voyage.past.is_empty():
+		return
+	var count := voyage.journey.photos.size() if voyage.under_way() else 0
+	var text := tr("Travel notebook") if count == 0 else L10n.plural("Travel notebook: %d picture", "Travel notebook: %d pictures", count) % count
+	row.add_child(_named("notebook", Look.button(text, _menu.show_page.bind("notebook"), 18, 10)))
 
 
 func _start_again() -> void:
@@ -90,8 +104,11 @@ func _prepare() -> void:
 	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	first = _named("go", go)
 	row.add_child(go)
+	_add_notebook(row)
 	if _world.voyage.under_way():
-		_add_help(_column, tr("The journey under way will be forgotten."), 15)
+		var kept := not _world.voyage.journey.photos.is_empty()
+		var warning := tr("The journey under way stops there; its pictures stay in the notebook.") if kept else tr("The journey under way will be forgotten.")
+		_add_help(_column, warning, 15)
 
 
 func _add_choices() -> void:

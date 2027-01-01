@@ -8,6 +8,7 @@ const NARROW := 1000.0  ## a picture less wide than this is half a screen, two p
 const LOW := 500.0  ## and one less high, two players one above the other: the name of the road is written beside the map (px)
 const BACKGROUND := Color(0.050, 0.060, 0.072, 0.86)
 const RANGE := Vector2(230.0, 420.0)  ## what the radius covers, at a standstill and at high speed (m)
+const PHOTO_FROM := 900.0  ## and this far, a place where the family may stop for a picture (m)
 const CHALET_FROM := 1500.0  ## the chalet shows from this far, on the rim, in its direction (m)
 const CAR_PLACE := 0.28  ## the car stands below the centre, to see further ahead (share of the radius)
 
@@ -21,6 +22,7 @@ var _reach := RANGE.x
 var _heading := 0.0
 var _dots: Array[Array] = []  ## place, colour, size
 var _chalet := Vector2.INF  ## where it is drawn, if it is
+var _camera := Vector2.INF  ## and where the next picture can be taken
 
 
 func _ready() -> void:
@@ -86,6 +88,10 @@ func _process(delta: float) -> void:
 	var chalet := world.chalet.global_position + world.offset
 	if world.chalet.visible and not world.race.active() and chalet.distance_to(p) < CHALET_FROM:
 		_chalet = _within(Vector2(chalet.x, chalet.z), t, 13.0)
+	_camera = Vector2.INF
+	for stop in PhotoStops.LIST:
+		if stop.spot.distance_to(here) < PHOTO_FROM and world.voyage.album_for(stop.name) and player.seat == 0:
+			_camera = _within(stop.spot, t, 13.0)
 	_over.queue_redraw()
 
 
@@ -119,6 +125,9 @@ func _draw_over() -> void:
 	if _chalet != Vector2.INF:
 		_over.draw_circle(_chalet, 11.0, Color(0.02, 0.03, 0.04), true, -1.0, true)
 		Pictograms.chalet(_over, _chalet, 14.0, Look.ACCENT)
+	if _camera != Vector2.INF:
+		_over.draw_circle(_camera, 11.0, Color(0.02, 0.03, 0.04), true, -1.0, true)
+		Pictograms.camera(_over, _camera, 13.0, Look.ACCENT)
 	var c := _car_place()
 	for x: Array in [[15.0, Color(0.02, 0.04, 0.08)], [11.5, Look.WHITE]]:
 		var s: float = x[0]

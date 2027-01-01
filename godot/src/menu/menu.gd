@@ -283,6 +283,8 @@ func _build_page(which: String) -> MenuPage:
 			return StandingsPage.new(self)
 		"voyage":
 			return VoyagePage.new(self)
+		"notebook":
+			return NotebookPage.new(self)
 		"logbook":
 			return LogbookPage.new(self, _logbook_tab, _trip)
 		"scenery":
@@ -312,6 +314,9 @@ func come_back() -> void:
 		quit_race()
 	elif page_name == "standings":
 		show_page(_before_standings)
+	elif page_name == "notebook":
+		if not (page as NotebookPage).put_back():
+			show_page("voyage")
 	elif page_name == "logbook" and _trip:
 		show_logbook(LogbookPage.TRIPS)
 	elif page_name == "race" and world.race.state == Race.OVER:

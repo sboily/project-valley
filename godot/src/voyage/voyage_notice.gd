@@ -49,7 +49,8 @@ func _init(world: World) -> void:
 
 func _on_begun() -> void:
 	var journey := _world.voyage.journey
-	_show(tr("The journey begins"), "%s   →   %s" % [journey.from, Stages.LIST[-1].name], tr("One stage after the other, and we stop wherever we like."))
+	_show(tr("The journey begins"), "%s   →   %s" % [journey.from, Stages.LIST[-1].name],
+		tr("We stop wherever we like. At the blue signs with a camera, everybody gets out for a picture."))
 
 
 func _on_resumed() -> void:

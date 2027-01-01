@@ -32,7 +32,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `flight/` | the microlight: how it flies, what it looks like, its views and its sounds | `microlight.gd` |
 | `towing/` | help for a stranded player, broken down or out of fuel: the breakdown lorry, the garages, the jerrycan and the scenes they are seen in | `towing.gd` |
 | `chalet/` | the chalet above Villeneuve where the journey ends: its lane, the house, its rooms, and the film of the arrival | `chalet_site.gd` |
-| `voyage/` | the journey from Grenoble to the chalet: its stages, its file, and what shows how far it has got | `voyage.gd` |
+| `voyage/` | the journey from Grenoble to the chalet: its stages, its file, what shows how far it has got, and the pictures on the way | `voyage.gd` |
 | `logbook/` | what the players have driven: the trip under way, the last ones, the totals | `logbook.gd` |
 | `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
 | `radio/` | car radio: stations, the player's own music, tiles, buttons | `radio.gd` |
@@ -316,6 +316,11 @@ To keep the game smooth:
   the next. Everything is in a `VoyageLog`, written to `journey.json` at each stage, each pause, on quitting and every minute. The signals `departed` of `placement.gd` and
   `started` of `race.gd`, and a second player, set the journey aside: it then keeps the place and the state it had. `resume()` gives them back. The last
   stage is the arrival at the chalet (`finish()`). To add a stage: a line in `stages.gd`, and its sentence in `fr.po`.
+- **Pictures on the way.** `photo_stops.gd` lists the places: where the middle of the scene is, clear of the parked cars, and which way the camera looks. The height is found by a ray when
+  the scene is set. `photo_prompt.gd` announces them, and its key begins `photo_scene.gd`, a filmed scene like the arrival (`World.scene_of`): in the dark, the car is parked there,
+  `photo_family.gd` brings two of the passers-by and the girl made by `workshop child`, then the screen is read once without anything over it. `photo_album.gd` trims it to 3:2
+  and writes it to `journey_photos/`; the journey only keeps its name (`VoyageLog.photos`). `photo_signs.gd` draws the signs, `polaroid.gd` the card, `notebook_page.gd` the
+  notebook.
 - **Around the chalet.** What grows there comes with the game: `chalet_plants.bin` holds the trees, shrubs, flowers, tufts and rocks, by tile. `tile_dresser.gd` lays them with
   those of the scenery, so that they share its ranges, its seasons and its colours. `tests/support/chalet_planter.gd` chooses their places, each on the
   ground measured under it, clear of houses, roads and water, and low enough in front of the terrace; `tests/chalet.gd` with `measure` runs it. The lane

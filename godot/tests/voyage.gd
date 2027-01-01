@@ -140,6 +140,8 @@ func _look_at_the_page() -> void:
 	verify("it opens the page", menu.page_name == "voyage" and root.gui_get_focus_owner().name == "resume")
 	await photo("progress_page")
 	await gestures.tap_key(KEY_RIGHT)
+	verify("the notebook is beside it", root.gui_get_focus_owner().name == "notebook")
+	await gestures.tap_key(KEY_RIGHT)
 	await gestures.tap_key(KEY_ENTER)
 	await frames(3)
 	verify("one may begin again", menu.page.find_child("go", true, false) != null)

@@ -53,6 +53,14 @@ the chalet is written above the small map.
 someone else or start elsewhere on the map in the meantime. The journey waits, and gives you back the car, the season, the hour, the weather and the tank you had. Its card, above the others
 during a pause, opens the page, where you can also start again from the beginning. Changing cars on the way does not end the journey.
 
+**Stop for a picture.** Six blue signs with a camera stand along the road: at Vizille, after Le Bourg-d'Oisans, on the dam of Le Chambon, at La Grave in front of La Meije, at the
+Col du Lautaret and at Le Monêtier-les-Bains. A sentence announces each one, and a camera shows it on both maps. Stop anywhere near, then press E (B on a gamepad): the family
+gets out beside the car, the self-timer runs, and the picture goes into the **travel notebook**, with the place and the hour. The car then stands where you had left it. Enter goes
+faster. The seventh picture is taken in front of the chalet, after the arrival. None of them is compulsory.
+
+The notebook opens from the page of the journey. It keeps the last journeys, even those that you gave up on the way; a click on a picture enlarges it. The pictures are ordinary
+JPG files, which the game never removes: “Open the folder of the pictures” shows them, to send them to someone for instance.
+
 At the chalet, stop in front of the door: the figures of the whole journey come after the film, with the hour at which you reached each stage. The journey is for someone who plays
 alone. Each drive also has its own trip in the logbook.
 
