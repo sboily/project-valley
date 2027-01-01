@@ -1,12 +1,12 @@
 {
  "format": 5,
- "program": "0.13.0",
+ "program": "0.14.0",
  "base": "https://github.com/sboily/project-valley/releases/download",
  "packs": [
   {
    "key": "core",
    "title": "Cars, sounds and materials",
-   "version": "97d7d14ca7d7",
+   "version": "76348ddfe1d3",
    "parts": [
     {
      "version": "9c47e8ac5269",
@@ -71,13 +71,21 @@
      "unpacked": 116836096,
      "sha256": "9dfca8f2ae200ad65caff6317c6698d897114fd957f30a0e4e437c6b82da7c22",
      "release": "scenery-15"
+    },
+    {
+     "version": "76348ddfe1d3",
+     "file": "core-76348ddfe1d3.pvp",
+     "size": 1423582,
+     "unpacked": 27983624,
+     "sha256": "b65dc4a9441709ddf0cfb97b4cb6d12b6350ce551f41301bd60594eb7294de91",
+     "release": "scenery-16"
     }
    ]
   },
   {
    "key": "map",
    "title": "The whole route and the distant mountains",
-   "version": "21f8db118422",
+   "version": "ecd760cb70ee",
    "parts": [
     {
      "version": "a0dcb6dd7aae",
@@ -166,6 +174,14 @@
      "unpacked": 81222596,
      "sha256": "97ee4a623ca49fd41be31ecff53e97b4d7d05a4d7e1e43e4d83b7498a55603a7",
      "release": "scenery-15"
+    },
+    {
+     "version": "ecd760cb70ee",
+     "file": "map-ecd760cb70ee.pvp",
+     "size": 57414387,
+     "unpacked": 62593200,
+     "sha256": "b76bd82390b72a195e29ad380ffc453fa4a7dde4fde52e7a41382581dc19dfe9",
+     "release": "scenery-16"
     }
    ]
   },
@@ -174,55 +190,15 @@
    "title": "Grenoble – Vizille",
    "from": 0,
    "to": 19,
-   "version": "3767834f2f74",
+   "version": "54eb0d34d2e3",
    "parts": [
     {
-     "version": "5fa75abe4e29",
-     "file": "km-000-019-5fa75abe4e29.pvp",
-     "size": 898865455,
-     "unpacked": 1058229008,
-     "sha256": "0cea5fbc830a8e2a5dbee9b437c1a83628ef25f068b8fa1c5d75de01b8a89678",
-     "release": "scenery-1"
-    },
-    {
-     "version": "297523469fea",
-     "file": "km-000-019-297523469fea.pvp",
-     "size": 6437376,
-     "unpacked": 6754336,
-     "sha256": "090664a62409208456c3531fa150da139c1393e0cec860972bcb148c23fbdab9",
-     "release": "scenery-3"
-    },
-    {
-     "version": "057b8b85f890",
-     "file": "km-000-019-057b8b85f890.pvp",
-     "size": 164449391,
-     "unpacked": 178361024,
-     "sha256": "22a56854c60fb666fd5129a781bb14dc07da7ad3a19b5176d6e8ceead575046e",
-     "release": "scenery-5"
-    },
-    {
-     "version": "eb35715a9f7d",
-     "file": "km-000-019-eb35715a9f7d.pvp",
-     "size": 97234153,
-     "unpacked": 107307008,
-     "sha256": "0f85a731c35c5abed568e6c113d976a6874379ee8643fb58409c2be6f9fc00a0",
-     "release": "scenery-6"
-    },
-    {
-     "version": "38b50cbe00dc",
-     "file": "km-000-019-38b50cbe00dc.pvp",
-     "size": 58819946,
-     "unpacked": 63486464,
-     "sha256": "10e132c09333e7772b36107091f836a83c2209628c7cef17c3c529c1ae79b380",
-     "release": "scenery-8"
-    },
-    {
-     "version": "3767834f2f74",
-     "file": "km-000-019-3767834f2f74.pvp",
-     "size": 88032003,
-     "unpacked": 96083816,
-     "sha256": "a4509a1ffeb9df87e88d0130ed4c39189b638141b77f723cdd31f78c1b2c577c",
-     "release": "scenery-15"
+     "version": "54eb0d34d2e3",
+     "file": "km-000-019-54eb0d34d2e3.pvp",
+     "size": 962899470,
+     "unpacked": 1125210584,
+     "sha256": "ad7b83bb393a1ce6d3e7bd14464fa1477d337f2f828987c9b3d8856ab2fd8ec2",
+     "release": "scenery-16"
     }
    ]
   },
@@ -231,7 +207,7 @@
    "title": "Vizille – Rioupéroux",
    "from": 19,
    "to": 35,
-   "version": "d4572a891b9f",
+   "version": "168c80ac2374",
    "parts": [
     {
      "version": "93db925016be",
@@ -272,6 +248,14 @@
      "unpacked": 7430456,
      "sha256": "6360bd7d3f9239dcadde387d1800eb62260c4d48579e24e49551cf88118eeba8",
      "release": "scenery-15"
+    },
+    {
+     "version": "168c80ac2374",
+     "file": "km-019-035-168c80ac2374.pvp",
+     "size": 7827642,
+     "unpacked": 7940912,
+     "sha256": "6d91ad4a450543da7fefcb243bcd56856243dc88f44fb0ec7586430585e9ea12",
+     "release": "scenery-16"
     }
    ]
   },
@@ -280,7 +264,7 @@
    "title": "Rioupéroux – Le Bourg-d'Oisans",
    "from": 35,
    "to": 52,
-   "version": "8822ea18a3ea",
+   "version": "858161e11625",
    "parts": [
     {
      "version": "2098a61a8dae",
@@ -321,6 +305,14 @@
      "unpacked": 8456940,
      "sha256": "56e67cb073851fcb08f8b080982d7808a62e1f88d8421e913889de8e0ea718b6",
      "release": "scenery-15"
+    },
+    {
+     "version": "858161e11625",
+     "file": "km-035-052-858161e11625.pvp",
+     "size": 10722784,
+     "unpacked": 11127388,
+     "sha256": "b60d88c0345e3ce630bb85b06ca9e15b8577abf660b05d96f44bb84812022e84",
+     "release": "scenery-16"
     }
    ]
   },
@@ -329,7 +321,7 @@
    "title": "Le Bourg-d'Oisans – La Grave",
    "from": 52,
    "to": 79,
-   "version": "f90a087cddc9",
+   "version": "a22a0140f6aa",
    "parts": [
     {
      "version": "150a3f659561",
@@ -370,6 +362,14 @@
      "unpacked": 19677300,
      "sha256": "885c2556b76828b9bafcf53cec8a8740b19313cc7c7aafe69312f95d46a05034",
      "release": "scenery-15"
+    },
+    {
+     "version": "a22a0140f6aa",
+     "file": "km-052-079-a22a0140f6aa.pvp",
+     "size": 8259079,
+     "unpacked": 8551252,
+     "sha256": "bd96ccdd5bfa57a1eda3103d20a58a6a5e7fd0db3d1e26c76e710d3d4ce375dd",
+     "release": "scenery-16"
     }
    ]
   },
@@ -378,7 +378,7 @@
    "title": "La Grave – Le Monêtier-les-Bains",
    "from": 79,
    "to": 103,
-   "version": "0be797193532",
+   "version": "1122881213b9",
    "parts": [
     {
      "version": "0be797193532",
@@ -387,6 +387,14 @@
      "unpacked": 1055640232,
      "sha256": "98938ed677ffcad046fd3c2d290897a115acf2812c4c427193baaff8cb3aa872",
      "release": "scenery-15"
+    },
+    {
+     "version": "1122881213b9",
+     "file": "km-079-103-1122881213b9.pvp",
+     "size": 55989667,
+     "unpacked": 61079688,
+     "sha256": "8939cc5809673756c0d3727b96b9282ed073f17fa87a9b22202fa5cb08889b44",
+     "release": "scenery-16"
     }
    ]
   },
@@ -395,47 +403,15 @@
    "title": "Le Monêtier-les-Bains – Briançon",
    "from": 103,
    "to": 116,
-   "version": "ff9b61b80c28",
+   "version": "aadbc37604f3",
    "parts": [
     {
-     "version": "8a1851c453d1",
-     "file": "km-103-116-8a1851c453d1.pvp",
-     "size": 825209449,
-     "unpacked": 974347256,
-     "sha256": "e60def3a096682039d4aa96b8f477db865d5a93b4d50f1c3b557c0f7055cb533",
-     "release": "scenery-9"
-    },
-    {
-     "version": "8fc68311068b",
-     "file": "km-103-116-8fc68311068b.pvp",
-     "size": 2995327,
-     "unpacked": 4679692,
-     "sha256": "abc326f5b54f9c0f8b499fcdaa0f615ae09c10b8e6a87ff7ffa89266fc8eb65e",
-     "release": "scenery-10"
-    },
-    {
-     "version": "0cdcbcc2f255",
-     "file": "km-103-116-0cdcbcc2f255.pvp",
-     "size": 3934291,
-     "unpacked": 6541712,
-     "sha256": "89c8bd7c68c711a0d1e479017e850585c4b53eec8c6c6a77de4de37ee073bbe5",
-     "release": "scenery-11"
-    },
-    {
-     "version": "b6c84ac44b51",
-     "file": "km-103-116-b6c84ac44b51.pvp",
-     "size": 57732142,
-     "unpacked": 67690692,
-     "sha256": "59274ae039fd591c1337a0b893025807e901d3b97f61a212ef8a3d02330c1ff9",
-     "release": "scenery-14"
-    },
-    {
-     "version": "ff9b61b80c28",
-     "file": "km-103-116-ff9b61b80c28.pvp",
-     "size": 192494782,
-     "unpacked": 229206328,
-     "sha256": "64919f4fdba9bd1d52d55f66346182acb9f03c74fa1ae6d3bfc0236f04f73ed6",
-     "release": "scenery-15"
+     "version": "aadbc37604f3",
+     "file": "km-103-116-aadbc37604f3.pvp",
+     "size": 1032567144,
+     "unpacked": 1193358928,
+     "sha256": "e40be43b97f2376cf4fde1b1d569df90473e5ade0dfcea837fe6d7e0ee426c5a",
+     "release": "scenery-16"
     }
    ]
   }
@@ -448,7 +424,7 @@
    "needs": [
     "km-079-103"
    ],
-   "version": "1e6522d5ce27",
+   "version": "920b3b7ddd5c",
    "parts": [
     {
      "version": "1e6522d5ce27",
@@ -457,6 +433,14 @@
      "unpacked": 288306164,
      "sha256": "8b4612eb0674a7fec7374a17ff986399fd3fb96a4774fa6fe4304490c8146055",
      "release": "scenery-12"
+    },
+    {
+     "version": "920b3b7ddd5c",
+     "file": "galibier-920b3b7ddd5c.pvp",
+     "size": 5397864,
+     "unpacked": 5665940,
+     "sha256": "599a20b5330f6550cc51ad213b2c9f893e8086b08022ca80de5c5ff594515b20",
+     "release": "scenery-16"
     }
    ]
   },
@@ -467,7 +451,7 @@
    "needs": [
     "km-103-116"
    ],
-   "version": "2df1309626bc",
+   "version": "1e4948f5f991",
    "parts": [
     {
      "version": "081e9255623a",
@@ -484,6 +468,14 @@
      "unpacked": 31622768,
      "sha256": "465e518125598342faaeb441f14158911e070e80e8b28845dd1717dacfa18cb9",
      "release": "scenery-15"
+    },
+    {
+     "version": "1e4948f5f991",
+     "file": "granon-1e4948f5f991.pvp",
+     "size": 45447901,
+     "unpacked": 50919460,
+     "sha256": "0569e0332a830b2d05f9e3e1e0ce6d3de57fd71c25480e76e30ba8e88ba43486",
+     "release": "scenery-16"
     }
    ]
   }
