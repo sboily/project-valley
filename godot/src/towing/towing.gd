@@ -169,7 +169,7 @@ func _load() -> void:
 		return
 	stage = LOADING
 	_scene = TowLoading.new(_world, _player, place, self)
-	_player.camera.caption.announce(tr("%s: straight to the garage") % _skip_key())
+	_player.camera.caption.announce(tr("%s: straight to the garage") % ControlNames.accept())
 
 
 func _travel() -> void:
@@ -231,7 +231,7 @@ func _refuel(place: Dictionary) -> void:
 	_player.car.keyboard = false
 	_player.car.retained = false
 	_scene = FuelDelivery.new(_world, _player, place, self)
-	_player.camera.caption.announce(tr("%s: drive on straight away") % _skip_key())
+	_player.camera.caption.announce(tr("%s: drive on straight away") % ControlNames.accept())
 
 
 func _drive_on() -> void:
@@ -251,13 +251,6 @@ func _drop_scene() -> void:
 
 
 # ------------------------------------------------------------------ cutting it short
-
-func _skip_key() -> String:
-	var devices := Settings.devices
-	if not devices.gamepad_active or devices.gamepads().is_empty():
-		return ControlNames.key(KEY_ENTER)
-	return SteeringWheel.NAMES[0] if devices.wheel_active else ControlNames.gamepad("b0", devices.gamepads()[0])
-
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_echo() or not e.is_action_pressed("ui_accept"):

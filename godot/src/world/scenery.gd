@@ -46,6 +46,8 @@ func install(world: World) -> void:
 	_read_tiles(world.route)
 	list_installed()
 	_dresser.clearings = Garages.clearings(origin)
+	_dresser.clearings.merge(ChaletSite.clearings(origin))  # no garage stands on the same tiles
+	ChaletPlants.prepare()
 	_dresser.prepare_city(world)
 	add_child(_relief)
 
@@ -173,8 +175,9 @@ func cover_with_snow() -> void:
 
 
 func _set_snow(layer: Node3D, c: Vector2i) -> void:
-	if layer.has_node("flowers"):
-		(layer.get_node("flowers") as Node3D).visible = not _world.season.winter
+	for part: Node3D in layer.get_children():
+		if part.is_in_group("flowers"):
+			part.visible = not _world.season.winter
 	if _world.season.winter:
 		SnowBanks.pile_up(layer, installed[c], _dresser.clearings_of(installed[c]))
 	else:

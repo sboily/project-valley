@@ -39,7 +39,7 @@ func _init(menu: Menu) -> void:
 
 func open() -> void:
 	for b in _list.get_children():
-		var open_here := _world.closures.is_open(b.get_meta("street")) if b.has_meta("street") else _world.closures.point_open(b.get_meta("point"))
+		var open_here := _world.closures.is_open(b.get_meta("start")) if b.has_meta("start") else _world.closures.point_open(b.get_meta("point"))
 		b.modulate.a = 1.0 if open_here else 0.45
 	var p := _world.world_position()
 	view.jump_to(Vector2(p.x, p.z), 0.05)
@@ -78,12 +78,13 @@ func _add_list() -> void:
 	column.add_child(back)
 
 
-## Towns, villages and filling stations, in route order.
+## Towns, villages, filling stations and the chalet, in route order.
 func _places() -> Array:
 	var places: Array = _world.route.places.duplicate()
 	for station: Dictionary in _world.route.get("stations", []):
 		var point := roundi((float(station.km) - BEFORE_STATION) * 1000.0 / float(_world.route.step))
 		places.append({name = tr("Fuel station: ") + station.name, type = "station", km = station.km, point = point})
+	places.append({name = ChaletSite.NAME, type = "chalet", km = ChaletSite.KM, start = _world.chalet.start()})
 	places.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.km < b.km)
 	if _world.route.has("briancon"):
 		for title: String in AerialMap.BRIANCON:
@@ -95,16 +96,18 @@ func _places() -> Array:
 
 
 func _place_button(place: Dictionary) -> Button:
-	var small: bool = place.type in ["hamlet", "station", "street"]
+	var small: bool = place.type in ["hamlet", "station", "street", "chalet"]
 	var b := Look.button(place.name, go_to_place.bind(place), 14 if small else 17, 5)
 	b.focus_mode = Control.FOCUS_NONE
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
 	b.custom_minimum_size.y = 26 if small else 32
+	if place.has("start"):
+		b.set_meta("start", place.start.position)
+	else:
+		b.set_meta("point", int(place.point))
 	if place.type == "street":
-		b.set_meta("street", place.start.position)
 		return b
-	b.set_meta("point", int(place.point))
 	var km := Look.label("%d" % roundi(place.km), 13, Look.MUTED)
 	km.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 	km.offset_left = -40
@@ -114,6 +117,9 @@ func _place_button(place: Dictionary) -> Button:
 	if place.type == "station":
 		b.name = "station_%d" % roundi(place.km)
 		b.draw.connect(func() -> void: Pictograms.fuel(b, Vector2(b.size.x - 52.0, b.size.y / 2.0), 15.0, Color("7db9ff")))
+	elif place.type == "chalet":
+		b.name = "chalet"
+		b.draw.connect(func() -> void: Pictograms.chalet(b, Vector2(b.size.x - 52.0, b.size.y / 2.0), 16.0, Look.ACCENT))
 	return b
 
 

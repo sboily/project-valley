@@ -46,3 +46,11 @@ static func wheel(code: String) -> String:
 	if code.begins_with("b"):
 		return SteeringWheel.NAMES[int(code.substr(1)) - SteeringWheel.DRIVING]
 	return {"a6+": L10n.text("Accelerator"), "a7+": L10n.text("Brake pedal"), "a9+": L10n.text("Wheel left"), "a9-": L10n.text("Wheel right")}.get(code, NOTHING)
+
+
+## What answers "accept" (ui_accept) on the device in use.
+static func accept() -> String:
+	var devices := Settings.devices
+	if not devices.gamepad_active or devices.gamepads().is_empty():
+		return key(KEY_ENTER)
+	return SteeringWheel.NAMES[0] if devices.wheel_active else gamepad("b0", devices.gamepads()[0])

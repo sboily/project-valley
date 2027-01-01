@@ -52,6 +52,23 @@ func read(file_path: String) -> void:
 	in_use.unlock()
 
 
+## Adds a road of the game itself, which no map knows: its points, its name and its importance. Its number.
+func add_road(line: PackedVector3Array, title: String, kind: int, half_width: float) -> int:
+	in_use.lock()
+	var number := types.size()
+	types.append(kind)
+	half_widths.append(half_width)
+	names.append(title)
+	for i in range(points.size(), points.size() + line.size() - 1):
+		_grid.get_or_add(_slot(line[i - points.size()]), PackedInt32Array()).append(i)
+	points.append_array(line)
+	for k in line.size():
+		_roads.append(number)
+	starts.append(points.size())
+	in_use.unlock()
+	return number
+
+
 func _slot(p: Vector3) -> Vector2i:
 	return Vector2i(floori(p.x / SLOT), floori(p.z / SLOT))
 

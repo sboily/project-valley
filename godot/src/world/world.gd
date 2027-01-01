@@ -38,6 +38,7 @@ var waterfalls := Waterfalls.new()
 var ski_lifts := SkiLifts.new()
 var ski_runs := SkiRuns.new()
 var garages := Garages.new()
+var chalet := ChaletSite.new()
 var bus_stops := BusStops.new()
 var message_boards := MessageBoards.new()
 var towing := Towing.new()
@@ -94,6 +95,8 @@ func _ready() -> void:
 	ski_runs.install(self)
 	scenery.add_child(garages)
 	garages.install(self)
+	scenery.add_child(chalet)
+	chalet.install(self)
 	scenery.add_child(bus_stops)
 	bus_stops.install(self)
 	if route.has("briancon"):
@@ -339,8 +342,18 @@ func nearest_point(p: Vector3, flat := false) -> int:
 	return nearest
 
 
-## Nearest village or hamlet (less than 2.5 km), or an empty string.
+## What shows this player a scene now, with a camera of its own (films, film): the breakdown lorry, the arrival at the chalet, or nothing.
+func scene_of(player: Player) -> Node:
+	for part: Node in [towing, chalet.arrival]:
+		if part.films(player):
+			return part
+	return null
+
+
+## Nearest village or hamlet (less than 2.5 km), or an empty string; at the chalet, its name.
 func place_name_at(p: Vector3) -> String:
+	if ChaletSite.is_near(p):
+		return ChaletSite.NAME
 	var better := 2500.0
 	var place_name := ""
 	for l: Dictionary in route.places:

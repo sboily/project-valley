@@ -8,6 +8,7 @@ const NARROW := 1000.0  ## a picture less wide than this is half a screen, two p
 const LOW := 500.0  ## and one less high, two players one above the other: the name of the road is written beside the map (px)
 const BACKGROUND := Color(0.050, 0.060, 0.072, 0.86)
 const RANGE := Vector2(230.0, 420.0)  ## what the radius covers, at a standstill and at high speed (m)
+const CHALET_FROM := 1500.0  ## the chalet shows from this far, on the rim, in its direction (m)
 const CAR_PLACE := 0.28  ## the car stands below the centre, to see further ahead (share of the radius)
 
 var player: Player
@@ -19,6 +20,7 @@ var _over := Control.new()  ## what is drawn on top of the roads
 var _reach := RANGE.x
 var _heading := 0.0
 var _dots: Array[Array] = []  ## place, colour, size
+var _chalet := Vector2.INF  ## where it is drawn, if it is
 
 
 func _ready() -> void:
@@ -80,6 +82,10 @@ func _process(delta: float) -> void:
 	if world.two_players() and not world.race.active():
 		var other := world.players[1 - player.seat]
 		_dot(other.car, Hud.TINTS[other.seat], t, 5.0)
+	_chalet = Vector2.INF
+	var chalet := world.chalet.global_position + world.offset
+	if world.chalet.visible and not world.race.active() and chalet.distance_to(p) < CHALET_FROM:
+		_chalet = _within(Vector2(chalet.x, chalet.z), t, 13.0)
 	_over.queue_redraw()
 
 
@@ -90,8 +96,13 @@ func _car_place() -> Vector2:
 ## Someone else: at the edge, in their direction, when they are further than the map reaches.
 func _dot(car: Car, tint: Color, t: Transform2D, dot_size: float) -> void:
 	var p := car.get_global_transform_interpolated().origin + world.offset
+	_dots.append([_within(Vector2(p.x, p.z), t, 9.0), tint, dot_size])
+
+
+## A place of the world on the map, or on its rim, this far from the edge (px).
+func _within(p: Vector2, t: Transform2D, margin: float) -> Vector2:
 	var middle := Vector2.ONE * radius
-	_dots.append([middle + (t * (Vector2(p.x, p.z) - _plan.center) - middle).limit_length(radius - 9.0), tint, dot_size])
+	return middle + (t * (p - _plan.center) - middle).limit_length(radius - margin)
 
 
 func _draw() -> void:
@@ -105,6 +116,9 @@ func _draw_over() -> void:
 	for d in _dots:
 		_over.draw_circle(d[0], d[2] + 1.5, Look.WHITE, true, -1.0, true)
 		_over.draw_circle(d[0], d[2], d[1], true, -1.0, true)
+	if _chalet != Vector2.INF:
+		_over.draw_circle(_chalet, 11.0, Color(0.02, 0.03, 0.04), true, -1.0, true)
+		Pictograms.chalet(_over, _chalet, 14.0, Look.ACCENT)
 	var c := _car_place()
 	for x: Array in [[15.0, Color(0.02, 0.04, 0.08)], [11.5, Look.WHITE]]:
 		var s: float = x[0]

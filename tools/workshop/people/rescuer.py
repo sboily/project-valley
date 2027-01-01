@@ -6,19 +6,14 @@ picture: the middle of its handle ("grips") and how far it is tipped forward ("t
 godot/src/towing/rescuer.gd.
 """
 
-import json
-
 import numpy as np
 
-from workshop.paths import GAME
 from workshop.people.arms import arm_of, mirrored, reach, turn_about, unit
-from workshop.people.build import bytes_of
 from workshop.people.cast import EXTRACTED, RESCUER, RESCUER_MOVES
 from workshop.people.figure import Figure
-from workshop.people.sheets import write_sheet
+from workshop.people.roles import Part, between, pictures_at, smooth, write
 from workshop.people.skeleton import BONES, Motion
 
-FOLDER = GAME / "people"
 LONGEST = 400  # pictures of a motion
 RATE = 12  # pictures per second of the motions made here
 GRIP = 0.088  # from the wrist to what the fingers close on (m)
@@ -33,42 +28,16 @@ ACROSS = 1.25  # the right hand turns around the handle by as much (rad)
 
 
 def main():
-    FOLDER.mkdir(exist_ok=True)
     figure = Figure(RESCUER.key, without="helmet")
     motions = _motions(figure)
-    levels = figure.meshes(motions["fingers"])
-    described, poses, first = [], [], 0
+    parts = []
     for name in ("carry", "pour", "wave"):
         motion, handles, tips = motions[name]
         pose = figure.carried(motion)
         lift = pose[:, BONES.index("Pelvis"), 1, 3] - _height_of_hips(figure, motion)
         grips = handles + lift[:, None] * [0, 1, 0]
-        described.append(
-            dict(
-                name=name,
-                first=first,
-                pictures=len(pose),
-                seconds=round(motion.seconds, 3),
-                pace=round(motion.pace, 3),
-                grips=grips.round(4).tolist(),
-                tips=tips.round(4).tolist(),
-            )
-        )
-        poses.append(pose)
-        first += len(pose)
-    content = dict(
-        key="rescuer",
-        woman=RESCUER.is_woman,
-        warm=RESCUER.warm,
-        height=round(float(levels[0].vertices[:, 1].max()), 3),
-        levels=[[len(mesh.vertices), len(mesh.triangles)] for mesh in levels],
-        motions=described,
-    )
-    streams = [bytes_of(mesh) for mesh in levels] + [pose.astype("<f2").tobytes() for pose in poses]
-    (FOLDER / "rescuer.bin").write_bytes(b"".join(streams))
-    (FOLDER / "rescuer.json").write_text(json.dumps(dict(bones=len(BONES), figures=[content])))
-    write_sheet(RESCUER, FOLDER / "rescuer.png")
-    print(f"{first} pictures, {(FOLDER / 'rescuer.bin').stat().st_size / 1e6:.1f} MB")
+        parts.append(Part(name, motion, pose, dict(grips=grips.round(4).tolist(), tips=tips.round(4).tolist())))
+    write("rescuer", RESCUER, figure.meshes(motions["fingers"]), parts)
 
 
 def _height_of_hips(figure, motion):
@@ -137,9 +106,9 @@ def _pour(skeleton, idle):
     seconds = LIFTING + FLOWING + LOWERING
     count = round(seconds * RATE) + 1
     time = np.linspace(0, seconds, count)
-    turns, hips = _pictures_at(idle, time)
-    up = _smooth(time / LIFTING) * _smooth((seconds - time) / LOWERING)
-    tipped = _smooth((time - LIFTING * 0.45) / (LIFTING * 0.6)) * _smooth(
+    turns, hips = pictures_at(idle, time)
+    up = smooth(time / LIFTING) * smooth((seconds - time) / LOWERING)
+    tipped = smooth((time - LIFTING * 0.45) / (LIFTING * 0.6)) * smooth(
         (seconds - LOWERING * 0.4 - time) / (LOWERING * 0.6)
     )
     flowing = np.clip((time - LIFTING) / FLOWING, 0, 1)
@@ -151,11 +120,6 @@ def _pour(skeleton, idle):
     turns = _hold(skeleton, turns, hips, handles, tips, up * ACROSS)
     turns = _support(skeleton, turns, hips, handles, tips, up)
     return Motion(turns, hips, seconds, 0.0), handles, tips
-
-
-def _smooth(share):
-    share = np.clip(share, 0, 1)
-    return share * share * (3 - 2 * share)
 
 
 def _hold(skeleton, turns, hips, handles, tips, across):
@@ -176,23 +140,7 @@ def _support(skeleton, turns, hips, handles, tips, up):
     led = reach(
         skeleton, turns, hips, "L", there, np.tile([0.8, -0.6, -0.3], (len(up), 1)), fingers, np.cross(palm, fingers)
     )
-    return _between(turns, led, _smooth((up - 0.25) / 0.75))
-
-
-def _pictures_at(motion, times):
-    """Directions of the bones and place of the hips at any time (s), not only when a picture was taken."""
-    rows = times / motion.seconds * (len(motion.turns) - 1)
-    before = np.floor(rows).astype(int)
-    after, share = np.minimum(before + 1, len(motion.turns) - 1), rows - before
-    hips = motion.hips[before] * (1 - share)[:, None] + motion.hips[after] * share[:, None]
-    return _between(motion.turns[before], motion.turns[after], share), hips
-
-
-def _between(some, others, share):
-    """Rotations on the way from some to others. share: for each picture, 0 to 1."""
-    share = share[:, None, None, None]
-    u, _, v = np.linalg.svd(some * (1 - share) + others * share)
-    return u @ v
+    return between(turns, led, smooth((up - 0.25) / 0.75))
 
 
 if __name__ == "__main__":

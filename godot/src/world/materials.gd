@@ -35,11 +35,14 @@ const SPECIAL: Dictionary[String, Array] = {
 const MIXED: Dictionary[String, Array] = {
 	"roadway": ["road", {new = "asphalt", worn = "worn_asphalt"}],
 	"parking": ["parking", {new = "asphalt", worn = "worn_asphalt", gravel = "gravel", pebbles = "scree"}],
+	"track": ["track", {gravel = "gravel", pebbles = "scree", earth = "dirt", grass = "grass"}],
 	"ground": ["ground", {grass = "grass", meadow = "meadow", forest = "forest", rock = "rock", scree = "scree", earth = "dirt", grit = "gravel", paving = "cobble", asphalt = "asphalt"}],
 }
 ## Le Monêtier: neutral photos (average lightness 0.55) tinted by the vertex colours, UVs in metres; here the real size
 ## of the photo.
 const VILLAGE: Dictionary[String, float] = {"v_plaster": 3.0, "v_wood": 2.0, "v_stone": 2.5, "v_metal": 3.0, "v_ribbed": 4.0, "v_shingle": 3.2, "v_slate": 3.0}
+## The same under a roof, where neither rain nor snow gets.
+const INDOORS: Dictionary[String, String] = {"in_plaster": "v_plaster", "in_wood": "v_wood", "in_stone": "v_stone"}
 ## Tunnel linings: photo, then settings of tunnel.gdshader.
 const TUNNELS: Dictionary[String, Array] = {
 	"tun_rock": ["tun_rock", {period = 16.0, fine_period = 3.2, relief = 1.5, water = 1.0, tint = Vector3(0.62, 0.60, 0.58), dirt = 0.8}],
@@ -105,6 +108,10 @@ static func _create(material_name: String) -> Material:
 		var wall := _photographed("plaster" if material_name in ["v_plaster", "v_stone"] else "photo", material_name)
 		_set_all(wall, {tint = Vector3.ONE / 0.55, texture_scale = 1.0 / VILLAGE[material_name], relief = 0.45 if material_name == "v_plaster" else 1.0})
 		return wall
+	if INDOORS.has(material_name):
+		var inside := _photographed("photo_indoors", INDOORS[material_name])
+		_set_all(inside, {tint = Vector3.ONE / 0.55, texture_scale = 1.0 / VILLAGE[INDOORS[material_name]], relief = 0.6})
+		return inside
 	if material_name == LINING:
 		return _photographed("masonry", "tun_sprayed")
 	if PHOTOGRAPHED.has(material_name):

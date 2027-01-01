@@ -192,7 +192,8 @@ func _process(delta: float) -> void:
 	if player.aloft():
 		_fly(delta)
 		return
-	var is_filmed := (_world.race.film < 1.0 or _world.towing.films(player)) and not home  # always seen from outside
+	var scene := _world.scene_of(player)
+	var is_filmed := (_world.race.film < 1.0 or scene) and not home  # always seen from outside
 	var shown := View.EXTERIOR if home or is_filmed and _is_onboard(view) else view
 	if shown != _applied:
 		_apply(shown)
@@ -216,8 +217,8 @@ func _process(delta: float) -> void:
 			_follow(car, delta, float(shown == View.HIGH))
 	if is_filmed:
 		var point := car.origin + Vector3.UP * float(_car.spec.look_height)
-		if _world.towing.films(player):
-			_world.towing.film(self, point)
+		if scene:
+			scene.film(self, point)
 		else:
 			GridTour.film(self, _world.race, player, point)
 

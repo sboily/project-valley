@@ -152,6 +152,18 @@ func _plant_trees(tile: Node3D, files: TileFiles, forest: bool) -> void:
 		var there := Clearing.thin(trees, FLOATS, clearings_of(files), Garages.CROWN)
 		var plants := _group(tile, _far_tree if forest else _tree, there, FLOATS, reach)
 		plants.add_to_group("far_trees" if forest else "trees")
+	_grow_by_chalet(tile, files, ChaletPlants.TREES, _tree, tree_range + HALF_TILE, "trees")
+	_grow_by_chalet(tile, files, ChaletPlants.GARDEN, _garden_tree, tree_range + HALF_TILE, "trees")
+
+
+## What the game itself adds to the scenery there. mesh: null with a scenery that does not have these plants.
+static func _grow_by_chalet(layer: Node3D, files: TileFiles, kind: int, mesh: Mesh, reach: float, group: String) -> MultiMeshInstance3D:
+	var plants := ChaletPlants.growing(files.name, kind)
+	if mesh == null or plants.is_empty():
+		return null
+	var grown := _group(layer, mesh, plants, FLOATS, reach)
+	grown.add_to_group(group)
+	return grown
 
 
 ## .gardens file: how many trees the .trees file has, how many of them it replaces, their ranks in order, then its own
@@ -183,6 +195,10 @@ func _plant_flowers(layer: Node3D, files: TileFiles, shown: bool) -> void:
 		clumps.visible = shown
 		clumps.name = "flowers"
 		clumps.add_to_group("flowers")
+	var more := _grow_by_chalet(layer, files, ChaletPlants.FLOWERS, _flowers, tree_range * FLOWER_SHARE + HALF_TILE, "flowers")
+	if more:
+		more.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		more.visible = shown
 
 
 func _grow_shrubs(layer: Node3D, files: TileFiles) -> void:
@@ -190,6 +206,7 @@ func _grow_shrubs(layer: Node3D, files: TileFiles) -> void:
 	if FileAccess.file_exists(file):
 		var there := Clearing.thin(_floats(file), FLOATS, clearings_of(files), Garages.CROWN / 2.0)
 		_group(layer, _shrub, there, FLOATS, tree_range * SHRUB_SHARE + HALF_TILE).add_to_group("shrubs")
+	_grow_by_chalet(layer, files, ChaletPlants.BUSHES, _shrub, tree_range * SHRUB_SHARE + HALF_TILE, "shrubs")
 
 
 static func _floats(file: String) -> PackedFloat32Array:
@@ -210,6 +227,10 @@ static func _by_model(file: String, models: int) -> Array[PackedFloat32Array]:
 
 ## .rocks file: 12 models (transform, tint, solid or not). Large boulders near a road stop the car.
 func _set_rocks(layer: Node3D, files: TileFiles) -> void:
+	var by_chalet := ChaletPlants.rocks(files.name)
+	for k in by_chalet.size():
+		if not by_chalet[k].is_empty():
+			_group(layer, _rocks[k], by_chalet[k], FLOATS, 400.0)
 	var file := files.things("rocks")
 	if not FileAccess.file_exists(file):
 		return
@@ -279,6 +300,8 @@ static func _place(t: PackedFloat32Array, i: int) -> Vector3:
 func build_grass(files: TileFiles) -> Node3D:
 	var layer := Node3D.new()
 	layer.name = "grass"
+	for square in ChaletPlants.grass(files.name):
+		_lay_grass(layer, square)
 	var file := files.things("grass")
 	if not FileAccess.file_exists(file):
 		return layer
@@ -287,13 +310,16 @@ func build_grass(files: TileFiles) -> Node3D:
 	for k in GRASS_CELLS:
 		var size := raw.decode_u32(k * 4) * 12 * 4
 		if size > 0:
-			var there := Clearing.thin(raw.slice(cursor, cursor + size).to_float32_array(), 12, clearings_of(files))
-			var tufts := _group(layer, _tuft, there, 12, grass_range + HALF_CELL)
-			tufts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			tufts.visible = grass_range > 0.0
-			tufts.add_to_group("grass")
+			_lay_grass(layer, Clearing.thin(raw.slice(cursor, cursor + size).to_float32_array(), 12, clearings_of(files)))
 			cursor += size
 	return layer
+
+
+func _lay_grass(layer: Node3D, square: PackedFloat32Array) -> void:
+	var tufts := _group(layer, _tuft, square, 12, grass_range + HALF_CELL)
+	tufts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tufts.visible = grass_range > 0.0
+	tufts.add_to_group("grass")
 
 
 ## The grass takes the colours of the aerial photo of its tile.

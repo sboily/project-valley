@@ -12,6 +12,8 @@ const ARROW: Array[Vector2] = [
 	Vector2(0.02, 0.22), Vector2(0.02, 0.52),
 ]
 
+const ROOF: Array[Vector2] = [Vector2(0.0, -0.46), Vector2(0.58, 0.0), Vector2(0.50, 0.10), Vector2(0.0, -0.28), Vector2(-0.50, 0.10), Vector2(-0.58, 0.0)]
+
 ## An engine seen from the side: its block, then what sticks out at the front, on top and at the back.
 const ENGINE: Array[Vector2] = [
 	Vector2(-0.30, -0.18), Vector2(-0.08, -0.18), Vector2(-0.08, -0.28), Vector2(-0.22, -0.28), Vector2(-0.22, -0.38), Vector2(0.20, -0.38), Vector2(0.20, -0.28),
@@ -73,6 +75,13 @@ static func spanner(on: CanvasItem, center: Vector2, size: float, color: Color) 
 	for side: float in [-1.0, 1.0]:
 		var angle := (along * side).angle()
 		on.draw_arc(center + along * side * 0.80, size * 0.165, angle + 0.75, angle + TAU - 0.75, 20, color, size * 0.14, true)
+
+
+## A chalet: a wide roof on low walls.
+static func chalet(on: CanvasItem, center: Vector2, size: float, color: Color) -> void:
+	on.draw_colored_polygon(_placed(ROOF, center, Vector2(size, size)), color)
+	for wall: Rect2 in [Rect2(-0.34, -0.02, 0.26, 0.44), Rect2(0.08, -0.02, 0.26, 0.44), Rect2(-0.09, -0.02, 0.18, 0.13)]:
+		on.draw_rect(Rect2(center + wall.position * size, wall.size * size), color)
 
 
 ## Switched off: a circle open at the top, with a stroke in the opening.

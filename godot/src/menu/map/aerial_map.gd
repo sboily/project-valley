@@ -17,6 +17,7 @@ const ROADS_FROM := 0.055
 const SMALL_ROADS_FROM := 0.16
 const PRIVATE_ROADS_FROM := 0.5
 const HAMLETS_FROM := 0.09
+const CHALET_FROM := 0.25
 const PLACE_SIZES: Array[int] = [16, 14, 12]  ## of the names, from the most to the least important
 const LANDMARKS: Array[String] = ["Le Bourg-d'Oisans", "La Grave", "Le Monêtier-les-Bains", "Vizille", "Col du Lautaret", "Briançon"]
 
@@ -178,6 +179,7 @@ func _draw() -> void:
 		draw_circle(q, 5.0, Look.WHITE, true, -1.0, true)
 	_draw_stations()
 	_draw_garages()
+	_draw_chalet()
 	_draw_places()
 	_draw_markers()
 
@@ -272,6 +274,14 @@ func _draw_garages() -> void:
 			Pictograms.spanner(self, q, 17.0, Look.WHITE)
 
 
+## Where the journey ends.
+func _draw_chalet() -> void:
+	var place := ChaletSite.frame().origin
+	var q := to_screen(Vector2(place.x, place.z)) + Vector2(0, 0 if zoom > 0.3 else -20)
+	if _draw_square(q):
+		Pictograms.chalet(self, q, 17.0, Look.WHITE)
+
+
 ## The ground of these signs; false if it is out of the picture.
 func _draw_square(q: Vector2) -> bool:
 	if not Rect2(Vector2.ZERO, size).grow(30.0).has_point(q):
@@ -288,6 +298,8 @@ func _draw_places() -> void:
 		for place: Dictionary in _world.route.places:
 			if _rank(place) == rank and (rank < 2 or zoom >= HAMLETS_FROM):
 				_draw_place(place, PLACE_SIZES[rank], taken)
+	if zoom >= CHALET_FROM:
+		_label_at(ChaletSite.frame().origin, ChaletSite.NAME, 13, taken)
 	if _world.route.has("briancon") and zoom >= 0.18:
 		for title: String in BRIANCON:
 			_label_at(BRIANCON[title], title, 13, taken)

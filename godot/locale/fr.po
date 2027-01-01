@@ -2494,7 +2494,7 @@ msgstr "Pause"
 msgid "No trips yet"
 msgstr "Aucun trajet"
 
-#: departure_film.gd
+#: film_frame.gd
 msgid "Skip"
 msgstr "Passer"
 
@@ -2729,3 +2729,47 @@ msgstr "au sol"
 #: hud.gd
 msgid "%s\nAltitude %d m · %s\nClimb: %s m/s"
 msgstr "%s\nAltitude %d m · %s\nMontée : %s m/s"
+
+#: chalet_guide.gd
+msgid "The chalet: turn left just after the bridge, then drive up along the stream"
+msgstr "Le chalet : à gauche juste après le pont, puis montez le long du ruisseau"
+
+#: chalet_guide.gd
+msgid "The chalet: turn right just before the bridge, then drive up along the stream"
+msgstr "Le chalet : à droite juste avant le pont, puis montez le long du ruisseau"
+
+#: chalet_arrival.gd
+msgid "There it is, at the end of the lane: our chalet."
+msgstr "Le voilà, au bout du chemin : notre chalet."
+
+#: chalet_arrival.gd
+msgid "Welcome! Did you have a good trip?"
+msgstr "Bienvenue ! La route s'est bien passée ?"
+
+#: chalet_arrival.gd
+msgid "Welcome! Oh dear, what happened to your car?"
+msgstr "Bienvenue ! Oh là, qu'est-il arrivé à votre voiture ?"
+
+#: chalet_arrival.gd
+msgid "Here are the keys. The fire is lit: make yourselves at home."
+msgstr "Voici les clés. Le feu est allumé : faites comme chez vous."
+
+#: chalet_arrival.gd
+msgid "It smells of pine and wood smoke."
+msgstr "Ça sent le sapin et le feu de bois."
+
+#: chalet_arrival.gd
+msgid "And here is the view we were promised."
+msgstr "Et la voilà, la vue qu'on nous avait promise."
+
+#: chalet_arrival.gd
+msgid "Tomorrow morning, the mountains will be right there, in front of us."
+msgstr "Demain matin, les montagnes seront là, juste en face."
+
+#: chalet_arrival.gd
+msgid "You are at home here. Drive on whenever you like."
+msgstr "Vous êtes ici chez vous. Reprenez la route quand vous voulez."
+
+#: trip_card.gd
+msgid "You have arrived"
+msgstr "Vous êtes arrivés"

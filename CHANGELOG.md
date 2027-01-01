@@ -3,6 +3,21 @@
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **A chalet at the end of the journey**, above Villeneuve (La Salle-les-Alpes). After the bridge at the way out of the village, a street climbs along the stream; a new lane
+  goes on from there, over a timber bridge, up to the court. Wood, stone and slate, a terrace, a fire in the living room, and a large bay window facing the mountain.
+- **Trees around it**: larches, firs, birches and rowans beside the house, ashes, oaks and poplars along the stream, an avenue along the street, hedges, high grass and wild
+  flowers. They follow the seasons. The view from the terrace stays open.
+- **A real mountain lane**: two ruts of packed gravel with grass between them, puddles when it rains, wheel tracks in the snow. Setts, stone pillars, an open gate and a board
+  where it begins, then a split-rail fence, logs that send the rain into the ditch, low lanterns, a bench by the water and a trunk made into a trough. An arrow shows the way
+  at the crossroads below.
+- **The arrival**: stop in front of the door, and the host comes out with the keys. Then the living room, the view, and the figures of the trip, which goes
+  into the logbook. A key skips it. Alone for now, not yet with two players.
+- The chalet is on the map (M), to start from there, and on the small map when it is near. A sentence says where to turn when coming along the main road.
+
 ## [0.14.0] - 2026-12-31
 
 ### Added

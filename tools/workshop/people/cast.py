@@ -72,3 +72,12 @@ RESCUER_MOVES = [
     Move("wave_01", every=2),
     Move("hold_bag_idle", every=4),
 ]
+
+# the person who hands over the keys of the chalet (host.py): stands, waves, walks, talks
+HOST = Figure("Adults/Male_Adult_05", True)
+HOST_MOVES = [
+    Move("idle_neutral_01", every=4),
+    Move("wave_01", every=2),
+    Move("walk_neutral", travels=True),
+    Move("gestic_talk_neutral_01", every=4),
+]

@@ -87,7 +87,7 @@ func _check_map() -> void:
 	var map: Control = world.menu.map
 	var offered: Array[String] = []
 	for button: Button in map._list.get_children():
-		if button.has_meta("street"):
+		if landmarks.has(button.text):
 			offered.append(button.text)
 			button.pressed.emit()
 			verify("start at " + button.text, map.choice.is_open() and map.choice.position.distance_to(landmarks[button.text]) < 24)

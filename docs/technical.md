@@ -31,6 +31,7 @@ The game, `godot/src/`: one folder per subject, one class per file, the class be
 | `damage/` | what collisions do to a car: blows, dents, cracks, smoke, breakdowns | `damage.gd` |
 | `flight/` | the microlight: how it flies, what it looks like, its views and its sounds | `microlight.gd` |
 | `towing/` | help for a stranded player, broken down or out of fuel: the breakdown lorry, the garages, the jerrycan and the scenes they are seen in | `towing.gd` |
+| `chalet/` | the chalet above Villeneuve where the journey ends: its lane, the house, its rooms, and the film of the arrival | `chalet_site.gd` |
 | `logbook/` | what the players have driven: the trip under way, the last ones, the totals | `logbook.gd` |
 | `sound/` | engines, tyres, wind, horns, one mix per player | `car_sounds.gd` |
 | `radio/` | car radio: stations, the player's own music, tiles, buttons | `radio.gd` |
@@ -161,6 +162,7 @@ the two ramp joins and two crossings. These changes apply to loaded instances an
 
 The start button keeps the car paused while `departure_film.gd` runs the captions, traffic, pedestrians and sounds. `departure_story.gd` says
 what is told and which camera goes with the place: `departure_shots.gd` in Grenoble, `valley_shots.gd` at Villar-d'Arêne, `road_shots.gd` anywhere else. Skipping and reaching the last shot both return control through `Menu.close()`.
+What it shows over the picture, bars, place, hour and sentences, is in `film_frame.gd`, shared with the arrival at the chalet.
 
 Before the very first drive, `picture_trial.gd` times the landscape behind the loading screen, as many dots as at full screen, and goes down its list of
 settings until a picture takes 11 ms. Two traps for any measure: the time announced by the graphics card grows when pictures overlap, so the time between two
@@ -301,6 +303,17 @@ To keep the game smooth:
   `tests/garages.gd` (see [tests.md](tests.md)): measure again after a change of the scenery there. `Garages.clearings` takes away the plants and the snowbanks in the way
   while a tile is being dressed. `tow_loading.gd` and `garage_exit.gd` are two scenes in which the car is moved by hand (`Towing.holds`); the way out is a curve
   that ends in the lane of the road (`road_path.gd`), at the speed with which the player takes over.
+- **Chalet.** Invented, in a real meadow: `chalet.json` holds its place, which way it faces, the line of its lane and the heights of the ground along it and under its court, measured in the
+  game by `tests/chalet.gd` with `measure`. `ChaletSite` builds everything at the start, hides it from afar, and adds the lane to the road network, which makes it
+  a road like the others for the maps, the way back and the crumbling edge. Its parts are in metres around the middle of the glazed front: +z is the valley, +x
+  the right of someone who looks at the house from there. `chalet_arrival.gd` waits for a car that stops in the court after having been further than 80 m away,
+  alone and outside a race; it files the trip, puts the car in its place in the dark, plays the shots of `arrival_shots.gd`, shows `trip_card.gd` and gives the
+  car back. The host is made by `workshop host`, like the person with the jerrycan: `people/roles.py` holds what they share. The materials `in_plaster`,
+  `in_wood` and `in_stone` are those of the houses without the light of the sky.
+- **Around the chalet.** What grows there comes with the game: `chalet_plants.bin` holds the trees, shrubs, flowers, tufts and rocks, by tile. `tile_dresser.gd` lays them with
+  those of the scenery, so that they share its ranges, its seasons and its colours. `tests/support/chalet_planter.gd` chooses their places, each on the
+  ground measured under it, clear of houses, roads and water, and low enough in front of the terrace; `tests/chalet.gd` with `measure` runs it. The lane
+  (`chalet_lane.gd`) has its own shader, `track.gdshader`: the ruts are in the mesh as well as in the colours, and its banks melt into the meadow where they are low.
 - **Sounds.** Computed by `workshop/sounds/`, each engine from a profile in `engine_profiles.py`, the thunder from the shape of the lightning; the rain is the only recording. The sounds in
   `godot/sounds/` come with the program (`Voice.SHIPPED`), the others with the scenery.
 - **Radio.** `programme.json` (`workshop/radio/`) lists the pieces, with their source and their fingerprint: only music that its author offers under CC0 or

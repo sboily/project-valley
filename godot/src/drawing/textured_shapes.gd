@@ -6,6 +6,7 @@ extends RefCounted
 
 const WALL := 0.4  ## a face whose normal rises less than this is a wall
 
+var upright := false  ## the boards of what follows stand, instead of lying
 var _surfaces: Dictionary[String, SurfaceTool] = {}
 
 
@@ -14,6 +15,9 @@ func face(material: String, outline: PackedVector3Array, colour: Color) -> void:
 	var normal := (outline[1] - outline[0]).cross(outline[2] - outline[0]).normalized()
 	var across := Vector3.RIGHT if absf(normal.y) > 0.999 else Vector3.UP.cross(normal).normalized()
 	var up := normal.cross(across)
+	if upright:
+		lay(material, outline, colour, up)
+		return
 	var on_wall := absf(normal.y) < WALL
 	var surface := _surface(material)
 	for k in range(1, outline.size() - 1):
@@ -23,6 +27,34 @@ func face(material: String, outline: PackedVector3Array, colour: Color) -> void:
 			surface.set_color(colour)
 			surface.set_uv(Vector2(p.dot(across), 1.0 - (p.y if on_wall else p.dot(up))))
 			surface.add_vertex(p)
+
+
+## The same, with the photo laid along this direction: the grain of a beam follows it.
+func lay(material: String, outline: PackedVector3Array, colour: Color, along: Vector3) -> void:
+	var normal := (outline[1] - outline[0]).cross(outline[2] - outline[0]).normalized()
+	var aside := normal.cross(along)
+	var surface := _surface(material)
+	for k in range(1, outline.size() - 1):
+		for corner: int in [0, k + 1, k]:
+			var p := outline[corner]
+			surface.set_normal(normal)
+			surface.set_color(colour)
+			surface.set_uv(Vector2(p.dot(along), p.dot(aside)))
+			surface.add_vertex(p)
+
+
+## A beam between the middles of its two ends; size: its width, across and level, then its height (m).
+func beam(material: String, from: Vector3, to: Vector3, size: Vector2, colour: Color) -> void:
+	var along := (to - from).normalized()
+	var across := (Vector3.UP.cross(along) if absf(along.y) < 0.99 else Vector3.RIGHT).normalized() * size.x / 2.0
+	var up := along.cross(across).normalized() * size.y / 2.0
+	var outline: Array[Vector3] = [-across - up, across - up, across + up, -across + up]
+	for k in 4:
+		var a := outline[k]
+		var b := outline[(k + 1) % 4]
+		lay(material, [from + a, from + b, to + b, to + a], colour, along)
+	lay(material, [to + outline[0], to + outline[1], to + outline[2], to + outline[3]], colour, across.normalized())
+	lay(material, [from + outline[3], from + outline[2], from + outline[1], from + outline[0]], colour, across.normalized())
 
 
 ## Seen from the front (from +z): between these two corners, at this depth.
