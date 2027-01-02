@@ -9,9 +9,15 @@ const WIDTHS: Array[float] = [15.0, 13.0, 11.0, 9.0, 7.0, 5.5, 4.5]  ## dependin
 const EDGE := Color(0.015, 0.02, 0.026)
 const ROUTE_EDGE := Color(0.70, 0.84, 1.0)
 const ROUTE := Color(0.16, 0.50, 1.0)
+const GUIDE := Color("45f1bf")
 const AGAIN := 0.3  ## share of the reach after which the drawing is made again
 const SHARPEST := 0.5  ## the corner of a bend sticks out by twice the half width at most
 
+var guide := PackedVector2Array():
+	set(value):
+		if not is_same(guide, value):
+			guide = value
+			queue_redraw()
 var network: RoadNetwork
 var center := Vector2.INF
 var reach := RADIUS
@@ -129,3 +135,11 @@ func _flat(p: Vector3) -> Vector2:
 func _draw() -> void:
 	if not _drawn.corners.is_empty():
 		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), _drawn.corners, _drawn.points, _drawn.colors)
+	if guide.size() >= 2:
+		var path := PackedVector2Array()
+		for p in guide:
+			path.append(p - center)
+		draw_polyline(path, EDGE, 13 * thickness, true)
+		draw_polyline(path, GUIDE, 8 * thickness, true)
+		draw_circle(path[-1], 10 * thickness, EDGE)
+		draw_circle(path[-1], 7 * thickness, GUIDE)

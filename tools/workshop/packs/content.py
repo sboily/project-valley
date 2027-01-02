@@ -44,6 +44,7 @@ TILE_FILES = (
     ("textures/control", "png"),
     ("trees", "trees"),
     ("gardens", "gardens"),
+    ("parks", "parks"),
     ("flowers", "flowers"),
     ("bushes", "bushes"),
     ("grass", "grass"),

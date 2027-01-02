@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import shapely
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d, median_filter
+from shapely.ops import substring
 
 from workshop.shapes.polygons import between_lines
 from workshop.shapes.polylines import distances_along, runs, to_the_left
@@ -25,6 +26,13 @@ FAR_FROM_STREETS = 6.0  # a wall further than this from all the streets stays wh
 BESIDE_STREET = 0.95  # from the edge of a street to the middle of a wall (m)
 FARTHEST_MOVE = 3.0  # m
 AT_GATE = 4  # points on both sides of a gate that do not move
+# Surveyed retaining walls start at the point of a fork. Leave room for the thickness of the masonry
+# between the two carriageways. Metres from the start and end of the OpenStreetMap way.
+FORKS = {
+    529948564: (7.4, 0),  # Avenue de la République / Rue Général Rostolland
+    1301301106: (6.2, 0),  # upper fork on Chemin de Ronde
+    1042961674: (0, 5.2),  # lower bend
+}
 SAME_LEVEL = 1.6  # … and when their altitudes differ by less than this (m)
 
 
@@ -123,10 +131,15 @@ def read_walls(folder, survey, away_from, streets):
     walls = []
     for entry in json.loads((folder / "walls.json").read_text()):
         outline = shapely.LineString(entry["line"]).simplify(STRAIGHT)
+        if entry["id"] in FORKS:
+            start, end = FORKS[entry["id"]]
+            if outline.length < start + end + SHORTEST:
+                continue
+            outline = substring(outline, start, outline.length - end)
         if outline.length < SHORTEST or outline.intersects(away_from):
             continue
         gates, crossing = _gates(outline, lines, streets)
-        points, ranks = _points(entry["line"], gates)
+        points, ranks = _points(outline.coords, gates)
         wall = _measure(entry["id"], points, survey)
         wall.line = _off_the_streets(points, ranks, lines, streets)
         wall.left = _mitred_normals(wall.line)

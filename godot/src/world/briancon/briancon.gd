@@ -2,7 +2,12 @@ extends RefCounted
 ## Detail pass for the tile workers. Only prepare() loads materials and typesets lettering.
 
 const Station := preload("res://src/world/briancon/station.gd")
+const Forecourt := preload("res://src/world/briancon/forecourt.gd")
 const Railway := preload("res://src/world/briancon/railway.gd")
+const StationRoad := preload("res://src/world/briancon/station_road.gd")
+const Central := preload("res://src/world/briancon/central.gd")
+const Parks := preload("res://src/world/briancon/parks.gd")
+const Directions := preload("res://src/world/briancon/directions.gd")
 const STATION := Vector3(49782.15, 1203.35, 15226.5)
 const FRONT := Vector3(0.93, 0, 0.368)
 const INK := Color("213640")
@@ -26,11 +31,18 @@ const GARDENS := [
 ]
 var _parts := {}
 var _tiles := {}
+var _park_materials: Array[Material] = []
 
 
 static func add_lamps(world: World, lights: PackedFloat32Array) -> void:
 	if not world.route.has("briancon"):
 		return
+	StationRoad.lights(world.route.briancon.get("station_road", {}), lights)
+	var spaces: Array = world.route.briancon.get("central", [])
+	for i in spaces.size():
+		if i in Central.LANTERNS:
+			var bulb := Central.frame(spaces[i]) * Central.LIGHT
+			lights.append_array(PackedFloat32Array([bulb.x, bulb.y, bulb.z, 1]))
 	var normal := FRONT.normalized()
 	var frame := Transform3D(Basis(Vector3.UP.cross(normal), Vector3.UP, normal), STATION)
 	for x in Station.LAMPS:
@@ -50,18 +62,31 @@ func prepare(world: World, tree: Mesh, bush: Mesh, vehicles: Array[Mesh], cleari
 		return
 	var town: Dictionary = world.route.briancon
 	_shapes()
+	_park_materials = Parks.materials()
+	_lettering("BRIANÇON")
+	for title: String in Directions.PLACES:
+		if Directions.is_park(title):
+			_lettering(title)
 	_parts.tree = tree
 	_parts.bush = bush
 	_parts.coach = vehicles[14]
 	_parts.taxi = vehicles[5]
-	for title: String in Station.LETTERS + ["BUS", "FEU ROUGE", "ARRÊT ABSOLU"]:
+	for title: String in Station.LETTERS + Forecourt.LETTERS + ["BUS", "FEU ROUGE", "ARRÊT ABSOLU", "P"]:
 		_lettering(title)
+	var spaces: Array = town.get("central", [])
+	for i in spaces.size():
+		var bay: Array = spaces[i]
+		var space := Central.frame(bay)
+		_add(world, space.origin, space.basis.z, "bay", [i, bay[1][1] - bay[0][1], i == spaces.size() - 1])
+		_clear_strip(space, Rect2(-3.2, -6.3, 6.4, 10.6), world, clearings)
 	var normal := FRONT.normalized()
 	_add(world, STATION, normal, "station", [world.day_cycle])
 	var frame := Transform3D(Basis(Vector3.UP.cross(normal), Vector3.UP, normal), STATION)
 	Railway.clear_yard(world, frame, clearings)
-	Railway.lay(frame, func(p: Vector3, along: Vector3, kind: String, data: Array) -> void:
-		_add(world, p, along, kind, data))
+	var add := func(p: Vector3, normal_to_street: Vector3, kind: String, data: Array) -> void:
+		_add(world, p, normal_to_street, kind, data)
+	Railway.lay(frame, add)
+	StationRoad.lay(town.get("station_road", {}), add, _clear_strip.bind(world, clearings))
 	for i in GARDENS.size():
 		var lawn: Vector4 = GARDENS[i]
 		_add(world, Vector3(lawn.x, lawn.y, lawn.z), Vector3.BACK, "garden", [lawn.w, i])
@@ -70,7 +95,20 @@ func prepare(world: World, tree: Mesh, bush: Mesh, vehicles: Array[Mesh], cleari
 			var p: Array = item[0]
 			var facing: Array = item[1]
 			_lettering(item[3] if kind == "shops" else item[2])
-			_add(world, Vector3(p[0], p[1], p[2]), Vector3(facing[0], 0, -facing[1]).normalized(), kind, item)
+			var position := Vector3(p[0], p[1], p[2])
+			var data := item
+			if kind == "shops":
+				var road := world.network.nearest(position, 12.0)
+				data = item + [road.is_empty() or road.distance - road.half_width > 1.4]
+			_add(world, position, Vector3(facing[0], 0, -facing[1]).normalized(), kind, data)
+
+
+func _clear_strip(t: Transform3D, area: Rect2, world: World, clearings: Dictionary) -> void:
+	var cell := Scenery.cell_at(t.origin)
+	if world.scenery.names.has(cell):
+		var corner := Vector3(cell.x, 0, -cell.y) * Scenery.TILE
+		var strip: Array[Rect2] = [area]
+		clearings.get_or_add(world.scenery.names[cell], []).append(Clearing.new(t.translated(-corner), strip))
 
 
 func _add(world: World, p: Vector3, normal: Vector3, kind: String, data: Array) -> void:
@@ -93,6 +131,8 @@ func _shapes() -> void:
 	lobby.shader = preload("res://shaders/concourse.gdshader")
 	var lacquer := Materials.named("v_lacquer")
 	_parts.coping = StreetShapes.slab(0.14, Materials.named("v_plaster"))
+	_parts.masonry = StationRoad.masonry()
+	_parts.tyre = Forecourt.tyre()
 	for kind: String in ["post", "disc"]:
 		var shape := CylinderMesh.new()
 		shape.radial_segments = 48 if kind == "disc" else 10
@@ -120,17 +160,24 @@ func _lettering(title: String) -> void:
 
 
 func build(tile: Node3D, name: String) -> void:
-	if not _tiles.has(name):
+	if _park_materials.is_empty():
+		return
+	var paths := "res://assets/parks/%s.parks" % name
+	var park := FileAccess.file_exists(paths)
+	if not _tiles.has(name) and not park:
 		return
 	var district := Node3D.new()
 	district.name = "Briancon"
 	tile.add_child(district)
 	var blocks := StreetBlocks.new(district, _parts)
-	for item: Array in _tiles[name]:
+	if park:
+		Parks.draw(blocks, district, FileAccess.open(paths, FileAccess.READ), _park_materials)
+	for item: Array in _tiles.get(name, []):
 		blocks.frame = item[0]
 		var data: Array = item[2]
 		match item[1]:
 			"station":
+				Forecourt.draw(blocks)
 				Station.new().draw(blocks, district, data[0])
 			"rail":
 				Railway.track(blocks, data[0], data[1], data[2], data[3])
@@ -142,8 +189,14 @@ func build(tile: Node3D, name: String) -> void:
 				Railway.crossing(blocks)
 			"garden":
 				_garden(blocks, data[0], data[1])
+			"bay":
+				Central.draw(blocks, data[0], data[1], data[2])
+			"parking":
+				Central.mark_bay(blocks, data[0], data[1])
+			"wall":
+				StationRoad.draw(blocks, data[0], data[1], data[2], data[3], data[4])
 			"shops":
-				_shop(blocks, data[2], data[3])
+				_shop(blocks, data[2], data[3], data[4])
 			"stops":
 				_stop(blocks, data[2], data[3])
 	blocks.finish()
@@ -181,12 +234,14 @@ func _display(title: String) -> float:
 			return 0.82
 		"PHARMACIE", "LIBRAIRIE", "PRESSE", "PAPETERIE":
 			return 0.88
+		"PRÊT-À-PORTER":
+			return 0.94
 		"BANQUE", "COIFFURE", "INSTITUT", "LA POSTE", "GARAGE":
 			return 1.0
 	return 0.0
 
 
-func _shop(b: StreetBlocks, width: float, title: String) -> void:
+func _shop(b: StreetBlocks, width: float, title: String, has_room: bool) -> void:
 	var variant := absi(roundi(b.frame.origin.x * 91 + b.frame.origin.z * 57))
 	var colour: Color = FINISHES[variant % FINISHES.size()]
 	if title == "PHARMACIE":
@@ -207,21 +262,35 @@ func _shop(b: StreetBlocks, width: float, title: String) -> void:
 		if i == door:
 			b.box(x + span * 0.33, 1.11, 0.291, 0.038, 0.54, 0.09, CREAM)
 			b.box(x, 0.03, 0.23, span, 0.12, 0.42, StreetBlocks.KERB, "stone")
+		else:
+			b.box(x, 0.34, 0.24, span - 0.05, 0.078, 0.16, CREAM, "stone")
+			b.box(x, 0.19, 0.192, span - 0.17, 0.18, 0.072, colour.lightened(0.08))
 	b.box(0, 2.78, 0.22, width + 0.04, 0.63, 0.18, colour)
 	b.box(0, 3.14, 0.18, width + 0.16, 0.082, 0.39, CREAM)
 	b.box(0, 2.49, 0.3, width, 0.036, 0.06, COPPER)
 	b.sign(title, 0, 2.81, 0.33, width - 0.54, 0.39)
+	if not has_room:
+		return
 	if title in CAFES:
 		var folds := ceili(width / 0.31)
 		for n in folds:
 			var x := left + (n + 0.5) * width / folds
-			var fabric: Color = CREAM if n % 2 == 0 else colour
+			var fabric: Color = CREAM if variant % 3 and n % 2 == 0 else colour
 			b.box(x, 2.36, 0.72, width / folds + 0.002, 0.056, 1.03, fabric, "trim", 0.24)
 			b.box(x, 2.16, 1.205, width / folds, 0.17, 0.041, fabric)
 	elif title == "PHARMACIE":
 		b.box(left + 0.32, 2.63, 0.4, 0.087, 0.088, 0.44, INK)
 		b.box(left + 0.32, 2.63, 0.81, 0.14, 0.79, 0.28, TEAL)
 		b.box(left + 0.32, 2.63, 0.81, 0.14, 0.28, 0.79, TEAL)
+	elif title in ["HÔTEL", "PRESSE", "LIBRAIRIE", "SPORTS", "PRÊT-À-PORTER", "SOUVENIRS", "CYCLES"]:
+		var wall := b.frame
+		b.box(left + 0.23, 3.02, 0.79, 0.064, 0.066, 1.1, INK)
+		b.box(left + 0.23, 2.66, 0.86, 0.098, 0.64, 0.94, CREAM)
+		for side in [-1, 1]:
+			b.frame = wall * Transform3D(Basis(Vector3.UP, side * PI / 2), Vector3(left + 0.23, 2.66, 0.86))
+			b.box(0, 0, 0.052, 0.882, 0.58, 0.021, colour)
+			b.sign(title, 0, 0, 0.069, 0.81, 0.19)
+		b.frame = wall
 
 
 func _stop(b: StreetBlocks, title: String, shelter: bool) -> void:

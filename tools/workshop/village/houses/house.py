@@ -220,7 +220,7 @@ class HouseBuilder:
         if not self.passages:
             self.mesh.obstacles.append(Obstacle(side.start, side.end, bottom, top))
             return
-        open_part = shapely.union_all([passage.strip for passage in self.passages])
+        open_part = shapely.union_all([passage.clearance for passage in self.passages])
         closed = shapely.LineString([side.start, side.end]).difference(open_part)
         for part in [] if closed.is_empty else shapely.get_parts(closed):
             self.mesh.obstacles.append(Obstacle(*np.array(part.coords)[[0, -1]], bottom, top))

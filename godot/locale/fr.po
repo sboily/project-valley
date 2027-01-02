@@ -2987,3 +2987,23 @@ msgstr[1] "Carnet de voyage : %d photos"
 #: voyage_page.gd
 msgid "Last stage: the chalet is %s km away."
 msgstr "Dernière étape : le chalet est à %s km."
+
+#: hud.gd
+msgid "Recalculating…"
+msgstr "Calcul de l’itinéraire…"
+
+#: road_map.gd
+msgid "No driving route found"
+msgstr "Aucun itinéraire trouvé"
+
+#: road_map.gd
+msgid "Stop guidance"
+msgstr "Arrêter le GPS"
+
+#: road_map.gd
+msgid "Drive here"
+msgstr "Y aller en voiture"
+
+#: road_map.gd
+msgid "%s for guidance · Select your current position to cancel guidance."
+msgstr "%s pour le GPS · Sélectionnez votre position actuelle pour arrêter le guidage."

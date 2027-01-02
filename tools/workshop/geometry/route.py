@@ -11,6 +11,7 @@ import shapely
 from scipy.spatial import cKDTree
 
 from workshop.download import corridor
+from workshop.download.briancon import STREETS
 from workshop.frame import STEP, TILE
 from workshop.geometry import route_line, route_profile, route_tags
 from workshop.geometry.earthworks import Earthworks
@@ -201,6 +202,11 @@ def _add_streets(route, followed, earthworks, villages, say):
 def _join_roundabout(route, roundabout, street):
     """Same flares as on the route, and same splitter islands, at the ends of a street that join a roundabout."""
     if street.roundabout or street.one_way or street.level or street.private:
+        return
+    # In Briançon the surveyed arms meet the ring directly. Their corners are
+    # rounded with the surrounding block. A standard 17 m flare and a raised
+    # wedge here would run through the zebra crossings and side entrances.
+    if shapely.contains_xy(STREETS, *roundabout.centre):
         return
     for node, line in ((street.start, street.points), (street.end, street.points[::-1])):
         if node not in roundabout.nodes or len(line) < 7:

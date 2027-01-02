@@ -287,7 +287,14 @@ et descendre la Grande Rue, « la Grande Gargouille », avec son ruisseau au mil
 où une voiture passe sont ouvertes : place d'Armes, collégiale, rue du Temple, porte d'Embrun, pont d'Asfeld au-dessus des gorges de la Durance.
 
 Le reste de la ville, en bas, est ouvert aussi : Sainte-Catherine et ses commerces, la gare avec ses quais et son train, la voie ferrée, son passage à niveau et ses ponts. Deux bus de ville tournent de la gare au centre.
-Sur la carte, en zoomant sur la ville, on peut partir de la gare, de la place de l'Europe, du télécabine du Prorel ou du pont de Cervières.
+La carte propose dix-sept points de départ en ville. Six donnent accès au parc de la Schappe, aux jardins de Rosenheim, Jean Rousson,
+d’Independencia et Chanoine Motte, ainsi qu’au square de Termier. Le GPS s’arrête dans la rue près de chaque entrée.
+Sur l’avenue du Général de Gaulle, le jardin côté voies ferrées est visible juste avant la gare.
+
+En balade solo à Briançon, ouvre la carte et choisis un de ces lieux ou clique sur une rue. **Y aller en voiture** (G au clavier ou Y à la manette)
+active le GPS depuis ta position. Suis la ligne turquoise sur la minicarte ou sur l'écran de bord. Le trajet se recalcule si tu fais un détour
+et s'efface à l'arrivée. Pour arrêter le guidage avant d'arriver, rouvre la carte et choisis **Arrêter le GPS** à ta position.
+**Partir d'ici** déplace directement la voiture au point choisi.
 
 ## Les cascades
 

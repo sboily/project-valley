@@ -4,6 +4,7 @@ from functools import cached_property
 from typing import NamedTuple
 
 import numpy as np
+import shapely
 
 from workshop.frame import IMAGE_MARGIN, IMAGE_SIDE, TILE, tile_corner
 from workshop.geometry.earthworks import FAR_FROM_STREETS, from_street_edge
@@ -45,6 +46,7 @@ class Plot:
         self.route, self.relief = scenery.route, scenery.relief
         self.corner = np.array(tile_corner(tile))
         self.zone = image_zone(tile)
+        self.tended = None
         self.draws = np.random.default_rng(tile[0] * 100003 + tile[1])
         self.painted = PaintedGround(tile, scenery.surroundings, scenery.outlines, scenery.building_tree)
 
@@ -63,6 +65,8 @@ class Plot:
     def clear_of(self, places, **distances):
         """Places far enough from the edge of some layers of PaintedGround (m): clear_of(places, hard=2, water=1)."""
         clear = [self.read(getattr(self.painted, layer), places) < -d for layer, d in distances.items()]
+        if self.tended is not None:
+            clear.append(~shapely.contains_xy(self.tended, *places[:, :2].T))
         return np.logical_and.reduce(clear)
 
     def scattered(self, spacing, jitter):

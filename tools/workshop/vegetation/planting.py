@@ -11,6 +11,7 @@ import shapely
 from scipy.spatial import cKDTree
 
 from workshop.frame import TILE, tile_corner
+from workshop.gardens import parks
 from workshop.geometry.workers import share_out
 from workshop.paths import ASSETS, BRANCH, TEXTURES
 from workshop.relief import fine_relief, survey
@@ -74,6 +75,9 @@ class Scenery:
         else:
             roughness = ground.roughness()
             trees = plant_trees(plot, surveyed)
+            # Keep surveyed trees. The gardens step selects those to replace along the paths.
+            if not BRANCH:
+                plot.tended = parks.tended_ground(tile)
             bushes, rocks = plant_bushes(plot), scatter_rocks(plot, roughness)
             grass = sow_grass(plot, roughness) if distance <= GRASS_REACH else Planted()
             planted = [trees, grass, bushes, rocks]

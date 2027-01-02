@@ -237,15 +237,20 @@ The real road is narrow, without a single painted line. It is 5 metres wide in t
 only has a guardrail above Saint-Chaffrey, made of logs: the game adds others like it where you would fall. In winter a barrier closes it at km 5.7, after the last
 houses. It opens for the race "Climb of the Col du Granon", 11.1 km and 1025 m of climb, or if you start higher up from the map.
 
-## The old town of Briançon
+## Exploring Briançon
 
 The main road ends at the Champ de Mars, in front of the ramparts. To visit the town fortified by Vauban, turn off just before, enter through the
 Pignerol gate and drive down the Grande Rue, with its stream in the middle, or choose a start in its streets on the map. Every street wide
 enough for a car is open: Place d'Armes, the collegiate church, Rue du Temple, the Embrun gate, and the Asfeld bridge high above the Durance.
 
 The rest of the town, below, is open too: Sainte-Catherine with its shops, the station with its platforms and its train, the railway, its level crossing and
-its bridges. Two local buses go round from the station to the centre and back. On the map, zoom in on the town to start from the station (Gare de Briançon),
-Place de l'Europe, the gondola of Le Prorel or the bridge of Cervières.
+its bridges. Two local buses go round from the station to the centre and back. The map offers seventeen starting points in town. Six lead to the streets outside
+Parc de la Schappe, Jardin de Rosenheim, Jardin Jean Rousson, Jardin d’Independencia, Jardin Chanoine Motte and Square de Termier.
+Another playground is visible beside the tracks on the approach to the station.
+
+In solo free driving in Briançon, open the map and pick a destination or click a street. **Drive here** (G on the keyboard or Y on a gamepad)
+guides you from your current position. Follow the turquoise line on the small map or the dashboard. The route updates after a detour and clears on
+arrival. To cancel early, reopen the map and choose **Stop guidance** at your current position. **Start here** moves the car straight to the selected spot.
 
 ## Waterfalls
 

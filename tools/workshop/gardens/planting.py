@@ -67,6 +67,7 @@ class Roadside(NamedTuple):
 
     tree: cKDTree  # of its axis
     half_width: np.ndarray
+    with_parks: bool = False
 
 
 class TileGarden:

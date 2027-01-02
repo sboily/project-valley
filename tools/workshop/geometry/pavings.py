@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 import shapely
+from scipy.spatial import cKDTree
 
 from workshop.download.briancon import town_tiles
 from workshop.frame import TILE, tile_corner, tile_square
@@ -20,14 +21,8 @@ BRIANCON = frozenset(town_tiles())
 CROSSING = np.array([986776.9, 6428136.06])  # Rue Georges Bermond Gonnet, see Railway.CROSSING
 
 
-def _kerb_height(places, height):
-    """Lower both footways to the rail heads at the level crossing."""
-    distance = np.linalg.norm(places - CROSSING, axis=1)
-    return height * np.clip((distance - 4.9) / 3.2, 0, 1)
-
-
-def _chemin_de_ronde(places, altitude):
-    """Keep the two upper bends from dipping towards the lane below the rampart.
+def _upper_town(places, altitude):
+    """Keep the upper bends from dipping towards the lane below the rampart.
 
     Local planes from the surveyed centre line (east, north, elevation and grade).
     Fade into the rest of the junction before reaching the lower lane.
@@ -35,6 +30,9 @@ def _chemin_de_ronde(places, altitude):
     for centre, height, grade in (
         ((987599.40, 6428950.49), 1347.25, (-0.015, -0.036)),
         ((987600.50, 6428995.74), 1336.41, (0.190, 0.157)),
+        # Chemin du Barry. Keep the nearly level inside of the fork separate
+        # from the steep branch along the wall.
+        ((987333.00, 6429006.65), 1297.29, (0.008, 0.0)),
     ):
         delta = places - centre
         weight = np.clip((2.55 - np.linalg.norm(delta, axis=1)) / 1.35, 0, 1)
@@ -67,9 +65,19 @@ class Raised:
 
 
 class Paver:
-    def __init__(self, route, tiles):
+    def __init__(self, route, tiles, ramps=None):
         self.route, self.tiles = route, tiles
+        self.ramps = ramps
         self.squares = {tile: tile_square(tile) for tile in tiles}
+
+    def _kerb_height(self, places, height):
+        """Match the rail heads and slope down to a 1 cm lip at pedestrian crossings."""
+        distance = np.linalg.norm(places - CROSSING, axis=1)
+        rise = height * np.clip((distance - 4.9) / 3.2, 0, 1)
+        if self.ramps is not None:
+            distance = self.ramps.query(places, distance_upper_bound=2.7)[0]
+            rise = np.minimum(rise, 0.01 + (height - 0.01) * np.clip((distance - 1.4) / 1.3, 0, 1))
+        return rise
 
     def altitude(self, places):
         return self.route.street_height(*places.T)
@@ -104,7 +112,7 @@ class Paver:
             for tile, places, faces in self._triangles_by_tile(shape, roadway=True):
                 height = self.altitude(places)
                 if tile == (1928, 12556) and material == "roadway":
-                    _chemin_de_ronde(places, height)
+                    _upper_town(places, height)
                 vertices = np.c_[places, height]
                 if material == "roadway":  # 50 m from the axis: no marking
                     uv, colour = np.c_[np.full(len(places), 50.0), places[:, 1] - tile[1] * TILE], (0.0, 0.0, 0.0)
@@ -119,13 +127,19 @@ class Paver:
     def lay_flat(self, shape, height, material, scale=3.0):
         """scale: metres covered by one repetition of the image."""
         for tile, places, faces in self._triangles_by_tile(shape):
-            vertices = np.c_[places, self.altitude(places) + _kerb_height(places, height)]
+            vertices = np.c_[places, self.altitude(places) + self._kerb_height(places, height)]
             uv = (places - np.array(tile_corner(tile))) / scale
             self.tiles[tile]["pavements"].triangles(material, vertices, faces, uv)
 
     def lay_with_kerb(self, raised):
         """Raised surface with its stone kerb: top, flat edge, upright edge."""
         inside = raised.shape.buffer(-KERB, join_style="mitre", mitre_limit=1.5)
+        if self.ramps is not None:
+            # Refine both sides of the kerbstone so even a long straight edge
+            # has vertices on the level part and on each shoulder of the ramp.
+            near = shapely.union_all(shapely.buffer(shapely.points(self.ramps.data), 3.0, quad_segs=2))
+            raised.shape = change_within(raised.shape, near, lambda shape: shapely.segmentize(shape, 0.7))
+            inside = change_within(inside, near, lambda shape: shapely.segmentize(shape, 0.7))
         self.lay_flat(inside, raised.height, raised.material)
         self.lay_flat(raised.shape.difference(inside), raised.height, "kerb", 2.0)
         for polygon in polygons_of(raised.shape):
@@ -152,8 +166,8 @@ class Paver:
                 "kerb",
                 np.c_[a[i], bottom_a[i] - 0.12],
                 np.c_[b[i], bottom_b[i] - 0.12],
-                np.c_[b[i], bottom_b[i] + _kerb_height(b[i], height)],
-                np.c_[a[i], bottom_a[i] + _kerb_height(a[i], height)],
+                np.c_[b[i], bottom_b[i] + self._kerb_height(b[i], height)],
+                np.c_[a[i], bottom_a[i] + self._kerb_height(a[i], height)],
                 uv,
             )
 
@@ -204,7 +218,6 @@ def lay_pavings(route, paving, old_town, tiles):
     small = shapely.MultiPolygon([i for i in plain if i.area < PAVED_ISLAND])
     large = shapely.MultiPolygon([i for i in plain if i.area >= PAVED_ISLAND])
     for raised in (
-        Raised(paving.pavements, 0.13, "pavement"),
         Raised(paving.kerbs, 0.12, "kerb"),
         Raised(small, 0.14, "pavement"),
         Raised(large, 0.14, "lawn"),
@@ -215,3 +228,9 @@ def lay_pavings(route, paving, old_town, tiles):
         paver.lay_with_kerb(raised)
     beds = [paver.lay_roundabout(island, roundabout) for island, roundabout in paving.islands if roundabout is not None]
     return streets, [bed for bed in beds if bed is not None]
+
+
+def lay_footways(route, paving, tiles):
+    """Wait for the actual painted crossings, including omissions at short junctions."""
+    ramps = cKDTree(np.vstack(paving.landings)) if paving.landings else None
+    Paver(route, tiles, ramps).lay_with_kerb(Raised(paving.pavements, 0.13, "pavement"))

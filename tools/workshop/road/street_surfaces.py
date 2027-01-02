@@ -6,7 +6,8 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
-from workshop.download.briancon import TOWN
+from workshop.download.briancon import STREETS, TOWN
+from workshop.road import briancon_parking
 from workshop.road.aerial_photo import PAVEMENTS
 from workshop.road.model import StreetSurfaces
 from workshop.road.twin_carriageways import roadway_of_bridge, shared_bridges
@@ -97,6 +98,15 @@ def _rounded_corners(paved):
         outline = shapely.Polygon(polygon.exterior)
         rounded = outline.buffer(5, quad_segs=4).buffer(-5, quad_segs=4).difference(outline)
         corners += [q for q in polygons_of(rounded) if 0.15 < q.area < 45]
+        # A street grid has nearly all its junctions on the *interior* rings.
+        # Round the asphalt first so the kerb, walkways and tyres all see the
+        # same corner. Leave small traffic islands to _fill_holes.
+        for ring in polygon.interiors:
+            block = shapely.Polygon(ring)
+            if block.area <= LARGE_HOLE or not block.intersects(STREETS):
+                continue
+            inset = block.buffer(-3.2, quad_segs=5).buffer(3.2, quad_segs=5)
+            corners += [q for q in polygons_of(block.difference(inset)) if 0.04 < q.area < 16 and STREETS.covers(q)]
     return corners
 
 
@@ -239,8 +249,15 @@ def _up_to_the_facades(streets, town, squares, walls, buildings):
 
 
 def _without_slivers(pavements):
-    opened = pavements.buffer(-0.55).buffer(0.55, join_style="mitre", mitre_limit=2).buffer(-0.02).buffer(0.02)
-    return shapely.MultiPolygon([q for q in polygons_of(opened) if q.area > 11])
+    pieces = np.array(polygons_of(pavements), object)
+    town = shapely.intersects(pieces, STREETS)
+    elsewhere = shapely.MultiPolygon(pieces[~town])
+    opened = elsewhere.buffer(-0.55).buffer(0.55, join_style="mitre", mitre_limit=2).buffer(-0.02).buffer(0.02)
+    # The mitres on the ends of clipped footways can grow back across the
+    # carriageway. Keep round noses even at driveways and changes of width.
+    local = shapely.MultiPolygon(pieces[town])
+    rounded = local.buffer(-0.64, quad_segs=4).buffer(0.64, quad_segs=4)
+    return shapely.MultiPolygon([q for shape in (opened, rounded) for q in polygons_of(shape) if q.area > 11])
 
 
 def paved_surfaces(route, buildings, houses, car_parks, squares, old_town, town_squares):
@@ -253,6 +270,11 @@ def paved_surfaces(route, buildings, houses, car_parks, squares, old_town, town_
     main_road = _main_road(route)
     shared = shared_bridges(route)
     others = route.flares + [bridge.gap_on_ground for bridge in shared] + _ends_of_branches(route)
+    central = briancon_parking.centre(route)
+    station_rows = briancon_parking.station(route)
+    others.extend(row.strip() for row in station_rows)
+    if central:
+        others.append(central.strip())
     streets = _streets(route.streets, others)
     if route.ramparts:
         walls = route.ramparts.footprint
@@ -272,6 +294,8 @@ def paved_surfaces(route, buildings, houses, car_parks, squares, old_town, town_
     islands = [(island, roundabout) for island, roundabout in islands if roundabout or not island.intersects(parks)]
     everything = shapely.union_all([main_road, streets, parks])
     pavements = _pavements(everything, _built_up_zones(route, houses), buildings)
+    if central or station_rows:
+        pavements = pavements.union(briancon_parking.footways(central, station_rows, buildings, everything))
     pavements = pavements.difference(_decks_with_footways(route, shared))
     if route.ramparts:
         without = old_town.union(route.ramparts.footprint)

@@ -4,6 +4,9 @@ extends Node
 ## screen.
 ## Controls other than driving are read here: view, headlights, fuel, back on the road, next or previous village.
 
+const Directions := preload("res://src/world/briancon/directions.gd")
+
+var directions := Directions.new()
 var seat := 0  ## 0: player 1; 1: player 2
 var car: Car
 var camera: Camera
@@ -31,6 +34,7 @@ const LONG_PRESS := 0.8  ## seconds
 
 func install(world: World) -> void:
 	_world = world
+	_world.placement.departed.connect(directions.clear)
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 
 
@@ -105,6 +109,9 @@ func place() -> Dictionary:
 		km = road_km(), total = total, altitude = roundi(world_position().y), road_name = "", off = gap > 45.0, hour = _world.day_cycle.text(),
 		next_village = tr("Finish"), finish = true, remaining = maxf(total - road_km(), 0.0),
 	}
+	l.district = ""
+	if l.off and _world.route.has("briancon") and not _world.race.active():
+		l.district = Directions.district(world_position())
 	if l.off:
 		var r := _world.network.nearest(world_position(), 30.0, true)
 		l.road_name = _world.network.names[r.road] if not r.is_empty() else ""
@@ -212,6 +219,11 @@ func _watch_for(e: InputEvent, action: String, direction: int) -> void:
 
 
 func _process(delta: float) -> void:
+	if directions.active():
+		if aloft() or _world.race.active():
+			directions.clear()
+		else:
+			directions.advance(delta, world_position())
 	if _held == "":
 		return
 	if aloft():

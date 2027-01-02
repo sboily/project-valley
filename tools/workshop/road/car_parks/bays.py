@@ -252,6 +252,11 @@ def _park_cars(car_park, bays, rng):
         length = CAR_MODELS[model].length
         if length > bay.shape.depth + OVERHANG and not wild if end_on else length > bay.shape.width - 0.4:
             model = RANK["suv"]
+        # Along Route de Grenoble in Briançon the shallow end-on spaces face the live lane.
+        # Keep bumpers inside the row, including when a delivery van was drawn for the bay.
+        on_grenoble_road = 987315 < bay.back[0] < 987435 and 6429150 < bay.back[1] < 6429235
+        if end_on and on_grenoble_road and CAR_MODELS[model].length + 0.55 > bay.shape.depth:
+            model = RANK["runabout"]
         place, heading = _place_car(bay, model, wild, rng)
         painted = model not in MOSTLY_WHITE or rng.random() < 0.25
         colour = COLOURS[rng.choice(len(COLOURS), p=COLOUR_SHARES)] if painted else COLOURS[0]

@@ -21,6 +21,8 @@ var _bottom := PanelContainer.new()
 var _title := Look.label("", 20, Look.TEXT, true)
 var _detail := Look.label("", 15, Look.MUTED)
 var _help := Look.label("", 14, Look.WHITE)
+var _guide: Button
+var _destination := ""
 var _direction: Button
 var _go: Button
 var _list := VBoxContainer.new()
@@ -42,8 +44,22 @@ func open() -> void:
 		var open_here := _world.closures.is_open(b.get_meta("start")) if b.has_meta("start") else _world.closures.point_open(b.get_meta("point"))
 		b.modulate.a = 1.0 if open_here else 0.45
 	var p := _world.world_position()
-	view.jump_to(Vector2(p.x, p.z), 0.05)
+	var local := _can_guide()
+	view.jump_to(Vector2(p.x, p.z), 0.32 if local else 0.05)
+	if local:
+		(_list.get_parent() as ScrollContainer).set_deferred("scroll_vertical", int(_list.size.y))
 	view.crosshair = Settings.devices.gamepad_active
+	if local and not view.crosshair:
+		var line := _world.players[0].directions.line
+		if line.size() > 1:
+			# Keep both ends of the trip clear of the list and the two banners.
+			var bounds := Rect2(line[0], Vector2.ZERO)
+			for point in line:
+				bounds = bounds.expand(point)
+			var space := (size - Vector2(BESIDE + 170, 265)).max(Vector2(100, 100))
+			var fit := space / bounds.size.max(Vector2.ONE)
+			var scale_here := clampf(minf(fit.x, fit.y), AerialMap.ZOOM_LIMITS.x, 0.45)
+			view.jump_to(bounds.get_center() - Vector2(BESIDE * 0.5, -12) / scale_here, scale_here)
 	view.shows_cars = not _menu.at_home
 	_choose(_world.network.nearest(p, 500.0, true, _world.car.global_basis.z))
 	if _menu.at_home and Settings.last_position.is_empty():
@@ -88,7 +104,7 @@ func _places() -> Array:
 	places.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.km < b.km)
 	if _world.route.has("briancon"):
 		for title: String in AerialMap.BRIANCON:
-			var heading := Vector3.BACK if title == "Gare de Briançon" else Vector3.ZERO
+			var heading := Vector3.FORWARD if title == "Gare de Briançon" else Vector3.ZERO
 			var start := _world.network.nearest(AerialMap.BRIANCON[title], 24.0, false, heading)
 			if not start.is_empty():
 				places.append({name = title, type = "street", start = start})
@@ -137,9 +153,10 @@ func _add_bottom() -> void:
 	for label: Label in [_title, _detail]:
 		label.clip_text = true
 		texts.add_child(label)
+	_guide = Look.button("", _navigate, 17, 10)
 	_direction = Look.button("", _reverse, 17, 10)
 	_go = Look.primary(Look.button("", _leave, 19, 10), 10)
-	for b: Button in [_direction, _go]:
+	for b: Button in [_guide, _direction, _go]:
 		b.focus_mode = Control.FOCUS_NONE
 		row.add_child(b)
 
@@ -167,14 +184,35 @@ func go_to_place(place: Dictionary) -> void:
 	else:
 		start = _world.placement.on_route(int(place.point))
 		start.road = 0
-	_choose(start)
+	_choose(start, place.name if place.get("type") == "street" else "")
 	var zoom := maxf(view.zoom, 0.35)
 	var beside_list := Vector2.ZERO if view.crosshair else Vector2(140.0 / zoom, 0)
 	view.glide_to(Vector2(start.position.x, start.position.z) - beside_list, zoom)
 
 
+func _can_guide() -> bool:
+	return (not _menu.at_home and not _world.race.active() and not _world.two_players() and not _world.players[0].aloft()
+			and _world.route.has("briancon") and Player.Directions.covers(_world.world_position()))
+
+
+func _navigate() -> void:
+	if not choice or not _guide.visible or _guide.disabled:
+		return
+	var guide := _world.players[0].directions
+	var here := _world.world_position()
+	if choice.position.distance_to(here) < 16:
+		guide.clear()
+	else:
+		var title := _destination if _destination != "" else choice.title().get_slice(" – ", 0)
+		if not guide.guide(_world.network, here, choice.position, title):
+			_detail.text = tr("No driving route found")
+			return
+	_menu.close()
+
+
 ## place: see RoadNetwork.nearest(); {} when there is no road.
-func _choose(place: Dictionary) -> void:
+func _choose(place: Dictionary, destination := "") -> void:
+	_destination = destination
 	choice = StartChoice.new(_world, place) if not place.is_empty() else null
 	_describe()
 
@@ -190,9 +228,14 @@ func _describe() -> void:
 	view.queue_redraw()
 	_bottom.visible = choice != null
 	if choice == null:
+		_guide.hide()
 		return
 	var is_reachable := choice.is_open()
-	_title.text = choice.title()
+	var nearby := choice.position.distance_to(_world.world_position()) < 16
+	_guide.visible = (_can_guide() and is_reachable and Player.Directions.covers(choice.position)
+			and (not nearby or _world.players[0].directions.active()))
+	_guide.text = tr("Stop guidance") if nearby else tr("Drive here")
+	_title.text = _destination if _destination != "" else choice.title()
 	_detail.text = choice.detail() if is_reachable else tr("Road closed: scenery not downloaded")
 	_go.text = tr("Start here") if is_reachable else tr("Download…")
 	_direction.disabled = choice.one_way()
@@ -269,7 +312,9 @@ func _move_mouse(e: InputEventMouseMotion) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if not is_visible_in_tree():
 		return
-	if e.is_action_pressed("ui_accept"):
+	if _guide.visible and (_is_button(e, [JOY_BUTTON_Y]) or e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G):
+		_navigate()
+	elif e.is_action_pressed("ui_accept"):
 		_leave()
 	elif _is_button(e, [JOY_BUTTON_X, JOY_BUTTON_Y]) or e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_TAB:
 		_reverse()
@@ -316,6 +361,9 @@ static func _zoom_request() -> float:
 
 
 func _help_text() -> String:
+	if _guide.visible and choice:
+		var key := ControlNames.gamepad("b3") if Settings.devices.gamepad_active else "G"
+		return tr("%s for guidance · Select your current position to cancel guidance.") % key
 	if not Settings.devices.gamepad_active:
 		return tr("Click a road to choose the start, double-click to leave at once. Drag to move the map, wheel to zoom.")
 	var names := ["b0", "b2", "b9", "b10", "b1"].map(func(code: String) -> String: return ControlNames.gamepad(code))

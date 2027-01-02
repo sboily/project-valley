@@ -16,6 +16,7 @@ from workshop.download.briancon import SHOPS
 from workshop.download.corridor import to_lambert93
 from workshop.download.timetables import FOLDER
 from workshop.frame import ORIGIN_EAST, ORIGIN_NORTH
+from workshop.road import briancon_parking
 from workshop.shapes.polylines import distances_along
 
 # Signs describe the business at this address, without reproducing brands or logos.
@@ -169,6 +170,9 @@ def _posts(streets, houses, soil):
         # Leave room for the give-way sign and the pedestrian crossing on entry to a roundabout.
         margin = min(12, road.length / 2)
         at = np.clip(road.project(p), margin, road.length - margin)
+        if name == "RUE MORAND" and wide[i].name == "Avenue du Général de Gaulle":
+            # Keep the shelter clear of the crossing and the end of the parking row.
+            at = road.project(shapely.Point(986792, 6428120))
         along = np.diff(shapely.get_coordinates([road.interpolate(at + q) for q in (-1, 1)]), axis=0)[0]
         normal = np.array([-along[1], along[0]]) / np.linalg.norm(along)
         centre = np.array(road.interpolate(at).coords[0])
@@ -257,6 +261,17 @@ def _clear_kerbs(lane, paving, splitters):
     path += across * gaussian_filter1d(shift, 2.4, mode="wrap")[:, None]
 
 
+def _station_road(route, paving):
+    rows = briancon_parking.station(route)
+    if not rows:
+        return {}
+    walls = []
+    for axis, points in briancon_parking.boundaries(rows[0]):
+        height = paving.laid(axis, route.street_height(*axis.T))
+        walls.append([_game(p, h) for p, h in zip(points, height, strict=True)])
+    return dict(walls=walls, parking=[row.furnish(route, paving) for row in rows])
+
+
 def describe(route, villages, paving):
     areas = [area for area in villages.areas if area.name in ("briancon", "sainte_catherine")]
     houses = [h for area in areas for h in area.houses]
@@ -270,4 +285,11 @@ def describe(route, villages, paving):
     _clear_kerbs(lane, paving, route.splitter_islands)
     posts = list(_posts(streets, houses, route.soil))
     shops = list(_shops(houses, roads, route.soil))
-    return dict(shops=shops, stops=posts, lane=[_game(p[:2], p[2]) for p in lane])
+    central = briancon_parking.centre(route)
+    return dict(
+        shops=shops,
+        stops=posts,
+        lane=[_game(p[:2], p[2]) for p in lane],
+        central=central.furnish(route, paving) if central else [],
+        station_road=_station_road(route, paving),
+    )

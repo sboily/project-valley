@@ -96,6 +96,7 @@ class StreetSurfaces:
     kerbs: shapely.Geometry | None = None  # around the car parks
     buildings: list = field(default_factory=list)  # outlines, which the pavements and the signs avoid
     laid: Callable | None = None  # (places, default) -> altitude of the streets, once they are laid
+    landings: list = field(default_factory=list)  # pairs of kerbs to lower, at the ends of painted crossings
 
 
 @dataclass

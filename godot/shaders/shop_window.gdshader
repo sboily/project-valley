@@ -56,9 +56,21 @@ void fragment() {
 			float rim = 1.0 - smoothstep(0.019, 0.028, abs(length(wheel) - 0.32));
 			float hub = step(length(wheel), 0.049);
 			inside = room + vec3(0.47, 0.51, 0.55) * (rim + hub + 0.48 * step(abs(p.y - 0.45), 0.029));
-		} else if (COLOR.b < 0.89) {
+		} else if (COLOR.b < 0.80) {
 			vec3 spine = mix(vec3(0.18, 0.51, 0.4), vec3(0.93, 0.8, 0.54), item);
 			inside = room + spine * goods * 0.85 + vec3(0.28) * shelf;
+		} else if (COLOR.b < 0.91) {
+			// Jackets on a rail. Vary hems and colours across each display.
+			float hanger = (p.x + COLOR.g) * 1.53;
+			float dx = abs(fract(hanger) - 0.5);
+			float style = fract(floor(hanger) * 0.618 + COLOR.r);
+			float hem = -0.46 - 0.23 * style;
+			float shoulders = step(p.y, 0.35 - dx * 0.44);
+			float body = step(dx, 0.28) * step(hem, p.y);
+			float sleeve = step(abs(dx + p.y * 0.16 - 0.32), 0.079) * step(-0.33, p.y);
+			float rail = step(abs(p.y - 0.49), 0.016) + step(dx, 0.014) * step(abs(p.y - 0.39), 0.09);
+			vec3 cloth = mix(vec3(0.05, 0.19, 0.33), vec3(0.85, 0.21, 0.07), style);
+			inside = room + vec3(0.48) * rail + cloth * shoulders * max(body, sleeve) * (0.46 + 0.54 * step(0.024, dx));
 		} else {
 			inside = room + vec3(0.045, 0.064, 0.078) * step(wall.y, -0.5);
 		}

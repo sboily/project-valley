@@ -97,6 +97,18 @@ func _locate() -> void:
 		$Trip.text = _describe_flight(player.world_position())
 		return
 	var l := player.place()
+	if player.directions.active() or l.district != "":
+		var street: String = l.road_name if l.road_name != "" else "Briançon"
+		var area: String = l.district if l.district != "" else "Briançon"
+		var lines := PackedStringArray([street, "%s · %d m" % [area, l.altitude]])
+		if street == area:
+			lines = PackedStringArray(["%s · %d m" % [street, l.altitude]])
+		if player.directions.active():
+			var distance := player.directions.metres
+			var left := "%d m" % roundi(distance) if distance < 1000 else L10n.number(distance / 1000, 1) + " km"
+			lines.append("%s · %s" % [player.directions.title, left] if distance > 0 else tr("Recalculating…"))
+		$Trip.text = "\n".join(lines)
+		return
 	if l.off:
 		$Trip.text = tr("%s\nOff the route · altitude %d m") % [l.road_name, l.altitude]
 		return

@@ -22,7 +22,7 @@ from workshop.geometry.game_files import Tiles, write_road_network, write_route
 from workshop.geometry.guardrails import add_guardrails
 from workshop.geometry.journal import Journal
 from workshop.geometry.open_street_map import lambert93, places_along
-from workshop.geometry.pavings import lay_pavings
+from workshop.geometry.pavings import lay_footways, lay_pavings
 from workshop.geometry.roadway import lay_roadway, light_towns
 from workshop.geometry.route import build_route
 from workshop.geometry.structures import add_bridges
@@ -82,10 +82,10 @@ def main():
     lay_water(relief, waters, tiles)
     say("roads, structures and water")
 
-    places = places_along(route, osm.places)
-    furnish_road(route, paving, streets, places, tiles, say)
-    # Reserve the shop signs before the upper floors and balconies are built.
+    # Reserve the shop signs and place the parallel parking before the .objects files are written.
     town = None if BRANCH else briancon.describe(route, villages, paving)
+    furnish_road(route, paving, streets, places_along(route, osm.places), tiles, say)
+    lay_footways(route, paving, tiles)
     gardens = lay_villages(route, paving, villages, tiles, say)
     # laying the villages has moved some of their buildings: their outlines are read afterwards
     # Hand-built landmarks must not reappear as simplified BD TOPO blocks.

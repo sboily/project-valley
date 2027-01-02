@@ -22,12 +22,7 @@ const PLACE_SIZES: Array[int] = [16, 14, 12]  ## of the names, from the most to 
 const LANDMARKS: Array[String] = ["Le Bourg-d'Oisans", "La Grave", "Le Monêtier-les-Bains", "Vizille", "Col du Lautaret", "Briançon"]
 
 ## Public streets, with enough room to set down a car before the next junction.
-const BRIANCON := {
-	"Gare de Briançon": Vector3(49828, 1203.5, 15184),
-	"Place de l’Europe": Vector3(49866, 1214.8, 14441),
-	"Le Prorel": Vector3(49615, 1205.4, 14543),
-	"Pont de Cervières": Vector3(49863, 1208.0, 15540),
-}
+const BRIANCON := preload("res://src/world/briancon/directions.gd").PLACES
 
 var center := Vector2.ZERO  ## point of the world at the centre of the screen: east, south (m)
 var zoom := 0.02  ## pixels per metre
@@ -257,6 +252,13 @@ func _draw_route() -> void:
 		var part := _line(closed.x, closed.y, SIMPLER if from_afar else 1)
 		if part.size() > 1:
 			draw_polyline(t * part, Color("8b9096"), width, true)
+	var guide := _world.players[0].directions
+	if shows_cars and guide.line.size() > 1:
+		var line := t * guide.line
+		draw_polyline(line, RoadPlan.EDGE, 8, true)
+		draw_polyline(line, RoadPlan.GUIDE, 5, true)
+		draw_circle(line[-1], 8, RoadPlan.EDGE)
+		draw_circle(line[-1], 6, RoadPlan.GUIDE)
 
 
 ## Filling stations: the blue square with a pump of the French highway code.
@@ -305,6 +307,10 @@ func _draw_square(q: Vector2) -> bool:
 ## Place names as town entrance signs, from the most to the least important, without overlaps.
 func _draw_places() -> void:
 	var taken: Array[Rect2] = []
+	var guide := _world.players[0].directions
+	if shows_cars and guide.line.size() > 1:
+		var destination := guide.line[-1]
+		_label_at(Vector3(destination.x, 0, destination.y), guide.title, 15, taken)
 	for rank in PLACE_SIZES.size():
 		for place: Dictionary in _world.route.places:
 			if _rank(place) == rank and (rank < 2 or zoom >= HAMLETS_FROM):

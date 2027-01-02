@@ -394,8 +394,22 @@ To keep the game smooth:
   `briancon` entry in `route.json` holds street-facing shop fronts matched to OpenStreetMap trades, stop positions
   from AltiGo and the local shuttle path sampled at one-metre intervals. The workshop routes it along public streets
   in the permitted direction. The two buses follow a game schedule. The station, train, shelters and shop windows
-  are built with their tiles in `src/world/briancon/`. For a local rebuild, run the downstream `street-lamps`,
+  are built with their tiles in `src/world/briancon/`. The optional `central` array contains pairs of endpoints on the
+  parking strip in Rue Centrale. The street furniture and paint use the same coordinates as the parked vehicles.
+  The optional `station_road` holds the parking rows and three separate runs of wall along Avenue du Général de Gaulle.
+  The wall follows the road grade. Its coping, fence and lighting are modelled for the game. The IGN aerial view
+  guides the breaks in the boundary, tree line and parking. The street builder rounds the inside corners of urban
+  blocks before laying the kerbs. It lowers the footways at the ends of the crossings that were actually painted.
+  Local guidance builds a directed graph on demand from the public roads in `road_network.bin`. It joins street ends
+  by 3D position, allowing a small gap where the main road has been resampled. For a local rebuild, run the downstream `street-lamps`,
   `walkways` and `gardens` steps with the new meshes and trees, as in `tools/build.sh`.
+- **Briançon parks.** The outlines, paths and fixtures in `workshop/gardens/briancon.json` use game coordinates in metres.
+  The plans draw on [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), IGN BD ORTHO and
+  [the town’s photographs of La Schappe](https://www.ville-briancon.fr/le-parc-de-la-schappe). Planting, furniture and the
+  garden fences beside houses are interpretations. The geometry step reserves the island pavilion and keeps wild growth
+  clear. The gardens step cuts lawns and paths along the terrain triangles, checks the bridge landings and writes per-tile
+  `.parks` files. `parks.gd` reads them on the tile worker. Rebuild geometry and gardens together after editing the plans.
+  Local directions use the nearby public street. Paths inside the parks do not enter the driving graph.
 - **Valley of Serre Chevalier**: the fourth one, from Le Freyssinet to Briançon. Outlines, heights and years come from BD TOPO, which also has the
   balconies of many buildings as light constructions; roofs, dormers and bell towers are read from the LiDAR at 50 cm. The kind, the colours, the
   boards and the railings of about a hundred buildings along the road were noted from street photos (`tables/building_styles.txt`); the others get those of

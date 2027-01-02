@@ -4,6 +4,7 @@ import numpy as np
 import shapely
 from scipy.spatial import cKDTree
 
+from workshop.download.briancon import STREETS
 from workshop.shapes.polylines import distances_along, to_the_left
 from workshop.signs.markings import ZEBRA
 from workshop.signs.site import widened
@@ -103,6 +104,11 @@ def cross_streets(scenery, paint, crossings, street_ends):
             continue
         painted.append(place)
         offsets = np.arange(-street.half_width + 0.5, street.half_width - 0.35, BETWEEN_BANDS)
+        if shapely.contains_xy(STREETS, *street.points[k, :2]):
+            # Use the same snapped position for the two ramps and the marking.
+            side = street.left[k] * street.half_width
+            scenery.surfaces.landings.append(street.points[k, :2] + np.array([-side, side]))
+            offsets -= offsets.mean()
         for points in _bands(street.points[k, :2], street.tangent[k], street.left[k], offsets, 1.4):
             paint.line(points, street_height(points, np.full(3, street.altitude[k])), ZEBRA)
     return len(painted)

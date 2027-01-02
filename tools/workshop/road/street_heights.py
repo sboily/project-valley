@@ -133,6 +133,31 @@ def level_streets(streets, route, ground, route_nodes):
             _raise_bridges(streets, route, targets, altitude)
     for street in streets:
         street.altitude = altitude[street.ranks]
+        if street.municipality == TOWN and not street.level:
+            _join_fork(street)
+
+
+def _join_fork(street):
+    """Keep the two branches on a common grade until a retaining wall can separate them.
+
+    The centre lines already diverge in the survey where the two road surfaces still overlap.
+    Match at the node and blend back to the solved profile before the next junction.
+    """
+    for node, eastward, grade, shared in (
+        ((986988.1, 6428623.3), True, 0.055, 10.0),  # République and Général Rostolland
+        ((987601.2, 6428954.3), False, -0.07, 3.0),  # Chemin de Ronde
+    ):
+        for direction in (1, -1):
+            line = street.points[::direction, :2]
+            if np.linalg.norm(line[0] - node) > 0.5 or (line[1, 0] > line[0, 0]) != eastward:
+                continue
+            distance = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]
+            end = min(distance[-1], 3.5 * shared)
+            if end <= shared:
+                continue
+            height = street.altitude[::direction]
+            blend = np.clip((end - distance) / (end - shared), 0, 1)
+            height += blend**2 * (3 - 2 * blend) * (height[0] + distance * grade - height)
 
 
 # ---------------------------------------------------------------- bridges

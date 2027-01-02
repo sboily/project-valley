@@ -41,6 +41,9 @@ class Passage:
         axis = np.vstack([self.line[0, :2] - way[0] * BEYOND, self.line[:, :2], self.line[-1, :2] + way[-1] * BEYOND])
         self.axis = shapely.LineString(axis)
         self.strip = self.axis.buffer(self.half_width, cap_style="flat", join_style="mitre")
+        # A flat end cuts diagonally across the mouth of a skew arch (Chemin de la Tour).
+        # Extend only the collision opening, leaving the search for neighbouring houses unchanged.
+        self.clearance = self.axis.buffer(self.half_width, cap_style="square", join_style="mitre")
 
     @property
     def middle(self):

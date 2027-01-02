@@ -38,6 +38,7 @@ func advance(delta: float, period: float) -> bool:
 	_wait = period
 	_place = car.player.place()
 	_plan.network = car.player.network()
+	_plan.guide = car.player.directions.line
 	var position_3d := car.player.world_position()
 	var here := Vector2(position_3d.x, position_3d.z)
 	_plan.recenter(here)
@@ -82,10 +83,19 @@ func _draw_pointer(place: Vector2, size: Vector2, tail: float, notch: float, tin
 func _draw_next_village() -> void:
 	draw_rect(Rect2(0, 0, 366, SIZE.y), SIGN)
 	draw_rect(Rect2(366, 0, 3, SIZE.y), LINE)
-	_draw_arrow(Vector2(56, 82))
-	_write(_distance(_place.remaining), Vector2(98, 82), 68, WHITE)
+	var guide := car.player.directions
+	var name_here := String(_place.next_village)
+	if guide.active():
+		name_here = guide.title
+		_write(_distance(guide.metres / 1000) if guide.metres > 0 else "…", Vector2(28, 82), 68, WHITE)
+	elif _place.district != "":
+		name_here = _place.district
+		_write("Briançon", Vector2(28, 82), 54, WHITE)
+	else:
+		_draw_arrow(Vector2(56, 82))
+		_write(_distance(_place.remaining), Vector2(98, 82), 68, WHITE)
 	var y := 156.0
-	for line in _cut(String(_place.next_village), 40, 318.0):
+	for line in _cut(name_here, 40, 318.0):
 		_write(line, Vector2(28, y), 40, GREY.lightened(0.4))
 		y += 46.0
 	draw_rect(Rect2(28, 282, 310, 3), LINE)

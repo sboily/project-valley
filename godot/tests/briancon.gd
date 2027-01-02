@@ -20,12 +20,135 @@ func run() -> void:
 	world.placement.set_down({position = lane[0], heading = (lane[4] - lane[0]).normalized(), half_width = 0.0})
 	await wait_for_scenery()
 	await steps(30)
+	_check_guidance()
+	_check_parks()
+	# A visible tile at the far end of the circuit can still be waiting for its collision bodies.
+	var ready := func() -> bool:
+		for i in range(0, lane.size(), 80):
+			if not world.scenery.ground_ready(lane[i]):
+				return false
+		return true
+	verify("collision geometry across the station loop", await loads_within(PATIENCE, ready))
 	_check_road()
 	_check_wheels()
 	_check_railway()
+	if town.has("station_road"):
+		_station_road(town.station_road)
 	await _drive()
 	await _shuttle()
+	if town.has("central"):
+		await _parking(town.central)
 	await _crossings()
+
+
+func _check_parks() -> void:
+	var folder_name := "res://assets/parks/"
+	if not DirAccess.dir_exists_absolute(folder_name):
+		return  # earlier scenery packs
+	var guide: RefCounted = world.players[0].directions
+	var signed_places := {}
+	var counts := {}
+	var play_areas := {}
+	for name: String in DirAccess.get_files_at(folder_name):
+		if not name.ends_with(".parks"):
+			continue
+		var file := FileAccess.open(folder_name + name, FileAccess.READ)
+		var objects: Array = JSON.parse_string(file.get_pascal_string())
+		for row: Array in objects:
+			counts[row[0]] = counts.get(row[0], 0) + 1
+			if row[0] == "sign":
+				signed_places[row[3]] = true
+			elif row[0] in ["slide", "swings", "climber"]:
+				play_areas[row[3]] = true
+	for title: String in guide.PLACES:
+		if guide.is_park(title):
+			verify("signed public entrance to " + title, signed_places.has(title))
+	verify("Schappe has three bridges, a jetty and a pavilion", counts.get("bridge") == 3 and counts.get("jetty") == 1 and counts.get("pavilion") == 1)
+	verify("play areas at the station and in town", play_areas.has("Avenue du Général de Gaulle") and play_areas.size() >= 4)
+	var station: Vector2i = world.scenery.cell_at(guide.PLACES["Gare de Briançon"])
+	var tile: Node3D = world.scenery.tiles[station]
+	var ground: MeshInstance3D = tile.get_node_or_null("Briancon/ParkPaths")
+	verify("station lawn, gravel, border and play surface drawn", ground != null and ground.mesh.get_surface_count() == 4)
+
+
+func _station_road(avenue: Dictionary) -> void:
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, 1, [world.car.get_rid()])
+	var length := 0.0
+	var gaps := 0
+	for line: Array in avenue.walls:
+		for i in line.size() - 1:
+			var a := Vector3(line[i][0], line[i][1], line[i][2])
+			var b := Vector3(line[i + 1][0], line[i + 1][1], line[i + 1][2])
+			length += a.distance_to(b)
+			var across := (b - a).cross(Vector3.UP).normalized()
+			var p: Vector3 = (a + b) / 2 - world.offset + Vector3.UP * 0.65
+			ray.from = p - across * 0.9
+			ray.to = p + across * 0.9
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or hit.position.distance_to(p) > 0.32:
+				gaps += 1
+	verify("station boundary %.1f m, %d missing sections" % [length, gaps], length > 360 and gaps == 0)
+	var spaces := 0
+	for row: Array in avenue.parking:
+		for bay: Array in row:
+			spaces += 1
+			var a := Vector3(bay[0][0], bay[0][1], bay[0][2])
+			var b := Vector3(bay[1][0], bay[1][1], bay[1][2])
+			var side := (b - a).cross(Vector3.UP).normalized()
+			# Outside wheel tracks on the two through lanes, under the bumpers.
+			for offset in [1.71, 6.53]:
+				ray.from = a - world.offset - side * offset + Vector3.UP * 0.65
+				ray.to = b - world.offset - side * offset + Vector3.UP * 0.65
+				if not space.intersect_ray(ray).is_empty():
+					verify("blocked beside parking at %s" % a, false)
+					return
+			# The path must continue behind the bay, raised above the asphalt.
+			for j in 6:
+				var path: Vector3 = a.lerp(b, (j + 0.5) / 6) - world.offset + side * 2.0
+				ray.from = path + Vector3.UP * 0.55
+				ray.to = path - Vector3.UP * 0.4
+				var hit := space.intersect_ray(ray)
+				if hit.is_empty() or absf(hit.position.y - path.y - 0.13) > 0.07:
+					verify("missing footway behind station parking at %s" % (path + world.offset), false)
+					return
+	verify("through lanes past %d station parking spaces" % spaces, spaces == 34)
+	# Across the zebra immediately after the roundabout and the one at Rue Morand.
+	for crossing: Vector3 in [Vector3(49800, 1204.61, 14778.65), Vector3(49838.77, 1203.42, 14941.28)]:
+		for i in range(-17, 18):
+			var p: Vector3 = crossing - world.offset + Vector3.RIGHT * i * 0.20
+			ray.from = p + Vector3.UP
+			ray.to = p - Vector3.UP
+			var hit := space.intersect_ray(ray)
+			if hit.is_empty() or absf(hit.position.y - p.y) > 0.06:
+				verify("raised kerb across the station road at %s" % (p + world.offset), false)
+				return
+	verify("level zebra crossings all the way to both footways", true)
+
+
+func _parking(bays: Array) -> void:
+	verify("twelve spaces along Rue Centrale", bays.size() == 12)
+	settings.adjust("traffic", 0)
+	world.placement.set_down(world.network.nearest(Vector3(49890, 1214, 14484), 12.0))
+	await wait_for_scenery()
+	await steps(5)
+	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
+	var ray := PhysicsRayQueryParameters3D.create(Vector3.ZERO, Vector3.ZERO, 1, [world.car.get_rid()])
+	var blocked: Array[int] = []
+	for i in bays.size():
+		var bay: Array = bays[i]
+		var a: Vector3 = Vector3(bay[0][0], bay[0][1], bay[0][2]) - world.offset
+		var b: Vector3 = Vector3(bay[1][0], bay[1][1], bay[1][2]) - world.offset
+		var right := (b - a).cross(Vector3.UP).normalized()
+		var tracks := [-3.93, -2.95, -1.97]
+		if i in [2, 5, 9]:
+			tracks.append_array([-0.85, 0.0, 0.85])
+		for offset: float in tracks:
+			ray.from = a + right * offset + Vector3.UP * 0.7
+			ray.to = b + right * offset + Vector3.UP * 0.7
+			if not space.intersect_ray(ray).is_empty():
+				blocked.append(i)
+	verify("through lane and three open spaces clear %s" % [blocked], blocked.is_empty())
 
 
 func _crossings() -> void:
@@ -91,8 +214,57 @@ func _check_map() -> void:
 			offered.append(button.text)
 			button.pressed.emit()
 			verify("start at " + button.text, map.choice.is_open() and map.choice.position.distance_to(landmarks[button.text]) < 24)
-	verify("all four town destinations", offered.size() == 4 and offered.has("Gare de Briançon"))
+	verify("all town destinations", offered.size() == landmarks.size() and offered.size() >= 17)
 	world.menu.close()
+
+
+func _check_guidance() -> void:
+	_check_turns()
+	var player: Node = world.players[0]
+	var here: Vector3 = player.world_position()
+	var guide: RefCounted = player.directions
+	var places: Dictionary = guide.PLACES
+	for name: String in places:
+		if name == "Gare de Briançon":
+			continue
+		var goal: Vector3 = world.network.nearest(places[name], 24.0).position
+		var out: bool = guide.guide(world.network, here, goal, name)
+		var back: bool = guide.guide(world.network, goal, here, "Gare de Briançon")
+		verify("public routes in both directions to " + name, out and back)
+	guide.clear()
+	world.menu.open("map")
+	var map: Control = world.menu.map
+	for button: Button in map._list.get_children():
+		if button.text == "Champ de Mars":
+			button.pressed.emit()
+			break
+	map._guide.pressed.emit()
+	verify("guidance without moving the car", not world.menu.is_open and player.world_position() == here and guide.metres > 1500)
+	if guide.active():
+		var via: Vector3 = places["Sainte-Catherine"]
+		guide.advance(1.0, via)
+		verify("route recalculated after a detour", not guide.line.is_empty() and guide.line[0].distance_to(Vector2(via.x, via.z)) < 6)
+		guide.advance(1.0, places["Champ de Mars"])
+		verify("guidance ends on arrival", not guide.active() and guide.line.is_empty())
+	if world.menu.is_open:
+		world.menu.close()
+
+
+func _check_turns() -> void:
+	# A one-way street, a private shortcut and a road passing six metres above its end.
+	var roads := RoadNetwork.new()
+	roads.starts.append(0)
+	var a := Vector3(49890, 1214, 14484)
+	var b := a + Vector3.RIGHT * 39
+	var c := b + Vector3.UP * 6
+	var d := a + Vector3.BACK * 25
+	roads.add_road(PackedVector3Array([a, b]), "street", 5 | RoadNetwork.ONE_WAY, 1.75)
+	roads.add_road(PackedVector3Array([b, d, a]), "private", 5 | RoadNetwork.PRIVATE, 1.75)
+	roads.add_road(PackedVector3Array([c, d]), "bridge", 0, 3.5)
+	var guide: RefCounted = load("res://src/world/briancon/directions.gd").new()
+	verify("one-way street in the permitted direction", guide.guide(roads, a, b, "street"))
+	verify("no reverse route through a private shortcut", not guide.guide(roads, b, a, "street"))
+	verify("no turn onto an overhead bridge", not guide.guide(roads, a, d, "bridge"))
 
 
 func _shuttle() -> void:

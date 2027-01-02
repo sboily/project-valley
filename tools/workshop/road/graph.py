@@ -14,6 +14,7 @@ from scipy.spatial import cKDTree
 
 from workshop.download import briancon
 from workshop.download.corridor import in_window
+from workshop.frame import ORIGIN_EAST, ORIGIN_NORTH
 from workshop.road.model import Roundabout, Street
 from workshop.shapes.polylines import distances_along, resample, runs, smoothed, tangents, to_the_left
 
@@ -246,10 +247,85 @@ def join_streets(segments, route_segments, axis_tree, town):
                 street.points[end, :2] = rings[node]
         if not street.roundabout and len(street.points) > 5:
             _soften(street.points)
+        street.half_width = (max(street.full_width + 0.8, 6.6) if street.roundabout else street.full_width + 0.5) / 2
+        if street.municipality == briancon.TOWN:
+            street.name = TOWN_LABELS.get(street.name, street.name)
+            _town_bends(street)
         street.tangent = tangents(street.points)
         street.left = to_the_left(street.tangent)
-        street.half_width = (max(street.full_width + 0.8, 6.6) if street.roundabout else street.full_width + 0.5) / 2
     return streets, degree
+
+
+TOWN_LABELS = {
+    "Avenue du General de Gaulle": "Avenue du Général de Gaulle",
+    "Avenue du General Barbot": "Avenue du Général Barbot",
+    "Avenue du 159e Ria": "Avenue du 159e RIA",
+    "Pl de l'Eglise de Pont Cervieres": "Place de l’Église de Pont de Cervières",
+}
+
+# The smoothed survey sometimes cuts across the inside building of a bend. Intermediate control
+# points in game-map metres (east, south) follow the open ground. Never move a shared junction.
+# (start, end) -> first sample to replace, centre line. The one-way hairpin needs room to turn.
+BENDS = {
+    ((49495.4, 14158.6), (49468.6, 14174.3)): (
+        10,
+        [
+            (49455.8, 14159.3),
+            (49451.7, 14159.9),
+            (49447.5, 14160.7),
+            (49443.3, 14162.1),
+            (49439.6, 14164.1),
+            (49436.7, 14166.6),
+            (49435.9, 14169.7),
+            (49437.2, 14172.4),
+            (49440.0, 14173.1),
+            (49442.7, 14171.5),
+            (49445.5, 14168.9),
+            (49448.8, 14166.9),
+        ],
+    ),
+    ((49603.2, 14302.5), (49516.9, 14335.4)): (
+        21,
+        [
+            (49519.8, 14309.9),
+            (49515.6, 14310.8),
+            (49511.8, 14312.15),
+            (49510.9, 14315.7),
+            (49511.25, 14320.0),
+            (49511.9, 14324.35),
+            (49512.35, 14328.4),
+            (49513.4, 14332.6),
+        ],
+    ),
+    # Place de l'Église de Pont de Cervières
+    ((50128.8, 15615.0), (50102.6, 15598.2)): (
+        3,
+        [
+            (50116.6, 15611.5),
+            (50112.2, 15610.95),
+            (50107.98, 15609.55),
+            (50105.4, 15606.34),
+            (50104.1, 15602.15),
+        ],
+    ),
+    # Chemin de la Tour
+    ((50145.4, 14012.6), (50219.3, 14039.9)): (14, [(50200.7, 14025.55), (50204.5, 14026.5), (50208.2, 14028.4)]),
+    ((50196.0, 14283.8), (50195.8, 14241.3)): (8, [(50189.9, 14256.7), (50188.3, 14253.2), (50188.6, 14249.5)]),
+}
+
+
+def _town_bends(street):
+    def on_map(p):
+        return round(p[0] - ORIGIN_EAST, 1), round(ORIGIN_NORTH - p[1], 1)
+
+    start, end = on_map(street.points[0]), on_map(street.points[-1])
+    if start == (50124.9, 14549.2):  # approach to the single-lane bridge near Rue Centrale
+        street.half_width = min(street.half_width, 1.75)
+    if (start, end) not in BENDS:
+        return
+    first, line = BENDS[start, end]
+    if first + len(line) < len(street.points):
+        street.points[first : first + len(line), :2] = np.array(line) * [1, -1] + [ORIGIN_EAST, ORIGIN_NORTH]
 
 
 # ---------------------------------------------------------------- roundabouts

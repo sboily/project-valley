@@ -70,6 +70,7 @@ func _process(delta: float) -> void:
 	var p := frame.origin + world.offset
 	var here := Vector2(p.x, p.z)
 	_plan.network = player.network()
+	_plan.guide = player.directions.line
 	_plan.recenter(here)
 	_heading = atan2(-frame.basis.z.x, -frame.basis.z.z)  # north is towards -z
 	_reach = lerpf(_reach, lerpf(RANGE.x, RANGE.y, clampf(player.speed() / 36.0, 0.0, 1.0)), 1.0 - exp(-1.5 * delta))

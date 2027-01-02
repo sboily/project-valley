@@ -112,3 +112,21 @@ class TileGround:
         flat = np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]) > 1e-6
         triangles = triangles[flat]
         return triangles, shapely.STRtree(shapely.polygons(triangles[..., :2]))
+
+    def terrain_facets(self, area):
+        """Terrain triangles touching an outline, in the tile frame."""
+        tree = self._terrain[1]
+        return tree.geometries[tree.query(area, "intersects")]
+
+    def occupied_ground(self, area):
+        """Keep lawns and gravel off existing pavements, roads, houses and water."""
+        groups = ROADS + BUILT + HOUSES + ("wall",)
+        triangles = self._triangles(lambda name: name.partition("|")[0] in groups)
+        _, tree = self._indexed(triangles)
+        faces = tree.geometries[tree.query(area, "intersects")]
+        return shapely.union_all(faces, grid_size=0.01)
+
+    def water_edges(self):
+        """Tree trunks from the laser survey may stand in water after the lake has been cut."""
+        _, tree = self._indexed(self._triangles(lambda name: name.partition("|")[0] == "water"))
+        return shapely.union_all(tree.geometries, grid_size=0.01).buffer(0.35)
