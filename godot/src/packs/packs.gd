@@ -376,7 +376,7 @@ func _mount(p: Dictionary) -> void:
 	for part: Dictionary in parts:
 		if not ProjectSettings.load_resource_pack(_path(p.key, part), false):
 			push_error("Unreadable pack: " + _path(p.key, part))
-			DirAccess.remove_absolute(_path(p.key, part))  # it will be downloaded again
+			SafeFile.remove(_path(p.key, part))  # it will be downloaded again
 			return
 	_in_use[p.key] = p
 	var listing := _read(FileAccess.get_file_as_string("res://packs/%s-%s.json" % [p.key, parts[0].version]))
@@ -388,14 +388,18 @@ func _mount(p: Dictionary) -> void:
 			ResourceUID.add_id(ResourceUID.text_to_id(x), identifiers[x])
 
 
-## Removes the files, finished or not, that the list no longer names. At start-up only: a pack in use cannot be removed.
+## Removes the files, finished or not, that the list no longer names, and what is left of a download that came to its end.
+## At start-up only: a pack in use cannot be removed.
 func _clean_up() -> void:
 	var named := {}
 	for p: Dictionary in list:
 		for part: Dictionary in _parts(p):
 			named["%s-%s" % [p.key, part.version]] = true
 	for f in DirAccess.get_files_at(folder):
-		if f.get_extension() in ["pck", "part", "tmp"] and not named.has(f.get_slice(".", 0)):
+		if not f.get_extension() in ["pck", "part", "tmp"]:
+			continue
+		var left_over := f.get_extension() != "pck" and FileAccess.file_exists(folder + f.get_basename())
+		if left_over or not named.has(f.get_slice(".", 0)):
 			DirAccess.remove_absolute(folder + f)
 
 

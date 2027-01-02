@@ -37,7 +37,7 @@ From the yellow button, press Right on the keyboard or D-pad to reach the logboo
 Press Up from the yellow button to reach Full screen. In the settings, Left and Right change the selected value.
 On the Sound tab you can also drag the volume sliders with the mouse.
 
-F11, Alt + Enter, Ctrl + Cmd + F, the button of the menu and the green button of the window (Mac) switch to full screen. The
+F11, Alt + Enter, the button of the menu and, on a Mac, Ctrl + Cmd + F or the green button of the window switch to full screen. The
 game reopens the way you left it.
 
 ## The journey to the chalet
@@ -66,8 +66,8 @@ alone. Each drive also has its own trip in the logbook.
 
 ## Updates
 
-When a new version of the game is out, the home screen says so at the top right: the button opens the download page. Drag the new game into
-Applications in place of the old one: your settings, your results and the scenery are kept.
+When a new version of the game is out, the home screen says so at the top right: the button opens the download page. On a Mac, drag the new game into
+Applications in place of the old one; on Windows, put the new `Project Valley.exe` in place of the old one. Your settings, your results and the scenery are kept.
 
 The scenery is updated separately, from the game: "Scenery: update" appears in the home menu, and only what changed is downloaded. The new
 scenery is used once the game has restarted: the button of the scenery page does it.
@@ -156,7 +156,8 @@ soon as you turn it or press a pedal, it drives; a key or a gamepad takes over a
 | D-pad: up | next track of your own music |
 
 Settings > Wheel shows the angle, the pedals and the last button live, and sets the force, the range (270 to 900°) and the
-buttons. On Linux and Windows the wheel works at best as an ordinary gamepad, without force feedback.
+buttons. The wheel only works with the Mac version for now. On Windows and Linux the game does not listen to it, because its pedals would disturb
+the menus: play with a gamepad or the keyboard.
 
 **Manual gearbox**: Settings > Wheel or Driving, for each player. Paddles, X and Z, or RB and LB. At a standstill in first gear,
 "gear down" engages reverse: the accelerator then drives backwards. The clutch pedal works but is not required.

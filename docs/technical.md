@@ -11,7 +11,8 @@ Three stages, from the slowest to the fastest:
 Only the code is in this repository. The scenery is either downloaded by the game as packs, or rebuilt with `tools/build.sh`.
 
 The window title and startup log use the name and version in `godot/project.godot`. The custom data directory preserves the original
-`user://` path across the change to Project Valley. Changing it would hide existing settings, logbooks and scenery downloads.
+`user://` path across the change to Project Valley. Changing it would hide existing settings, logbooks and scenery downloads. Windows, which came
+later, has a name of its own (`custom_user_dir_name.windows`).
 
 ## Where things are
 
@@ -344,6 +345,12 @@ To keep the game smooth:
   `LIGHT_BY_SUN` applies it: a new shader has nothing else to do. The sky does the same. The names of its local variables must not be those of a uniform of
   any shader that includes it: Godot mixes them up without a word. The few materials that are not the game's own use the engine's fog, set to the density around the
   player. Densities and thicknesses are at the top of `air.gd`.
+- **Headlights.** The beam of a player's car is a picture (`light_projector`), which Godot only lays with the help of the shadows of the lamp. Without them, or in a
+  view without a shadow atlas such as the mirrors, a Mac shows no light, and the graphics cards of other computers get values that are not numbers, which the glow
+  spreads over the whole screen. Hence the three rules of `headlights.gd`: a lamp with a picture always has its shadows, even if nothing casts any; the mirrors leave
+  it out; the traffic and the opponents have a plain cone instead (`LampGlow.make_plain`).
+- **Values that are not numbers** (a division by zero, the square root of a negative number) may leave no trace on a Mac and blacken the screen on another computer.
+  `docs/tests.md` says how to look for them.
 - **Real weather.** `live_weather.gd` asks Open-Meteo for the measures of nine places (`PLACES`) and turns each into conditions of the game; in between, a bit of both.
   A short visibility only counts as fog when the air is damp, at the bottom of a valley; higher up it is a cloud. `present.gd` holds the clock and the calendar of the
   valley. The service is free for programs without advertising or subscription, up to 10,000 questions a day for each player; its name must stay in the menu.

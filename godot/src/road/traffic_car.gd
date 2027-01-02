@@ -5,7 +5,7 @@ extends RigidBody3D
 
 const LEGIBLE := 60.0  ## its number plate can be read closer than this (m)
 const SKI_BOXES := 0.2  ## share of the cars that carry one, among those that may
-const HEADLIGHT := 42.0  ## strength of the dipped headlights, at night
+const HEADLIGHT := 42.0 * LampGlow.PLAIN_STRENGTH  ## strength of the dipped headlights, at night
 const SUSPENSION := Vector2(0.10, 0.14)  ## after a crash: wheel travel downwards and upwards (m)
 const SAG := 0.07  ## how far its own weight compresses a spring (m)
 const CRASH_GRIP := 0.75  ## tyre grip once crashed
@@ -140,18 +140,16 @@ func _build_lights() -> void:
 	_halo.extra_cull_margin = 3.0
 	add_child(_halo)
 	_headlight.transform = Transform3D(Basis.looking_at(Vector3(0, -0.02, 1.0)), Vector3(0, spec.lamps.x, half_size.y + 0.05))
-	_headlight.light_projector = LampGlow.beam(false)
 	_headlight.light_energy = HEADLIGHT
 	_headlight.light_color = Headlights.TINT
 	_headlight.light_specular = 0.5
 	_headlight.spot_range = 60.0
-	_headlight.spot_angle = LampGlow.OPENING
-	_headlight.spot_angle_attenuation = 0.05
 	_headlight.spot_attenuation = 1.15
 	_headlight.light_cull_mask = Headlights.OUTSIDE_MASK
 	_headlight.distance_fade_enabled = true
 	_headlight.distance_fade_begin = 260.0
 	_headlight.distance_fade_length = 80.0
+	LampGlow.make_plain(_headlight)
 	add_child(_headlight)
 	set_night(false, false)
 

@@ -251,6 +251,8 @@ func wheel_angle() -> float:
 func _wait_on_grid(delta: float) -> void:
 	brake = 1.0
 	handbrake = 1.0
+	if keyboard:
+		drivetrain.may_reverse = false  # the brake that holds it does not ask to go backwards
 	if rival:
 		warm_up += delta * 5.0
 		gas = maxf(sin(warm_up) * sin(warm_up * 0.37), 0.0)

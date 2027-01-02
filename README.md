@@ -44,9 +44,22 @@ town of Briançon inside the ramparts of Vauban.
    the scenery comes: you can drive as soon as the first stretch is there, and the rest follows while you play. The radio (0.2 GB) and two side roads are optional.
    The climbs of the Col du Galibier (230 MB) and of the Col du Granon (275 MB) are side roads that you can add or not.
 
-### On Linux or Windows, or from the code
+### On Windows
 
-There is no program to install yet, and nobody has tried these systems: reports are welcome. Install
+*Comes with the next release, after 0.14.0: it is not on the download page yet.*
+
+1. Download **[Project Valley for Windows](https://github.com/sboily/project-valley/releases/latest)** (`-windows.zip`, 50 MB). It needs a 64-bit
+   Windows 10 or 11 and a graphics card that runs Vulkan or Direct3D 12, with its latest driver.
+2. Right-click on it, *Extract all*, and start `Project Valley.exe`. Nothing else to install.
+3. The program is not signed: Windows may show a blue window, "Windows protected your PC", the first time. *More info*, then *Run anyway*. Only
+   do so for a file that comes from this page.
+
+The journeys and their sizes are the same as on a Mac. The scenery, the settings and the pictures go into `%APPDATA%\Project Valley`: to remove the game, delete
+that folder and the program. This version is young, and it has not been tried on every graphics card: tell us how it runs on yours.
+
+### On Linux, or from the code
+
+There is no program to install for Linux yet, and nobody has tried it: reports are welcome. Install
 [Godot 4.8](https://godotengine.org/download), standard version. You need a graphics card that runs its Forward+ renderer (Vulkan, Metal or
 Direct3D 12). Then:
 

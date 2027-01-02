@@ -40,7 +40,7 @@ func _process(_delta: float) -> void:
 	var spec := _car.spec
 	var place := Vector3(0.0, spec.head.y + 0.05, spec.middle - spec.half_size.y * 0.55)
 	_camera.global_transform = _car.get_global_transform_interpolated() * Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-1.5)), place)
-	var hidden := Car.PLAYER_LAYERS[_car.seat] | Car.INSIDE_LAYERS[0] | Car.INSIDE_LAYERS[1]
+	var hidden := Car.PLAYER_LAYERS[_car.seat] | Car.INSIDE_LAYERS[0] | Car.INSIDE_LAYERS[1] | Headlights.PICTURED_LAYER
 	if Settings.devices.two_players:
 		hidden |= Camera.VIEW_LAYERS[1 - _car.seat]
 	_camera.cull_mask = 0xFFFFF & ~hidden

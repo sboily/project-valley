@@ -108,6 +108,16 @@ the processor take; `-- drive 94 20` drives for twenty seconds and lists the pic
 `GAME_TEST=1 Godot --headless --audio-driver Dummy --path godot --script res://tests/sounds.gd -- FILE.wav` checks nothing: it records twenty
 seconds of driving, in real time.
 
+## On Windows
+
+`tools/test.sh` is for a Mac, but each command above works on Windows with the Windows program of Godot: that is how to check what differs there, above all the
+files (`packs.gd`, `saved_settings.gd`, `first_start.gd`). Windows refuses to replace or remove a file that someone is reading: go through
+`settings/safe_file.gd`, which waits for it. Wine can stand in for a Windows computer for these three.
+
+The picture is drawn with Vulkan there. Pictures taken with `--rendering-driver vulkan` on a Mac show most of what may differ, but not the values that are not
+numbers: for these, take them on Linux, where a software Vulkan (Mesa's lavapipe) is enough. They show as black squares or as a white glow that fills the screen. Set
+`rendering/textures/default_filters/anisotropic_filtering_level` to 0 in an `override.cfg` first: lavapipe itself fails on things without texture coordinates.
+
 ## Variables
 
 `TRAFFIC` (0 none to 3 heavy), `PASSERS_BY` (0 none to 3 many), `CAR` (0 to 5), `FUEL` (0 never, 1 as in real life, 2 and 3 faster), `SEASON` (0 summer, 1 autumn, 2 winter),

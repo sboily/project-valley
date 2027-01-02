@@ -10,6 +10,7 @@ signal changed  ## a device arrived, left or changed hands
 ## During tests (GAME_TEST), only the simulated mouse and gamepad count, which carry this device number.
 const SIMULATED := 5
 const BOTH := -1  ## the two players share the keyboard
+const WHEEL_MAKERS: Array[String] = ["1133", "1103", "3767", "13422"]  ## as USB numbers: Logitech, Thrustmaster, Fanatec, Moza
 const DRIVING_ACTIONS: Array[String] = ["accelerate", "brake", "steer_left", "steer_right"]
 
 var testing := OS.has_environment("GAME_TEST")
@@ -18,11 +19,14 @@ var steering_wheel: SteeringWheel
 var wheel_active := false  ## its player drives with it
 var gamepad_active := false  ## last control received: gamepad (true) or keyboard
 var two_players := false  ## split screen
+var _silenced: Array[String] = []  ## kinds (GUID) of steering wheels that the system shows as joysticks
 var _held: Array[Array] = [[], []]  ## with two players: each player's gamepads
 var _with_gamepad: Array[bool] = [false, false]  ## with two players: last control received from each
 
 
 func _ready() -> void:
+	for device in Input.get_connected_joypads():
+		_silence_if_wheel(device)
 	Input.joy_connection_changed.connect(plug)
 	steering_wheel = SteeringWheel.new()
 	steering_wheel.connection.connect(func(yes: bool) -> void:
@@ -66,11 +70,28 @@ func to_ignore(e: InputEvent) -> bool:
 	return e is InputEventMouse or e is InputEventJoypadButton or e is InputEventJoypadMotion
 
 
+## At rest, the pedals of a steering wheel look like a stick pushed to its end: in the menus the choice would run on its own, and on the
+## road the camera would turn. A wheel that the system shows as a joystick, as Windows does, is therefore not listened to.
+func _silence_if_wheel(device: int) -> void:
+	if not _is_silent(device) and not Input.is_joy_known(device) and Input.get_joy_info(device).get("vendor_id", "") in WHEEL_MAKERS:
+		_silenced.append(Input.get_joy_guid(device))
+		Input.add_joy_mapping(Input.get_joy_guid(device) + ",Steering wheel,", true)  # none of its axes and buttons leads anywhere
+
+
+func _is_silent(device: int) -> bool:
+	return Input.get_joy_guid(device) in _silenced
+
+
+## The gamepads that the system shows.
+func connected() -> Array[int]:
+	return Array(Input.get_connected_joypads().filter(func(device: int) -> bool: return not _is_silent(device)), TYPE_INT, &"", null)
+
+
 ## Connected gamepads; with two players, those of a single player if a seat is given.
 func gamepads(seat := -1) -> Array[int]:
 	if two_players and seat >= 0:
 		return held_by(seat)
-	var found: Array[int] = simulated_ones.duplicate() if testing else Input.get_connected_joypads()
+	var found: Array[int] = simulated_ones.duplicate() if testing else connected()
 	if steering_wheel and steering_wheel.present:
 		found.push_front(SteeringWheel.DEVICE)
 	return found
@@ -119,6 +140,10 @@ func _assume_gamepads() -> void:
 
 ## A gamepad arrives or leaves. A new one goes to the player who has none; the other keeps theirs.
 func plug(device: int, plugged_in: bool) -> void:
+	if plugged_in and device != SteeringWheel.DEVICE:
+		_silence_if_wheel(device)
+		if _is_silent(device):
+			return
 	if not two_players:
 		deal_out(Settings.value("swapped"))
 	else:
@@ -158,5 +183,5 @@ func vibrate(weak: float, strong: float, duration: float, seat := 0) -> void:
 		return
 	var strength := float(Settings.value("vibrations"))
 	if strength > 0.0 and plays_with_gamepad(seat):
-		for device in (gamepads(seat) if two_players else Input.get_connected_joypads()):
+		for device in (gamepads(seat) if two_players else connected()):
 			Input.start_joy_vibration(device, clampf(weak * strength, 0, 1), clampf(strong * strength, 0, 1), duration)

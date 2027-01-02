@@ -4,6 +4,11 @@ class_name LampGlow
 ## Half-angle of the headlight cone (degrees).
 const OPENING := 44.0
 
+## The plain beam: how far it points down, half-angle of its cone (degrees), share of the strength of the real one.
+const TILT := 7.0
+const PLAIN_OPENING := 30.0
+const PLAIN_STRENGTH := 0.35
+
 static var _halo: ShaderMaterial
 static var _beams: Dictionary[bool, Texture2D] = {}
 
@@ -51,6 +56,17 @@ static func beam(full: bool) -> Texture2D:
 				picture.set_pixel(x, y, Color(light, light * 0.985, light * 0.95).linear_to_srgb())
 		_beams[full] = ImageTexture.create_from_image(picture)
 	return _beams[full]
+
+
+## The beam of the cars whose headlights cast no shadow: a soft cone pointed at the road. It does without the picture above, which Godot
+## only lays with the help of the shadows: on a lamp without any, that picture puts out the light on a Mac, and on other graphics cards
+## it gives values that are not numbers, which blacken the whole screen.
+static func make_plain(lamp: SpotLight3D) -> void:
+	lamp.light_projector = null
+	lamp.shadow_enabled = false
+	lamp.rotation.x = deg_to_rad(-TILT)
+	lamp.spot_angle = PLAIN_OPENING
+	lamp.spot_angle_attenuation = 1.6
 
 
 ## Light sent in a direction, in degrees to the right and upwards. Dipped: a wide sheet cut off sharply at the horizon,

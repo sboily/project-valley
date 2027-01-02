@@ -4,7 +4,7 @@ The program and the scenery live their own lives, each with its own releases of 
 
 | Release | Content | When | What players see |
 | --- | --- | --- | --- |
-| `v0.1.0`, `v0.1.1`… | the program: a disk image for the Mac, about 30 MB | the game changes | "New version available" on the home screen, which opens the download page |
+| `v0.1.0`, `v0.1.1`… | the program: a disk image for the Mac, about 40 MB, and an archive for Windows, about 50 MB | the game changes | "New version available" on the home screen, which opens the download page |
 | `scenery-1`, `scenery-2`… | what changed in each pack: from a few kilobytes to 1 GB | the scenery changes | "Scenery: update" on the home screen; the game downloads and installs it |
 
 Both notices come from one file of this repository, `packs/5.json`, which the game reads at every start: the latest version of the program, and
@@ -36,7 +36,10 @@ stretches it needs. Where that folder is missing, the side road would vanish fro
 
 `--latest=false` keeps the "Latest" label, and the link of the README, on the program.
 
-## The program, for the Mac
+## The program
+
+Both versions are made on a Mac, from the same commit, and go out together in the same release: the game tells every player of a new version, whatever
+their system. What the two scripts share is in `tools/release/common.sh`.
 
 Once per computer:
 
@@ -52,13 +55,17 @@ For each version, 0.2.0 for example: set `config/version` in `godot/project.godo
 
 ```sh
 tools/release/mac.sh            # dist/Project-Valley-VERSION.dmg, signed and notarized
+tools/release/windows.sh        # dist/Project-Valley-VERSION-windows.zip
 git push                        # the release takes the commit that GitHub knows
-gh release create v0.2.0 dist/Project-Valley-0.2.0.dmg --latest --title "Project Valley 0.2.0" --notes-file NOTES.md
+gh release create v0.2.0 dist/Project-Valley-0.2.0.dmg dist/Project-Valley-0.2.0-windows.zip --latest --title "Project Valley 0.2.0" --notes-file NOTES.md
 tools/release/announce.sh       # writes the version into the lists: then commit and push packs/
 ```
 
-The script exports the last commit, never the working folder. It adds the steering wheel program, signs everything, sends the game then
+The scripts export the last commit, never the working folder. The one for the Mac adds the steering wheel program, signs everything, sends the game then
 the disk image to Apple (usually a few minutes each) and attaches the answers. `--trial` skips Apple: that image only opens on the Mac that made it.
+
+**Windows.** The archive holds a single program, with everything inside, and the licences. It is not signed: Windows warns the player the first time, and
+the README says what to do. A certificate would remove that warning; the preset `Windows` of `godot/export_presets.cfg` has the options for it (`codesign/`).
 
 ## Trying it before publishing
 

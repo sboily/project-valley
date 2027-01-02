@@ -84,6 +84,18 @@ func _write_whole_files() -> void:
 		and FileAccess.get_file_as_string(path) == "second")
 	verify("nothing else is left behind", DirAccess.get_files_at(folder) == PackedStringArray(["file.cfg"]))
 	verify("a folder that does not exist: refused, without a crash", not SafeFile.write(folder.path_join("nowhere/file.cfg"), "third"))
+	var reader := Thread.new()
+	reader.start(_read_slowly.bind(path))
+	OS.delay_msec(30)
+	verify("another program reads the file, which Windows then protects: replaced all the same",
+		SafeFile.write(path, "fourth") and FileAccess.get_file_as_string(path) == "fourth")
+	reader.wait_to_finish()
+
+
+func _read_slowly(path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.READ)
+	OS.delay_msec(120)
+	file.close()
 
 
 func _forget_unknown_races() -> void:

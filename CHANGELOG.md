@@ -27,9 +27,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
   into the logbook. A key skips it. Alone for now, not yet with two players.
 - The chalet is on the map (M), to start from there, and on the small map when it is near. A sentence says where to turn when coming along the main road.
 
+- **A version for Windows** (64-bit Windows 10 and 11), with the same road, the same picture and the same scenery to download as on a Mac. One program to start, nothing to
+  install. It is not signed yet: Windows asks for a confirmation the first time. The steering wheel does not work with it for now.
+
 ### Changed
 
 - On the home screen, "Start from Grenoble" has become "Leave for the chalet". To start from Grenoble without a journey, choose it on the map.
+
+### Fixed
+
+- At night, the headlights of the traffic and of the opponents light up the road ahead of them. So do yours with the low setting of the shadows, where they gave no light at all.
+- Going on from the home screen, or waiting for the start of a race, no longer puts the car in reverse with its white lamps on.
 
 ## [0.14.0] - 2026-12-31
 

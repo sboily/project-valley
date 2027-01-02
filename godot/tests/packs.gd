@@ -247,7 +247,10 @@ func _update() -> void:
 	packs.fetch(packs.missing())
 	await _until(func() -> bool: return not packs.busy())
 	verify("everything received: to be used at the next start", packs.to_restart() and _version_in_use("map") == FIRST_VERSION)
+	var left_over := "map-%s.pck.part" % UPDATED  # Windows did not let it be removed at the end of the download
+	_write(left_over, "received")
 	_start_game()
+	verify("what was left of a finished download is removed", not FileAccess.file_exists(packs.folder + left_over))
 	verify("new version in use, the previous one removed",
 		_version_in_use("map") == UPDATED and packs.has_tile("1_3") and _outdated_files().is_empty() and packs.missing().is_empty())
 	verify("the new part of the map serves", FileAccess.get_file_as_string("res://assets/packs_test/more.txt") == "more")

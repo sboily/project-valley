@@ -10,6 +10,7 @@ enum {DOWNLOADING, CHECKING, UNPACKING, DONE, FAILED, CANCELLED}
 
 const TRIALS := 6  ## times the connection may drop in a row
 const PATIENCE := 20000  ## silence after which the connection counts as dropped (ms)
+const TIME_TO_RELEASE := 5000  ## for an antivirus that reads a large file just written (ms), see safe_file.gd
 const MAX_BLOCK := 64 << 20  ## a block of a pack is never larger than this (bytes)
 
 var state := DOWNLOADING
@@ -62,13 +63,13 @@ func _run() -> void:
 		if _fingerprint(part) == _sha256:
 			state = UNPACKING
 			if _unpack(part):
-				DirAccess.remove_absolute(part)
+				SafeFile.remove(part, TIME_TO_RELEASE)
 				state = DONE
 				return
 			break
 		if _stop:
 			break
-		DirAccess.remove_absolute(part)
+		SafeFile.remove(part)
 		received = 0
 		error = L10n.text("The file received is damaged.")
 	state = CANCELLED if _stop else FAILED
@@ -81,7 +82,7 @@ func _fetch(part: String) -> bool:
 	while not _stop:
 		received = size_of(part)
 		if received > size:
-			DirAccess.remove_absolute(part)
+			SafeFile.remove(part)
 			received = 0
 		if received == size:
 			return true
@@ -130,7 +131,7 @@ func _receive(part: String) -> String:
 			address = next if "://" in next else x.get_string(1) + (":" + x.get_string(2) if x.get_string(2) else "") + next
 			continue
 		if code == 200 and received > 0:  # the server starts again from the beginning
-			DirAccess.remove_absolute(part)
+			SafeFile.remove(part)
 			received = 0
 		elif code != 200 and code != 206:
 			return ("" if code in [429, 500, 502, 503, 504] else "!") + L10n.text("The server refuses the file.")
@@ -232,8 +233,8 @@ func _unpack(part: String) -> bool:
 	if ok and not _stop and not PackListing.only_scenery(temporary):
 		error = L10n.text("The file received is damaged.")
 		ok = false
-	if not ok or _stop or unpacked != unpacked_size or DirAccess.rename_absolute(temporary, _target) != OK:
-		DirAccess.remove_absolute(temporary)
+	if not ok or _stop or unpacked != unpacked_size or not SafeFile.move(temporary, _target, TIME_TO_RELEASE):
+		SafeFile.remove(temporary)
 		return false
 	error = ""
 	return true

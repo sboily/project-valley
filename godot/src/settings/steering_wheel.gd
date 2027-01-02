@@ -29,7 +29,7 @@ const NAMES: Array[String] = [
 const RANKS: Array[int] = [0, 2, 1, 3, 10, 9, 15, 16, 4, 6, 8, 7, 22, 23, 24, 25, 26, 27, 28, 17, 18, 19, 20, 21, 5]  ## button of the wheel -> index
 const DPAD: Array[Array] = [[11], [11, 14], [14], [14, 12], [12], [12, 13], [13], [13, 11], []]  ## d-pad -> indices
 
-var state := "absent"  ## absent, switching (changing mode), connected, refused (no access right), busy (held by another program)
+var state := "absent"  ## absent, switching (changing mode), connected, refused (no access right), busy (held by another program), unsupported (not a Mac)
 var present := false
 var angle := 0.0  ## degrees, positive to the left
 var gas := 0.0  ## pedals, from 0 to 1
@@ -56,7 +56,9 @@ var _amplitude := 0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if OS.get_name() == "macOS" and (not Settings.testing or OS.has_environment("WHEEL")):
+	if OS.get_name() != "macOS":
+		state = "unsupported"
+	elif not Settings.testing or OS.has_environment("WHEEL"):
 		_start_program()
 
 
@@ -236,4 +238,5 @@ func readable() -> String:
 		switching = tr("The wheel is switching mode, please wait a few seconds…"),
 		refused = tr("macOS does not let the game read the wheel. In System Settings > Privacy & Security > Input Monitoring, allow Terminal, then restart the game."),
 		busy = tr("Another program is already using the wheel. Close it, then restart the game."),
+		unsupported = tr("The steering wheel only works with the Mac version of the game for now. Here, play with a gamepad or the keyboard."),
 	}.get(state, tr("No wheel. Plug the G923 in by USB, with its power supply: it turns by itself, then the game recognises it."))

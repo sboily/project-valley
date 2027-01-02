@@ -9,42 +9,27 @@
 # GODOT, TEMPLATE (macos.zip of the export templates), IDENTITY and PROFILE replace what the script finds by itself.
 set -eu
 root=${0:A:h:h:h}
-godot=${GODOT:-/Applications/Godot.app/Contents/MacOS/Godot}
-template=${TEMPLATE:-$HOME/Library/Application Support/Godot/export_templates/4.8.stable/macos.zip}
+source "$root/tools/release/common.sh"
+template=${TEMPLATE:-$templates/macos.zip}
 profile=${PROFILE:-project-valley}
 identity=${IDENTITY:-$(security find-identity -v -p codesigning | sed -n 's/.*"\(Developer ID Application: .*\)"/\1/p' | head -1)}
-version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$root/godot/project.godot")
 trial=no
 [[ ${1:-} == --trial ]] && trial=yes
 
-fail() { echo "$1" >&2; exit 1 }
-[[ -x $godot ]] || fail "Godot not found: give its path in GODOT."
-[[ -e $template ]] || fail "Export templates not found: in Godot, Editor > Manage Export Templates."
+check_tools "$template"
 [[ -n $identity ]] || fail "No \"Developer ID Application\" certificate in the keychain."
-[[ -z $(git -C "$root" status --porcelain) ]] || echo "Warning: what is not committed will not be in the game."
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 app="$work/image/Project Valley.app"
 dmg="$root/dist/Project-Valley-$version.dmg"
-mkdir -p "$work/source" "${app:h}" "${dmg:h}"
-
-# A copy of the commit, never the working folder: neither the scenery nor any stray file can slip in.
-git -C "$root" archive HEAD | tar -x -C "$work/source"
-for kind in release debug; do  # Godot wants both, and uses the first
-    print -r -- "custom_template/$kind=\"$template\"" >> "$work/source/godot/export_presets.cfg"
-done
+mkdir -p "${app:h}" "${dmg:h}"
+copy_commit "$work/source"
 # Godot refuses to export for Apple processors without this format. The scenery does without it: every Mac with an
 # Apple processor also reads the one of the packs.
 sed -i '' 's|^\[rendering\]$|&\'$'\n''textures/vram_compression/import_etc2_astc=true|' "$work/source/godot/project.godot"
 
-run_godot() {
-    "$godot" --headless --path "$work/source/godot" "$@" > "$work/log" 2>&1 || { cat "$work/log" >&2; fail "Godot failed." }
-}
-echo "Exporting version $version…"
-run_godot --import
-run_godot --export-release macOS "$app"
-[[ -d $app ]] || { cat "$work/log" >&2; fail "Godot exported nothing." }
+export_game "$work/source" macOS "$template" "$app"
 # Keep the bundle, executable and resource pack names in sync if the exporter sanitizes the title.
 title=$(/usr/libexec/PlistBuddy -c "Print CFBundleExecutable" "$app/Contents/Info.plist")
 if [[ $title != "Project Valley" ]]; then

@@ -22,6 +22,7 @@ func run() -> void:
 	await _write_a_plate_with_the_keyboard()
 	await _write_a_plate_with_the_gamepad()
 	_check_the_traffic()
+	_check_the_beams()
 
 
 # ------------------------------------------------------------------ plates
@@ -188,3 +189,22 @@ func _check_the_traffic() -> void:
 		var close: bool = absf(box.size.z - model.length) < 0.35 and absf(box.end.y - model.height) < 0.12 and other._wheels[0].mesh != null
 		verify("traffic %d: the model has the size written in the table (%.2f m, %.2f m high)" % [i, box.size.z, box.end.y], close)
 		other.free()
+
+
+# ------------------------------------------------------------------ beams
+
+## A lamp that throws a picture without casting shadows gives no light on a Mac, and blackens the screen with other graphics cards.
+func _check_the_beams() -> void:
+	var headlights: GDScript = load("res://src/car/headlights.gd")
+	var place: Vector3 = car.headlights._place
+	var random := RandomNumberGenerator.new()
+	var others: Array[Node] = [headlights.new(place, true), load("res://src/road/traffic_car.gd").new(0, random)]
+	for other in others:
+		root.add_child(other)
+	for shadows in settings.SHADOWS.size():
+		settings.adjust("shadows", shadows)
+		var pictured := root.find_children("*", "SpotLight3D", true, false).filter(func(lamp: SpotLight3D) -> bool: return lamp.light_projector != null)
+		verify("shadows %s: the %d beams with a picture have their shadows, and the mirrors leave them out" % [settings.SHADOWS[shadows][0], pictured.size()],
+			pictured.size() == 2 and pictured.all(func(lamp: SpotLight3D) -> bool: return lamp.shadow_enabled and lamp.layers == headlights.PICTURED_LAYER))
+	for other in others:
+		other.queue_free()

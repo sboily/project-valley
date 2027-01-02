@@ -653,8 +653,8 @@ msgid "Shown"
 msgstr "Affiché"
 
 #: menu.gd
-msgid "Full screen: also with F11, Alt + Enter or Ctrl + Cmd + F. The game reopens the way you left it.\nIf the game stutters, let it adjust the picture by itself, or lower the smoothing of the edges, the shadows, then the sharpness."
-msgstr "Plein écran : aussi avec F11, Alt + Entrée ou Ctrl + Cmd + F. Le jeu rouvre comme on l'a laissé.\nSi le jeu saccade, laissez-le régler l'image tout seul, ou baissez le lissage des contours, les ombres, puis la finesse."
+msgid "Full screen: also with F11 or Alt + Enter, and Ctrl + Cmd + F on a Mac. The game reopens the way you left it.\nIf the game stutters, let it adjust the picture by itself, or lower the smoothing of the edges, the shadows, then the sharpness."
+msgstr "Plein écran : aussi avec F11 ou Alt + Entrée, et Ctrl + Cmd + F sur un Mac. Le jeu rouvre comme on l'a laissé.\nSi le jeu saccade, laissez-le régler l'image tout seul, ou baissez le lissage des contours, les ombres, puis la finesse."
 
 #: menu.gd
 msgid " Last button: %s."
@@ -1865,6 +1865,10 @@ msgstr "macOS ne laisse pas le jeu lire le volant. Dans Réglages Système > Con
 #: steering_wheel.gd
 msgid "Another program is already using the wheel. Close it, then restart the game."
 msgstr "Un autre programme utilise déjà le volant. Fermez-le, puis relancez le jeu."
+
+#: steering_wheel.gd
+msgid "The steering wheel only works with the Mac version of the game for now. Here, play with a gamepad or the keyboard."
+msgstr "Le volant ne fonctionne pour l'instant qu'avec la version Mac du jeu. Ici, jouez à la manette ou au clavier."
 
 #: steering_wheel.gd
 msgid "No wheel. Plug the G923 in by USB, with its power supply: it turns by itself, then the game recognises it."

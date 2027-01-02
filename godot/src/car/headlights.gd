@@ -9,6 +9,9 @@ const TINT := Color(1.0, 0.95, 0.86)
 ## What the headlights of the other cars reach: without shadows, they would light up the cockpits from the front.
 const OUTSIDE_MASK := 0xFFFFF & ~(Car.CARS_VISUAL_LAYER | Car.PLAYER_LAYERS[0] | Car.PLAYER_LAYERS[1] | Car.INSIDE_LAYERS[0] | Car.INSIDE_LAYERS[1])
 
+## Render layer of the headlights whose beam is a picture: the mirrors, which have no shadows, leave them out.
+const PICTURED_LAYER := 1 << 15
+
 var lit := false:  ## on, whether by the player or by themselves
 	set(yes):
 		if yes != lit:
@@ -42,6 +45,10 @@ func _init(place: Vector3, rival: bool) -> void:
 		lamp.shadow_blur = 0.7
 		if rival:
 			lamp.light_cull_mask = OUTSIDE_MASK
+			LampGlow.make_plain(lamp)
+		else:
+			lamp.layers = PICTURED_LAYER
+			lamp.shadow_enabled = true
 		_lamps.append(lamp)
 		add_child(lamp)
 	_make_halos()
@@ -95,8 +102,10 @@ func _adjust_beam() -> void:
 	for i in 2:
 		var lamp := _lamps[i]
 		lamp.visible = lit and _broken[i] == 0.0
-		lamp.light_projector = LampGlow.beam(full_beam)
-		lamp.light_energy = beam.x * (0.6 if _rival else 1.0) * lerpf(BY_DAY, 1.0, _share)
+		lamp.light_energy = beam.x * (0.6 * LampGlow.PLAIN_STRENGTH if _rival else 1.0) * lerpf(BY_DAY, 1.0, _share)
 		lamp.spot_range = 60.0 if _rival else beam.y
-		lamp.shadow_enabled = int(Settings.value("shadows")) > 0 and not _rival
+		if not _rival:
+			lamp.light_projector = LampGlow.beam(full_beam)
+			# a beam with a picture needs its shadows (see LampGlow.make_plain): with the low setting, nothing casts any
+			lamp.shadow_caster_mask = 0xFFFFF if int(Settings.value("shadows")) > 0 else 0
 	_halos.set_instance_shader_parameter("lit", 0.0 if not lit else 1.6 if full_beam else 1.0)

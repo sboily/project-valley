@@ -16,7 +16,9 @@ Only the latest version is supported.
   its download page in your browser, and never installs anything by itself. While you have chosen "Real weather", and only then, it asks
   api.open-meteo.com for the weather of nine places along the road every ten minutes; the question is the same for everyone. It sends nothing else: no
   account, no statistics, no identifier. A copy of the project where the scenery was built with `tools/build.sh` only uses the network for that weather.
-- **Files.** Settings, results, packs and the last weather read go into the game's own folder ("user data" of Godot). Nothing is written elsewhere.
+- **Files.** Settings, results, packs, the pictures of the journey and the last weather read go into the game's own folder ("user data" of Godot; on Windows,
+  `%APPDATA%\Project Valley`). Nothing is written elsewhere.
+- **Windows.** The program is not signed yet, which is why Windows warns about it. Only take it from the releases of this repository.
 - **Steering wheel (Mac).** The small program `wheel_mac` talks to the Logitech G923 by USB, only while the game runs. macOS may ask for
   the "Input Monitoring" permission: refusing it only disables the wheel. The program opens that wheel alone and reads no keyboard.
 

@@ -25,4 +25,4 @@ func _init(menu: Menu) -> void:
 	var adjust := Look.button(tr("Adjust the picture to this computer"), menu.adjust_picture, 18, 8)
 	adjust.name = "adjust"
 	add_child(adjust)
-	_add_help(tr("Full screen: also with F11, Alt + Enter or Ctrl + Cmd + F. The game reopens the way you left it.\nIf the game stutters, let it adjust the picture by itself, or lower the smoothing of the edges, the shadows, then the sharpness."))
+	_add_help(tr("Full screen: also with F11 or Alt + Enter, and Ctrl + Cmd + F on a Mac. The game reopens the way you left it.\nIf the game stutters, let it adjust the picture by itself, or lower the smoothing of the edges, the shadows, then the sharpness."))

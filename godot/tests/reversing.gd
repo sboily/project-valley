@@ -171,6 +171,11 @@ func _set_off_after_a_wait() -> void:
 	car.freeze = false
 	await seconds(1.0)
 	verify("let go after a wait: in first gear, white lamps off", car.drivetrain.gear == 1 and not car._body.reversing_lights.lit)
+	car.retained = true  # as behind the loading screen, or on a starting grid
+	await seconds(0.5)
+	car.retained = false
+	await seconds(0.5)
+	verify("the brakes that held it let go: still in first gear, white lamps off", car.drivetrain.gear == 1 and not car._body.reversing_lights.lit)
 	await _hold(1.0, ["brake"])
 	verify("then the brake engages reverse", car.drivetrain.gear < 0 and _speed() < -0.3)
 

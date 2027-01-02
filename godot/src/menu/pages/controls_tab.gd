@@ -35,7 +35,7 @@ func _init(menu: Menu) -> void:
 			grid.add_child(b)
 	add_child(Look.space(2))
 	var row := _add_row(16)
-	var gamepads := Input.get_connected_joypads()
+	var gamepads := Settings.devices.connected()
 	var found := tr("Gamepad connected: %s.") % Input.get_joy_name(gamepads[0]) if not gamepads.is_empty() else tr("No gamepad connected.")
 	var help := Look.label(found + tr(" Esc cancels a choice, Delete clears it. D-pad left or right: a short press sets the turn signal, a long press changes village. The right stick, or the mouse with its button held, turns the camera; the wheel moves it away."), 14, Look.MUTED)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -8,7 +8,17 @@ Briançon et sa vieille ville dans les remparts de Vauban), prêts pour Godot 4.
 ## Jouer
 
 **Sur un Mac** (processeur Apple, M1 ou plus récent) : télécharger [Project Valley pour Mac](https://github.com/sboily/project-valley/releases/latest)
-(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer. Il demande d'abord où partir :
+(`.dmg`, 30 Mo), glisser le jeu dans Applications, puis le lancer.
+
+*La version Windows arrive avec la prochaine publication, après la 0.14.0 : elle n'est pas encore sur la page de téléchargement.*
+
+**Sur Windows** (Windows 10 ou 11 en 64 bits, carte graphique compatible Vulkan ou Direct3D 12, avec son pilote à jour) : télécharger
+[Project Valley pour Windows](https://github.com/sboily/project-valley/releases/latest) (`-windows.zip`, 50 Mo), clic droit, « Extraire tout », puis lancer
+`Project Valley.exe`. Le programme n'est pas signé : la première fois, Windows peut afficher « Windows a protégé votre ordinateur ». Cliquer sur « Informations
+complémentaires », puis « Exécuter quand même », et seulement pour un fichier qui vient de cette page. Le décor, les réglages et les photos vont dans
+`%APPDATA%\Project Valley` : pour enlever le jeu, supprimer ce dossier et le programme. Cette version est toute jeune : dites-nous comment elle tourne chez vous.
+
+Le jeu demande d'abord où partir :
 
 | Voyage | Route | À télécharger | Sur le disque |
 | --- | --- | --- | --- |
@@ -26,7 +36,7 @@ Là où le décor manque, une barrière ferme la route. Le jeu prévient trois k
 s'arrêter, et la barrière disparaît quand elle est là.
 
 **Mises à jour** : quand une nouvelle version du jeu est sortie, l'accueil le dit en haut à droite, et le bouton ouvre la page de téléchargement.
-Glisser le nouveau jeu dans Applications à la place de l'ancien : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
+Sur un Mac, glisser le nouveau jeu dans Applications à la place de l'ancien ; sur Windows, remplacer `Project Valley.exe` par le nouveau : les réglages, les résultats et le décor sont gardés. Le décor se met à jour
 à part, depuis le jeu : « Décor : mise à jour » apparaît dans le menu, seul ce qui a changé est téléchargé, puis un
 bouton redémarre le jeu pour s'en servir.
 Le numéro de version (« Version 0.14.0, décor 16 ») figure en bas à droite de l'accueil, de la pause et de la page du décor,
@@ -57,8 +67,8 @@ Depuis le bouton jaune, appuyez sur la flèche droite du clavier ou de la croix 
 puis à « Changer de voiture » et à « Heure et météo ». Dans les réglages, les flèches gauche et droite changent la valeur sélectionnée.
 Dans l'onglet « Son », on peut aussi faire glisser les curseurs à la souris.
 
-La flèche du haut mène du bouton jaune à « Plein écran », en haut à droite de l'accueil et de la pause. F11, Alt + Entrée,
-Ctrl + Cmd + F et le bouton vert de la fenêtre agrandissent aussi l'image. Le jeu rouvre comme on l'a laissé.
+La flèche du haut mène du bouton jaune à « Plein écran », en haut à droite de l'accueil et de la pause. F11, Alt + Entrée
+et, sur un Mac, Ctrl + Cmd + F et le bouton vert de la fenêtre agrandissent aussi l'image. Le jeu rouvre comme on l'a laissé.
 
 | Action | Clavier | Manette (Xbox / PlayStation) |
 | --- | --- | --- |
@@ -155,6 +165,8 @@ d'autres formats (M4A, FLAC) ou protégés contre la copie ne peuvent pas être 
 Le même onglet règle le volume de la radio, si elle est étouffée quand on voit la voiture de l'extérieur, et si les stations grésillent dans les tunnels. À deux, il n'y a qu'une radio, et chacun peut s'en servir.
 
 ## Volant Logitech G923
+
+Le volant ne fonctionne pour l'instant qu'avec la version Mac. Sur Windows et Linux, le jeu ne l'écoute pas, car ses pédales dérangeraient les menus.
 
 Brancher le volant (version PlayStation / PC) en USB, avec son bloc d'alimentation et son pédalier : il tourne tout seul pour se régler, puis le jeu le reconnaît, même en cours de partie. Rien à installer. Dès
 qu'on le tourne ou qu'on appuie sur une pédale, c'est lui qui conduit ; une touche ou une manette de conduite reprend la main.
